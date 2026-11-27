@@ -9,8 +9,8 @@ public enum WorthTier { Common, Uncommon, Rare, Epic, Legendary }
 /// the item (Item.Worth) and falls back to a raw-material value or the craft recipe.</summary>
 public static class Trade
 {
-    public const int CopperPerSilver = 20;
-    public const int SilverPerGold = 20;
+    public const int CopperPerSilver = Item.CoinsPerTier;
+    public const int SilverPerGold = Item.CoinsPerTier;
     public const int CopperPerGold = CopperPerSilver * SilverPerGold;
 
     /// <summary>Lowest copper value in each tier, in <see cref="WorthTier"/> order.</summary>

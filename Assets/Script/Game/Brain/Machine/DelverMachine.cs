@@ -57,7 +57,7 @@ public class DelverMachine : PlayerMachine
         // they don't come back on the next load.
         if (ExpireAt > 0f && Time.time >= ExpireAt)
         {
-            if (Save.Inst != null) Save.Inst.players.Remove(Info);
+            if (Save.Inst != null) Save.Inst.RemovePlayer(Info);
             Info.Destroy();
             Unload();
             return;

@@ -307,7 +307,7 @@ public class PlayerInfo : MobInfo
 
         PlayerSync.BroadcastPlayerUnload(this);
         EntityMachine?.Unload();
-        Save.Inst.players.Remove(this);
+        Save.Inst.RemovePlayer(this);
 
         // Delvers are AI-only — their death never triggers party control handoff
         // or the game-over screen (nobody was controlling them).

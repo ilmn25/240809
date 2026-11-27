@@ -1,5 +1,5 @@
 /// <summary>A travelling money changer of the bandwagon: right-click it to open the exchange
-/// and click a coin to trade up a tier, twenty copper for a silver and twenty silver for a
+/// and click a coin to trade up a tier, forty copper for a silver and forty silver for a
 /// gold.</summary>
 public class ExchangerMachine : PassiveNPCMachine, IActionSecondaryInteract, ITrader
 {

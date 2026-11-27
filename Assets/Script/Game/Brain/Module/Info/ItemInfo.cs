@@ -80,6 +80,7 @@ public class ItemInfo : Info
         if (Vector3.Distance(position, info.Machine.transform.position) < 3f) 
         { 
             Audio.PlaySFX(SfxID.Item);
+            FloatingText.ShowItem(position + Vector3.up, item);
             PlayerInfo player = (PlayerInfo)info;
             // A full bag (or a companion that carries nothing) hands the drop to the cursor
             // instead of leaving it on the ground.

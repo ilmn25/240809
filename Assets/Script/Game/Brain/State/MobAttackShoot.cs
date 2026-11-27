@@ -7,6 +7,7 @@ public class MobAttackShoot : MobState
     public override void OnEnterState()
     {
         Item equipment = Info.Equipment?.Info;
+        string modifier = Info.Equipment?.Modifier;
         ProjectileInfo projectile = equipment?.ProjectileInfo;
         if (projectile == null)
         {
@@ -23,7 +24,7 @@ public class MobAttackShoot : MobState
 
         Audio.PlaySFX(equipment.Sfx);
         Info.SpriteToolEffect.localPosition = Vector3.right * equipment.ProjectileOffset;
-        Info.Animator.speed = equipment.Speed * ItemAffixes.SpeedOf(Info.Equipment?.Modifier); 
+        Info.Animator.speed = equipment.Speed * ItemAffixes.SpeedOf(modifier); 
         Info.Animator.Play("EquipShoot", 0, 0f);
          
         Info.SpeedModifier = 0.3f;
@@ -42,10 +43,10 @@ public class MobAttackShoot : MobState
             Info.KnockBack(Info.position + direction, weapon.Recoil, true);
 
         ProjectileSync.SpawnProjectile(Info, origin, aim, projectile,
-            Info.targetHitboxType, equipment.ID, Info.Equipment.Modifier);
+            Info.targetHitboxType, equipment.ID, modifier);
 
         if (Main.PlayerInfo == Info)
-            ScreenShake.Shake(60f, 0.1f + weapon.Recoil * 0.02f, 0.18f, direction);
+            ScreenShake.Shake(60f, 0.1f + weapon.Recoil * 0.02f, 0.18f);
 
         // Only firearms eject brass: a thrown spear or a loosed arrow leaves nothing behind.
         if (AmmoRegistry.IsGun(equipment.ID))

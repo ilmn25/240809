@@ -148,7 +148,8 @@ public partial class ItemRecipe
     private static int RollCraftStack(ID itemID)
     {
         int stack = GetRecipe(itemID)?.Stack ?? 1;
-        return UnityEngine.Random.value < BonusCraftChance ? stack * 2 : stack;
+        bool resource = Item.GetItem(itemID)?.Type is ItemType.Material or ItemType.Block;
+        return resource && UnityEngine.Random.value < BonusCraftChance ? stack * 2 : stack;
     }
 
     public static ItemSlot CreateCraftedSlot(ID itemID)
@@ -162,6 +163,9 @@ public partial class ItemRecipe
     {
         ItemSlot craftedItem = new ItemSlot(stringID, stack);
         ItemAffixes.ApplyCraft(craftedItem);
+
+        if (Main.PlayerInfo != null)
+            FloatingText.ShowItem(Main.PlayerInfo.position + Vector3.up, craftedItem);
         
         if (GUICursor.Data.isEmpty() || GUICursor.Data.isSame(craftedItem))
         {

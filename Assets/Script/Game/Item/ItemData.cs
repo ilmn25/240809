@@ -7,12 +7,12 @@ public enum ItemGesture { Swing, Poke, Cast, Shoot}
 
 public partial class Item
 {
-    /// <summary>Coins per tier: 20 copper to a silver, 20 silver to a gold, so a full
+    /// <summary>Coins per tier: 40 copper to a silver, 40 silver to a gold, so a full
     /// stack of one tier is exactly one coin of the next. Coin worth is in copper, and
     /// everything coin-related (prices, payouts, quota) is derived from these. Coins carry
     /// that trade as their craft recipe, so the money changer's exchange (and any craft UI)
     /// turns a full stack of a tier into one coin of the tier above.</summary>
-    public const int CoinsPerTier = 20;
+    public const int CoinsPerTier = 40;
     public const int CopperWorth = 1;
     public const int SilverWorth = CoinsPerTier * CopperWorth;
     public const int GoldWorth = CoinsPerTier * SilverWorth;
@@ -50,7 +50,7 @@ public partial class Item
         AddBlockDefinition(ID.OverlayBlock);
         // Materials
         AddMaterialDefinition(ID.Bullet, "High-explosive bullet rounds for guns.", materials: new Dictionary<ID, int> { { ID.Gunpowder, 1 }, { ID.Casing, 1 }}, craftStack: 5, time:1500);
-        AddMaterialDefinition(ID.Arrow, "A wooden shaft with a flint head. Ammunition for every bow.", materials: new Dictionary<ID, int> { { ID.Sticks, 1 }, { ID.Flint, 1 } }, craftStack: 6, stackSize: 40, worth: 1);
+        AddMaterialDefinition(ID.Arrow, "A wooden shaft with a flint head. Ammunition for every bow.", materials: new Dictionary<ID, int> { { ID.Sticks, 1 }, { ID.Flint, 1 } }, craftStack: 6, stackSize: 80, worth: 1);
         AddMaterialDefinition(ID.Casing, "Empty shell casing for ammunition.", materials: new Dictionary<ID, int> { { ID.Lead, 2 }, { ID.Steel, 1 } });
         AddMaterialDefinition(ID.Sulphur, "Powdered explosive component.", materials: new Dictionary<ID, int> { { ID.Slag, 3 }, { ID.Charcoal, 1 } });
         AddMaterialDefinition(ID.Gunpowder, "A volatile black powder of charcoal and sulphur. Pours the fire into bullets and landmines.", materials: new Dictionary<ID, int> { { ID.Charcoal, 1 }, { ID.Sulphur, 1 } }, craftStack: 4, time: 1000);
@@ -61,16 +61,16 @@ public partial class Item
         AddConsumableDefinition(ID.CookedMeat, 8, "Cooked meat, restores more health than raw.", materials: new Dictionary<ID, int> { { ID.Meat, 1 } }, time:2000);
         AddConsumableDefinition(ID.CookedChicken, 8, "Cooked chicken, restores more health than raw.", materials: new Dictionary<ID, int> { { ID.Foul, 1 } }, time:2000);
         AddConsumableDefinition(ID.Egg, 3, "A fresh egg laid by a hen.", worth: 3);
-        AddConsumableDefinition(ID.Corn, 4, "A fresh ear of corn, hearty and filling.", stackSize: 20, worth: 3);
-        AddConsumableDefinition(ID.Pumpkin, 5, "A plump pumpkin, substantial and filling.", stackSize: 10, worth: 3);
-        AddConsumableDefinition(ID.CookedEgg, 5, "A cooked egg, warm and filling.", stackSize: 20);
-        AddConsumableDefinition(ID.CookedBerries, 4, "Warm cooked berries, sweet and filling.", stackSize: 20);
-        AddConsumableDefinition(ID.CookedCorn, 7, "A roasted ear of corn, hearty and filling.", stackSize: 20);
-        AddConsumableDefinition(ID.CookedPumpkin, 8, "A baked pumpkin, warm and filling.", stackSize: 10);
-        AddConsumableDefinition(ID.StarBun, 10, "A star-shaped bun from the surface, sweet and filling.", stackSize: 20);
-        AddConsumableDefinition(ID.AbyssDelicacy, 14, "A layered delicacy of deep-abyss ingredients, deeply filling.", stackSize: 10);
-        AddConsumableDefinition(ID.CrimsonSoup, 12, "A rich crimson soup, warming and restorative.", stackSize: 10);
-        AddConsumableDefinition(ID.Berries, 2, "A small handful of wild berries, edible for a little hunger.", stackSize: 20, worth: 2);
+        AddConsumableDefinition(ID.Corn, 4, "A fresh ear of corn, hearty and filling.", stackSize: 40, worth: 3);
+        AddConsumableDefinition(ID.Pumpkin, 5, "A plump pumpkin, substantial and filling.", stackSize: 20, worth: 3);
+        AddConsumableDefinition(ID.CookedEgg, 5, "A cooked egg, warm and filling.", stackSize: 40);
+        AddConsumableDefinition(ID.CookedBerries, 4, "Warm cooked berries, sweet and filling.", stackSize: 40);
+        AddConsumableDefinition(ID.CookedCorn, 7, "A roasted ear of corn, hearty and filling.", stackSize: 40);
+        AddConsumableDefinition(ID.CookedPumpkin, 8, "A baked pumpkin, warm and filling.", stackSize: 20);
+        AddConsumableDefinition(ID.StarBun, 10, "A star-shaped bun from the surface, sweet and filling.", stackSize: 40);
+        AddConsumableDefinition(ID.AbyssDelicacy, 14, "A layered delicacy of deep-abyss ingredients, deeply filling.", stackSize: 20);
+        AddConsumableDefinition(ID.CrimsonSoup, 12, "A rich crimson soup, warming and restorative.", stackSize: 20);
+        AddConsumableDefinition(ID.Berries, 2, "A small handful of wild berries, edible for a little hunger.", stackSize: 40, worth: 2);
         AddConsumableDefinition(ID.CookedDeathcap, 0, "A cooked mushroom that restores health.", materials: new Dictionary<ID, int> { { ID.Deathcap, 1 } }, time: 2000, healValue: 6);
         AddConsumableDefinition(ID.Bandages, 0, "Clean bandages that patch up wounds.", materials: new Dictionary<ID, int> { { ID.Fabric, 1 } }, healValue: 6);
         AddMaterialDefinition(ID.Sand, "Loose sand collected from desert debris and deposits.", worth: 2);
@@ -121,19 +121,19 @@ public partial class Item
         AddMaterialDefinition(ID.Tulips, "A bright tulips that blooms in sunny meadows.", worth: 2);
         AddMaterialDefinition(ID.Daisies, "A cheerful cluster of daisies growing in the grass.", worth: 2);
         AddMaterialDefinition(ID.Ash, "Fine grey ash left behind by fire.", worth: 2);
-        AddMaterialDefinition(ID.BirdShit, "A lump of bird droppings dropped by a pigeon.", stackSize: 15, worth: 2);
+        AddMaterialDefinition(ID.BirdShit, "A lump of bird droppings dropped by a pigeon.", stackSize: 30, worth: 2);
         AddMaterialDefinition(ID.Geode, "A dense rock waiting to be cracked open. Crush it in a pulverizer.", worth: 15);
         AddMaterialDefinition(ID.Fossil, "A fossilized remnant shaken loose from a crushed geode.", worth: 20);
         AddMaterialDefinition(ID.Gold, "A gleaming gold coin, the largest denomination.", materials: new Dictionary<ID, int> { { ID.Silver, CoinsPerTier } }, stackSize: CoinsPerTier, worth: GoldWorth);
-        AddMaterialDefinition(ID.Silver, "A polished silver coin, worth twenty copper.", materials: new Dictionary<ID, int> { { ID.Copper, CoinsPerTier } }, stackSize: CoinsPerTier, worth: SilverWorth);
+        AddMaterialDefinition(ID.Silver, "A polished silver coin, worth forty copper.", materials: new Dictionary<ID, int> { { ID.Copper, CoinsPerTier } }, stackSize: CoinsPerTier, worth: SilverWorth);
         AddMaterialDefinition(ID.PetrifiedDelver, "The calcified or crystallized remains of an explorer from a bygone era. Their body has fused with the environment, and the relic is lodged in their chest or hands like a heart.", worth: 3 * GoldWorth);
-        AddConsumableDefinition(ID.CradleOfBlood, 0, "A dark cradle brimming with vital blood. Consuming it permanently increases your max health.", stackSize: 5, maxHpBonus: 2, worth: 5 * GoldWorth);
+        AddConsumableDefinition(ID.CradleOfBlood, 0, "A dark cradle brimming with vital blood. Consuming it permanently increases your max health.", stackSize: 10, maxHpBonus: 2, worth: 5 * GoldWorth);
         AddRelicDefinition(ID.StarCompass, "A relic of the Abyss that always points the way to the deepest treasures, no matter how far the descent.", ItemRarity.Epic, worth: 8 * GoldWorth);
         AddRelicDefinition(ID.UnheardBell, "A relic of the Abyss that rings only in silence, its tone said to reveal what lies hidden in the dark.", ItemRarity.Epic, worth: 8 * GoldWorth);
         AddRelicDefinition(ID.BlazeReap, "A relic of the Abyss that draws the fire of the deep, ready to rain destruction from on high.", ItemRarity.Legendary, worth: 15 * GoldWorth);
         AddRelicDefinition(ID.ThousandMenWedge, "A relic of the Abyss, a vast spike driven into the stone where countless Delvers once gathered.", ItemRarity.Rare, worth: 5 * GoldWorth);
         AddRelicDefinition(ID.SunSphere, "A relic of the Abyss that holds a sliver of the sun, faintly warm to the touch.", ItemRarity.Epic, worth: 10 * GoldWorth);
-        AddConsumableDefinition(ID.HornOfPlenty, 0, "An ever-brimming horn of abundance. Consuming it permanently increases your max hunger.", stackSize: 5, maxHungerBonus: 4, worth: 5 * GoldWorth);
+        AddConsumableDefinition(ID.HornOfPlenty, 0, "An ever-brimming horn of abundance. Consuming it permanently increases your max hunger.", stackSize: 10, maxHungerBonus: 4, worth: 5 * GoldWorth);
 
         // Structures
         AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Log, 10 } }, 100, description: "A storage chest for keeping loot safe.");
@@ -340,7 +340,7 @@ public partial class Item
             description: "A throwable explosive. It arcs, then detonates in a blast — spares the thrower.",
             materials: new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Casing, 1 }, { ID.Steel, 1 } },
             projectileOffset: 1.1f,
-            stackSize: 5,
+            stackSize: 10,
             durability: -1,
             holdoutOffset: new Vector2(0.5f, 0)
         );
@@ -446,7 +446,7 @@ public partial class Item
             Id = ID.Rapier,
             Speed = 1.8f, Damage = 3, Knockback = 8, CritChance = 20,
             ProjectileSpeed = 1.6f, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
-            Targets = 1, Lunge = 10f, HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
+            Targets = 1, Lunge = 2f, HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
             Description = "A swift rapier. Its strikes lunge you forward, and its crits leave a bleeding wound, but it only ever finds one target.",
             Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 1 } },
             HoldoutOffset = new Vector2(0.6f, 0),
@@ -485,7 +485,7 @@ public partial class Item
             ProjectileSpeed = 20, Radius = 0.3f, Ammo = ID.Spear, Sprite = ID.Spear, Penetration = 1,
             LifeSpan = 10000, Gravity = -22f,
             HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
-            StackSize = 20, Durability = -1, ProjectileOffset = 1.016f, RotationOffset = 45,
+            StackSize = 40, Durability = -1, ProjectileOffset = 1.016f, RotationOffset = 45,
             Description = "A throwable spear. It flies straight and true, without dragging the thrower along.",
             Materials = new Dictionary<ID, int> { { ID.Sticks, 3 } },
             HoldoutOffset = new Vector2(0.65f, 0),

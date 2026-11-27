@@ -102,7 +102,7 @@ public partial class Item
         Dictionary<ID, int> materials = null,
         int craftStack = 1,
         int time = 0,
-        int stackSize = 15,
+        int stackSize = 30,
         bool pickupable = true,
         float despawnTime = 0f,
         ID burnResult = ID.Null,
@@ -129,7 +129,7 @@ public partial class Item
         Dictionary<ID, int> materials = null,
         int craftStack = 1,
         int time = 0,
-        int stackSize = 15,
+        int stackSize = 30,
         int healValue = 0,
         int damageValue = 0,
         int maxHpBonus = 0,
@@ -155,7 +155,7 @@ public partial class Item
         Dictionary<ID, int> materials = null,
         int craftStack = 1,
         int time = 0,
-        int stackSize = 100,
+        int stackSize = 200,
         ID burnResult = ID.Null,
         int worth = 0)
     {

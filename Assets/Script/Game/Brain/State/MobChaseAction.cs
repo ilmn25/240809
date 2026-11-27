@@ -48,6 +48,8 @@ class MobChaseAction : MobState {
             case IActionType.PickUp when !Info.Target.Destroyed:
             {
                 string targetUid = Info.Target.uid;
+                if (Machine is PlayerMachine player)
+                    player.MakeRoomForPickup(Info.Target as ItemInfo);
                 (Info.Target as ItemInfo).OnActionSecondary(Info);
                 Info.CancelTarget();
                 // Client: queue destroy UID so the host removes the item server-side

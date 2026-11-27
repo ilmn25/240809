@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 [System.Serializable]
 public class CraftInfo : SpriteStructureInfo
 {
-private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.CrudeMallet, ID.Spear, ID.Toolbench, ID.Torch, ID.MulchBlock, ID.Campfire);
+private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Toolbench, ID.Torch, ID.MulchBlock, ID.Campfire);
 
     private static readonly ID[] MaterialWants =
     {
@@ -23,7 +23,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
 
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
-        { ID.Toolbench, new PoolDef(0, true, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Rapier, ID.Sledgehammer, ID.Workbench, ID.Shelf, ID.Furnace, ID.Lamp) },
+        { ID.Toolbench, new PoolDef(0, true, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Rapier, ID.Sledgehammer, ID.Workbench, ID.Shelf, ID.Furnace, ID.Lamp, ID.CrudeMallet) },
         { ID.Campfire, new PoolDef(0, true, ID.Charcoal, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
         { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Loom, ID.Sign, ID.FieldStation, ID.Scarecrow, ID.Chair) },
         { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages) },
@@ -88,7 +88,10 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
 
         if (_counter == recipe.Time)
         {
-            Entity.SpawnItem(ItemRecipe.CreateCraftedSlot(Pending[0]), Machine.transform.position + OutputOffset(), stackOnSpawn: false);
+            ItemSlot crafted = ItemRecipe.CreateCraftedSlot(Pending[0]);
+            Vector3 output = Machine.transform.position + OutputOffset();
+            FloatingText.ShowItem(output + Vector3.up, crafted);
+            Entity.SpawnItem(crafted, output, stackOnSpawn: false);
             Tutorial.OnCraft(Pending[0]);
             Pending.RemoveAt(0);
             _counter = 0;

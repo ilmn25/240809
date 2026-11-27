@@ -173,6 +173,7 @@ public class Control
             int prevIndex = CurrentPlayerIndex;
             int next = CurrentPlayerIndex;
             int count = global::Save.Inst.players.Count;
+            if (count == 0) return;
             for (int i = 0; i < count; i++)
             {
                 next = (next + 1) % count;

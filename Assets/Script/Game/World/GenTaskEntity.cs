@@ -24,6 +24,9 @@ public class GenTaskEntity : IGenTask
     /// <summary>Chance per surface block to spawn a ground item.</summary>
     private const double GroundItemChance = 0.016;
     private const double StoneGroundItemChance = 0.03;
+    private const double GroundItemMudChance = 0.15;
+    private const double ForestGroundItemFlintChance = 0.15;
+    private const double DirtGroundItemFlintChance = 0.40;
 
     // Dense forest generation
     private const double ForestTreeChance = 0.0625;
@@ -141,7 +144,7 @@ public class GenTaskEntity : IGenTask
                             }
                             else if (WorldSettings.DensityRoll(rng) < GroundItemChance)
                             {
-                                ID groundItem = PickGrassItem(rng);
+                                ID groundItem = PickGrassItem(rng, ForestGroundItemFlintChance);
                                 if (groundItem != ID.Null)
                                     currentChunk.PlaceEntity(groundItem, position);
                             }
@@ -196,7 +199,7 @@ public class GenTaskEntity : IGenTask
                             }
                             else if (WorldSettings.DensityRoll(rng) < GroundItemChance)
                             {
-                                ID groundItem = PickGrassItem(rng);
+                                ID groundItem = PickGrassItem(rng, DirtGroundItemFlintChance);
                                 if (groundItem != ID.Null)
                                     currentChunk.PlaceEntity(groundItem, position);
                             }
@@ -294,14 +297,14 @@ public class GenTaskEntity : IGenTask
         return ID.Null;
     }
 
-    private static ID PickGrassItem(System.Random rng)
+    private static ID PickGrassItem(System.Random rng, double flintChance)
     {
         double roll = rng.NextDouble();
         double chance = 0;
 
-        if ((chance += 0.70) > roll) return ID.Sticks;
-        if ((chance += 0.15) > roll) return ID.Mud;
-        if ((chance += 0.40) > roll) return ID.Flint;
+        if ((chance += 1 - GroundItemMudChance - flintChance) > roll) return ID.Sticks;
+        if ((chance += GroundItemMudChance) > roll) return ID.Mud;
+        if ((chance += flintChance) > roll) return ID.Flint;
         return ID.Null;
     }
 

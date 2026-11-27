@@ -96,6 +96,16 @@ public class Save
     public Save(){}
     public Save(GenType gen) : this(gen, NewGameOptions.Default) {}
 
+    public void RemovePlayer(PlayerInfo player)
+    {
+        int index = players.IndexOf(player);
+        if (index < 0) return;
+
+        players.RemoveAt(index);
+        if (index <= Control.CurrentPlayerIndex)
+            Control.CurrentPlayerIndex = Mathf.Max(0, Control.CurrentPlayerIndex - 1);
+    }
+
     /// <param name="gen">World type the save starts in.</param>
     /// <param name="options">Choices made on the New Game screen.</param>
     public Save(GenType gen, NewGameOptions options)

@@ -343,8 +343,10 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return threat != null && !IsBeyondPartyRange(threat.position) ? threat : null;
     }
 
+    private bool CanFight => !Info.HasInventory || Info.Storage.HasWeapon();
+
     private bool InCombat =>
-        FindNearbyThreat() != null || Leader is { Target: MobInfo mob } && IsThreat(mob);
+        CanFight && (FindNearbyThreat() != null || Leader is { Target: MobInfo mob } && IsThreat(mob));
 
     private bool CanSweepLoot() => !IsBeyondPartyRange(transform.position) && !InCombat;
 
@@ -441,8 +443,59 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (info is not ItemInfo item || item.Destroyed) return false;
         if (!item.CanPickUp) return false;
-        if (!Info.Storage.CanFit(item.item)) return false;
+        if (!Info.Storage.CanFit(item.item) && SlotToDropFor(item.item) == null) return false;
         return !IsLootClaimed(item);
+    }
+
+    private bool CarriesTool() =>
+        Info.Storage.List.Exists(slot => slot is { Stack: > 0 } && slot.Info?.Type == ItemType.Tool);
+
+    public void MakeRoomForPickup(ItemInfo item)
+    {
+        if (item == null || Main.PlayerInfo == Info || !Info.HasInventory) return;
+        ItemSlot drop = SlotToDropFor(item.item);
+        if (drop == null) return;
+        Inventory.DropToWorld(drop, drop.Stack, Info.Storage, transform.position);
+    }
+
+    private ItemSlot SlotToDropFor(ItemSlot incoming)
+    {
+        if (incoming == null || incoming.isEmpty() || incoming.Info == null) return null;
+        if (!Info.HasInventory) return null;
+        if (Info.Storage.CanFit(incoming)) return null;
+
+        bool wantTool = incoming.Info.Type == ItemType.Tool;
+        int incomingValue = Trade.Worth(incoming.ID) * incoming.Stack;
+        bool hasTool = CarriesTool();
+        bool toolUpgrade = !hasTool || incomingValue > BestToolValue();
+
+        ItemSlot drop = null;
+        int dropValue = int.MaxValue;
+        foreach (ItemSlot slot in Info.Storage.List)
+        {
+            if (slot is not { Stack: > 0 } || slot.Locked) continue;
+
+            bool isTool = slot.Info?.Type == ItemType.Tool;
+            int value = Trade.Worth(slot.ID) * slot.Stack;
+            bool expendable = wantTool
+                ? isTool ? value < incomingValue : toolUpgrade && (!hasTool || value < incomingValue)
+                : !isTool && value < incomingValue;
+            if (!expendable) continue;
+
+            if (value >= dropValue) continue;
+            dropValue = value;
+            drop = slot;
+        }
+        return drop;
+    }
+
+    private int BestToolValue()
+    {
+        int best = 0;
+        foreach (ItemSlot slot in Info.Storage.List)
+            if (slot is { Stack: > 0 } && slot.Info?.Type == ItemType.Tool)
+                best = Mathf.Max(best, Trade.Worth(slot.ID) * slot.Stack);
+        return best;
     }
 
     private static bool IsLootClaimed(ItemInfo item)

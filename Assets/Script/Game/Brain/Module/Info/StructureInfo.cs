@@ -158,6 +158,8 @@ public class StructureInfo : Info
     {
         if (Destroyed) return;
         Health -= damage;
+        if (damage > 0)
+            FloatingText.Show(position + Vector3.up * 0.9f, damage, false, false);
         Tutorial.OnTreeHit(this, info);
         if (Health <= 0)
         { 

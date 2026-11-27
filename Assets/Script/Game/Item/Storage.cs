@@ -80,10 +80,15 @@ public class Storage
         /// Items that can't land a hit (no ammo, 0-damage tool) never qualify.</summary>
         public bool SetWeapon()
         {
-                return EquipBest(item => CanUseAsWeapon(item.ID, item.ProjectileInfo)
-                        ? item.ProjectileInfo.Damage
-                        : null);
+                return EquipBest(WeaponScore);
         }
+
+        public bool HasWeapon() => List.Exists(slot => WeaponScore(Item.GetItem(slot.ID)) > 0);
+
+        private int? WeaponScore(Item item) =>
+                item?.ProjectileInfo != null && CanUseAsWeapon(item.ID, item.ProjectileInfo)
+                        ? item.ProjectileInfo.Damage
+                        : null;
 
         /// <summary>Hold the best carried ranged weapon, so an ally that is out of melee
         /// stamina can keep fighting while it recovers. False when the bag has no loaded gun.</summary>
