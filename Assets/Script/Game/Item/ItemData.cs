@@ -137,7 +137,7 @@ public partial class Item
 
         // Structures
         AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Log, 10 } }, 100, description: "A storage chest for keeping loot safe.");
-        AddStructureDefinition(ID.Workbench, new Dictionary<ID, int> { { ID.Log, 15 } }, 100, description: "A workbench to build other machines.");
+        AddStructureDefinition(ID.Workbench, new Dictionary<ID, int> { { ID.Stake, 2 }, { ID.Flint, 2 }, { ID.Log, 2 } }, 100, description: "A workbench to build other machines.");
         AddStructureDefinition(ID.Smelter, new Dictionary<ID, int> { { ID.Log, 8 }, { ID.StoneBlock, 6 } }, 100, description: "A dedicated smelter used to turn sand into glass.");
         AddStructureDefinition(ID.MasonryWorkbench, new Dictionary<ID, int> { { ID.Log, 10 }, { ID.StoneBlock, 8 } }, 100, description: "A masonry bench for building advanced stonework and powering anvils.");
         AddStructureDefinition(ID.Toolbench, new Dictionary<ID, int> { { ID.Log, 5 }, { ID.Flint, 3 } , { ID.Sticks, 3 } }, 100, description: "Crafts basic tools like spear, pickaxe and sledgehammer.");
@@ -480,7 +480,7 @@ public partial class Item
             Id = ID.Spear,
             Gesture = ItemGesture.Shoot,
             Speed = 0.8f, Damage = 5, Knockback = 20, CritChance = 15,
-            Spread = 1.5f, Recoil = 14f,
+            Spread = 1.5f, Recoil = 2,
             ProjectileSpeed = 20, Radius = 0.3f, Ammo = ID.Spear, Sprite = ID.Spear, Penetration = 1,
             LifeSpan = 10000, Gravity = -22f,
             HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
@@ -544,7 +544,7 @@ public partial class Item
             ProjectileSpeed = 4, Radius = 2, Breaking = 1, Operation = OperationType.Mining,
             Durability = 200,
             Description = "A rough pickaxe for early mining.",
-            Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 3 } },
+            Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
