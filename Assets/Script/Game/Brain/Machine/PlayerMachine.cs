@@ -183,7 +183,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             Info.CancelTarget();
 
         // Low health: don't fight — flee from nearby hostiles, else keep following.
-        if (Info.Health <= Info.HealthMax / 4 && TryFleeEnemy())
+        if (Info.IsLowHealth && TryFleeEnemy())
         {
             SetState<MobEscape>();
             return;

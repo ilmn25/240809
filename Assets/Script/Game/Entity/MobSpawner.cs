@@ -6,23 +6,14 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 using Pool = System.Collections.Generic.List<(ID id, float weight)>;
 
-/// <summary>How dangerous a world is. Picked when a new game starts. Normal is 0 so
-/// saves written before this setting existed keep spawning as before.</summary>
 public enum MobDifficulty { Normal = 0, Peaceful = 1, Overwhelming = 2 }
 
-/// <summary>Spawns wildlife and hostiles around players. One <see cref="Rules"/> profile
-/// describes a spawn pulse (how often, how many attempts per player, how many mobs may
-/// live nearby, whether hostiles exist at all), so tuning a difficulty touches one place
-/// instead of a pile of scattered constants.</summary>
 public static class MobSpawner
 {
     private const float DayRoamerChance = 0.5f;
     private const float PassiveRarity = 0.1f;
-    /// <summary>Absolute ceiling on harmless wildlife, and its own per-player share of the
-    /// mob budget. Harmless mobs are counted separately from hostiles so a field full of
-    /// sheep can never eat the budget that enemies spawn from.</summary>
-    private const int FriendlyCap = 24;
-    private const int FriendlyCapPerPlayer = 3;
+    private const int FriendlyCap = 36;
+    private const int FriendlyCapPerPlayer = 5;
 
     private enum SpawnPhase { Day, Night, Rapture }
 
@@ -57,7 +48,6 @@ public static class MobSpawner
     private static readonly Pool DesertNightMobs = Uniform(ID.SnareFlea);
     private static readonly Pool RaptureMobs = Uniform(ID.Lich);
     private static readonly Pool DungeonMobs = Uniform(ID.Sawblade, ID.Ballista, ID.Turret);
-    /// <summary>Deeper dungeon floors: the traps stay, and the restless dead join them.</summary>
     private static readonly Pool DeepDungeonMobs = Uniform(ID.Sawblade, ID.Ballista, ID.Turret,
         ID.Skeleton, ID.Rat, ID.Spider, ID.Vampire);
     private static readonly Pool NightMobs = Uniform(ID.SnareFlea, ID.Scavenger,
@@ -94,25 +84,22 @@ public static class MobSpawner
         }
     }
 
-    /// <summary>Difficulty sets the baseline pressure; swarms (Rapture, full moon) and
-    /// dungeons deviate from it.</summary>
     private static Rules GetRules()
     {
         Rules rules = Save.Inst.difficulty switch
         {
-            MobDifficulty.Peaceful => new Rules(4f, 2, 6, false),
-            MobDifficulty.Overwhelming => new Rules(1.6f, 7, 14, true),
-            _ => new Rules(3.5f, 3, 7, true),
+            MobDifficulty.Peaceful => new Rules(3f, 3, 8, false),
+            MobDifficulty.Overwhelming => new Rules(1.2f, 9, 18, true),
+            _ => new Rules(2.5f, 5, 10, true),
         };
 
         if (Save.Inst.current == GenType.Dungeon)
         {
-            // Deeper floors press harder: more spawn attempts per pulse.
             int deeper = Mathf.Min(Save.Inst.DungeonDepth - 1, 4);
-            return new Rules(rules.Interval, rules.Attempts + 1 + deeper, 3, rules.Hostiles);
+            return new Rules(rules.Interval, rules.Attempts + 1 + deeper, 4, rules.Hostiles);
         }
         if (IsSwarm())
-            return new Rules(rules.Interval * 0.6f, rules.Attempts + 2, rules.CapPerPlayer * 2, rules.Hostiles);
+            return new Rules(rules.Interval * 0.5f, rules.Attempts + 3, rules.CapPerPlayer * 2, rules.Hostiles);
         return rules;
     }
 
@@ -152,9 +139,6 @@ public static class MobSpawner
             Entity.Spawn(picked.Value, pos);
     }
 
-    /// <summary>Rolls one mob for this phase, or null when nothing may spawn (no pool for
-    /// the biome, harmless wildlife held back by rarity or its own budget, hostiles in a
-    /// peaceful world).</summary>
     private static ID? PickMob(Vector3 playerPos, SpawnPhase phase, bool hostiles)
     {
         BiomeType biome = GenHelpBiome.GetBiomeType(
@@ -179,8 +163,6 @@ public static class MobSpawner
         return id;
     }
 
-    /// <summary>Harmless mobs draw from their own small budget so they never crowd out
-    /// hostiles; the check is both local (per player) and global.</summary>
     private static bool FriendlyBudgetSpent(Vector3 playerPos)
     {
         if (CountMobs(m => IsHarmless(m.id), playerPos, Scene.LogicDistance) >= FriendlyCapPerPlayer) return true;
@@ -198,8 +180,8 @@ public static class MobSpawner
 
     private static int GroupSize(ID id) => id switch
     {
-        ID.Sheep => Random.Range(1, 3),
-        ID.Crow => Random.Range(2, 4),
+        ID.Sheep => Random.Range(2, 5),
+        ID.Crow => Random.Range(3, 6),
         _ => 1,
     };
 

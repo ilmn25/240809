@@ -1,15 +1,13 @@
 using UnityEngine;
 
-/// <summary>A rat that works with the gnome. It bites the player to damage them
-/// (which knocks their held item to the ground), then the gnome grabs the dropped
-/// item and both escape.</summary>
 public class RatMachine : GroundMobMachine, IItemThief
 {
     private const int FleeDistance = 30;
+    private const float DisarmChance = 0.35f;
 
-    /// <summary>The gnome this rat follows when it has no player target, and
-    /// escapes with when the gnome flees.</summary>
     public GnomeMachine Gnome;
+
+    public float DropChance => DisarmChance;
 
     private static readonly ProjectileInfo BiteProjectile = new ContactDamageProjectileInfo {
         Damage = 1,
@@ -48,7 +46,6 @@ public class RatMachine : GroundMobMachine, IItemThief
 
     public override void OnUpdate()
     {
-        // The gnome vanished, so this rat leaves too.
         if (Gnome == null || Gnome.Info == null || Gnome.Info.Destroyed)
         {
             Info.Destroy();
@@ -57,14 +54,6 @@ public class RatMachine : GroundMobMachine, IItemThief
 
         if (!IsCurrentState<DefaultState>())
             return;
-
-        // While the gnome is fleeing, the whole pack escapes with it regardless of
-        // the player's position — no explicit "call each rat to leave" is needed.
-        if (Gnome.IsCurrentState<MobFleeDespawn>())
-        {
-            FollowGnome();
-            return;
-        }
 
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed);
         if (player == null)
@@ -85,7 +74,6 @@ public class RatMachine : GroundMobMachine, IItemThief
         SetState<MobChase>();
     }
 
-    /// <summary>Chase the gnome and hover near it.</summary>
     private void FollowGnome()
     {
         if (Vector3.Distance(Gnome.transform.position, transform.position) <= Info.DistAttack)

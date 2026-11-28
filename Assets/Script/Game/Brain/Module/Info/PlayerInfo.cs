@@ -161,7 +161,8 @@ public class PlayerInfo : MobInfo
         }
         Machine.SetState<MobHit>();
 
-        if (projectile.SourceInfo?.Machine is IItemThief)
+        if (projectile.SourceInfo?.Machine is IItemThief thief &&
+            UnityEngine.Random.value < thief.DropChance)
             DropHeldItem();
 
         // Whatever hurt a party member is hostile from now on, whoever it hurt.
@@ -185,6 +186,8 @@ public class PlayerInfo : MobInfo
     public bool CanBeRobbed =>
         !Destroyed && Health > 0 && PlayerStatus != PlayerStatus.Incapacitated &&
         Equipment != null && !Equipment.isEmpty();
+
+    public bool IsLowHealth => Health * 4 <= HealthMax;
 
     /// <summary>Only a player with human input takes a target from landing a hit (that is
     /// how swinging at a tree starts mining it). An AI-controlled player's brain owns its
@@ -417,7 +420,10 @@ public class PlayerInfo : MobInfo
 
         string icon = null;
         if (active)
-            icon = IsStoring ? "GUI/StatusShelf" : IsWorking ? "GUI/StatusWorking" : null;
+            icon = IsLowHealth ? "GUI/StatusHurt"
+                : IsStoring ? "GUI/StatusShelf"
+                : IsWorking ? "GUI/StatusWorking"
+                : null;
         SetStatusIcon(icon);
     }
 

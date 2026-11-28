@@ -1,15 +1,19 @@
 using UnityEngine;
 
-/// <summary>A mischievous gnome that stalks the player from a distance. It sneaks
-/// up and steals items lying on the ground nearby, stashing them in its pack. If
-/// you kill it, you get your items back; if it flees and despawns, they're gone.</summary>
 public class GnomeMachine : GroundMobMachine
 {
     private const int FollowDistance = 6;
-    private const int FleeDistance = 30;
-    private const int RatCount = 1;
+    private const int RatCount = 3;
+    private const int EscapeDistance = 30;
 
-    private bool _fleeing;
+    private static readonly ProjectileInfo ClawProjectile = new ContactDamageProjectileInfo
+    {
+        Damage = 1,
+        Knockback = 4,
+        Radius = 0.8f,
+    };
+
+    private bool Armed => Info.Equipment != null;
 
     public static Info CreateInfo()
     {
@@ -18,8 +22,8 @@ public class GnomeMachine : GroundMobMachine
             HealthMax = 5,
             DistAttack = 1,
             DistAlert = 16,
-            DistDisengage = FleeDistance,
-            DistEscape = FleeDistance,
+            DistDisengage = EscapeDistance,
+            DistEscape = EscapeDistance,
             DistRoam = 4,
             SpeedGround = 7,
             SpeedAir = 8,
@@ -30,14 +34,14 @@ public class GnomeMachine : GroundMobMachine
     public override void OnStart()
     {
         base.OnStart();
-        _fleeing = false;
 
         AddState(new MobIdle());
         AddState(new MobStalk(FollowDistance));
         AddState(new MobStealItem());
+        AddState(new MobChase());
         AddState(new MobRoam());
-        AddState(new MobFleeDespawn(FleeDistance));
         AddState(new MobHit());
+        AddState(new MobAttackSwing(ClawProjectile));
         AddState(new EquipSelectState());
 
         for (int i = 0; i < RatCount; i++)
@@ -50,12 +54,9 @@ public class GnomeMachine : GroundMobMachine
 
     public override void OnUpdate()
     {
-        if (IsCurrentState<MobFleeDespawn>())
+        if (!IsCurrentState<DefaultState>())
             return;
 
-        // DroppedItem always points at the latest item a player dropped; it's only
-        // ever stale once that item is gone, so reading it fresh each frame avoids
-        // caching (and chasing) a destroyed reference forever.
         ItemInfo dropped = FindDroppedItem();
         if (dropped != null)
         {
@@ -65,19 +66,24 @@ public class GnomeMachine : GroundMobMachine
             return;
         }
 
-        if (!IsCurrentState<DefaultState>())
-            return;
+        PlayerInfo player = Armed
+            ? EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.Health > 0)
+            : EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed);
 
-        // Only stalk/steal from a player if they're alive and holding an item.
-        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed);
-
-        if (player != null && Vector3.Distance(player.position, transform.position) > FollowDistance)
+        if (player == null)
         {
-            Info.Target = player;
-            Info.PathingStatus = PathingStatus.Pending;
-            SetState<MobStalk>();
+            SetState<MobRoam>();
+            return;
         }
-        else 
+
+        Info.Target = player;
+        Info.PathingStatus = PathingStatus.Pending;
+
+        if (Armed)
+            EngageTarget();
+        else if (Vector3.Distance(player.position, transform.position) > FollowDistance)
+            SetState<MobStalk>();
+        else
             SetState<MobRoam>();
     }
 
@@ -100,22 +106,11 @@ public class GnomeMachine : GroundMobMachine
         item.Destroy();
     }
 
-    /// <summary>Steal the currently targeted dropped item and flee. Called by
-    /// MobStealItem once the gnome reaches the item.</summary>
-    public void GrabAndFlee()
+    public void Grab()
     {
         if (Info.Target is not ItemInfo item || item.Destroyed) return;
         Steal(item);
-        StartFlee();
-    }
-
-    public void StartFlee()
-    {
-        if (_fleeing) return;
-        _fleeing = true;
-
-        Info.Target = EntityScan.FindNearestPlayer(transform.position, FleeDistance);
-        Info.PathingStatus = PathingStatus.Pending;
-        SetState<MobFleeDespawn>();
+        Info.CancelTarget();
+        SetState<DefaultState>();
     }
 }

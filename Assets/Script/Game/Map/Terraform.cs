@@ -4,6 +4,8 @@ using UnityEngine;
 public static class Terraform
 {
     private const int PreviewSpeed = 17;
+    private const int SnapRadius = 2;
+    private const float SnapWeight = 0.5f;
     private const float Reach = 3f;
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
@@ -46,11 +48,11 @@ public static class Terraform
             : ID.Null;
         ConfigurePreview(held);
 
-        Vector3Int cell = Aim.Cell();
+        Vector3Int aim = Aim.Cell();
+        Vector3Int cell = aim;
         bool aimVisible = Target != ID.MiningBox || _overlayEnabled;
         bool cellValid = Target != ID.Null && Control.MouseLayer != -1 &&
-                         World.IsInWorldBounds(cell) && Scene.InPlayerBlockRange(cell, Reach) &&
-                         IsCellPlaceable(cell);
+                         TryFindCell(aim, ref cell);
 
         _blockObj.SetActive(aimVisible && cellValid);
         if (aimVisible && cellValid)
@@ -108,8 +110,53 @@ public static class Terraform
         Inventory.RefreshInventory();
     }
 
-    private static bool IsCellPlaceable(Vector3Int cell)
+    private static bool TryFindCell(Vector3Int aim, ref Vector3Int cell)
     {
+        if (IsPlaceableCell(aim))
+        {
+            cell = aim;
+            return true;
+        }
+
+        if (Target == ID.MiningBox) return false;
+
+        Vector3Int toward = new(
+            -(int)Mathf.Sign(Control.MouseDirection.x),
+            -(int)Mathf.Sign(Control.MouseDirection.y),
+            -(int)Mathf.Sign(Control.MouseDirection.z));
+
+        bool found = false;
+        float best = float.MaxValue;
+        for (int radius = 1; radius <= SnapRadius; radius++)
+        {
+            for (int dx = -radius; dx <= radius; dx++)
+            for (int dy = -radius; dy <= radius; dy++)
+            for (int dz = -radius; dz <= radius; dz++)
+            {
+                if (Mathf.Max(Mathf.Abs(dx), Mathf.Max(Mathf.Abs(dy), Mathf.Abs(dz))) != radius)
+                    continue;
+
+                Vector3Int candidate = aim + new Vector3Int(dx, dy, dz);
+                if (!IsPlaceableCell(candidate)) continue;
+
+                float score = dx * dx + dy * dy + dz * dz -
+                              SnapWeight * (dx * toward.x + dy * toward.y + dz * toward.z);
+                if (score >= best) continue;
+
+                best = score;
+                cell = candidate;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    private static bool IsPlaceableCell(Vector3Int cell)
+    {
+        if (!World.IsInWorldBounds(cell) || !Scene.InPlayerBlockRange(cell, Reach))
+            return false;
+
         return Target == ID.MiningBox
             ? Block.GetBlock(World.GetBlock(cell)) != null
             : World.GetBlock(cell) == 0;

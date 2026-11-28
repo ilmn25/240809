@@ -42,7 +42,24 @@ public partial class ItemRecipe
         if (GUIMain.Storage is { Showing: true })
             AddSource(sources, GUIMain.Storage.Storage);
 
+        AddShelves(sources);
+
         return sources;
+    }
+
+    private static void AddShelves(List<Storage> sources)
+    {
+        if (Main.Player == null) return;
+
+        Vector3 playerPosition = Main.Player.transform.position;
+        foreach (var chunk in EntityStaticLoad.ActiveEntities.Values)
+            foreach (EntityMachine machine in chunk.Item2)
+            {
+                if (machine == null || machine is not ShelfMachine || machine.Info is not ContainerInfo shelf) continue;
+                if (Helper.SquaredDistance(machine.transform.position, playerPosition) > CraftReach * CraftReach) continue;
+
+                AddSource(sources, shelf.Storage);
+            }
     }
 
     private static List<Storage> FarSources()
