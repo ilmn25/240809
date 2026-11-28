@@ -20,17 +20,6 @@ public abstract class GroundMobMachine : MobMachine
             AddModule(new DoorBashModule());
     }
 
-    protected void AddMobStates(State attack = null, bool equip = true, bool evade = false, bool roam = true)
-    {
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        if (evade) AddState(new MobEvade());
-        if (roam) AddState(new MobRoam());
-        AddState(new MobHit());
-        if (attack != null) AddState(attack);
-        if (equip) AddState(new EquipSelectState());
-    }
-
     public void OnDrawGizmos()
     {
         if (Camera.current != Camera.main)

@@ -195,6 +195,7 @@ public class DynamicInfo : Info
         Audio.PlaySFX(HitSfx, Machine.transform.position);
         if (IgnoresFriendlyHit(projectile.SourceInfo))
         {
+            Machine.GetModule<BarkModule>()?.OnHurt();
             Shove(projectile);
             OnHit(projectile);
             return true;

@@ -11,13 +11,17 @@ public static class FloatingText
         public float Age;
         public float Life;
         public int Size;
-        public bool Speech;
-        public string Key;
+        public string Speaker;
     }
 
     private static readonly List<Entry> Entries = new();
+    private static readonly Font GameFont = Resources.Load<Font>("Font/OrangeKid/OrangeKid");
     private static readonly Color SpeechColor = new Color(1f, 0.97f, 0.85f);
+    private const int SpeechSize = 26;
+    private const float SpeechHeight = 1.7f;
     private const float SpeechFadeTime = 0.6f;
+    private const float SpeechHoldTime = 2.5f;
+    private const float SpeechCharsPerSecond = 28f;
 
     public static void Show(Vector3 world, int damage, bool crit, bool onPlayer)
     {
@@ -28,7 +32,7 @@ public static class FloatingText
     public static void ShowHeal(Vector3 world, int amount)
     {
         if (amount <= 0) return;
-        Add(world, "+" + amount, new Color(0.35f, 0.95f, 0.45f), 0.9f, 25);
+        Add(world, "+" + amount, new Color(0.35f, 0.95f, 0.45f), 0.9f, SpeechSize);
     }
 
     public static void ShowItem(Vector3 world, ItemSlot slot)
@@ -38,18 +42,19 @@ public static class FloatingText
         string name = string.IsNullOrEmpty(slot.Modifier) ? slot.Info.Name : slot.Modifier + " " + slot.Info.Name;
         string text = slot.Stack > 1 ? $"+{slot.Stack} {name}" : "+" + name;
         Color color = ColorUtility.TryParseHtmlString(slot.Info.RarityColor, out Color rarity) ? rarity : Color.white;
-        Add(world, text, color, 1.2f, 20);
+        Add(world, text, color, 1.2f, SpeechSize);
     }
 
-    public static void Say(Vector3 world, string text, string speaker)
+    public static void Say(Info speaker, string text)
     {
         for (int i = Entries.Count - 1; i >= 0; i--)
-            if (Entries[i].Speech && Entries[i].Key == speaker) Entries.RemoveAt(i);
+            if (Entries[i].Speaker == speaker.uid) Entries.RemoveAt(i);
 
-        Add(world, text, SpeechColor, 3.5f, 22, true, speaker);
+        float life = text.Length / SpeechCharsPerSecond + SpeechHoldTime + SpeechFadeTime;
+        Add(Vector3.zero, text, SpeechColor, life, SpeechSize, speaker.uid);
     }
 
-    private static void Add(Vector3 world, string text, Color color, float life, int size, bool speech = false, string key = null)
+    private static void Add(Vector3 world, string text, Color color, float life, int size, string speaker = null)
     {
         Entries.Add(new Entry
         {
@@ -59,8 +64,7 @@ public static class FloatingText
             Age = 0f,
             Life = life,
             Size = size,
-            Speech = speech,
-            Key = key,
+            Speaker = speaker,
         });
     }
 
@@ -82,6 +86,7 @@ public static class FloatingText
 
         GUIStyle style = new GUIStyle(UnityEngine.GUI.skin.label)
         {
+            font = GameFont,
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold,
             wordWrap = false,
@@ -99,14 +104,28 @@ public static class FloatingText
 
     private static void Draw(GUIStyle style, Entry entry)
     {
-        Vector3 rise = Vector3.up * (entry.Age * (entry.Speech ? 0.15f : 0.8f));
-        Vector3 screen = Main.Camera.WorldToScreenPoint(entry.World + rise);
+        bool speech = entry.Speaker != null;
+        Vector3 anchor;
+
+        if (speech)
+        {
+            if (!Info.Dictionary.TryGetValue(entry.Speaker, out Info speaker)) return;
+            anchor = speaker.position + Vector3.up * (SpeechHeight + entry.Age * 0.35f);
+        }
+        else anchor = entry.World + Vector3.up * (entry.Age * 0.8f);
+
+        Vector3 screen = Main.Camera.WorldToScreenPoint(anchor);
         if (screen.z < 0f) return;
 
         style.fontSize = entry.Size;
-        GUIContent content = new GUIContent(entry.Text);
+        string text = speech
+            ? entry.Text.Substring(0, Mathf.Min(entry.Text.Length, Mathf.FloorToInt(entry.Age * SpeechCharsPerSecond)))
+            : entry.Text;
+        if (text.Length == 0) return;
+
+        GUIContent content = new GUIContent(text);
         Vector2 size = style.CalcSize(content);
-        float alpha = entry.Speech
+        float alpha = speech
             ? Mathf.Clamp01((entry.Life - entry.Age) / SpeechFadeTime)
             : 1f - entry.Age / entry.Life;
 
@@ -116,7 +135,7 @@ public static class FloatingText
             size.x,
             size.y);
 
-        if (entry.Speech)
+        if (speech)
         {
             UnityEngine.GUI.color = new Color(0f, 0f, 0f, alpha * 0.85f);
             UnityEngine.GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), content, style);

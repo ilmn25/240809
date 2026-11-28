@@ -4,7 +4,6 @@ public class BarkModule : DynamicModule
 {
     private enum Mood { Chatter, Hungry, Starving, Hurt, BadlyHurt }
 
-    private const float SpeechHeight = 1.3f;
     private const float HungryFraction = 0.35f;
     private const float HurtCooldown = 8f;
     private const float HungerCooldown = 20f;
@@ -105,6 +104,8 @@ public class BarkModule : DynamicModule
     private void Say(Mood mood)
     {
         string[] pool = _lines[(int)mood];
-        FloatingText.Say(Info.position + Vector3.up * SpeechHeight, pool[Random.Range(0, pool.Length)], Info.uid);
+        Say(pool[Random.Range(0, pool.Length)]);
     }
+
+    public void Say(string line) => FloatingText.Say(Info, line);
 }

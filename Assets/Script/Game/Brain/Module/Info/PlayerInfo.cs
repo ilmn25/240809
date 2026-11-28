@@ -57,6 +57,7 @@ public class PlayerInfo : MobInfo
     [NonSerialized] private float _staminaRegenBlockedUntil;
     [NonSerialized] private float _sweatReadyTime;
     [NonSerialized] private float _tiredBlinkPhase;
+    [NonSerialized] private string _statusLine;
     [NonSerialized] public bool IsTired;
     [NonSerialized] private bool _restedForWork = true;
 
@@ -419,12 +420,27 @@ public class PlayerInfo : MobInfo
         SpriteCharRenderer.color = Color.Lerp(Color.white, Color.Lerp(TiredTint, ExhaustedTint, ramp), ramp * pulse * TiredBlinkStrength);
 
         string icon = null;
+        string line = null;
         if (active)
+        {
             icon = IsLowHealth ? "GUI/StatusHurt"
                 : IsStoring ? "GUI/StatusShelf"
                 : IsWorking ? "GUI/StatusWorking"
                 : null;
+            line = IsLowHealth ? "I'm hurt!"
+                : IsStoring ? "On it!"
+                : IsWorking ? "Back to work."
+                : null;
+        }
         SetStatusIcon(icon);
+        AnnounceStatus(line);
+    }
+
+    private void AnnounceStatus(string line)
+    {
+        if (line == _statusLine) return;
+        _statusLine = line;
+        if (line != null) Machine.GetModule<BarkModule>()?.Say(line);
     }
 
     private bool IsStoring => ActionType == IActionType.Store;

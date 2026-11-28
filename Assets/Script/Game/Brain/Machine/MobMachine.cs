@@ -76,6 +76,19 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
             Info.CancelTarget();
     }
 
+    /// <summary>Registers the standard mob state set: idle, chase, optional evade/roam,
+    /// hit reaction, one attack state and the equip selector.</summary>
+    protected void AddMobStates(State attack = null, bool equip = true, bool evade = false, bool roam = true)
+    {
+        AddState(new MobIdle());
+        AddState(new MobChase());
+        if (evade) AddState(new MobEvade());
+        if (roam) AddState(new MobRoam());
+        AddState(new MobHit());
+        if (attack != null) AddState(attack);
+        if (equip) AddState(new EquipSelectState());
+    }
+
     /// <summary>Next step of a melee engagement: swing when the target is in reach, roam
     /// when pathing is stuck, otherwise chase. False when there is no target.</summary>
     protected bool EngageTarget()

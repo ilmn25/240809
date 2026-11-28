@@ -47,13 +47,19 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         SetState<MobIdle>(); // lingers in place (long idle from OnStart)
     }
 
+    private const float AlertRadius = 6f;
+    private const float AlertInterval = 20f;
+    private float _alertAt;
+
     public override void LateUpdate()
     {
         base.LateUpdate();
 
-        if (!Helper.IsHost()) return;
+        if (!Helper.IsHost() || Info.HasTalked || Time.time < _alertAt) return;
+        if (EntityScan.FindNearestPlayer(transform.position, AlertRadius) == null) return;
 
-        Info.SetStatusIcon(Info.HasTalked ? null : "GUI/StatusAlert");
+        _alertAt = Time.time + AlertInterval;
+        GetModule<BarkModule>()?.Say("Over here!");
     }
 
     protected void BeginInteraction()

@@ -17,6 +17,7 @@ public abstract class PathingModule : MobModule
     protected const float RepathInterval = 0.5f;
     protected const int JumpSkipAmount = 1; 
     protected const float SelfMovedDistance = 0.002f;
+    protected const float TargetMovedDistance = 0.5f;
 
     private bool _repathRoutine; 
     private bool _isPathFinding; 
@@ -237,7 +238,7 @@ public abstract class PathingModule : MobModule
         if (_nextPointQueued == -1 && Info.PathingStatus == PathingStatus.Pending && !_isPathFinding )
         { 
             if (PathingTarget == PathingTarget.Target &&
-                Vector3.Distance(_targetPositionPrevious, Info.Target.position) > Info.DistAttack)
+                Vector3.Distance(_targetPositionPrevious, Info.Target.position) > TargetMovedDistance)
             {
                 Repath();  
                 _updateTargetPosition = true;//! dont move
