@@ -60,12 +60,15 @@ public static class FireRegistry
             if (target.Info == null || target.Info.Destroyed) continue;
             // Only spread to objects that aren't already burning.
             if (target.Info.FireLevel > 0f) continue;
+            // Friendly fire never burns other players or friendly NPCs.
+            if (target.Info is DynamicInfo dynamicInfo && dynamicInfo.IsNonHostile &&
+                (source.Igniter == null || source.Igniter.HitboxType != HitboxType.Enemy)) continue;
 
             Vector3 delta = target.Info.position - sourcePos;
             if (delta.sqrMagnitude > radiusSqr) continue;
 
             if (Random.value <= source.SpreadChance)
-                target.Ignite();
+                target.Ignite(source.Igniter);
         }
     }
 

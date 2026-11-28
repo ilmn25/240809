@@ -34,7 +34,7 @@ class MobConsume : MobState
             else if (stateInfo.IsName("EquipSwing"))
             {
                 Info.Animator.speed = 1f;
-                Audio.PlaySFX(SfxID.Item);
+                Audio.PlaySFX(SfxID.Item, Info.position);
                 Info.SpeedModifier = 0.8f;
                 Info.Animator.Play("EquipSwingCooldown", 0, 0f);
             }
@@ -78,7 +78,7 @@ class MobConsume : MobState
         if (_consumable.DamageValue > 0)
         {
             player.Health -= _consumable.DamageValue;
-            Audio.PlaySFX(SfxID.HitPlayer);
+            Audio.PlaySFX(SfxID.HitPlayer, Info.position);
         }
 
         // Restore hunger first; overflow goes to health.

@@ -2,9 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// A melee swing that, instead of dealing damage, ignites flammable entities
-/// it touches (like a torch). Any flammable entity (structure, mob, player)
-/// catches fire when struck — except a friendly NPC, which a friendly swing
-/// only shoves aside.
+/// it touches (like a torch). Friendly fire never ignites other players or
+/// friendly NPCs.
 /// </summary>
 public class TorchProjectileInfo : SwingProjectileInfo
 {
@@ -17,12 +16,9 @@ public class TorchProjectileInfo : SwingProjectileInfo
         ForEachMachine(projectile, center, Radius / 2, (machine, _) =>
         {
             Info target = machine.GetModule<Info>();
-            if (target is not DynamicInfo dynamicInfo || !dynamicInfo.IgnoresFriendlyHit(projectile.SourceInfo))
-            {
-                FlammableModule flammable = machine.GetModule<FlammableModule>();
-                if (flammable != null && flammable.Ignite())
-                    Audio.PlaySFX(SfxID.Sword);
-            }
+            FlammableModule flammable = machine.GetModule<FlammableModule>();
+            if (flammable != null && flammable.Ignite(projectile.SourceInfo))
+                Audio.PlaySFX(SfxID.Sword, machine.transform.position);
             target.OnHitInternal(projectile);
         });
         projectile.Delete();

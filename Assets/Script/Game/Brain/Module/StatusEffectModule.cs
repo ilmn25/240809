@@ -152,10 +152,16 @@ public class StatusEffectModule : EntityModule
         switch (definition.Type)
         {
             case EffectType.Heal:
+                int healed = definition.AmountPerTick;
                 if (info is DynamicInfo dynamicInfo)
-                    dynamicInfo.Health = Mathf.Min(dynamicInfo.HealthMax, dynamicInfo.Health + definition.AmountPerTick);
+                {
+                    healed = Mathf.Min(dynamicInfo.HealthMax, dynamicInfo.Health + definition.AmountPerTick) - dynamicInfo.Health;
+                    dynamicInfo.Health += healed;
+                }
                 else if (info is StructureInfo structure)
                     structure.Health += definition.AmountPerTick;
+
+                FloatingText.ShowHeal(EntityMachine.transform.position + new Vector3(0, 0.9f, 0), healed);
                 break;
 
             case EffectType.Damage:

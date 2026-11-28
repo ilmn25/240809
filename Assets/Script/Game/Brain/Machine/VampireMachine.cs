@@ -45,13 +45,7 @@ public class VampireMachine : GroundMobMachine
     {
         base.OnStart();
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobEvade());
-        AddState(new MobHit());
-        AddState(new MobAttackSwing(BiteProjectile));
-        AddState(new EquipSelectState());
+        AddMobStates(new MobAttackSwing(BiteProjectile), evade: true);
     }
 
     public override void OnUpdate()

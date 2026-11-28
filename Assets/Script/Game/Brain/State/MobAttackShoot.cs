@@ -22,7 +22,7 @@ public class MobAttackShoot : MobState
             return;
         }
 
-        Audio.PlaySFX(equipment.Sfx);
+        Audio.PlaySFX(equipment.Sfx, Info.position);
         Info.SpriteToolEffect.localPosition = Vector3.right * equipment.ProjectileOffset;
         Info.Animator.speed = equipment.Speed * ItemAffixes.SpeedOf(modifier); 
         Info.Animator.Play("EquipShoot", 0, 0f);

@@ -142,7 +142,7 @@ public class PlayerInfo : MobInfo
                 if (Hunger <= 0)  
                 {
                     Health--;
-                    Audio.PlaySFX(SfxID.HitPlayer);
+                    Audio.PlaySFX(SfxID.HitPlayer, position);
                 }
                 else Hunger--; 
                 GUIBar.Update();
@@ -156,7 +156,7 @@ public class PlayerInfo : MobInfo
         GUIBar.Update(); 
         if (Main.PlayerInfo == this)
         {
-            ScreenShake.Shake(55f, 0.3f, 0.22f);
+            ScreenShake.Shake(55f, 0.18f, 0.18f);
             ScreenDamageFlash.Show(0.42f, 0.28f);
         }
         Machine.SetState<MobHit>();
@@ -295,7 +295,7 @@ public class PlayerInfo : MobInfo
             {
                 Health += (int)(Velocity.y * 3 / Gravity);
                 GUIBar.Update();
-                Audio.PlaySFX(SfxID.HitPlayer);
+                Audio.PlaySFX(SfxID.HitPlayer, position);
             }
             AirTime = 0;
         }
@@ -303,7 +303,7 @@ public class PlayerInfo : MobInfo
 
     private void Die()
     {
-        Audio.PlaySFX(DeathSfx);
+        Audio.PlaySFX(DeathSfx, position);
         bool wasControlled = Main.PlayerInfo == this;
 
         SkeletonMachine.SpawnRemains(position, Storage);

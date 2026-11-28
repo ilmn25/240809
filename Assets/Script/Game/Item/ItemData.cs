@@ -73,6 +73,11 @@ public partial class Item
         AddConsumableDefinition(ID.Berries, 2, "A small handful of wild berries, edible for a little hunger.", stackSize: 40, worth: 2);
         AddConsumableDefinition(ID.CookedDeathcap, 0, "A cooked mushroom that restores health.", materials: new Dictionary<ID, int> { { ID.Deathcap, 1 } }, time: 2000, healValue: 6);
         AddConsumableDefinition(ID.Bandages, 0, "Clean bandages that patch up wounds.", materials: new Dictionary<ID, int> { { ID.Fabric, 1 } }, healValue: 6);
+        Item heart = Make(ID.Heart, ItemType.Consumable, "A still-warm heart that mends wounds when picked up.", 1);
+        heart.HealValue = 4;
+        heart.HealOnPickup = true;
+        heart.DespawnTime = 20f;
+        Register(heart);
         AddMaterialDefinition(ID.Sand, "Loose sand collected from desert debris and deposits.", worth: 2);
         AddMaterialDefinition(ID.Glass, "Smelted glass used for windows and light fixtures.", materials: new Dictionary<ID, int> { { ID.Sand, 2 } }, time: 1800);
         AddMaterialDefinition(ID.Shell, "A tiny collection of shells found on the ground.", worth: 3);

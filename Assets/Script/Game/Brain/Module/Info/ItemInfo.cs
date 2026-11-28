@@ -79,9 +79,14 @@ public class ItemInfo : Info
         if (!CanPickUp) return;
         if (Vector3.Distance(position, info.Machine.transform.position) < 3f) 
         { 
-            Audio.PlaySFX(SfxID.Item);
-            FloatingText.ShowItem(position + Vector3.up, item);
+            Audio.PlaySFX(SfxID.Item, position);
             PlayerInfo player = (PlayerInfo)info;
+            if (item.Info.HealOnPickup)
+            {
+                if (TryApplyPickupHeal(player)) Destroy();
+                return;
+            }
+            FloatingText.ShowItem(position + Vector3.up, item);
             // A full bag (or a companion that carries nothing) hands the drop to the cursor
             // instead of leaving it on the ground.
             if (Inventory.TryPickUpToCursor(player, item))
@@ -93,6 +98,18 @@ public class ItemInfo : Info
             Inventory.RefreshInventory();
             Destroy();
         }
+    }
+
+    public bool TryApplyPickupHeal(PlayerInfo player)
+    {
+        if (item?.Info is not { HealOnPickup: true } info) return false;
+        if (player.Health <= 0 || player.Health >= player.HealthMax) return false;
+
+        int healed = Mathf.Min(player.HealthMax, player.Health + info.HealValue) - player.Health;
+        player.Health += healed;
+        FloatingText.ShowHeal(position + Vector3.up, healed);
+        GUIBar.Update();
+        return true;
     }
 
     public override string ToString()

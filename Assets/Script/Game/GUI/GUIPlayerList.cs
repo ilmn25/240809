@@ -114,9 +114,6 @@ public class GUIPlayerList : GUI
     public void SetHovered(PlayerInfo player)
     {
         Hovered = player;
-        // Preview the hovered party member by panning the camera to them; the follow
-        // override clears as soon as the cursor leaves the slot.
-        ViewPort.SetFollowOverride(player);
     }
 
     /// <summary>HUD hint while hovering a party member slot, matching what the clicks will

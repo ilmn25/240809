@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
  
 public abstract class Machine : MonoBehaviour
@@ -38,18 +38,7 @@ public abstract class Machine : MonoBehaviour
         } 
     }
     
-    public T GetState<T>() where T : State
-    {
-        foreach (var state in States)
-        {
-            if (state is T)
-            {
-                return state as T;
-            }
-        }
-        if (StateCurrent == null) Debug.LogError("state not found: " + typeof(T).Name);
-        return null;
-    }
+    public T GetState<T>() where T : State => States.OfType<T>().FirstOrDefault();
     
     public bool IsCurrentState<T>() where T : State
     {
@@ -66,17 +55,7 @@ public abstract class Machine : MonoBehaviour
         return module;
     }
     
-    public T GetModule<T>() where T : Module
-    {
-        foreach (var module in Modules)
-        {
-            if (module is T)
-            {
-                return module as T;
-            }
-        }
-        return null;
-    }
+    public T GetModule<T>() where T : Module => Modules.OfType<T>().FirstOrDefault();
  
     public void StartInternal()
     { 

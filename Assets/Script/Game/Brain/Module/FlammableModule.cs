@@ -19,6 +19,8 @@ public class FlammableModule : EntityModule
     private float _spreadTimer;
     private float _smokeTimer;
 
+    public MobInfo Igniter { get; private set; }
+
     private Info _info;
     public Info Info
     {
@@ -100,13 +102,15 @@ public class FlammableModule : EntityModule
     }
 
     /// <summary>Ignite this entity. Returns true if it started burning.</summary>
-    public bool Ignite()
+    public bool Ignite(MobInfo source)
     {
         Info info = Info;
         if (info == null || info.Destroyed) return false;
         if (!info.Flammable) return false;
         if (info.FireLevel > 0f) return false;
+        if (source != null && info is DynamicInfo dynamicInfo && dynamicInfo.IgnoresFriendlyStatus(source)) return false;
 
+        Igniter = source;
         info.FireLevel = 0.15f;
         ResetTimers();
 

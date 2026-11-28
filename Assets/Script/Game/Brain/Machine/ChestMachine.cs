@@ -41,7 +41,7 @@ public abstract class ChestMachine : StructureMachine, IActionSecondaryInteract,
             container.Storage.List?.Clear();
 
         Entity.Spawn(ID.TreeMimic, Vector3Int.FloorToInt(transform.position));
-        Audio.PlaySFX(SfxID.Noise);
+        Audio.PlaySFX(SfxID.Noise, transform.position);
         Dialogue.ShowEvent("The chest lunges — it's a mimic!");
         Info.Destroy();
         return true;
@@ -179,7 +179,7 @@ public class CyclopsChestMachine : ChestMachine
 
     private void OnUnlocked()
     {
-        Audio.PlaySFX(SfxID.Text);
+        Audio.PlaySFX(SfxID.Text, transform.position);
         Particle.Create(transform.position, Particles.HitDust, true);
         Dialogue.ShowEvent("The guardian falls — the chest unlocks.");
     }

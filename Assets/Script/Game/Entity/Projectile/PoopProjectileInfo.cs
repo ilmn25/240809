@@ -23,7 +23,7 @@ public class PoopProjectileInfo : ProjectileInfo
             // Land on the ground — leave a pickupable pile of droppings behind.
             if (Helper.IsInLayerMask(HitBuffer[i].gameObject, Main.MaskMap))
             {
-                Audio.PlaySFX(SfxID.HitStone);
+                Audio.PlaySFX(SfxID.HitStone, projectile.transform.position);
                 Entity.SpawnItem(ID.BirdShit, projectile.transform.position);
                 Particle.Create(projectile.transform.position, Particles.HitDust, false);
                 projectile.Delete();

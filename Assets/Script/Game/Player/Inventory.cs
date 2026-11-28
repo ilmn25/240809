@@ -196,11 +196,24 @@ public class Inventory
     public static void HandleScrollInput(float input)
     {
         int step = (int)Mathf.Sign(input);
-        int slot = (int)Mathf.Repeat(Main.PlayerInfo.Storage.Key - step, InventorySlotAmount);
+        int slot = NextUsableSlot(Main.PlayerInfo.Storage, step);
+        if (slot == -1) return;
         if (PlaceHeldInSlot(slot)) return;
 
         _buffer = slot;
         RefreshInventory();
+    }
+
+    private static int NextUsableSlot(Storage storage, int step)
+    {
+        for (int i = 1; i < storage.List.Count; i++)
+        {
+            int index = (int)Mathf.Repeat(storage.Key - step * i, storage.List.Count);
+            ItemSlot slot = storage.List[index];
+            if (slot.isEmpty()) continue;
+            if (slot.Info.Type is ItemType.Tool or ItemType.Structure or ItemType.Consumable) return index;
+        }
+        return -1;
     }
 
     public static void RefreshInventory()

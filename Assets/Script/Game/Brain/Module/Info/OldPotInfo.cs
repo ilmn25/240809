@@ -12,7 +12,7 @@ public class OldPotInfo : HarvestableInfo
     {
         if (Random.value < ViperChance)
         {
-            Audio.PlaySFX(SfxID.HitStone);
+            Audio.PlaySFX(SfxID.HitStone, Machine.transform.position);
             Entity.Spawn(ID.Viper, Vector3Int.FloorToInt(Machine.transform.position));
             Destroy();
         }

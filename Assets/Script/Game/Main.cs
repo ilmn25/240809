@@ -102,6 +102,7 @@ public class Main : MonoBehaviour
             return;
         }
         if (!Player) return;
+        Audio.Update();
         Terraform.Update();
         GUIMain.Update();
         Inventory.Update();

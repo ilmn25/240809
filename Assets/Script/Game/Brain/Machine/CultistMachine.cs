@@ -31,12 +31,7 @@ public class CultistMachine : GroundMobMachine
     {
         base.OnStart();
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobEvade());
-        AddState(new MobHit());
-        AddState(new EquipSelectState());
+        AddMobStates(evade: true);
     }
 
     public override void OnUpdate()
@@ -89,7 +84,7 @@ public class CultistMachine : GroundMobMachine
         Vector3Int spawnPos = Vector3Int.FloorToInt(transform.position) + new Vector3Int(1, 1, 0);
         Entity.Spawn(ID.Thrall, spawnPos);
         Particle.Create(transform.position + Vector3.up, Particles.HitDust, true);
-        Audio.PlaySFX(SfxID.Notification);
+        Audio.PlaySFX(SfxID.Notification, transform.position);
     }
 
     /// <summary>Count how many thralls are currently alive.</summary>

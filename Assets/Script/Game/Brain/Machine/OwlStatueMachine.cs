@@ -30,7 +30,7 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
     {
         Dialogue.Target = BuildControlsDialogue();
         Dialogue.Show(true);
-        Audio.PlaySFX(SfxID.Text);
+        Audio.PlaySFX(SfxID.Text, transform.position);
     }
 
     private static Dialogue BuildControlsDialogue()

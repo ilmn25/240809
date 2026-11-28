@@ -50,6 +50,6 @@ public class BoundNPCMachine : GroundMobMachine, IActionSecondaryInteract
 
         Info.Destroy();
         Unload();
-        Audio.PlaySFX(SfxID.Text);
+        Audio.PlaySFX(SfxID.Text, pos);
     }
 }

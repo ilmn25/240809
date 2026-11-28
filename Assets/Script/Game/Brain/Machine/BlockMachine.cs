@@ -18,7 +18,7 @@ public class BlockMachine : EntityMachine, IActionPrimaryResource, IActionSecond
         if (!isMiningBox) Entity.SpawnItem(Info.id, transform.position);
         Vector3Int coord = Vector3Int.FloorToInt(transform.position);
         Terraform.PendingBlocks.Remove(coord);
-        Audio.PlaySFX(SfxID.Item);
+        Audio.PlaySFX(SfxID.Item, transform.position);
         Info.Destroy();
     }
 } 

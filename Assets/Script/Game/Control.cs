@@ -305,6 +305,8 @@ public class Control
         bool clicked = Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover;
         if (clicked && HandleDialogueClick()) return;
 
+        if (clicked && TryTakeControl(MouseTarget)) return;
+
         HoverInteract = HoveringWorld() && !Dialogue.Showing && IsHoverInteractable(MouseTarget);
         HoverEntity = !Dialogue.Showing && IsHoverEntity(MouseTarget);
 
@@ -422,6 +424,13 @@ public class Control
         if (target.GetComponentInParent<EntityMachine>() is not { } machine) return false;
         return machine.Info is MobInfo;
     }
+    private static bool TryTakeControl(Transform target)
+    {
+        if (target == null || target.gameObject == Main.Player) return false;
+        if (target.GetComponentInParent<EntityMachine>() is not { Info: PlayerInfo player }) return false;
+        return GUIMain.PlayerList.TryControl(player);
+    }
+
     private static void HandleRaycast()
     { 
         Ray ray = Main.Camera.ScreenPointToRay(Input.mousePosition);

@@ -33,11 +33,7 @@ public class HornetMachine : GroundMobMachine
         Info.targetHitboxType = HitboxType.Friendly; // sting players, NPCs and animals
         base.OnStart();
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobHit());
-        AddState(new MobAttackSwing(StingProjectile));
+        AddMobStates(new MobAttackSwing(StingProjectile), equip: false);
     }
 
     public override void OnUpdate()

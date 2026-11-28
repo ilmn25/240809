@@ -13,8 +13,6 @@ class MobHit : MobState {
         _task = null;
         Info.Animator.speed = 3f;  
         Info.Animator.Play("Hit", 0, 0f);   
-        if (Main.PlayerInfo == Info)
-            ScreenShake.Shake(40f, 0.05f, 1f / 60f);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(HitRoutine());
     }

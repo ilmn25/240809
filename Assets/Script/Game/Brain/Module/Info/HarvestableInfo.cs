@@ -38,7 +38,7 @@ public class HarvestableInfo : SpriteStructureInfo
     {
         definition.Drops?.Spawn(position);
 
-        Audio.PlaySFX(SfxID.Item);
+        Audio.PlaySFX(SfxID.Item, position);
 
         // Some harvestables (berry bush) stay but need time to regrow before
         // they can be harvested again; others are consumed. Either way they

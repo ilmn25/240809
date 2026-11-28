@@ -78,7 +78,7 @@ class MobAttackSwing : MobState {
         Attack();
 
         yield return new WaitForSeconds(SwingTime / Info.Animator.speed);
-        Audio.PlaySFX(_equipment?.Sfx ?? SfxID.HitMob);
+        Audio.PlaySFX(_equipment?.Sfx ?? SfxID.HitMob, Info.position);
         Info.Animator.speed = (Main.CreativeMode ? 70f : (_equipment?.Speed ?? 1f) * ItemAffixes.SpeedOf(Info.Equipment?.Modifier)) / Info.AttackCooldownMultiplier;
         Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.8f;
         Info.Animator.Play("EquipSwingCooldown", 0, 0f);

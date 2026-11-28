@@ -11,14 +11,24 @@ public static class FloatingText
         public float Age;
         public float Life;
         public int Size;
+        public bool Speech;
+        public string Key;
     }
 
     private static readonly List<Entry> Entries = new();
+    private static readonly Color SpeechColor = new Color(1f, 0.97f, 0.85f);
+    private const float SpeechFadeTime = 0.6f;
 
     public static void Show(Vector3 world, int damage, bool crit, bool onPlayer)
     {
         Color color = onPlayer ? Color.red : crit ? new Color(1f, 0.5f, 0f) : Color.white;
         Add(world, damage.ToString(), color, crit ? 1f : 0.7f, crit ? 35 : 25);
+    }
+
+    public static void ShowHeal(Vector3 world, int amount)
+    {
+        if (amount <= 0) return;
+        Add(world, "+" + amount, new Color(0.35f, 0.95f, 0.45f), 0.9f, 25);
     }
 
     public static void ShowItem(Vector3 world, ItemSlot slot)
@@ -31,7 +41,15 @@ public static class FloatingText
         Add(world, text, color, 1.2f, 20);
     }
 
-    private static void Add(Vector3 world, string text, Color color, float life, int size)
+    public static void Say(Vector3 world, string text, string speaker)
+    {
+        for (int i = Entries.Count - 1; i >= 0; i--)
+            if (Entries[i].Speech && Entries[i].Key == speaker) Entries.RemoveAt(i);
+
+        Add(world, text, SpeechColor, 3.5f, 22, true, speaker);
+    }
+
+    private static void Add(Vector3 world, string text, Color color, float life, int size, bool speech = false, string key = null)
     {
         Entries.Add(new Entry
         {
@@ -41,6 +59,8 @@ public static class FloatingText
             Age = 0f,
             Life = life,
             Size = size,
+            Speech = speech,
+            Key = key,
         });
     }
 
@@ -72,23 +92,37 @@ public static class FloatingText
             style.font?.RequestCharactersInTexture(entry.Text, entry.Size, FontStyle.Bold);
 
         foreach (Entry entry in Entries)
-        {
-            Vector3 screen = Main.Camera.WorldToScreenPoint(entry.World + Vector3.up * (entry.Age * 0.8f));
-            if (screen.z < 0f) continue;
-
-            style.fontSize = entry.Size;
-            GUIContent content = new GUIContent(entry.Text);
-            Vector2 size = style.CalcSize(content);
-            float alpha = 1f - entry.Age / entry.Life;
-
-            UnityEngine.GUI.color = new Color(entry.Color.r, entry.Color.g, entry.Color.b, alpha);
-            UnityEngine.GUI.Label(new Rect(
-                screen.x - size.x * 0.5f,
-                Screen.height - screen.y - size.y * 0.5f,
-                size.x,
-                size.y), content, style);
-        }
+            Draw(style, entry);
 
         UnityEngine.GUI.color = Color.white;
+    }
+
+    private static void Draw(GUIStyle style, Entry entry)
+    {
+        Vector3 rise = Vector3.up * (entry.Age * (entry.Speech ? 0.15f : 0.8f));
+        Vector3 screen = Main.Camera.WorldToScreenPoint(entry.World + rise);
+        if (screen.z < 0f) return;
+
+        style.fontSize = entry.Size;
+        GUIContent content = new GUIContent(entry.Text);
+        Vector2 size = style.CalcSize(content);
+        float alpha = entry.Speech
+            ? Mathf.Clamp01((entry.Life - entry.Age) / SpeechFadeTime)
+            : 1f - entry.Age / entry.Life;
+
+        Rect rect = new Rect(
+            screen.x - size.x * 0.5f,
+            Screen.height - screen.y - size.y * 0.5f,
+            size.x,
+            size.y);
+
+        if (entry.Speech)
+        {
+            UnityEngine.GUI.color = new Color(0f, 0f, 0f, alpha * 0.85f);
+            UnityEngine.GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), content, style);
+        }
+
+        UnityEngine.GUI.color = new Color(entry.Color.r, entry.Color.g, entry.Color.b, alpha);
+        UnityEngine.GUI.Label(rect, content, style);
     }
 }

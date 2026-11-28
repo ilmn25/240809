@@ -10,7 +10,7 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public override void OnSpawn(Projectile projectile)
     {
         Vector3 position = projectile.transform.position;
-        Audio.PlaySFX(SfxID.Thunder);
+        Audio.PlaySFX(SfxID.Thunder, position);
         if (Helper.IsHost())
         {
             Particle.Create(position, Particles.Fire, false);

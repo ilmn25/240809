@@ -33,7 +33,7 @@ public class WaterSplashProjectileInfo : SwingProjectileInfo
 
         if (wateredAny)
         {
-            Audio.PlaySFX(SfxID.Sword);
+            Audio.PlaySFX(SfxID.Sword, center);
             if (projectile.SourceInfo is PlayerInfo player &&
                 player.HeldSlot is { Stack: > 0 } held && held.ID == ID.BucketOfWater)
             {

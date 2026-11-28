@@ -182,13 +182,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Info.Target is HarvestableInfo)
             Info.CancelTarget();
 
-        // Low health: don't fight — flee from nearby hostiles, else keep following.
-        if (Info.IsLowHealth && TryFleeEnemy())
-        {
-            SetState<MobEscape>();
-            return;
-        }
-
         if (EngagedEnemy is { } enemy)
         {
             if (IsBeyondPartyRange(transform.position) || IsBeyondPartyRange(enemy.position))
@@ -308,15 +301,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         Info.ActionType = IActionType.Hit;
-        return true;
-    }
-
-    // Flees from the nearest nearby hostile (used when low on health).
-    private bool TryFleeEnemy()
-    {
-        MobInfo threat = FindNearestThreat();
-        if (threat == null) return false;
-        Info.Target = threat;
         return true;
     }
 
@@ -443,6 +427,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (info is not ItemInfo item || item.Destroyed) return false;
         if (!item.CanPickUp) return false;
+        if (item.item.Info.HealOnPickup && Info.Health >= Info.HealthMax) return false;
         if (!Info.Storage.CanFit(item.item) && SlotToDropFor(item.item) == null) return false;
         return !IsLootClaimed(item);
     }

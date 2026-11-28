@@ -39,13 +39,8 @@ public class MannequinMachine : GroundMobMachine
     {
         base.OnStart();
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobHit());
-        AddState(new MobAttackSwing(StrikeProjectile));
+        AddMobStates(new MobAttackSwing(StrikeProjectile));
         AddState(new MobMannequinFrozen());
-        AddState(new EquipSelectState());
     }
 
     public override void OnUpdate()

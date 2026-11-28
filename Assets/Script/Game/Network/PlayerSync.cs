@@ -553,7 +553,11 @@ public static class PlayerSync
 
         // Client-authoritative: destroy item on host (pickup)
         if (!string.IsNullOrEmpty(msg.destroyUid) && Info.Dictionary.TryGetValue(msg.destroyUid, out Info target))
+        {
+            if (target is ItemInfo pickedUp)
+                pickedUp.TryApplyPickupHeal(targetPlayer);
             target.Destroy();
+        }
 
         // If the host is spectating a player that just became free, auto-claim it
         TryHostClaimCurrentPlayer();

@@ -29,6 +29,7 @@ public partial class Item
     public int DamageValue; // damage dealt to the eater when consumed (0 = safe)
     public int MaxHpBonus; // permanent max-health increase when consumed (0 = none)
     public int MaxHungerBonus; // permanent max-hunger increase when consumed (0 = none)
+    public bool HealOnPickup;
     public bool Glow; // lights up the held tool's Glow light (torch, ...)
 
     /// <summary>Trade value in copper, authored per item (0 = derive from the recipe,

@@ -75,7 +75,7 @@ public static class Terraform
         }
 
         Main.PlayerInfo.Machine.SetState<MobAttackSwing>();
-        Audio.PlaySFX(held.Sfx);
+        Audio.PlaySFX(held.Sfx, Main.PlayerInfo.position);
 
         if (held.Type == ItemType.Structure)
         {

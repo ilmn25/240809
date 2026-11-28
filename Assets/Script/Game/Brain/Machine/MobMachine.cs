@@ -35,20 +35,7 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         GuardModule guard = GetModule<GuardModule>();
         if (guard != null && (guard.IsBeyondLeash || IsCurrentState<MobReturnHome>())) return;
 
-        Info nearest = FindNearestAggroTarget();
-        if (nearest != null)
-        {
-            if (Info.Target != nearest)
-            {
-                Info.Target = nearest;
-                Info.PathingStatus = PathingStatus.Pending;
-            }
-            return;
-        }
-
-        if (Info.Target != null &&
-            Vector3.Distance(Info.Target.position, transform.position) > Info.DistDisengage)
-            Info.CancelTarget();
+        AcquireOrRelease(FindNearestAggroTarget);
     }
 
     /// <summary>Nearest player or friendly NPC within alert range.</summary>
@@ -65,31 +52,26 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
     /// <summary>Lock onto the player on sight and drop them once they retreat past
     /// disengage range. For mobs that ignore NPCs; <see cref="UpdateAggro"/> also picks
     /// up friendly NPCs.</summary>
-    protected void UpdatePlayerAggro()
-    {
-        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert);
-
-        if (player != null && Info.Target != player)
-        {
-            Info.Target = player;
-            Info.PathingStatus = PathingStatus.Pending;
-        }
-        else if (player == null && Info.Target is PlayerInfo &&
-                 Vector3.Distance(Info.Target.position, transform.position) > Info.DistDisengage)
-            Info.CancelTarget();
-    }
+    protected void UpdatePlayerAggro() =>
+        AcquireOrRelease(() => EntityScan.FindNearestPlayer(transform.position, Info.DistAlert));
 
     /// <summary>Lock onto the nearest entity matching <paramref name="isThreat"/> within
     /// alert range; release it once it retreats past disengage range.</summary>
-    protected void UpdateThreat(Func<Info, bool> isThreat)
+    protected void UpdateThreat(Func<Info, bool> isThreat) =>
+        AcquireOrRelease(() => EntityScan.FindNearest(transform.position, Info.DistAlert, isThreat));
+
+    private void AcquireOrRelease(Func<Info> find)
     {
-        Info nearest = EntityScan.FindNearest(transform.position, Info.DistAlert, isThreat);
-        if (nearest != null && nearest != Info.Target)
+        Info nearest = find();
+        if (nearest != null)
         {
-            Info.Target = nearest;
-            Info.PathingStatus = PathingStatus.Pending;
+            if (Info.Target != nearest)
+            {
+                Info.Target = nearest;
+                Info.PathingStatus = PathingStatus.Pending;
+            }
         }
-        else if (nearest == null && Info.Target != null &&
+        else if (Info.Target != null &&
                  Vector3.Distance(Info.Target.position, transform.position) > Info.DistDisengage)
             Info.CancelTarget();
     }

@@ -36,12 +36,7 @@ public class RatMachine : GroundMobMachine, IItemThief
     {
         base.OnStart();
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobHit());
-        AddState(new MobAttackSwing(BiteProjectile));
-        AddState(new EquipSelectState());
+        AddMobStates(new MobAttackSwing(BiteProjectile));
     }
 
     public override void OnUpdate()

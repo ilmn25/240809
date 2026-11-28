@@ -31,6 +31,6 @@ public class BedMachine : StructureMachine, IActionSecondaryInteract
         if (Dialogue.Showing) return;
         Dialogue.Target = new Dialogue { Text = _house.Diagnose() };
         Dialogue.Show(true);
-        Audio.PlaySFX(SfxID.Notification);
+        Audio.PlaySFX(SfxID.Notification, transform.position);
     }
 }

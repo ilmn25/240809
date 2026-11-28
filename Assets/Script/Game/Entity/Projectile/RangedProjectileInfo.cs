@@ -52,7 +52,7 @@ public class RangedProjectileInfo : ProjectileInfo
         {
             if (Helper.IsInLayerMask(HitBuffer[i].gameObject, Main.MaskMap))
             {
-                Audio.PlaySFX(SfxID.HitStone);
+                Audio.PlaySFX(SfxID.HitStone, projectile.transform.position);
                 Particle.Create(projectile.transform.position, Particles.Spark, false);
                 Land(projectile, projectile.transform.position - projectile.Direction.normalized * 0.5f);
                 return;

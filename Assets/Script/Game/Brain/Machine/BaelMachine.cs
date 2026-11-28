@@ -49,12 +49,7 @@ public class BaelMachine : GroundMobMachine
     {
         base.OnStart();
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobHit());
-        AddState(new MobAttackSwing(Claw));
-        AddState(new EquipSelectState());
+        AddMobStates(new MobAttackSwing(Claw));
         AddState(new BaelHellfire());
         AddState(new BaelCharge());
         AddState(new BaelNova());
@@ -109,7 +104,7 @@ public class BaelMachine : GroundMobMachine
         _enraged = true;
         Info.SpeedGround *= 1.4f;
         Info.SpeedAir *= 1.4f;
-        Audio.PlaySFX(SfxID.Thunder);
+        Audio.PlaySFX(SfxID.Thunder, transform.position);
         Particle.Create(transform.position + Vector3.up * 0.5f, Particles.Fire, true);
         Particle.Create(transform.position, Particles.HitDust, true);
         Dialogue.ShowEvent("Bael is enraged!");

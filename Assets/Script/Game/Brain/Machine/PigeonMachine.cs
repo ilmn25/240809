@@ -120,7 +120,7 @@ public class PigeonMachine : GroundMobMachine
         Vector3 origin = transform.position;
         Vector3 dest = origin + Vector3.down * HoverHeight;
         Projectile.Spawn(origin, dest, PoopProjectile, HitboxType.Player, Info);
-        Audio.PlaySFX(SfxID.HitStone);
+        Audio.PlaySFX(SfxID.HitStone, origin);
         // Mark leaving so HoverFlightModule keeps it airborne (only controls Y) and
         // doesn't pull it back toward the player while it lingers.
         _leaving = true;

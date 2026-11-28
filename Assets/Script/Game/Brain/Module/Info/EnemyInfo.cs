@@ -7,6 +7,7 @@ public class EnemyInfo : MobInfo
     private const float CoinDropChance = 0.5f;
     private const float CoinValueMinMultiplier = 0.5f;
     private const float CoinValueMaxMultiplier = 2f;
+    private const float HeartDropChance = 0.15f;
 
     /// <summary>Raised when an enemy dies, with the killed enemy's id.</summary>
     public static event System.Action<ID> Killed;
@@ -33,8 +34,9 @@ public class EnemyInfo : MobInfo
             Killed?.Invoke(id);
             Loot.Gettable(id).Spawn(position, lucky: true);
             DropCoins(position);
+            DropHeart(position);
             Destroy();
-            Audio.PlaySFX(DeathSfx);
+            Audio.PlaySFX(DeathSfx, position);
         }
     }
 
@@ -44,6 +46,12 @@ public class EnemyInfo : MobInfo
 
         int copper = Mathf.Max(1, (int)(HealthMax * UnityEngine.Random.Range(CoinValueMinMultiplier, CoinValueMaxMultiplier)));
         Trade.SpawnCoins(position, copper);
+    }
+
+    private void DropHeart(Vector3 position)
+    {
+        if (UnityEngine.Random.value > HeartDropChance) return;
+        Entity.SpawnItem(ID.Heart, position, stackOnSpawn: false);
     }
 
     protected override void OnHit(Projectile projectile)

@@ -36,14 +36,7 @@ public class HostileMeleeMachine : GroundMobMachine
 
         _melee = Entity.Dictionary.TryGetValue(Info.id, out Entity data) ? data.Melee : null;
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobHit());
-        AddState(new MobAttackSwing(_melee?.Projectile));
-        AddState(new EquipSelectState());
-        if (_melee != null && _melee.EvadeChance > 0f)
-            AddState(new MobEvade());
+        AddMobStates(new MobAttackSwing(_melee?.Projectile), evade: _melee != null && _melee.EvadeChance > 0f);
 
         if (_melee != null && _melee.Weapon != ID.Null)
             Info.SetEquipment(new ItemSlot(_melee.Weapon));

@@ -48,7 +48,7 @@ class BaelHellfire : MobState
         if (direction.sqrMagnitude < 0.0001f) direction = Info.GetDirection();
         else direction.Normalize();
 
-        Audio.PlaySFX(SfxID.Noise);
+        Audio.PlaySFX(SfxID.Noise, origin);
         Particle.Create(origin, Particles.Fire, false);
 
         for (int i = 0; i < Bolts; i++)
@@ -116,7 +116,7 @@ class BaelCharge : MobState
         Module<PathingModule>().SetTarget(PathingTarget.None);
         Info.Animator.Play("EquipSwing", 0, 0f);
         Info.SpeedModifier = 1f;
-        Audio.PlaySFX(SfxID.Noise);
+        Audio.PlaySFX(SfxID.Noise, Machine.transform.position);
 
         float elapsed = 0f;
         int frame = 0;
@@ -171,7 +171,7 @@ class BaelNova : MobState
         Info.SpeedModifier = 0f;
         Info.Animator.speed = 1f;
         Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
-        Audio.PlaySFX(SfxID.Thunder);
+        Audio.PlaySFX(SfxID.Thunder, Machine.transform.position);
         Particle.CreateAttached((EntityMachine)Machine, Vector3.up * 0.5f, Particles.Fire, false);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
@@ -188,7 +188,7 @@ class BaelNova : MobState
     private void Detonate()
     {
         Vector3 position = Machine.transform.position;
-        Audio.PlaySFX(SfxID.Thunder);
+        Audio.PlaySFX(SfxID.Thunder, position);
         ScreenShake.Shake(80f, 0.5f, 0.6f);
         if (!Helper.IsHost()) return;
 
@@ -224,7 +224,7 @@ class BaelSummon : MobState
         Info.SpeedModifier = 0f;
         Info.Animator.speed = 1f;
         Info.Animator.Play("EquipCraft", 0, 0f);
-        Audio.PlaySFX(SfxID.Notification);
+        Audio.PlaySFX(SfxID.Notification, Machine.transform.position);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
     }

@@ -26,7 +26,7 @@ public class InComputerState : State
 {
     public override void OnEnterState()
     {
-        Audio.PlaySFX(SfxID.Text);
+        Audio.PlaySFX(SfxID.Text, Machine.transform.position);
         GUIMain.GUIMenu.Show(true);
     }
 

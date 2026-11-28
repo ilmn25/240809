@@ -192,7 +192,7 @@ public class DynamicInfo : Info
                 break;
         }
         IframesCurrent = Iframes; 
-        Audio.PlaySFX(HitSfx);
+        Audio.PlaySFX(HitSfx, Machine.transform.position);
         if (IgnoresFriendlyHit(projectile.SourceInfo))
         {
             Shove(projectile);
@@ -213,6 +213,8 @@ public class DynamicInfo : Info
                     ScreenShake.Shake(80f, 0.1f, 0.12f);
             }
         }
+        if (Health <= 0 && Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
+            ScreenShake.Shake(80f, 0.15f, 0.15f);
         bool blackBlood = HitboxType == HitboxType.Enemy;
         Particle.Create(Machine.transform.position + new Vector3(0, 0.5f, 0), blackBlood ? Particles.BloodBlack : Particles.BloodRed, false);
         if (Helper.IsHost())
@@ -241,6 +243,14 @@ public class DynamicInfo : Info
     /// still hurt it.</summary>
     public bool IgnoresFriendlyHit(MobInfo attacker) =>
         IsNPC && attacker.HitboxType != HitboxType.Enemy;
+
+    /// <summary>Other players and friendly NPCs never take a hostile status
+    /// (burning, etc.) from a friendly source.</summary>
+    public bool IgnoresFriendlyStatus(MobInfo attacker) =>
+        IsNonHostile && attacker.HitboxType != HitboxType.Enemy;
+
+    public bool IsNonHostile =>
+        IsNPC || this is PlayerInfo;
 
     /// <summary>Pushes the entity away from the hit. A friendly NPC in the middle of a
     /// conversation stays put.</summary>

@@ -4,7 +4,7 @@ public class SlimeMachine : MobMachine
 {
     public static Info CreateInfo()
     {
-        return new SlimeInfo()
+        return new SlimeInfo
         {
             HealthMax = 6,
             Defense = 0,
@@ -25,7 +25,6 @@ public class SlimeMachine : MobMachine
             mustLandFirst = true,
             MaxStuckCount = 700,
             PointLostDistance = 7,
-            
         };
     }
     public override void OnStart()
@@ -36,11 +35,7 @@ public class SlimeMachine : MobMachine
         AddModule(new SpriteOrbitModule());
         AddModule(new DoorBashModule());
 
-        AddState(new MobIdle());
-        AddState(new MobChase());
-        AddState(new MobRoam());
-        AddState(new MobHit());
-        AddState(new MobAttackPounce(1));
+        AddMobStates(new MobAttackPounce(1), equip: false);
     }
 
 

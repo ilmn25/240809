@@ -105,7 +105,7 @@ public class GroundAnimationModule : MobModule
                 _nextTrailTimer = Time.time + TrailFrequency;
                 if (Info == Main.PlayerInfo)
                 {
-                    Audio.PlaySFX((SfxID)Random.Range((int)SfxID.Footsteps1, (int)SfxID.Footsteps2 + 1));
+                    Audio.PlaySFX((SfxID)Random.Range((int)SfxID.Footsteps1, (int)SfxID.Footsteps2 + 1), Machine.transform.position);
                     Particle.Create(Machine.transform.position, Particles.Dust, true);
                 }
                 else

@@ -6,9 +6,12 @@ public class Audio
     private static readonly Dictionary<AudioSource, float> BgmBase = new Dictionary<AudioSource, float>();
     private static readonly Dictionary<AudioSource, float> AmbienceBase = new Dictionary<AudioSource, float>();
     private static readonly Dictionary<AudioSource, float> SfxBase = new Dictionary<AudioSource, float>();
+    private static readonly Dictionary<AudioSource, Vector3> SfxPosition = new Dictionary<AudioSource, Vector3>();
 
     private static readonly int PoolSize = 12;
     private static readonly int AmbiencePoolSize = 4;
+    private const float SfxFullVolumeDistance = 6f;
+    private const float SfxSilentDistance = 24f;
 
     private static readonly Dictionary<SfxID, float> Volume = new Dictionary<SfxID, float>
     {
@@ -23,6 +26,7 @@ public class Audio
 
     public static void Initialize()
     {
+        SfxPosition.Clear();
         GameObject audioManager = new GameObject("Audio");
         BgmBase[audioManager.AddComponent<AudioSource>()] = 1f;
 
@@ -74,6 +78,16 @@ public class Audio
 
     public static AudioSource PlaySFX(SfxID id, bool loop = false)
     {
+        return PlaySFX(id, loop, Vector3.zero, false);
+    }
+
+    public static AudioSource PlaySFX(SfxID id, Vector3 position, bool loop = false)
+    {
+        return PlaySFX(id, loop, position, true);
+    }
+
+    private static AudioSource PlaySFX(SfxID id, bool loop, Vector3 position, bool spatial)
+    {
         AudioClip clip = Cache.LoadAudioClip($"SFX/{id}");
         if (!clip) return null;
 
@@ -85,9 +99,44 @@ public class Audio
             availableSource.clip = clip;
             availableSource.volume = volume * Settings.Inst.SfxVolume;
             availableSource.loop = loop;
+            if (spatial) SfxPosition[availableSource] = position;
+            else SfxPosition.Remove(availableSource);
             availableSource.Play();
         }
         return availableSource;
+    }
+
+    public static void Update()
+    {
+        if (SfxPosition.Count == 0 || !Main.Player) return;
+
+        Vector3 listener = Main.Player.transform.position;
+        List<AudioSource> remove = null;
+        foreach (KeyValuePair<AudioSource, Vector3> pair in SfxPosition)
+        {
+            AudioSource source = pair.Key;
+            if (source == null || !source.isPlaying)
+            {
+                (remove ??= new List<AudioSource>()).Add(pair.Key);
+                continue;
+            }
+
+            float distance = Vector2.Distance(listener, pair.Value);
+            float factor = Mathf.Clamp01((SfxSilentDistance - distance) / (SfxSilentDistance - SfxFullVolumeDistance));
+            if (factor <= 0f)
+            {
+                source.Stop();
+                (remove ??= new List<AudioSource>()).Add(source);
+                continue;
+            }
+            source.volume = SfxBase[source] * Settings.Inst.SfxVolume * factor;
+        }
+
+        if (remove == null) return;
+        foreach (AudioSource source in remove)
+        {
+            SfxPosition.Remove(source);
+        }
     }
 
     public static void StopSFX(AudioSource audioSource)
@@ -97,6 +146,7 @@ public class Audio
             audioSource.Stop();
             audioSource.loop = false;
             SfxBase.Remove(audioSource);
+            SfxPosition.Remove(audioSource);
         }
     }
 

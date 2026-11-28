@@ -140,7 +140,7 @@ public class StructureInfo : Info
     private void Dismantle(MobInfo attacker)
     {
         if (Destroyed) return;
-        Audio.PlaySFX(SfxDestroy);
+        Audio.PlaySFX(SfxDestroy, position);
         // Teardown side effects (container contents, planter crops) run before the
         // machine leaves the world so their positions are still valid.
         OnDestroy(attacker);
@@ -163,7 +163,7 @@ public class StructureInfo : Info
         Tutorial.OnTreeHit(this, info);
         if (Health <= 0)
         { 
-            Audio.PlaySFX(SfxDestroy);  
+            Audio.PlaySFX(SfxDestroy, position);  
             if (Loot != ID.Null)
                 global::Loot.Gettable(Loot).Spawn(position);
             if (SpawnsRubble)
@@ -177,7 +177,7 @@ public class StructureInfo : Info
         }
         else
         {
-            Audio.PlaySFX(SfxHit);
+            Audio.PlaySFX(SfxHit, position);
             Particle.Create(position, Particles.HitDust, false);
             
             if (Loot != ID.Null && Health < 25 && UnityEngine.Random.Range(0, 14) == 0)

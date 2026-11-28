@@ -17,6 +17,8 @@ public abstract class EntityMachine : Machine, IInfoProvider
         AddModule(info);
         AddModule(new StatusEffectModule());
         AddModule(new FlammableModule());
+        if (info is PlayerInfo or DynamicInfo { IsNPC: true })
+            AddModule(new BarkModule());
         // Track by uid so the server can find and destroy entities (e.g. client pickup relay).
         if (string.IsNullOrEmpty(info.uid))
             info.uid = Guid.NewGuid().ToString("N");
@@ -62,13 +64,15 @@ public abstract class EntityMachine : Machine, IInfoProvider
 
     public override void Update()
     {
+        if (Info == null) return;
+
         // Host runs AI/pathfinding for all entities; client only for entities it controls
-        if (Info != null && (Helper.IsHost() || Info.IsOwner()))
+        if (Helper.IsHost() || Info.IsOwner())
         {
             OnUpdate();
             RunForMode(Module.UpdateMode.OwnerOnly);
         }
-        if (Info != null && Info.Destroyed)
+        if (Info.Destroyed)
         {
             // Broadcast destruction to remote clients so they remove the entity too.
             // Covers all destroy paths: ItemMachine merge stacking, BlockMachine, despawn, etc.
