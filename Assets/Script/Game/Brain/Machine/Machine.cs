@@ -1,11 +1,12 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
  
 public abstract class Machine : MonoBehaviour
 {  
     protected readonly List<Module> Modules = new List<Module>();
     protected readonly List<State> States = new List<State>();
+    private readonly Dictionary<Type, Module> _moduleCache = new Dictionary<Type, Module>();
     protected State StateCurrent = State.DefaultState;
     protected State StatePrevious = State.DefaultState; 
     
@@ -38,7 +39,12 @@ public abstract class Machine : MonoBehaviour
         } 
     }
     
-    public T GetState<T>() where T : State => States.OfType<T>().FirstOrDefault();
+    public T GetState<T>() where T : State
+    {
+        for (int i = 0; i < States.Count; i++)
+            if (States[i] is T state) return state;
+        return null;
+    }
     
     public bool IsCurrentState<T>() where T : State
     {
@@ -52,10 +58,30 @@ public abstract class Machine : MonoBehaviour
         module.Machine = this;
         Modules.Add(module);
         module.Initialize();
+        _moduleCache.Clear();
         return module;
     }
-    
-    public T GetModule<T>() where T : Module => Modules.OfType<T>().FirstOrDefault();
+
+    public T GetModule<T>() where T : Module
+    {
+        if (_moduleCache.TryGetValue(typeof(T), out Module cached)) return (T)cached;
+        for (int i = 0; i < Modules.Count; i++)
+        {
+            if (Modules[i] is T match)
+            {
+                _moduleCache[typeof(T)] = match;
+                return match;
+            }
+        }
+        _moduleCache[typeof(T)] = null;
+        return null;
+    }
+
+    protected void ClearModules()
+    {
+        Modules.Clear();
+        _moduleCache.Clear();
+    }
  
     public void StartInternal()
     { 

@@ -18,12 +18,22 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         switch (Info.Equipment.Info.Gesture)
         {
             case ItemGesture.Swing:
-                SetState<MobAttackSwing>();
+            case ItemGesture.Thrust:
+                StartMeleeAttack();
                 break;
             case ItemGesture.Shoot:
-                SetState<MobAttackShoot>();
+                if (ThrowsItself) SetState<MobAttackThrow>();
+                else SetState<MobAttackShoot>();
                 break;
         }
+    }
+
+    private bool ThrowsItself => Info.Equipment.Info.ProjectileInfo?.Ammo == Info.Equipment.ID;
+
+    protected void StartMeleeAttack()
+    {
+        if (Info.Equipment?.Info.Gesture == ItemGesture.Thrust) SetState<MobAttackThrust>();
+        else SetState<MobAttackSwing>();
     }
 
     /// <summary>Lock onto the nearest player or friendly NPC on sight; release it
@@ -60,8 +70,15 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
     protected void UpdateThreat(Func<Info, bool> isThreat) =>
         AcquireOrRelease(() => EntityScan.FindNearest(transform.position, Info.DistAlert, isThreat));
 
+    private const float AggroScanInterval = 0.25f;
+    private float _aggroCooldown;
+
     private void AcquireOrRelease(Func<Info> find)
     {
+        _aggroCooldown -= Time.deltaTime;
+        if (_aggroCooldown > 0f) return;
+        _aggroCooldown = AggroScanInterval * (1f + Random.value);
+
         Info nearest = find();
         if (nearest != null)
         {
@@ -86,6 +103,8 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         if (roam) AddState(new MobRoam());
         AddState(new MobHit());
         if (attack != null) AddState(attack);
+        AddState(new MobAttackThrust());
+        AddState(new MobAttackThrow());
         if (equip) AddState(new EquipSelectState());
     }
 
@@ -98,7 +117,7 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         if (Vector3.Distance(Info.Target.position, transform.position) < Info.DistAttack)
         {
             Info.AimPosition = Info.Target.position;
-            SetState<MobAttackSwing>();
+            StartMeleeAttack();
         }
         else if (Info.PathingStatus == PathingStatus.Stuck)
             SetState<MobRoam>();

@@ -46,6 +46,19 @@ public class ProjectileInfo
     protected void HitSphere(Projectile projectile, Vector3 center, float radius, int maxTargets = 0)
     {
         int hitCount = Physics.OverlapSphereNonAlloc(center, radius, HitBuffer, Main.MaskEntity);
+        HitOverlap(projectile, hitCount, maxTargets);
+    }
+
+    /// <summary>Damage entities inside a capsule from <paramref name="start"/> to
+    /// <paramref name="end"/>; target selection works like <see cref="HitSphere"/>.</summary>
+    protected void HitCapsule(Projectile projectile, Vector3 start, Vector3 end, float radius, int maxTargets = 0)
+    {
+        int hitCount = Physics.OverlapCapsuleNonAlloc(start, end, radius, HitBuffer, Main.MaskEntity);
+        HitOverlap(projectile, hitCount, maxTargets);
+    }
+
+    private static void HitOverlap(Projectile projectile, int hitCount, int maxTargets)
+    {
         Machine source = projectile.SourceInfo?.Machine;
         Machine closest = null;
         float closestDistSqr = float.MaxValue;

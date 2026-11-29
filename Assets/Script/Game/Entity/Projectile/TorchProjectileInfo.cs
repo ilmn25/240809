@@ -7,8 +7,6 @@ using UnityEngine;
 /// </summary>
 public class TorchProjectileInfo : SwingProjectileInfo
 {
-    public TorchProjectileInfo() { Class = ProjectileClass.Melee; }
-
     public override void AI(Projectile projectile)
     {
         Vector3 direction = (projectile.Destination - projectile.transform.position).normalized;

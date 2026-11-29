@@ -4,9 +4,8 @@ using UnityEngine;
 public static class Terraform
 {
     private const int PreviewSpeed = 17;
-    private const int SnapRadius = 2;
+    private const int MaxSnapRadius = 8;
     private const float SnapWeight = 0.5f;
-    private const float Reach = 3f;
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
     private static GameObject _blockObj;
@@ -125,10 +124,10 @@ public static class Terraform
             -(int)Mathf.Sign(Control.MouseDirection.y),
             -(int)Mathf.Sign(Control.MouseDirection.z));
 
-        bool found = false;
-        float best = float.MaxValue;
-        for (int radius = 1; radius <= SnapRadius; radius++)
+        for (int radius = 1; radius <= MaxSnapRadius; radius++)
         {
+            bool found = false;
+            float best = float.MaxValue;
             for (int dx = -radius; dx <= radius; dx++)
             for (int dy = -radius; dy <= radius; dy++)
             for (int dz = -radius; dz <= radius; dz++)
@@ -147,14 +146,16 @@ public static class Terraform
                 cell = candidate;
                 found = true;
             }
+
+            if (found) return true;
         }
 
-        return found;
+        return false;
     }
 
     private static bool IsPlaceableCell(Vector3Int cell)
     {
-        if (!World.IsInWorldBounds(cell) || !Scene.InPlayerBlockRange(cell, Reach))
+        if (!World.IsInWorldBounds(cell))
             return false;
 
         return Target == ID.MiningBox

@@ -7,8 +7,6 @@ using Random = UnityEngine.Random;
 /// </summary>
 public class WaterSplashProjectileInfo : SwingProjectileInfo
 {
-    public WaterSplashProjectileInfo() { Class = ProjectileClass.Melee; }
-
     public override void AI(Projectile projectile)
     {
         // Player swings aim the splash ahead of the swing arc; a stationary

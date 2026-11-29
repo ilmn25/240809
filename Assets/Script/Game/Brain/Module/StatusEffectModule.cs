@@ -166,7 +166,11 @@ public class StatusEffectModule : EntityModule
 
             case EffectType.Damage:
                 if (info is DynamicInfo damageInfo)
+                {
                     damageInfo.Health -= definition.AmountPerTick;
+                    if (damageInfo.HitboxType == HitboxType.Enemy)
+                        FloatingText.Show(EntityMachine.transform.position + new Vector3(0, 0.9f, 0), definition.AmountPerTick, false, false);
+                }
                 else if (info is StructureInfo damageStructure)
                     damageStructure.Health -= definition.AmountPerTick;
                 break;

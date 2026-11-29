@@ -282,5 +282,6 @@ public enum ID
     OrganLiver,
 
     Bael,
-    Heart
+    Heart,
+    Javelin
 }

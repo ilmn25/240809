@@ -23,15 +23,26 @@ class MobAttackSwing : MobState {
     private Item _equipment;
     private CoroutineTask _task;
 
+    protected virtual string Anim => "EquipSwing";
+    protected virtual string TelegraphAnim => Anim + "Telegraph";
+    protected virtual string CooldownAnim => Anim + "Cooldown";
+    protected virtual Vector3 ToolEffectPosition => new Vector3(0.8f, -0.3f, 0);
+    protected virtual bool SpendsSwingStamina => true;
+
     /// <summary>True when this swing uses the mob's own body: it was handed a natural
     /// weapon and has no item with a swing of its own equipped.</summary>
     private bool UsesNaturalWeapon => NaturalWeapon != null && Info.Equipment?.Info.ProjectileInfo == null;
 
-    private const float TelegraphTime = 0.1f;
-    private const float SwingTime = 0.167f;
-    private const float CooldownTime = 1f;
+    private IEnumerator Phase(string name, System.Action onStart = null)
+    {
+        Info.Animator.Play(name, 0, 0f);
+        onStart?.Invoke();
+        yield return null;
+        AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
+        yield return new WaitForSeconds(state.length * (1f - state.normalizedTime) / Info.Animator.speed);
+    }
 
-    private void Attack()
+    protected virtual void Attack()
     {
         if (UsesNaturalWeapon)
         {
@@ -59,31 +70,25 @@ class MobAttackSwing : MobState {
         _task = null;
         Info.Animator.speed = Main.PlayerInfo == Info ? 0.7f : 0.3f;
         _equipment = Info.Equipment?.Info;
-        if (Info is PlayerInfo player && !UsesNaturalWeapon)
+        if (Info is PlayerInfo player && SpendsSwingStamina && !UsesNaturalWeapon)
             player.SpendSwingStamina();
         if (_equipment != null)
-            Info.SpriteToolEffect.localPosition = new Vector3(0.8f, -0.3f, 0);
+            Info.SpriteToolEffect.localPosition = ToolEffectPosition;
         // Armed mobs keep creeping in; natural attackers freeze until the swing is done.
         Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.25f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
         if (Helper.IsHost() || Info.IsOwner())
-            _task = new CoroutineTask(SwingRoutine());
+            _task = new CoroutineTask(AttackRoutine());
     }
 
-    private IEnumerator SwingRoutine()
+    private IEnumerator AttackRoutine()
     {
-        yield return new WaitForSeconds(TelegraphTime / Info.Animator.speed);
+        yield return Phase(TelegraphAnim);
         Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipSwing", 0, 0f);
-        Attack();
-
-        yield return new WaitForSeconds(SwingTime / Info.Animator.speed);
+        yield return Phase(Anim, Attack);
         Audio.PlaySFX(_equipment?.Sfx ?? SfxID.HitMob, Info.position);
         Info.Animator.speed = (Main.CreativeMode ? 70f : (_equipment?.Speed ?? 1f) * ItemAffixes.SpeedOf(Info.Equipment?.Modifier)) / Info.AttackCooldownMultiplier;
         Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.8f;
-        Info.Animator.Play("EquipSwingCooldown", 0, 0f);
-
-        yield return new WaitForSeconds(CooldownTime / Info.Animator.speed);
+        yield return Phase(CooldownAnim);
         Info.Animator.speed = 1f;
         Info.Animator.Play("EquipIdle", 0, 0f);
         Machine.SetState<DefaultState>();

@@ -3,14 +3,15 @@ using UnityEngine;
 
 public abstract class EntityMachine : Machine, IInfoProvider
 { 
-    public Info Info => GetModule<Info>();
+    public Info Info { get; private set; }
     public Entity Entity;
     private bool _initialSetup = false;   
 
     public virtual void OnSetup() {}
     
     public void Initialize(Info info) { 
-        Modules.Clear();
+        Info = info;
+        ClearModules();
         States.Clear();
         StateCurrent = State.DefaultState;
         StatePrevious = State.DefaultState;

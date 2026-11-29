@@ -49,6 +49,7 @@ public class MeleeDodgeModule : MobModule
     {
         if (target is not DynamicInfo dyn || dyn.Animator == null || !dyn.Animator.isActiveAndEnabled)
             return false;
-        return dyn.Animator.GetCurrentAnimatorStateInfo(0).IsName("EquipSwingTelegraph");
+        return dyn.Animator.GetCurrentAnimatorStateInfo(0).IsName("EquipSwingTelegraph")
+            || dyn.Animator.GetCurrentAnimatorStateInfo(0).IsName("EquipThrustTelegraph");
     }
 }

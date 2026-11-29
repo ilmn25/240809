@@ -16,6 +16,11 @@ public class Projectile : MonoBehaviour
     public MobInfo SourceInfo;
     public string Modifier;
 
+    public static readonly List<Projectile> Active = new List<Projectile>();
+
+    private void OnEnable() => Active.Add(this);
+    private void OnDisable() => Active.Remove(this);
+
     private void Update()
     {
         Info.AI(this);

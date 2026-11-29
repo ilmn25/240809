@@ -160,7 +160,8 @@ public class Audio
     {
         if (position == null || !Main.Player) return 1f;
 
-        float t = Mathf.Clamp01((SfxSilentDistance - Vector2.Distance(Main.Player.transform.position, position.Value)) /
+        Vector3 delta = position.Value - Main.Player.transform.position;
+        float t = Mathf.Clamp01((SfxSilentDistance - new Vector2(delta.x, delta.z).magnitude) /
             (SfxSilentDistance - SfxFullVolumeDistance));
         return t * t;
     }

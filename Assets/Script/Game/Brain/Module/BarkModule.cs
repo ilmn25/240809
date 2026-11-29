@@ -37,6 +37,11 @@ public class BarkModule : DynamicModule
         new[] { "*weak whimper*", "*whimpers softly*" },
     };
 
+    private static readonly string[] WeaponBrokeLines =
+    {
+        "My weapon broke!", "It snapped!", "Damn, it broke!", "I'm unarmed!", "Not again...",
+    };
+
     private string[][] _lines;
     private float _chatterAt;
     private float _hurtAt;
@@ -106,6 +111,8 @@ public class BarkModule : DynamicModule
         string[] pool = _lines[(int)mood];
         Say(pool[Random.Range(0, pool.Length)]);
     }
+
+    public void OnWeaponBroke() => Say(WeaponBrokeLines[Random.Range(0, WeaponBrokeLines.Length)]);
 
     public void Say(string line) => FloatingText.Say(Info, line);
 }

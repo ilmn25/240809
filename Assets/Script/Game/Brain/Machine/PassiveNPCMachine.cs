@@ -20,6 +20,8 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         AddState(new MobChase());
         AddState(new MobHit());
         AddState(new MobAttackSwing());
+        AddState(new MobAttackThrust());
+        AddState(new MobAttackThrow());
         AddState(new DialogueState(new Dialogue()));
         AddState(new EquipSelectState());
 

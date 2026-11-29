@@ -18,6 +18,8 @@ public abstract class GroundMobMachine : MobMachine
         AddModule(new SpriteOrbitModule());
         if (UsesDoorBash)
             AddModule(new DoorBashModule());
+        if (Info is EnemyInfo)
+            AddModule(new ProjectileDodgeModule());
     }
 
     public void OnDrawGizmos()

@@ -56,7 +56,9 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         
         AddState(new IncapacitatedState());
         AddState(new MobAttackSwing());
+        AddState(new MobAttackThrust());
         AddState(new MobAttackShoot());
+        AddState(new MobAttackThrow());
         AddState(new MobConsume());
         AddState(new MobChaseAction());
         AddState(new MobHit());
@@ -274,7 +276,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return true;
     }
 
-    private const float PartyRange = 8f;
+    private const float PartyRange = 12f;
 
     private bool IsBeyondPartyRange(Vector3 point) =>
         Leader is PlayerInfo leader && Vector3.Distance(leader.position, point) > PartyRange;
@@ -510,6 +512,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         ItemSlot equipped = Info.Equipment;
+        bool thrown = equipped.Info.Gesture == ItemGesture.Shoot;
 
         base.Attack();
 
@@ -520,6 +523,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         {
             equipped.clear();
             Info.SetEquipment(null);
+            if (thrown) GetModule<BarkModule>()?.OnWeaponBroke();
         }
         Info.Storage.NotifyChanged();
     }

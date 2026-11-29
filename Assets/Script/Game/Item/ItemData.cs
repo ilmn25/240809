@@ -3,7 +3,7 @@ using UnityEngine;
 
 public enum ItemRarity { Common, Rare, Epic, Legendary }
 public enum ItemType { Tool, Armor, Accessory, Block, Structure, Material, Consumable}
-public enum ItemGesture { Swing, Poke, Cast, Shoot} 
+public enum ItemGesture { Swing, Thrust, Cast, Shoot} 
 
 public partial class Item
 {
@@ -441,7 +441,7 @@ public partial class Item
         new ToolSpec {
             Id = ID.Dagger,
             Speed = 2.0f, Damage = 2, Knockback = 6, CritChance = 15,
-            ProjectileSpeed = 2, Radius = 1.2f, Breaking = 1, Operation = OperationType.Cutting,
+            ProjectileSpeed = 2, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 1, Durability = 300,
             Description = "A quick, short-bladed dagger. The fastest strike there is, but it only ever finds one target.",
             Materials = new Dictionary<ID, int> { { ID.Flint, 2 }, { ID.Sticks, 1 } },
@@ -450,11 +450,12 @@ public partial class Item
         new ToolSpec {
             Id = ID.Rapier,
             Speed = 1.8f, Damage = 3, Knockback = 8, CritChance = 20,
-            ProjectileSpeed = 1.6f, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
+            Gesture = ItemGesture.Thrust,
+            ProjectileSpeed = 1.6f, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 1, Lunge = 2f, HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
             Description = "A swift rapier. Its strikes lunge you forward, and its crits leave a bleeding wound, but it only ever finds one target.",
             Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 1 } },
-            HoldoutOffset = new Vector2(0.6f, 0),
+            HoldoutOffset = new Vector2(0.6f, 0), RotationOffset = 45,
         },
         new ToolSpec {
             Id = ID.SteelSword,
@@ -474,8 +475,8 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.Sledgehammer,
-            Speed = 0.6f, Damage = 7, Knockback = 20, CritChance = 5,
-            ProjectileSpeed = 1.2f, Radius = 2.8f, Breaking = 1, Operation = OperationType.Cutting,
+            Speed = 0.6f, Damage = 3, Knockback = 20, CritChance = 5,
+            ProjectileSpeed = 1.2f, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             HitEffect = WeaponEffects.Stagger, HitEffectOnCrit = true,
             Description = "A heavy sledgehammer. The slowest weapon there is, but its crits stagger everything in its arc.",
             Materials = new Dictionary<ID, int> { { ID.Flint, 2 }, { ID.Stake, 2 } },
@@ -483,17 +484,28 @@ public partial class Item
         },
 
         new ToolSpec {
-            Id = ID.Spear,
+            Id = ID.Javelin,
             Gesture = ItemGesture.Shoot,
-            Speed = 0.8f, Damage = 5, Knockback = 20, CritChance = 15,
+            Speed = 0.8f, Damage = 2, Knockback = 20, CritChance = 15,
             Spread = 1.5f,
-            ProjectileSpeed = 20, Radius = 0.3f, Ammo = ID.Spear, Sprite = ID.Spear, Penetration = 1,
+            ProjectileSpeed = 20, Radius = 0.3f, Ammo = ID.Javelin, Sprite = ID.Javelin, Penetration = 1,
             LifeSpan = 10000, Gravity = -22f,
             HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
             StackSize = 40, Durability = -1, ProjectileOffset = 1.016f, RotationOffset = 45,
-            Description = "A throwable spear. It flies straight and true, without dragging the thrower along.",
-            Materials = new Dictionary<ID, int> { { ID.Sticks, 3 } },
+            Description = "A light throwing javelin. It flies straight and true, without dragging the thrower along.",
+            Materials = new Dictionary<ID, int> { { ID.Stake, 1 }, { ID.Flint, 1 } },
             HoldoutOffset = new Vector2(0.65f, 0),
+        },
+
+        new ToolSpec {
+            Id = ID.Spear,
+            Gesture = ItemGesture.Thrust,
+            Speed = 1.1f, Damage = 3, Knockback = 12, CritChance = 10,
+            ProjectileSpeed = 1.1f, Radius = 2.2f, Breaking = 1, Operation = OperationType.Cutting,
+            Targets = 0, Lunge = 1f,
+            Description = "A long thrusting spear. Its reach skewers everything in front of you.",
+            Materials = new Dictionary<ID, int> { { ID.Sticks, 4 }, { ID.Flint, 1 } },
+            HoldoutOffset = new Vector2(0.75f, 0), RotationOffset = 45,
         },
 
         // Bows trade rate of fire for reach and punch.
@@ -550,7 +562,7 @@ public partial class Item
             ProjectileSpeed = 4, Radius = 2, Breaking = 1, Operation = OperationType.Mining,
             Durability = 200,
             Description = "A rough pickaxe for early mining.",
-            Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 1 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
@@ -566,7 +578,7 @@ public partial class Item
             Speed = 2.4f, Damage = 1, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 1, Operation = OperationType.Chopping,
             Description = "A rough hatchet for early woodcutting.",
-            Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 1 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
@@ -646,19 +658,20 @@ public partial class Item
             };
         }
 
-        return new SwingProjectileInfo
-        {
-            Damage = spec.Damage,
-            Knockback = spec.Knockback,
-            CritChance = spec.CritChance,
-            Speed = spec.ProjectileSpeed,
-            Radius = spec.Radius,
-            Breaking = spec.Breaking,
-            OperationType = spec.Operation,
-            Targets = spec.Targets,
-            Lunge = spec.Lunge,
-            HitEffect = spec.HitEffect,
-            HitEffectOnCrit = spec.HitEffectOnCrit,
-        };
+        MeleeProjectileInfo melee = spec.Gesture == ItemGesture.Thrust
+            ? new ThrustProjectileInfo()
+            : new SwingProjectileInfo();
+        melee.Damage = spec.Damage;
+        melee.Knockback = spec.Knockback;
+        melee.CritChance = spec.CritChance;
+        melee.Speed = spec.ProjectileSpeed;
+        melee.Radius = spec.Radius;
+        melee.Breaking = spec.Breaking;
+        melee.OperationType = spec.Operation;
+        melee.Targets = spec.Targets;
+        melee.Lunge = spec.Lunge;
+        melee.HitEffect = spec.HitEffect;
+        melee.HitEffectOnCrit = spec.HitEffectOnCrit;
+        return melee;
     }
 }
