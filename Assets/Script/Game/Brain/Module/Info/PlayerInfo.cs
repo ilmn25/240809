@@ -49,6 +49,7 @@ public class PlayerInfo : MobInfo
     private const float TiredBlinkRateFast = 3f;
     private const float TiredBlinkRateSlow = 0.8f;
     private const float SweatInterval = 1.2f;
+    private const float BleedInterval = 0.6f;
     private const float TiredBlinkStrength = 0.5f;
     private static readonly Color TiredTint = new Color(1f, 0.35f, 0.35f);
     private static readonly Color ExhaustedTint = new Color(0.6f, 0.7f, 0.9f);
@@ -56,6 +57,7 @@ public class PlayerInfo : MobInfo
         ID.Tired, EffectType.Slow, duration: 1f, tickInterval: 1f, speedAmount: 0.25f, name: "Tired");
     [NonSerialized] private float _staminaRegenBlockedUntil;
     [NonSerialized] private float _sweatReadyTime;
+    [NonSerialized] private float _bleedReadyTime;
     [NonSerialized] private float _tiredBlinkPhase;
     [NonSerialized] private string _statusLine;
     [NonSerialized] public bool IsTired;
@@ -263,6 +265,7 @@ public class PlayerInfo : MobInfo
 
         UpdateStatusEffects();
         UpdateHungerStage();
+        UpdateBleedVisuals();
 
         FaceTarget = Equipment != null || Target != null;
 
@@ -398,6 +401,19 @@ public class PlayerInfo : MobInfo
         Entity.SpawnItem(ID.Sweat, Machine.transform.position, stackOnSpawn: false);
     }
 
+    /// <summary>Drip blood while badly wounded or afflicted by the Bleeding effect,
+    /// paced like the sweat beads an exhausted player sheds.</summary>
+    private void UpdateBleedVisuals()
+    {
+        if (!Helper.IsHost()) return;
+        bool bleeding = Machine.GetModule<StatusEffectModule>()?.Has(ID.Bleed) == true;
+        if (!IsLowHealth && !bleeding) return;
+        if (Time.time < _bleedReadyTime) return;
+
+        _bleedReadyTime = Time.time + BleedInterval;
+        Particle.Create(Machine.transform.position + new Vector3(0f, 0.9f, 0f), Particles.Bleed, true);
+    }
+
     public bool CanSwingWork()
     {
         if (Stamina > SwingStaminaCost) _restedForWork = true;
@@ -423,12 +439,10 @@ public class PlayerInfo : MobInfo
         string line = null;
         if (active)
         {
-            icon = IsLowHealth ? "GUI/StatusHurt"
-                : IsStoring ? "GUI/StatusShelf"
-                : IsWorking ? "GUI/StatusWorking"
-                : null;
+            // Hurt and storing are surfaced as floating barks instead of status icons.
+            icon = IsWorking && !IsLowHealth ? "GUI/StatusWorking" : null;
             line = IsLowHealth ? "I'm hurt!"
-                : IsStoring ? "On it!"
+                : IsStoring ? StorageStatusLine()
                 : IsWorking ? "Back to work."
                 : null;
         }
@@ -444,6 +458,22 @@ public class PlayerInfo : MobInfo
     }
 
     private bool IsStoring => ActionType == IActionType.Store;
+
+    /// <summary>Bark shown while hauling loot to a shelf, varying with how full that
+    /// shelf already is so the player reacts once it is half full and when it fills up.</summary>
+    private string StorageStatusLine()
+    {
+        if (Target is ContainerInfo container && container.Storage?.List != null)
+        {
+            int used = 0;
+            foreach (ItemSlot slot in container.Storage.List)
+                if (slot is { Stack: > 0 }) used++;
+
+            if (used >= 7) return "Shelf's full!";
+            if (used >= 4) return "Shelf's getting full.";
+        }
+        return "On it!";
+    }
 
     private void UpdateHungerStage()
     {

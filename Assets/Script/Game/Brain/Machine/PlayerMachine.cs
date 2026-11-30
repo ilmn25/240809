@@ -216,7 +216,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         if (TryContinueWork() || (!Info.IsTired && (TryEngageEnemy() || TryAcquireLootTarget())) ||
-            TryStoreLootInShelf())
+            TryStoreLootInContainer())
         {
             SetState<MobChaseAction>();
             return;
@@ -381,29 +381,44 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private float _nextShelfScan;
 
-    private bool TryStoreLootInShelf()
+    private bool TryStoreLootInContainer()
     {
         if (!Helper.IsHost() || !Info.HasInventory) return false;
         if (!CanSweepLoot()) return false;
         if (Time.time < _nextShelfScan) return false;
         _nextShelfScan = Time.time + ShelfScanInterval;
 
-        if (!Info.Storage.List.Exists(IsStorableCarried)) return false;
+        bool carryingLoot = Info.Storage.List.Exists(IsStorableCarried);
+        bool carryingCoins = Info.Storage.List.Exists(IsCarriedCoin);
+        if (!carryingLoot && !carryingCoins) return false;
 
-        if (EntityScan.FindNearest(transform.position, ShelfRange,
-                i => i is ContainerInfo { Destroyed: false, Storage: not null } candidate &&
-                     candidate.id == ID.Shelf && CanDepositTo(candidate.Storage))
-            is not ContainerInfo shelf)
-            return false;
+        // Money is stashed in a lockbox; loose loot goes on a shelf.
+        ContainerInfo target = carryingCoins ? FindDepositTarget(ID.Lockbox, CanDepositCoinsTo) : null;
+        if (target == null && carryingLoot) target = FindDepositTarget(ID.Shelf, CanDepositTo);
+        if (target == null) return false;
 
-        Info.Target = shelf;
+        Info.Target = target;
         Info.ActionType = IActionType.Store;
         Info.PathingStatus = PathingStatus.Pending;
         return true;
     }
 
+    private ContainerInfo FindDepositTarget(ID id, System.Func<Storage, bool> canDeposit)
+    {
+        return EntityScan.FindNearest(transform.position, ShelfRange,
+                i => i is ContainerInfo { Destroyed: false, Storage: not null } candidate &&
+                     candidate.id == id && canDeposit(candidate.Storage))
+            as ContainerInfo;
+    }
+
     private bool CanDepositTo(Storage shelf) =>
         Info.Storage.List.Exists(slot => IsStorableCarried(slot) && shelf.CanFit(slot));
+
+    private bool CanDepositCoinsTo(Storage lockbox) =>
+        Info.Storage.List.Exists(slot => IsCarriedCoin(slot) && lockbox.CanFit(slot));
+
+    private static bool IsCarriedCoin(ItemSlot slot) =>
+        slot is { Stack: > 0, Info: not null } && Trade.IsCoin(slot.ID);
 
     private bool IsStorableCarried(ItemSlot slot) =>
         HasStorableLoot(slot) && !ReferenceEquals(slot, Info.Equipment);
@@ -412,13 +427,22 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (shelf == null) return;
 
+        bool storeCoinsOnly = shelf.info is ContainerInfo { id: ID.Lockbox };
         bool moved = false;
         foreach (ItemSlot slot in Info.Storage.List)
         {
-            if (!IsStorableCarried(slot)) continue;
+            if (storeCoinsOnly ? !IsCarriedCoin(slot) : !IsStorableCarried(slot)) continue;
             if (shelf.TryStore(slot)) moved = true;
         }
-        if (moved) Info.Storage.NotifyChanged();
+        if (!moved) return;
+
+        Info.Storage.NotifyChanged();
+        // A little dust puff where the items land, so the deposit reads visually.
+        if (Helper.IsHost())
+        {
+            Vector3 at = shelf.info != null ? shelf.info.position : transform.position;
+            Particle.Create(at + new Vector3(0f, 0.6f, 0f), Particles.Dust, false);
+        }
     }
 
     private static bool HasStorableLoot(ItemSlot slot) =>

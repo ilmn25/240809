@@ -1,8 +1,8 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-/// <summary>Strikes bolts around the player when the current environment enables
-/// lightning. Environment data controls timing, range, protection, and damage.</summary>
+/// <summary>Strikes bolts around the player while the weather calls for lightning.
+/// The host controls timing, range, protection, and damage.</summary>
 public static class Lightning
 {
     private const float MinInterval = 20f;
@@ -15,12 +15,16 @@ public static class Lightning
     // Seconds until the next strike; negative when no strike is scheduled.
     private static float _nextStrike = -1f;
 
+    /// <summary>Shows the bright screen flash that sells a lightning strike. Called
+    /// by the host when it strikes and by clients when they receive the synced
+    /// lightning particle.</summary>
+    public static void Flash() => ScreenDamageFlash.FlashThunder();
+
     public static void Update()
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
         if (Save.Inst.players.Count == 0) return;
-        Environment settings = Environment.Environments[Save.Inst.weather];
-        if (!settings.Lightning)
+        if (!Weather.Lightning)
         {
             _nextStrike = -1f;
             return;
@@ -37,17 +41,21 @@ public static class Lightning
             player.z + Random.Range(-StrikeRange, StrikeRange));
 
         Info rod = EntityScan.FindNearest(spot, RodRadius, i => i.id == ID.LightningRod);
-        Strike(rod != null ? rod.position : spot, rod == null, settings);
+        Strike(rod != null ? rod.position : spot, rod == null);
     }
 
-    private static void Strike(Vector3 position, bool dealDamage, Environment settings)
+    private static void Strike(Vector3 position, bool dealDamage)
     {
         Vector3 impact = new Vector3(position.x, position.y + 0.1f, position.z);
         Particle.Create(impact, Particles.Lightning, false);
+        Flash();
         ScreenShake.Shake(60f, 0.2f, 0.3f);
         Audio.PlaySFX(SfxID.Thunder, impact);
 
         if (!dealDamage) return;
+
+        // A bolt sets everything flammable around the impact alight.
+        FireRegistry.IgniteSphere(impact, DamageRadius, null);
 
         EntityScan.ForEach(impact, DamageRadius, IsStrikeable, info =>
         {
@@ -57,7 +65,7 @@ public static class Lightning
             {
                 mob.Health = Mathf.Max(0, mob.Health - Damage);
                 if (mob.HitboxType == HitboxType.Enemy)
-                    FloatingText.Show(mob.position + new Vector3(0, 0.9f, 0), Damage, false, false);
+                    FloatingText.ShowDamage(mob.position + new Vector3(0, 0.9f, 0), Damage, false, false);
             }
         });
     }

@@ -7,7 +7,7 @@ public class SkeletonMachine : HarvestableMachine
     private const int BodyFindRadius = 3; // how far to look for a free cell to lie in
     private const int LootFindRadius = 1; // how far loot may land from the body
 
-    public static Info CreateInfo()
+    public static new Info CreateInfo()
     {
         return new HarvestableInfo()
         {

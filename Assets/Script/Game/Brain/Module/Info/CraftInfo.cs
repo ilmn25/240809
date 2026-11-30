@@ -21,21 +21,31 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         ID.BlazeReap, ID.CradleOfBlood, ID.HornOfPlenty,
     };
 
+    // Craft stations are ordered by progression tier. Every pool here is drawn as a
+    // fixed 9-slot grid, so a shared (RandomCount == 0) pool must hold at most 9 items.
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
-        { ID.Toolbench, new PoolDef(0, true, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Javelin, ID.Sledgehammer, ID.Workbench, ID.Shelf, ID.Furnace, ID.Lamp, ID.CrudeMallet) },
-        { ID.Campfire, new PoolDef(0, true, ID.Charcoal, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
-        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Loom, ID.Sign, ID.FieldStation, ID.Scarecrow, ID.Chair) },
-        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages) },
-        { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead) },
-        { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
-        { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel) },
+        // Tier 1 — hand tools and the first stations.
+        { ID.Toolbench, new PoolDef(0, true, ID.CrudeMallet, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Javelin, ID.Sledgehammer, ID.Workbench, ID.Furnace) },
+
+        // Tier 2 — machines, bows and general building.
+        { ID.Workbench, new PoolDef(0, true, ID.Arrow, ID.ShortBow, ID.LongBow, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot, ID.Bucket) },
+        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Shelf, ID.Lamp) },
         { ID.MasonryWorkbench, new PoolDef(0, true, ID.Smelter, ID.Stonecutter, ID.OwlStatue) },
-        { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.WoodSpikeTrap, ID.Barrel, ID.OilBarrel) },
+        { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
+
+        // Processing stations.
+        { ID.Campfire, new PoolDef(0, true, ID.Charcoal, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
+        { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
+        { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead, ID.Sulphur, ID.Gunpowder) },
+        { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
+        { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.Lockbox, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
-        { ID.Workbench, new PoolDef(0, true,   ID.Arrow, ID.ShortBow, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot) },
-        { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed) },
-        { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.MetalAxe, ID.LongBow, ID.Bucket, ID.Sprinkler, ID.Generator, ID.MetalSpikeTrap, ID.CompoundBow, ID.Crossbow) },
+        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages) },
+
+        // Tier 3 — the anvil forges steel arms, then ammunition and explosives.
+        { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.MetalAxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },
+
         { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.StonePickaxe, ID.StoneHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.MetalAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },
         { ID.Nomad, new PoolDef(4, false, RelicWants, ID.DiamondAxe, ID.Rapier, ID.MetalAxe, ID.Spear, ID.Dagger, ID.Bandages, ID.Sulphur, ID.Casing, ID.Paper) },
 
@@ -90,7 +100,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         {
             ItemSlot crafted = ItemRecipe.CreateCraftedSlot(Pending[0]);
             Vector3 output = Machine.transform.position + OutputOffset();
-            FloatingText.ShowItem(output + Vector3.up, crafted);
+            FloatingText.ShowItem(output + Vector3.up, crafted, false);
             Entity.SpawnItem(crafted, output, stackOnSpawn: false);
             Tutorial.OnCraft(Pending[0]);
             Pending.RemoveAt(0);

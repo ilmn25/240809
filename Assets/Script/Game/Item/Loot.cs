@@ -5,11 +5,16 @@ public class LootEntry
     public float Chance;
     public float Amount;
     public List<ID> ItemIDs;
+    /// <summary>Whether this entry is a valuable find worth calling out in floating text.</summary>
+    public bool Rare;
 
-    public LootEntry(float chance, int amount, params ID[] itemIDs)
+    public LootEntry(float chance, int amount, params ID[] itemIDs) : this(chance, amount, false, itemIDs) { }
+
+    public LootEntry(float chance, int amount, bool rare, params ID[] itemIDs)
     {
         Chance = chance;
         Amount = amount;
+        Rare = rare;
         ItemIDs = new List<ID>(itemIDs);
     }
 }
@@ -46,21 +51,28 @@ public class Loot
         _table.Add(new LootEntry(chance, amount, itemIDs));
     }
 
-    private IEnumerable<ID> Roll()
+    /// <summary>Add an entry whose drops are announced with a "Rare find!" callout.</summary>
+    public void AddRare(float chance, int amount, params ID[] itemIDs)
+    {
+        _table.Add(new LootEntry(chance, amount, true, itemIDs));
+    }
+
+    private IEnumerable<(ID Item, bool Rare)> Roll()
     {
         foreach (LootEntry entry in _table)
         {
             for (int i = 0; i < entry.Amount; i++)
             {
                 if (Random.value > entry.Chance) continue;
-                yield return entry.ItemIDs[Random.Range(0, entry.ItemIDs.Count)];
+                yield return (entry.ItemIDs[Random.Range(0, entry.ItemIDs.Count)], entry.Rare);
             }
         }
     }
 
-    private static ItemSlot CreateDrop(ID itemID, bool lucky)
+    private static ItemSlot CreateDrop(ID itemID, bool lucky, out bool jackpot)
     {
-        if (lucky && Random.value < JackpotChance)
+        jackpot = lucky && Random.value < JackpotChance;
+        if (jackpot)
             itemID = Jackpots[Random.Range(0, Jackpots.Length)];
 
         ItemSlot slot = new ItemSlot(itemID);
@@ -70,8 +82,12 @@ public class Loot
 
     public void Spawn(Vector3 position, bool lucky = false)
     {
-        foreach (ID itemID in Roll())
-            Entity.SpawnItem(CreateDrop(itemID, lucky), position, stackOnSpawn: false);
+        foreach (var (itemID, rare) in Roll())
+        {
+            ItemSlot slot = CreateDrop(itemID, lucky, out bool jackpot);
+            Entity.SpawnItem(slot, position, stackOnSpawn: false);
+            AnnounceRare(position, slot, rare || jackpot);
+        }
     }
 
     public void SpawnOneRandom(Vector3 position)
@@ -79,20 +95,23 @@ public class Loot
         if (_table.Count == 0) return;
 
         LootEntry entry = _table[Random.Range(0, _table.Count)];
+        // Bonus rolls never hand out a rare entry; those only come from their authored chance.
+        if (entry.Rare) return;
         ID itemID = entry.ItemIDs[Random.Range(0, entry.ItemIDs.Count)];
-        Entity.SpawnItem(CreateDrop(itemID, false), position, stackOnSpawn: false);
+        ItemSlot slot = CreateDrop(itemID, false, out _);
+        Entity.SpawnItem(slot, position, stackOnSpawn: false);
     }
 
     public void SpawnBurned(Vector3 position)
     {
-        foreach (ID itemID in Roll())
+        foreach (var (itemID, _) in Roll())
             Entity.SpawnItem(BurnUtil.BurnResultOf(itemID), position, stackOnSpawn: false);
     }
 
     public void AddToContainer(Storage storage)
     {
-        foreach (ID itemID in Roll())
-            storage.AddItem(CreateDrop(itemID, true));
+        foreach (var (itemID, _) in Roll())
+            storage.AddItem(CreateDrop(itemID, true, out _));
     }
 
     public void AddOneRandom(Storage storage)
@@ -101,6 +120,16 @@ public class Loot
 
         LootEntry entry = _table[Random.Range(0, _table.Count)];
         ID itemID = entry.ItemIDs[Random.Range(0, entry.ItemIDs.Count)];
-        storage.AddItem(CreateDrop(itemID, true));
+        storage.AddItem(CreateDrop(itemID, true, out _));
+    }
+
+    private static void AnnounceRare(Vector3 position, ItemSlot slot, bool flaggedRare)
+    {
+        if (slot?.Info == null) return;
+        bool rare = flaggedRare || slot.Info.Rarity >= ItemRarity.Rare || Trade.Tier(slot.ID) >= WorthTier.Rare;
+        if (!rare) return;
+
+        FloatingText.ShowRare(position, slot);
+        Particle.Create(position + Vector3.up * 0.5f, Particles.Spark, true);
     }
 }

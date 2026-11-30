@@ -13,6 +13,9 @@ public class Projectile : MonoBehaviour
     public Vector3 Destination;
     public Vector3 Direction;
     public Vector3 Velocity;
+    /// <summary>Seconds left on a fuse; at 0 the projectile is not fusing. Used by
+    /// thrown explosives that rest for a moment after landing.</summary>
+    public float FuseTimer;
     public MobInfo SourceInfo;
     public string Modifier;
 
@@ -40,6 +43,15 @@ public class Projectile : MonoBehaviour
         return crit ? damage * 2 : damage;
     }
 
+    /// <summary>Breaking power for one hit on a structure, doubled on a crit. Mirrors
+    /// <see cref="GetDamage(out bool)"/> so mining crits use the same roll as combat.</summary>
+    public int GetBreaking(out bool crit)
+    {
+        ItemAffix affix = ItemAffixes.Get(Modifier);
+        crit = Random.value * 100f < Info.CritChance + (affix?.Crit ?? 0f);
+        return crit ? Info.Breaking * 2 : Info.Breaking;
+    }
+
     public float GetKnockback() => Info.Knockback * (ItemAffixes.Get(Modifier)?.Knockback ?? 1f);
 
     public static void Spawn(Vector3 origin, Vector3 dest, ProjectileInfo info, HitboxType target, MobInfo sourceInfo, string modifier = null)
@@ -50,6 +62,7 @@ public class Projectile : MonoBehaviour
             projectile.spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
         projectile.SourceInfo = sourceInfo;
         projectile.Modifier = modifier;
+        projectile.FuseTimer = 0f;
         projectile.transform.position = origin; 
         projectile.Info = info; 
         projectile.TargetHitBoxType = target; 

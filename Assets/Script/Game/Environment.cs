@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
+/// <summary>Lighting moods. Weather phenomena (rain, snow, leaves, lightning) are
+/// independent and live in <see cref="Weather"/>.</summary>
 public enum EnvironmentType
 {
-    Null, Black, Sunrise, Rapture, Day, DaySnow, Sunset, NightRainy, NightBright, Dim, Backrooms, DryDay
+    Null, Black, Sunrise, Rapture, Day, DayOvercast, Sunset, Night, NightBright, Dim, Backrooms, DayWarm
 }
 public class Environment
 {
@@ -25,14 +27,10 @@ public class Environment
 
     public static Dictionary<EnvironmentType, Environment> Environments = new ();
     public static event Action<int, int> HourlyTriggered;
-    public static event Action<EnvironmentType> WeatherChanged;
     public Color AmbientLight;
     public Color FogColor;
     public Color SpotLight;
     public Color DirectionalLight;
-    public bool Rain;
-    public bool Snow;
-    public bool Lightning;
 
     static Environment()
     {
@@ -51,7 +49,7 @@ public class Environment
             DirectionalLight = Helper.GetColor(22, 20, 46)
         });
         // The world lies underground, but the fog is what swallows the distance, so the
-        // daytime weathers can stay properly lit — only the night weathers actually go
+        // daytime moods can stay properly lit — only the night moods actually go
         // dark. The lit hours get a lighter haze (~20%), the nights stay almost black.
         Environments.Add(EnvironmentType.Rapture, new Environment
         {
@@ -67,21 +65,20 @@ public class Environment
             SpotLight = Helper.GetColor(157, 136, 134),
             DirectionalLight = Helper.GetColor(196, 138, 104)
         });
-        // A dry day: the same light level, but warm and dusty.
-        Environments.Add(EnvironmentType.DryDay, new Environment
+        // A warm, dusty day: the same light level, but warmer.
+        Environments.Add(EnvironmentType.DayWarm, new Environment
         {
             AmbientLight = Helper.GetColor(225, 225, 225),
             FogColor = Helper.GetColor(52, 51, 47),
             SpotLight = Helper.GetColor(197, 142, 88),
             DirectionalLight = Helper.GetColor(135, 124, 121)
         });
-        Environments.Add(EnvironmentType.DaySnow, new Environment
+        Environments.Add(EnvironmentType.DayOvercast, new Environment
         {
             AmbientLight = Helper.GetColor(178, 178, 184),
             FogColor = Helper.GetColor(50, 50, 53),
             SpotLight = Helper.GetColor(150, 150, 158),
-            DirectionalLight = Helper.GetColor(118, 114, 150),
-            Snow = true
+            DirectionalLight = Helper.GetColor(118, 114, 150)
         });
         Environments.Add(EnvironmentType.Sunset, new Environment
         {
@@ -90,14 +87,12 @@ public class Environment
             SpotLight = Helper.GetColor(196, 144, 104),
             DirectionalLight = Helper.GetColor(232, 140, 80)
         });
-        Environments.Add(EnvironmentType.NightRainy, new Environment
+        Environments.Add(EnvironmentType.Night, new Environment
         {
             AmbientLight = Helper.GetColor(22, 22, 30),
             FogColor = Helper.GetColor(3, 3, 5),
             SpotLight = Helper.GetColor(88, 88, 102),
-            DirectionalLight = Helper.GetColor(56, 44, 132),
-            Rain = true,
-            Lightning = true
+            DirectionalLight = Helper.GetColor(56, 44, 132)
         });
         Environments.Add(EnvironmentType.NightBright, new Environment
         {
@@ -132,23 +127,28 @@ public class Environment
     private static int _currentTransitionTime;  
     private static EnvironmentType _previous = EnvironmentType.Black;
     private static EnvironmentType _current = EnvironmentType.Black; 
-    private static EnvironmentType _lastWeather = EnvironmentType.Null;
     public static EnvironmentType Target = EnvironmentType.Null;
     private static int Time
     {
         get => Save.Inst.time;
         set => Save.Inst.time = value;
     }
-    private static EnvironmentType Weather
+    private static EnvironmentType Lighting
     {
         get => Save.Inst.weather;
-        set
-        {
-            if (Save.Inst.weather == value) return;
-            Save.Inst.weather = value;
-            _lastWeather = value;
-            WeatherChanged?.Invoke(value);
-        }
+        set => Save.Inst.weather = value;
+    }
+
+    /// <summary>
+    /// Forces the current lighting. Lighting is host-authoritative and synced to
+    /// clients through EnvironmentSync, so only the host may change it. Returns
+    /// false when the request was ignored.
+    /// </summary>
+    public static bool SetLighting(EnvironmentType type)
+    {
+        if (!Helper.IsHost() || Save.Inst == null) return false;
+        Lighting = type;
+        return true;
     }
 
     /// <summary>
@@ -174,8 +174,8 @@ public class Environment
 
     /// <summary>
     /// Environment forced by the dimension the player is standing in, overriding the
-    /// time-of-day weather. The backrooms are lit by a permanent half-bright glow;
-    /// every other dimension follows the weather (Null = no override).
+    /// time-of-day lighting. The backrooms are lit by a permanent half-bright glow;
+    /// every other dimension follows the clock (Null = no override).
     /// </summary>
     private static EnvironmentType DimensionEnvironment()
         => Save.Inst != null && Save.Inst.current == GenType.Backrooms
@@ -194,21 +194,17 @@ public class Environment
     public static void Update() 
     {
         if (Save.Inst == null) return;
-        if (_lastWeather != Save.Inst.weather)
-        {
-            _lastWeather = Save.Inst.weather;
-            WeatherChanged?.Invoke(_lastWeather);
-        }
+        Weather.Update();
 
         // An explicit Target (menu, intermission) outranks everything; otherwise the
-        // dimension's own lighting wins over the weather.
+        // dimension's own lighting wins over the time-of-day lighting.
         EnvironmentType dimension = DimensionEnvironment();
         if (Target != EnvironmentType.Null)
             SetTarget(Target);
         else if (dimension != EnvironmentType.Null)
             SetTarget(dimension);
         else
-            SetTarget(Weather);
+            SetTarget(Lighting);
 
         if (_currentTransitionTime < TransitionLength - 1)
         {
@@ -226,8 +222,8 @@ public class Environment
     /// <summary>
     /// Drives the player's permanent spotlight from the light around them: the lit hole
     /// at the spawn, a torch in hand and any nearby lamp, forge or fire all brighten it.
-    /// Only the night is dark enough for that to matter, so every other weather leaves
-    /// the spotlight at its resting intensity. Sources stack but the total is clamped,
+    /// Only the night is dark enough for that to matter, so every other lighting mood
+    /// leaves the spotlight at its resting intensity. Sources stack but the total is clamped,
     /// so a torch beside the spawn never overdrives the spot.
     /// </summary>
     public static void UpdatePlayerLight()
@@ -241,10 +237,10 @@ public class Environment
             SpotLightFadeSpeed * UnityEngine.Time.deltaTime);
     }
 
-    /// <summary>The only weathers dark enough for a local light to stand out.
+    /// <summary>The only lighting moods dark enough for a local light to stand out.
     /// Every brighter one keeps the spotlight at its resting intensity.</summary>
-    private static bool IsNight(EnvironmentType type) =>
-        type is EnvironmentType.NightRainy or EnvironmentType.NightBright;
+    public static bool IsNight(EnvironmentType type) =>
+        type is EnvironmentType.Night or EnvironmentType.NightBright;
 
     /// <summary>0..1: how lit the player's surroundings are, once the current darkness
     /// is taken into account. Zero outside the night.</summary>
@@ -286,7 +282,7 @@ public class Environment
         if (!Helper.IsHost()) return;
         while (amount != 0)
         {  
-            CheckWeather(); 
+            CheckLighting(); 
             Time++;
             amount--;
             if (Time == Length)
@@ -312,7 +308,7 @@ public class Environment
         HourlyTriggered?.Invoke(hour, day);
     }
     
-    private static void CheckWeather()
+    private static void CheckLighting()
     {
         if (Time == 0)
         { 
@@ -320,23 +316,22 @@ public class Environment
             // day 10 — the early game stays calm.
             if (Save.Inst.day >= 10 && Random.value < 0.15f)
             {
-                Weather = EnvironmentType.Rapture;
+                Lighting = EnvironmentType.Rapture;
                 Dialogue.ShowEvent("The sky is red...");
             }
-            // Dry days (the warm, dusty version of a normal day) turn up now and then.
+            // Warm days turn up now and then.
             else if (Random.value < 0.25f)
-                Weather = EnvironmentType.DryDay;
-            // Winter (snowy days) only begins after day 15; before that it's a
-            // normal day.
+                Lighting = EnvironmentType.DayWarm;
+            // Overcast days begin after day 15; before that it's a normal day.
             else if (Save.Inst.day >= 15)
-                Weather = EnvironmentType.DaySnow;
+                Lighting = EnvironmentType.DayOvercast;
             else
-                Weather = EnvironmentType.Day;
+                Lighting = EnvironmentType.Day;
         } 
         // Sunset runs for two hours (17:00-19:00) so the evening light lingers.
         else if (Time == 60 * 17)
         {
-            Weather = EnvironmentType.Sunset;
+            Lighting = EnvironmentType.Sunset;
             if (Main.PlayerInfo != null &&
                 World.Inst != null &&
                 !IsPlayerNearSpawn())
@@ -347,15 +342,15 @@ public class Environment
         else if (Time == 60 * 19)
             // The full moon (bright night) only rises after day 10.
             if (Save.Inst.day >= 10 && Random.value < 0.7f)
-                Weather = EnvironmentType.NightBright;
+                Lighting = EnvironmentType.NightBright;
             else
             {
-                Weather = EnvironmentType.NightRainy;
+                Lighting = EnvironmentType.Night;
                 if (Save.Inst.day >= 10 && Random.value < 0.3f)
                     Dialogue.ShowEvent("The full moon rises...");
             }
         else if (Time == 60 * 23)
-            Weather = EnvironmentType.Sunrise;
+            Lighting = EnvironmentType.Sunrise;
     }
 
     public static void Set(Color ambientLight, Color fogColor, Color spotLight, Color directionalLight)

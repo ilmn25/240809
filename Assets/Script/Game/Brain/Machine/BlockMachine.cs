@@ -8,8 +8,7 @@ public class BlockMachine : EntityMachine, IActionPrimaryResource, IActionSecond
     public override void OnSetup()
     {
         bool miningBox = Info.id == ID.MiningBox;
-        transform.localScale = Vector3.one * (miningBox ? 1.04f : 1f);
-        BlockPreview.Set(gameObject, miningBox ? ID.OverlayBlock : Info.id);
+        BlockPreview.Apply(gameObject, miningBox ? ID.OverlayBlock : Info.id, miningBox ? 1.04f : 1f);
     }
     
     public void OnActionSecondary(Info info)

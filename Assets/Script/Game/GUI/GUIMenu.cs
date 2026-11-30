@@ -600,7 +600,7 @@ public partial class GUIMenu
         World.UnloadWorld();
         Server.StopHost();
         // Reset environment to the bright menu default so the screen isn't black.
-        Environment.SetStartEnvironment(EnvironmentType.DaySnow);
-        Environment.Target = EnvironmentType.DaySnow;
+        Environment.SetStartEnvironment(EnvironmentType.DayOvercast);
+        Environment.Target = EnvironmentType.DayOvercast;
     }
 }

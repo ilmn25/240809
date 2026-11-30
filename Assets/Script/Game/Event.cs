@@ -11,8 +11,7 @@ public static class Event
         _initialized = true;
 
         RaidEvent.Subscribe();
-        RainEvent.Subscribe();
-        LeafEvent.Subscribe();
+        Weather.Initialize();
         EncounterDirector.Subscribe();
     }
 
@@ -32,36 +31,3 @@ public static class Event
     }
 }
  
- 
-
-public static class RainEvent
-{
-    public static void Subscribe()
-    {
-        Environment.WeatherChanged += OnWeatherChanged;
-    }
-
-    private static void OnWeatherChanged(EnvironmentType weather)
-    {
-        Environment settings = Environment.Environments[weather];
-        EnvParticle.SetActive(EnvParticles.Rain, settings.Rain);
-        EnvParticle.SetActive(EnvParticles.Snow, settings.Snow);
-    }
-}
-
-public static class LeafEvent
-{
-    private const int ToggleChance = 30;
-
-    public static void Subscribe()
-    {
-        Environment.HourlyTriggered += OnHour;
-    }
-
-    private static void OnHour(int hour, int day)
-    {
-        if (Random.Range(0, 100) >= ToggleChance) return;
- 
-        EnvParticle.Set(EnvParticles.Leaf);
-    }
-}

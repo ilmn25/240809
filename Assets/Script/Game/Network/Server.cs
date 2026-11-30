@@ -158,13 +158,14 @@ public static class Server
         Scene.Busy = false;
         World.UnloadWorld();
 
-        // Reset environment to DaySnow (menu default) so a future game
+        // Reset environment to DayOvercast (menu default) so a future game
         // starts from a clean state — avoids transitioning to whatever
         // Save.Inst.weather happened to be.
         // Target must also be reset so Environment.Update() doesn't
         // immediately transition back to the previous target (e.g. Black).
-        Environment.SetStartEnvironment(EnvironmentType.DaySnow);
-        Environment.Target = EnvironmentType.DaySnow;
+        if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.None;
+        Environment.SetStartEnvironment(EnvironmentType.DayOvercast);
+        Environment.Target = EnvironmentType.DayOvercast;
         _disconnecting = false;
 
         // Show main menu after disconnect — fade back in so the screen isn't

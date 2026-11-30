@@ -147,11 +147,11 @@ public static class GUIMain
         {
             if (Save.Inst == null) return "Day ?, ?";
             if (Save.Inst.time >= Environment.NightStartTime &&
-                Save.Inst.weather is EnvironmentType.NightRainy or EnvironmentType.NightBright)
+                Environment.IsNight(Save.Inst.weather))
             {
                 string nightType = Save.Inst.weather == EnvironmentType.NightBright
                     ? "Bright"
-                    : "Rainy";
+                    : "Dark";
                 return $"Day {Save.Inst.day}, {nightType} night\n{RaidEvent.GetCountdownText()}";
             }
 

@@ -65,7 +65,7 @@ public class Main : MonoBehaviour
     {
         Cursor.visible = false;
         ScreenFade.FadeInFromBlack(1f, 1f);
-        Environment.SetStartEnvironment(EnvironmentType.DaySnow);
+        Environment.SetStartEnvironment(EnvironmentType.DayOvercast);
         
         Settings.Initialize();
         ViewPort.Initialize(); 

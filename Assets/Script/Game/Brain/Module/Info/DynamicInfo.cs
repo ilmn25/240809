@@ -206,7 +206,7 @@ public class DynamicInfo : Info
         Shove(projectile);
         if (damage > 0)
         {
-            FloatingText.Show(Machine.transform.position + new Vector3(0, 0.9f, 0), damage, crit, this is PlayerInfo);
+            FloatingText.ShowDamage(Machine.transform.position + new Vector3(0, 0.9f, 0), damage, crit, this is PlayerInfo);
             if (crit)
             {
                 Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);

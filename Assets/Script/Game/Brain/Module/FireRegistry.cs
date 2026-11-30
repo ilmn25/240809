@@ -8,6 +8,21 @@ using UnityEngine;
 public static class FireRegistry
 {
     private static readonly List<FlammableModule> _flammables = new List<FlammableModule>();
+    private static readonly Collider[] IgniteBuffer = new Collider[50];
+
+    /// <summary>Ignite every flammable entity inside a sphere, sparing the attacker.
+    /// Shared by explosions and lightning so both start fire the same way.</summary>
+    public static void IgniteSphere(Vector3 center, float radius, MobInfo source)
+    {
+        int hitCount = Physics.OverlapSphereNonAlloc(center, radius, IgniteBuffer, Main.MaskEntity);
+        Machine sourceMachine = source?.Machine;
+        for (int i = 0; i < hitCount; i++)
+        {
+            Machine machine = IgniteBuffer[i].GetComponent<Machine>();
+            if (machine == null || machine == sourceMachine) continue;
+            machine.GetModule<FlammableModule>()?.Ignite(source);
+        }
+    }
 
     public static void Register(FlammableModule module)
     {

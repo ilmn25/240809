@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: bfc2d8f5db851f649802b406eadb425b
+guid: 282dd0f693dd7cd41a2bdaede3123db6
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -119,89 +119,102 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: smoke_particle_0
+      name: HitDust_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 7
-        height: 7
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aececd1ab7084f942a84f8a2ca8fb6bb
-      internalID: -1236769385
+      spriteID: a6c9bc2fde17b744ab9031d582a50a8a
+      internalID: -973375347
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: smoke_particle_1
+      name: HitDust_1
       rect:
         serializedVersion: 2
-        x: 7
+        x: 18
         y: 0
-        width: 7
-        height: 7
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 88f56bd36b21e0e46a75e67fadecd7a9
-      internalID: -502862534
+      spriteID: 5833d23f905f92a44abc55e21eb29df1
+      internalID: 834166141
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: smoke_particle_2
+      name: HitDust_2
       rect:
         serializedVersion: 2
-        x: 14
+        x: 36
         y: 0
-        width: 7
-        height: 7
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0faac069827d044419bca69fb0b05b89
-      internalID: 1622728734
+      spriteID: 7a1d010f156e2f04f982dbb7638e38e5
+      internalID: 808352431
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: smoke_particle_3
+      name: HitDust_3
       rect:
         serializedVersion: 2
-        x: 21
+        x: 54
         y: 0
-        width: 7
-        height: 7
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9601a4beae0ef0d4497c71ff6632fb51
-      internalID: -785319139
+      spriteID: 86cef609fc2769f4fb4e066c9973dfed
+      internalID: 114001421
       vertices: []
       indices: 
       edges: []
@@ -217,10 +230,10 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      smoke_particle_0: -1236769385
-      smoke_particle_1: -502862534
-      smoke_particle_2: 1622728734
-      smoke_particle_3: -785319139
+      HitDust_0: -973375347
+      HitDust_1: 834166141
+      HitDust_2: 808352431
+      HitDust_3: 114001421
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

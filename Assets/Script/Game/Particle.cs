@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public enum Particles {Smoke, Dust,
-    HitDust, Fire, BloodRed, BloodBlack, Lightning, Sweat, Spark, None
+    HitDust, Fire, BloodRed, BloodBlack, Lightning, Sweat, Spark, Bleed, None
 }
 public class Particle
 {

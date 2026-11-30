@@ -6,28 +6,19 @@ public static class Terraform
     private const int PreviewSpeed = 17;
     private const int MaxSnapRadius = 8;
     private const float SnapWeight = 0.5f;
+    private const int Reach = 4;
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
     private static GameObject _blockObj;
     private static bool _overlayEnabled;
-    private static ID _previewTarget;
+    private static (ID blockID, float scale, bool valid) _preview;
     private static ID Target; 
 
     public static void Initialize()
     {
         _blockObj = ObjectPool.GetObject(ID.BlockPrefab);
         _blockObj.SetActive(false);
-        _previewTarget = ID.Null;
-    }
-    
-    private static void ConfigurePreview(Item held)
-    {
-        if (Target == ID.Null || _previewTarget == Target) return;
-        _previewTarget = Target;
-
-        if (Target == ID.MiningBox) BlockPreview.Apply(_blockObj, ID.OverlayBlock, 1.04f);
-        else if (held.Type == ItemType.Structure) BlockPreview.Apply(_blockObj, ID.OverlayBlock, 1f);
-        else if (held.Type == ItemType.Block) BlockPreview.Apply(_blockObj, Target, 1f);
+        _preview = (ID.Null, 0f, false);
     }
     
     public static void Update()
@@ -45,23 +36,51 @@ public static class Terraform
         Target = Aim.IsMiningTool() ? ID.MiningBox
             : held != null && held.Type is ItemType.Block or ItemType.Structure ? held.ID
             : ID.Null;
-        ConfigurePreview(held);
 
         Vector3Int aim = Aim.Cell();
         Vector3Int cell = aim;
         bool aimVisible = Target != ID.MiningBox || _overlayEnabled;
         bool cellValid = Target != ID.Null && Control.MouseLayer != -1 &&
                          TryFindCell(aim, ref cell);
+        bool valid = cellValid && IsWithinReach(cell);
 
-        _blockObj.SetActive(aimVisible && cellValid);
-        if (aimVisible && cellValid)
-            Position(_blockObj, cell);
+        RefreshPreview(held, aimVisible && cellValid, valid);
+        if (!aimVisible || !cellValid)
+            return;
+
+        Position(_blockObj, cell);
 
         bool overMap = Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
                        Main.PlayerInfo.Machine.IsCurrentState<DefaultState>();
-        if (aimVisible && cellValid && overMap && !PendingBlocks.Contains(cell) &&
+        if (valid && overMap && !PendingBlocks.Contains(cell) &&
             Control.Inst.ActionPrimary.Key())
             Place(held, cell);
+    }
+
+    /// <summary>Shows/hides the shared preview object and re-tints it only when the block,
+    /// scale or reachability changes. Out-of-reach cells render red.</summary>
+    private static void RefreshPreview(Item held, bool visible, bool valid)
+    {
+        _blockObj.SetActive(visible);
+        if (!visible || !TryGetPreview(held, out ID blockID, out float scale)) return;
+
+        var state = (blockID, scale, valid);
+        if (state == _preview) return;
+        _preview = state;
+        BlockPreview.Apply(_blockObj, blockID, scale, valid);
+    }
+
+    /// <summary>Resolves how the current target should be drawn. Mining and structures use
+    /// the overlay block; a held block uses its own id.</summary>
+    private static bool TryGetPreview(Item held, out ID blockID, out float scale)
+    {
+        scale = 1f;
+        if (Target == ID.MiningBox) { blockID = ID.OverlayBlock; scale = 1.04f; return true; }
+        if (held == null) { blockID = ID.Null; return false; }
+        if (held.Type == ItemType.Structure) { blockID = ID.OverlayBlock; return true; }
+        if (held.Type == ItemType.Block) { blockID = Target; return true; }
+        blockID = ID.Null;
+        return false;
     }
 
     private static void Place(Item held, Vector3Int cell)
@@ -151,6 +170,12 @@ public static class Terraform
         }
 
         return false;
+    }
+
+    private static bool IsWithinReach(Vector3Int cell)
+    {
+        Vector3 center = new(cell.x + 0.5f, cell.y + 0.5f, cell.z + 0.5f);
+        return Helper.SquaredDistance(Main.PlayerInfo.position, center) <= Reach * Reach;
     }
 
     private static bool IsPlaceableCell(Vector3Int cell)

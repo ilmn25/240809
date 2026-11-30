@@ -46,7 +46,7 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
 
         public override void Update()
         {
-            bool night = Save.Inst.weather == EnvironmentType.NightRainy ||
+            bool night = Save.Inst.weather == EnvironmentType.Night ||
                          Save.Inst.weather == EnvironmentType.NightBright;
             ((StructureMachine)Machine).SetGlow(night);
         }

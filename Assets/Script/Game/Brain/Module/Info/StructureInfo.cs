@@ -128,10 +128,14 @@ public class StructureInfo : Info
         }
         if (!CanBreak(attacker)) return;
         // Hostiles bash with their own attack damage; tool-users break with Breaking.
-        int damage = attacker.HitboxType == HitboxType.Enemy
-            ? projectile.Info.GetDamage()
-            : attacker.Equipment.Info.ProjectileInfo.Breaking;
-        Damage(damage, attacker);
+        // Both roll a crit, which doubles the hit (nice when mining) and sparks.
+        int damage;
+        bool crit;
+        if (attacker.HitboxType == HitboxType.Enemy)
+            damage = projectile.GetDamage(out crit);
+        else
+            damage = projectile.GetBreaking(out crit);
+        Damage(damage, attacker, crit);
     }
 
     /// <summary>Take a player-placed structure apart intact: spill whatever it holds,
@@ -154,18 +158,22 @@ public class StructureInfo : Info
     }
 
     // Shared damage path for any attacker (tool breaking or enemy bashing).
-    private void Damage(int damage, MobInfo info)
+    private void Damage(int damage, MobInfo info, bool crit = false)
     {
         if (Destroyed) return;
         Health -= damage;
         if (damage > 0)
-            FloatingText.Show(position + Vector3.up * 0.9f, damage, false, false);
+        {
+            FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false);
+            if (crit)
+                Particle.Create(position + Vector3.up * 0.6f, Particles.Spark, true);
+        }
         Tutorial.OnTreeHit(this, info);
         if (Health <= 0)
         { 
-            Audio.PlaySFX(SfxDestroy, position);  
+            Audio.PlaySFX(SfxDestroy, position);
             if (Loot != ID.Null)
-                global::Loot.Gettable(Loot).Spawn(position);
+                SpawnLoot(position);
             if (SpawnsRubble)
                 Entity.Spawn(ID.Rubble, Vector3Int.FloorToInt(position));
             OnDestroy(info);
@@ -186,11 +194,20 @@ public class StructureInfo : Info
                     UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f,
                     1.8f,
                     UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f);
-                global::Loot.Gettable(Loot).SpawnOneRandom(position + offset);
+                if (global::Loot.TryGet(Loot, out global::Loot table))
+                    table.SpawnOneRandom(position + offset);
             }
             
             OnHit(info); 
         } 
+    }
+
+    private void SpawnLoot(Vector3 dropPosition)
+    {
+        if (global::Loot.TryGet(Loot, out global::Loot table))
+            table.Spawn(dropPosition);
+        else
+            Entity.SpawnItem(Loot, dropPosition);
     }
 
     public virtual void OnHit(MobInfo info) { }
@@ -198,7 +215,7 @@ public class StructureInfo : Info
 
     /// <summary>Environmental damage (e.g. lightning) with no attacker, so no
     /// target acquisition. Breaks and drops loot like normal structure damage.</summary>
-    public void ApplyEnvironmentalDamage(int damage) => Damage(damage, null);
+    public void ApplyEnvironmentalDamage(int damage, bool crit = false) => Damage(damage, null, crit);
 
     /// <summary>Drop a placed structure from its chunk so it doesn't persist or leave
     /// a stale map marker (used when a structure is removed, e.g. broken or picked up).</summary>

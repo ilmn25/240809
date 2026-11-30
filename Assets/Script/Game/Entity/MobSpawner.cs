@@ -106,7 +106,7 @@ public static class MobSpawner
     private static SpawnPhase GetPhase() => Save.Inst.weather switch
     {
         EnvironmentType.Rapture => SpawnPhase.Rapture,
-        EnvironmentType.NightRainy or EnvironmentType.NightBright => SpawnPhase.Night,
+        EnvironmentType.Night or EnvironmentType.NightBright => SpawnPhase.Night,
         _ => SpawnPhase.Day,
     };
 

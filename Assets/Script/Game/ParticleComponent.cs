@@ -3,9 +3,16 @@ using System.Threading.Tasks;
 
 public class ParticleComponent : MonoBehaviour
 {
+    private const float LightningGlowIntensity = 8f;
+    private const float LightningGlowRange = 30f;
+    private static readonly Color LightningGlowColor = new (0.8f, 0.85f, 1f);
+
     private Animator _animator;
     private AnimatorStateInfo _stateInfo;
     private Light _glow;
+    private Color _glowColor;
+    private float _glowIntensity;
+    private float _glowRange;
     private Transform _follow;
     private Vector3 _followOffset;
 
@@ -29,12 +36,28 @@ public class ParticleComponent : MonoBehaviour
         if (_glow == null)
         {
             _glow = transform.Find("Sprite/Glow")?.GetComponent<Light>();
-            WorldLights.Register(_glow);
+            if (_glow != null)
+            {
+                _glowColor = _glow.color;
+                _glowIntensity = _glow.intensity;
+                _glowRange = _glow.range;
+                WorldLights.Register(_glow);
+            }
         }
         if (_glow != null)
-            _glow.enabled = id == Particles.Fire;
-        string variation = max > 0 ? UnityEngine.Random.Range(1, max+1).ToString() : "";
-        _animator.Play("Particle" + id + variation, 0, 0f);
+        {
+            bool lightning = id == Particles.Lightning;
+            _glow.enabled = id == Particles.Fire || lightning;
+            _glow.color = lightning ? LightningGlowColor : _glowColor;
+            _glow.intensity = lightning ? LightningGlowIntensity : _glowIntensity;
+            _glow.range = lightning ? LightningGlowRange : _glowRange;
+        }
+        // There is no ParticleLightning clip, so reuse the spark as the bright flash.
+        uint variation = max > 0 ? (uint)UnityEngine.Random.Range(1, max + 1) : 0u;
+        string clip = id == Particles.Lightning
+            ? "ParticleSpark"
+            : "Particle" + id + (variation > 0 ? variation.ToString() : "");
+        _animator.Play(clip, 0, 0f);
         CheckFinish();
     }
 

@@ -3,16 +3,20 @@ using UnityEngine;
 
 public class BlockPreview 
 { 
-    private static readonly Dictionary<ID, (Mesh mesh, Material material)> Cache = new();
+    private static readonly Dictionary<ID, (Mesh mesh, Material valid, Material invalid)> Cache = new();
 
     private const float Opacity = 0.45f;
+    private static readonly Color InvalidTint = new(1f, 0.15f, 0.15f);
     
     private static List<Vector3> _vertices;
     private static List<int> _triangles;
     private static List<Vector2> _uvs;
     private static List<Vector3> _normals;  
      
-    public static void Set(GameObject gameObject, ID blockID)
+    /// <summary>Apply a block's generated mesh/material display and scale. Shared by the
+    /// placement preview, the cursor aim overlay and placed blocks so all render identically.
+    /// When <paramref name="valid"/> is false the preview is tinted red.</summary>
+    public static void Apply(GameObject obj, ID blockID, float scale, bool valid = true)
     {
         if (!Cache.TryGetValue(blockID, out var cached))
         {
@@ -26,43 +30,39 @@ public class BlockPreview
                 normals = _normals.ToArray()
             };
 
-            // Create material
-            Material meshMaterial = new(Resources.Load<Material>(Block.MeshMaterialPath))
-            {
-                mainTexture = Resources.Load<Texture2D>($"Texture/Tileset/{blockID}")
-            };
-
-            meshMaterial.SetFloat("_Mode", 3);
-            meshMaterial.SetFloat("_Surface", 1);
-            meshMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            meshMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            meshMaterial.SetInt("_ZWrite", 0);
-            meshMaterial.DisableKeyword("_ALPHATEST_ON");
-            meshMaterial.EnableKeyword("_ALPHABLEND_ON");
-            meshMaterial.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            meshMaterial.renderQueue = 3000;
-
-            Color color = meshMaterial.color;
-            color.a = Opacity;
-            meshMaterial.color = color;
-
-            // Cache the result
-            cached = (mesh, meshMaterial);
+            cached = (mesh, CreateMaterial(blockID, null), CreateMaterial(blockID, InvalidTint));
             Cache[blockID] = cached;
         }
 
         // Apply cached mesh and material
-        GameObject sprite = gameObject.transform.Find("sprite").gameObject; 
+        GameObject sprite = obj.transform.Find("sprite").gameObject; 
         sprite.GetComponent<MeshFilter>().mesh = cached.mesh;
-        sprite.GetComponent<MeshRenderer>().material = cached.material;
+        sprite.GetComponent<MeshRenderer>().material = valid ? cached.valid : cached.invalid;
+        obj.transform.localScale = Vector3.one * scale;
     }
 
-    /// <summary>Apply a block's generated mesh/material display and scale. Shared by the
-    /// placement preview and the cursor aim overlay so both render identically.</summary>
-    public static void Apply(GameObject obj, ID blockID, float scale)
+    private static Material CreateMaterial(ID blockID, Color? tint)
     {
-        Set(obj, blockID);
-        obj.transform.localScale = Vector3.one * scale;
+        Material meshMaterial = new(Resources.Load<Material>(Block.MeshMaterialPath))
+        {
+            mainTexture = Resources.Load<Texture2D>($"Texture/Tileset/{blockID}")
+        };
+
+        meshMaterial.SetFloat("_Mode", 3);
+        meshMaterial.SetFloat("_Surface", 1);
+        meshMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        meshMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        meshMaterial.SetInt("_ZWrite", 0);
+        meshMaterial.DisableKeyword("_ALPHATEST_ON");
+        meshMaterial.EnableKeyword("_ALPHABLEND_ON");
+        meshMaterial.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        meshMaterial.renderQueue = 3000;
+
+        Color color = tint ?? meshMaterial.color;
+        color.a = Opacity;
+        meshMaterial.color = color;
+
+        return meshMaterial;
     }
    
     private static void GenerateMesh()

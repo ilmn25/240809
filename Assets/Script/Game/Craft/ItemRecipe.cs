@@ -182,7 +182,7 @@ public partial class ItemRecipe
         ItemAffixes.ApplyCraft(craftedItem);
 
         if (Main.PlayerInfo != null)
-            FloatingText.ShowItem(Main.PlayerInfo.position + Vector3.up, craftedItem);
+            FloatingText.ShowItem(Main.PlayerInfo.position + Vector3.up, craftedItem, false);
         
         if (GUICursor.Data.isEmpty() || GUICursor.Data.isSame(craftedItem))
         {

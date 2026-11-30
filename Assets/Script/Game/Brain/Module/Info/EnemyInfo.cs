@@ -4,9 +4,9 @@ using UnityEngine;
 [System.Serializable]
 public class EnemyInfo : MobInfo
 {
-    private const float CoinDropChance = 0.5f;
-    private const float CoinValueMinMultiplier = 0.5f;
-    private const float CoinValueMaxMultiplier = 2f;
+    private const float CoinDropChance = 0.25f;
+    private const float CoinValueMinMultiplier = 0.15f;
+    private const float CoinValueMaxMultiplier = 0.5f;
     private const float HeartDropChance = 0.15f;
 
     /// <summary>Raised when an enemy dies, with the killed enemy's id.</summary>

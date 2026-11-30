@@ -370,6 +370,7 @@ public class Entity
                 AddStructure<ChairMachine>(ID.Chair, Vector3Int.one, Main.IndexCollide);
                 AddStructure<BookshelfMachine>(ID.Bookshelf, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ShelfMachine>(ID.Shelf, Vector3Int.one, Main.IndexCollide);
+                AddStructure<LockboxMachine>(ID.Lockbox, Vector3Int.one, Main.IndexCollide);
                 loot.Add(0.5f, 1, ID.Glass);
                 loot = new (ID.Shelf);
                 loot.Add(1, 1, ID.Shelf);

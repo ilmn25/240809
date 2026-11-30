@@ -97,6 +97,9 @@ public static class EffectSync
             bool force = msg.forces[i];
             string followUid = (msg.followUids != null && i < msg.followUids.Length) ? msg.followUids[i] : null;
 
+            if (id == Particles.Lightning)
+                Lightning.Flash();
+
             if (string.IsNullOrEmpty(followUid))
                 Particle.Create(pos, id, force, sync: false);
             else

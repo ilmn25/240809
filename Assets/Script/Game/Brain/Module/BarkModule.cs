@@ -2,47 +2,55 @@ using UnityEngine;
 
 public class BarkModule : DynamicModule
 {
-    private enum Mood { Chatter, Hungry, Starving, Hurt, BadlyHurt }
-
     private const float HungryFraction = 0.35f;
     private const float HurtCooldown = 8f;
     private const float HungerCooldown = 20f;
 
-    private static readonly string[][] PlayerLines =
+    private static readonly string[] PlayerChatter =
     {
-        new[] { "What a miserable place.", "I should keep moving.", "Wonder what's over that hill.",
-            "Quiet... too quiet.", "My feet are killing me.", "Nothing but mud and misery." },
-        new[] { "I'm getting hungry.", "My stomach is growling.", "I could eat a whole boar.", "Food. Need food." },
-        new[] { "I'm starving!", "I'm going to die of hunger!", "So hungry I could scream.", "Please... anything edible." },
-        new[] { "Ow!", "That hurt!", "Watch it!", "Agh!", "You'll pay for that." },
-        new[] { "I'm bleeding out!", "Not much left in me...", "I need help!", "This is bad. Really bad." },
+        "What a miserable place.", "I should keep moving.", "Wonder what's over that hill.",
+        "Quiet... too quiet.", "My feet are killing me.", "Nothing but mud and misery.",
     };
 
-    private static readonly string[][] NpcLines =
+    private static readonly string[] PlayerHungry =
     {
-        new[] { "Fine goods, all of it.", "Business has been slow.", "Mind the mud, friend.",
-            "A strange night, isn't it?", "I've seen worse roads.", "Keep your coin close." },
-        new[] { "I could use a meal.", "My belly's empty.", "Any food to spare?" },
-        new[] { "I'm wasting away...", "Someone feed me, please." },
-        new[] { "Hey! Watch it!", "Ow! Ruffian!", "I bruise easily, you know.", "Have some manners!" },
-        new[] { "Help! Somebody!", "I can't take much more!", "I'm done for!" },
+        "I'm getting hungry.", "My stomach is growling.", "I could eat a whole boar.", "Food. Need food.",
     };
 
-    private static readonly string[][] PetLines =
+    private static readonly string[] PlayerStarving =
     {
-        new[] { "Woof.", "*sniff sniff*", "*tail wag*", "Yip!" },
-        new[] { "Whine...", "*stares at your bag*" },
-        new[] { "*sad whimper*", "*stares at you desperately*" },
-        new[] { "Yelp!", "Whine!", "*scampers away*" },
-        new[] { "*weak whimper*", "*whimpers softly*" },
+        "I'm starving!", "I'm going to die of hunger!", "So hungry I could scream.", "Please... anything edible.",
     };
+
+    // A hurt player just moans; complaints are for NPCs taking a friendly hit.
+    private static readonly string[] PlayerMoans = { "Agh...", "Ngh!", "Ugh...", "Gah!" };
+    private static readonly string[] PlayerPainedMoans = { "Nnngh...", "Agh...", "*pained groan*", "Hnngh..." };
+
+    private static readonly string[] NpcChatter =
+    {
+        "Fine goods, all of it.", "Business has been slow.", "Mind the mud, friend.",
+        "A strange night, isn't it?", "I've seen worse roads.", "Keep your coin close.",
+    };
+
+    private static readonly string[] NpcShoved =
+    {
+        "Hey! Watch it!", "Ow! Ruffian!", "I bruise easily, you know.", "Have some manners!",
+    };
+
+    private static readonly string[] PetChatter = { "Woof.", "*sniff sniff*", "*tail wag*", "Yip!" };
+    private static readonly string[] PetYelps = { "Yelp!", "Whine!", "*scampers away*" };
+    private static readonly string[] PetWhimpers = { "*weak whimper*", "*whimpers softly*" };
 
     private static readonly string[] WeaponBrokeLines =
     {
         "My weapon broke!", "It snapped!", "Damn, it broke!", "I'm unarmed!", "Not again...",
     };
 
-    private string[][] _lines;
+    private string[] _chatter;
+    private string[] _hungry;
+    private string[] _starving;
+    private string[] _moans;
+    private string[] _painedMoans;
     private float _chatterAt;
     private float _hurtAt;
     private float _hungerAt;
@@ -56,12 +64,26 @@ public class BarkModule : DynamicModule
 
     public override void Initialize()
     {
-        _lines = Info switch
+        switch (Info)
         {
-            PlayerInfo { IsPet: true } => PetLines,
-            PlayerInfo => PlayerLines,
-            _ => NpcLines,
-        };
+            case PlayerInfo { IsPet: true }:
+                _chatter = PetChatter;
+                _moans = PetYelps;
+                _painedMoans = PetWhimpers;
+                break;
+            case PlayerInfo:
+                _chatter = PlayerChatter;
+                _hungry = PlayerHungry;
+                _starving = PlayerStarving;
+                _moans = PlayerMoans;
+                _painedMoans = PlayerPainedMoans;
+                break;
+            default: // A friendly NPC takes no damage from a friendly hit, only a shove.
+                _chatter = NpcChatter;
+                _moans = NpcShoved;
+                _painedMoans = NpcShoved;
+                break;
+        }
         _chatterAt = Time.time + Random.Range(45f, 90f);
         _lastHealth = Info.Health;
     }
@@ -73,7 +95,7 @@ public class BarkModule : DynamicModule
         if (Time.time >= _chatterAt)
         {
             _chatterAt = Time.time + Random.Range(45f, 90f);
-            Say(Mood.Chatter);
+            Say(_chatter);
         }
 
         if (Info.Health < _lastHealth) OnHurt();
@@ -82,11 +104,13 @@ public class BarkModule : DynamicModule
         if (Info is PlayerInfo { IsPet: false } player) UpdateHunger(player);
     }
 
+    /// <summary>Called when this entity takes real damage, or (for an NPC) is shoved by a
+    /// friendly hit.</summary>
     public void OnHurt()
     {
         if (Time.time < _hurtAt) return;
         _hurtAt = Time.time + HurtCooldown;
-        Say(Info.Health * 4 <= Info.HealthMax ? Mood.BadlyHurt : Mood.Hurt);
+        Say(Info.Health * 4 <= Info.HealthMax ? _painedMoans : _moans);
     }
 
     private void UpdateHunger(PlayerInfo player)
@@ -103,14 +127,10 @@ public class BarkModule : DynamicModule
         if (Time.time < _hungerAt) return;
         _hungerAt = Time.time + HungerCooldown;
         _hungerBand = band;
-        Say(band == 2 ? Mood.Starving : Mood.Hungry);
+        Say(band == 2 ? _starving : _hungry);
     }
 
-    private void Say(Mood mood)
-    {
-        string[] pool = _lines[(int)mood];
-        Say(pool[Random.Range(0, pool.Length)]);
-    }
+    private void Say(string[] pool) => Say(pool[Random.Range(0, pool.Length)]);
 
     public void OnWeaponBroke() => Say(WeaponBrokeLines[Random.Range(0, WeaponBrokeLines.Length)]);
 

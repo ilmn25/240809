@@ -22,20 +22,33 @@ public partial class Item
         Loot loot;
   
         // Blocks
-        AddBlockDefinition(ID.BrickBlock, 150, 1, SfxID.HitMetal, description: "A heavy brick block used for durable structures.", materials: new Dictionary<ID, int> { { ID.Gravel, 3 } });
+        AddBlockDefinition(ID.BrickBlock, 8, 1, SfxID.HitMetal, description: "A heavy brick block used for durable structures.", materials: new Dictionary<ID, int> { { ID.Gravel, 3 } });
         loot = new (ID.BrickBlock);
         loot.Add(1, 3, ID.Gravel);
         loot.Add(0.5f, 1, ID.Slag);
         loot.Add(0.5f, 1, ID.Brick);
-        AddBlockDefinition(ID.MarbleBlock, 200, 1, SfxID.HitMetal, description: "Polished marble block with a pristine look.", materials: new Dictionary<ID, int> { { ID.StoneBlock, 1 }, { ID.BrickBlock, 1 } }, craftStack: 2);
-        AddBlockDefinition(ID.GrassBlock, 80, 1, SfxID.HitStone, description: "Basic dirt block, useful for filling and farming.", worth: 2);
+        loot.AddRare(0.06f, 1, ID.Geode);
+        AddBlockDefinition(ID.MarbleBlock, 10, 1, SfxID.HitMetal, description: "Polished marble block with a pristine look.", materials: new Dictionary<ID, int> { { ID.StoneBlock, 1 }, { ID.BrickBlock, 1 } }, craftStack: 2);
+        loot = new (ID.MarbleBlock);
+        loot.Add(1, 2, ID.Gravel);
+        loot.Add(0.5f, 1, ID.Gravel);
+        loot.Add(0.4f, 1, ID.Flint);
+        loot.AddRare(0.08f, 1, ID.Fossil);
+        AddBlockDefinition(ID.GrassBlock, 4, 1, SfxID.HitStone, description: "Basic dirt block, useful for filling and farming.", worth: 2);
         loot = new (ID.GrassBlock);
         loot.Add(1, 3, ID.Mud);
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.5f, 1, ID.Sticks);
-        AddBlockDefinition(ID.SandBlock, 40, 1, SfxID.HitSand, description: "Fine sand block used for glassmaking and terrain.", materials: new Dictionary<ID, int> { { ID.StoneBlock, 1 } }, craftStack: 2);
-        AddBlockDefinition(ID.BackroomBlock, 200, 2, SfxID.HitStone, description: "Mysterious block from the backroom; fragile to danger.", materials: new Dictionary<ID, int> { { ID.GrassBlock, 1 } }, craftStack: 2);
-        AddBlockDefinition(ID.StoneBlock, 150, 1, SfxID.HitStone, description: "Common stone block, the foundation of many builds.", worth: 2);
+        AddBlockDefinition(ID.SandBlock, 3, 1, SfxID.HitSand, description: "Fine sand block used for glassmaking and terrain.", materials: new Dictionary<ID, int> { { ID.StoneBlock, 1 } }, craftStack: 2);
+        loot = new (ID.SandBlock);
+        loot.Add(1, 3, ID.Sand);
+        loot.Add(0.5f, 1, ID.Sand);
+        AddBlockDefinition(ID.BackroomBlock, 12, 2, SfxID.HitStone, description: "Mysterious block from the backroom; fragile to danger.", materials: new Dictionary<ID, int> { { ID.GrassBlock, 1 } }, craftStack: 2);
+        loot = new (ID.BackroomBlock);
+        loot.Add(1, 2, ID.Gravel);
+        loot.Add(0.5f, 1, ID.Mud);
+        loot.AddRare(0.1f, 1, ID.Fossil);
+        AddBlockDefinition(ID.StoneBlock, 6, 1, SfxID.HitStone, description: "Common stone block, the foundation of many builds.", worth: 2);
         loot = new (ID.StoneBlock);
         loot.Add(1, 3, ID.Gravel);
         loot.Add(0.5f, 1, ID.MetalChunks);
@@ -43,8 +56,14 @@ public partial class Item
         loot.Add(0.5f, 1, ID.LeadChunks);
         loot.Add(0.5f, 1, ID.LeadChunks);
         loot.Add(0.5f, 1, ID.LeadChunks);
-        AddBlockDefinition(ID.WoodBlock, 100, 2, SfxID.HitStone, description: "Wood block from trees; a basic construction material.", burnResult: ID.Charcoal, worth: 4);
-        AddBlockDefinition(ID.GraniteBlock, 100, 2, SfxID.HitStone, description: "Hard granite block, tough and reliable.");
+        loot.AddRare(0.05f, 1, ID.Geode);
+        AddBlockDefinition(ID.WoodBlock, 6, 2, SfxID.HitStone, description: "Wood block from trees; a basic construction material.", burnResult: ID.Charcoal, worth: 4);
+        AddBlockDefinition(ID.GraniteBlock, 9, 2, SfxID.HitStone, description: "Hard granite block, tough and reliable.");
+        loot = new (ID.GraniteBlock);
+        loot.Add(1, 2, ID.Gravel);
+        loot.Add(0.5f, 1, ID.Flint);
+        loot.Add(0.4f, 1, ID.MetalChunks);
+        loot.AddRare(0.08f, 1, ID.Geode);
         // Internal mining-box entity — placed by mining tools, never crafted by the player.
         AddBlockDefinition(ID.MiningBox);
         AddBlockDefinition(ID.OverlayBlock);
@@ -150,8 +169,8 @@ public partial class Item
         AddStructureDefinition(ID.Loom, new Dictionary<ID, int> { { ID.Plank, 6 }, { ID.Sticks, 2 } }, 100, description: "Weaves wool into fabric.");
         AddStructureDefinition(ID.Bed, new Dictionary<ID, int> { { ID.Fabric, 3 }, { ID.Plank, 3 } }, 100, description: "A place to sleep through the night.", burnResult: ID.Charcoal);
         AddStructureDefinition(ID.Sign, new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 2 } }, 100, description: "A wooden sign for labels and notes.", burnResult: ID.Charcoal);
-        AddBlockDefinition(ID.MulchBlock, 80, 1, SfxID.HitStone, description: "A soft ground block made from mud and sticks.", materials: new Dictionary<ID, int> { { ID.Mud, 2 }, { ID.Sticks, 1 } });
-        AddBlockDefinition(ID.ForestBlock, 80, 1, SfxID.HitStone, description: "Rich forest soil, home to dense woodland.", worth: 4);
+        AddBlockDefinition(ID.MulchBlock, 4, 1, SfxID.HitStone, description: "A soft ground block made from mud and sticks.", materials: new Dictionary<ID, int> { { ID.Mud, 2 }, { ID.Sticks, 1 } });
+        AddBlockDefinition(ID.ForestBlock, 4, 1, SfxID.HitStone, description: "Rich forest soil, home to dense woodland.", worth: 4);
         loot = new (ID.ForestBlock);
         loot.Add(1, 3, ID.Mud);
         loot.Add(0.5f, 1, ID.Flint);
@@ -166,7 +185,7 @@ public partial class Item
         AddStructureDefinition(ID.ImprovisedPlanter, new Dictionary<ID, int> { { ID.Log, 3 }, { ID.Sticks, 2 } }, 100, description: "A basic planter. Plant any seed in it to grow a crop.");
         AddStructureDefinition(ID.CrockPot, new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.StoneBlock, 4 }, { ID.Sticks, 2 } }, 150, description: "A crock pot that cooks food. Add raw ingredients and it cooks them.");
         AddStructureDefinition(ID.Lamp, new Dictionary<ID, int> {{ ID.Stake, 2 }, { ID.Cytoplasm, 2 }}, 100, description: "A placeable lamp. Right-click to toggle the light on and off.", furniture: true);
-        AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Lead, 3 }, { ID.Stake, 4 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
+        AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
         AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.StoneBlock, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — the Guide lives and respawns here.");
         AddStructureDefinition(ID.BulletinBoard, null, 100, furniture: true, description: "A wooden bulletin board that serves as the Questmaster's home — the quest-giver lives and respawns here.");
         AddStructureDefinition(ID.MercenaryTent, null, 100, description: "A canvas tent at the outpost where a mercenary can be hired.");
@@ -176,6 +195,7 @@ public partial class Item
         AddStructureDefinition(ID.Chair, new Dictionary<ID, int> { { ID.Plank, 2 } }, 100, furniture: true, description: "A simple wooden chair.");
         AddStructureDefinition(ID.Bookshelf, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Paper, 2 } }, 100, furniture: true, description: "A sturdy wooden bookshelf for storing tomes.");
         AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Log, 6 }, { ID.Sticks, 4 } }, 100, description: "A wooden shelf that holds a stack of stored items.");
+        AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Steel, 2 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 4 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
         AddStructureDefinition(ID.MawDoor, new Dictionary<ID, int> { { ID.StoneBlock, 8 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
@@ -332,18 +352,83 @@ public partial class Item
                 Speed = 16,
                 Gravity = -24f,
                 Radius = 0.3f,
+                FuseAfterLanding = 1.5f,
                 Ammo = ID.Grenade,
                 Blast = new ExplosionProjectileInfo {
-                    Damage = 22,
-                    Knockback = 16,
+                    Damage = 12,
+                    Knockback = 12,
                     Radius = 3f,
                     Sprite = ID.BulletProjectile,
                     Class = ProjectileClass.Magic,
                     SkipSource = true, // spares the thrower
+                    SpawnFireParticles = false,
                 },
             },
-            description: "A throwable explosive. It arcs, then detonates in a blast — spares the thrower.",
+            description: "A throwable explosive. It arcs, rests for a moment, then detonates in a blast — spares the thrower.",
             materials: new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Casing, 1 }, { ID.Steel, 1 } },
+            projectileOffset: 1.1f,
+            stackSize: 10,
+            durability: -1,
+            holdoutOffset: new Vector2(0.5f, 0)
+        );
+
+        AddToolDefinition(
+            id: ID.PipeBomb,
+            gesture: ItemGesture.Shoot,
+            speed: 1.0f,
+            sfx: SfxID.Pistol,
+            projectileInfo: new GrenadeProjectileInfo {
+                Sprite = ID.PipeBomb,
+                Damage = 0,
+                Knockback = 0,
+                CritChance = 0,
+                Spread = 2f, Recoil = 8f,
+                LifeSpan = 132,
+                Speed = 16,
+                Gravity = -24f,
+                Radius = 0.3f,
+                FuseAfterLanding = 2f,
+                Ammo = ID.PipeBomb,
+                Blast = new ExplosionProjectileInfo {
+                    Damage = 34,
+                    Knockback = 20,
+                    Radius = 3.5f,
+                    Sprite = ID.BulletProjectile,
+                    Class = ProjectileClass.Magic,
+                    SkipSource = true, // spares the thrower
+                    Ignites = true,
+                    Flash = true,
+                },
+            },
+            description: "A tightly packed pipe bomb. A heavier blast than a grenade, and it sets the blast zone on fire.",
+            materials: new Dictionary<ID, int> { { ID.Gunpowder, 3 }, { ID.Casing, 2 }, { ID.Steel, 2 } },
+            projectileOffset: 1.1f,
+            stackSize: 10,
+            durability: -1,
+            holdoutOffset: new Vector2(0.5f, 0)
+        );
+
+        AddToolDefinition(
+            id: ID.Molotov,
+            gesture: ItemGesture.Shoot,
+            speed: 1.1f,
+            sfx: SfxID.Pistol,
+            projectileInfo: new MolotovProjectileInfo {
+                Sprite = ID.Molotov,
+                Damage = 0,
+                Knockback = 0,
+                CritChance = 0,
+                Spread = 2f, Recoil = 8f,
+                LifeSpan = 132,
+                Speed = 15,
+                Gravity = -24f,
+                Radius = 0.3f,
+                FuseAfterLanding = 0.3f,
+                FireRadius = 3.2f,
+                Ammo = ID.Molotov,
+            },
+            description: "A bottle of burning fuel. It shatters on impact and sets everything nearby alight.",
+            materials: new Dictionary<ID, int> { { ID.Glass, 2 }, { ID.Fabric, 1 }, { ID.Gunpowder, 1 } },
             projectileOffset: 1.1f,
             stackSize: 10,
             durability: -1,
@@ -462,7 +547,7 @@ public partial class Item
             Speed = 1.3f, Damage = 3, Knockback = 11, CritChance = 10,
             ProjectileSpeed = 1, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
             Description = "A sharp steel sword, balanced for battle.",
-            Materials = new Dictionary<ID, int> { { ID.Flint, 5 }, { ID.Stake, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 } },
             HoldoutOffset = new Vector2(0.6f, 0),
         },
         new ToolSpec {
@@ -568,7 +653,7 @@ public partial class Item
         new ToolSpec {
             Id = ID.StonePickaxe,
             Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
-            ProjectileSpeed = 2.5f, Radius = 2, Breaking = 1, Operation = OperationType.Mining,
+            ProjectileSpeed = 2.5f, Radius = 2, Breaking = 2, Operation = OperationType.Mining,
             Description = "Basic pickaxe for gathering stone and ores.",
             Materials = new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 4 } },
             HoldoutOffset = new Vector2(0.65f, 0),

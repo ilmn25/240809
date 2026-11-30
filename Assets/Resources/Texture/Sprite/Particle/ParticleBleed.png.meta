@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: ad96fc9e922938447a31f64c5bb036d7
+guid: eb136e2987d6ea94a827db4cc8167121
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -119,11 +119,24 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ParticleSweat_0
+      name: ParticleBleed_0
       rect:
         serializedVersion: 2
         x: 0
@@ -131,7 +144,7 @@ TextureImporter:
         width: 9
         height: 27
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -144,7 +157,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ParticleSweat_1
+      name: ParticleBleed_1
       rect:
         serializedVersion: 2
         x: 9
@@ -152,7 +165,7 @@ TextureImporter:
         width: 9
         height: 27
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -165,7 +178,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ParticleSweat_2
+      name: ParticleBleed_2
       rect:
         serializedVersion: 2
         x: 18
@@ -173,7 +186,7 @@ TextureImporter:
         width: 9
         height: 27
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -186,7 +199,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ParticleSweat_3
+      name: ParticleBleed_3
       rect:
         serializedVersion: 2
         x: 27
@@ -194,7 +207,7 @@ TextureImporter:
         width: 9
         height: 27
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -217,10 +230,10 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      ParticleSweat_0: 1474310489
-      ParticleSweat_1: 275299361
-      ParticleSweat_2: 1573389959
-      ParticleSweat_3: 1715641690
+      ParticleBleed_0: 1474310489
+      ParticleBleed_1: 275299361
+      ParticleBleed_2: 1573389959
+      ParticleBleed_3: 1715641690
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

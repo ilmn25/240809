@@ -283,5 +283,8 @@ public enum ID
 
     Bael,
     Heart,
-    Javelin
+    Javelin,
+    PipeBomb,
+    Molotov,
+    Lockbox
 }

@@ -227,6 +227,12 @@ public class Console : MonoBehaviour
                 if (_command.Length > 1 && int.TryParse(_command[1], out int units))
                     Environment.MoveTime(units * 60);
                 break; 
+            case "storm":
+            case "rain":
+                Print(Weather.StartStorm()
+                    ? "storm started"
+                    : "only the host can change the weather");
+                break; 
             case "set":
                 SetPieceCommands();
                 break; 

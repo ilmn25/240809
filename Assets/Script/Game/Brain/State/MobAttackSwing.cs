@@ -37,9 +37,17 @@ class MobAttackSwing : MobState {
     {
         Info.Animator.Play(name, 0, 0f);
         onStart?.Invoke();
+        // Wait for the animator to actually enter this clip and play it through. A single
+        // AnimatorStateInfo sample right after Play can still report the previous state
+        // (the looping idle), whose length would be waited instead of this clip's — a long
+        // dead pause between the telegraph and the swing.
         yield return null;
         AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        yield return new WaitForSeconds(state.length * (1f - state.normalizedTime) / Info.Animator.speed);
+        while (!state.IsName(name) || state.normalizedTime < 1f)
+        {
+            yield return null;
+            state = Info.Animator.GetCurrentAnimatorStateInfo(0);
+        }
     }
 
     protected virtual void Attack()
