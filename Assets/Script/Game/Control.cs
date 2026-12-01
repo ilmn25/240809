@@ -206,11 +206,19 @@ public class Control
             PlayerMachine.RecallAllies();
         }
 
-        if (GUIMain.Map is { IsOpen: true }) return;
+        if (GUIMain.Map is { IsOpen: true })
+        {
+            FloatingText.SetName(null);
+            return;
+        }
 
         HandlePendingInteraction();
 
         HandleActionButton();
+
+        FloatingText.SetName(GetNearestInteractable<IActionSecondary>(HasName) is EntityMachine nameTarget
+            ? nameTarget.Info
+            : null);
         
         HandleScroll();
         
@@ -245,19 +253,31 @@ public class Control
         }
         else if (Inst.ActionSecondaryNear.KeyDown() && !Dialogue.Showing)
         {
-            IActionSecondary target = GetNearestInteractable<IActionSecondaryPickUp>();
+            IActionSecondary target = GetNearestInteractable<IActionSecondary>();
             if (target == null) return;
-            var info = ((EntityMachine)target).Info;
+
+            if (target is IActionSecondaryInteract)
+            {
+                RunInteract(((EntityMachine)target).transform);
+                return;
+            }
 
             if (Helper.IsHost() || NetworkClient.isConnected)
             {
-                Main.PlayerInfo.Target = info;
+                Main.PlayerInfo.Target = ((EntityMachine)target).Info;
                 Main.PlayerInfo.ActionType = IActionType.PickUp;
             }
         }
     }
 
-    private static T GetNearestInteractable<T>() where T : class, IAction
+    private static bool HasName(IActionSecondary target)
+    {
+        if (target is not EntityMachine machine) return false;
+        Info info = machine.Info;
+        return info is MobInfo || (info is StructureInfo && info is not BlockInfo);
+    }
+
+    private static T GetNearestInteractable<T>(Func<T, bool> filter = null) where T : class, IAction
     {
         Collider[] hitColliders = Physics.OverlapBox(Main.Player.transform.position, Vector3.one * InteractRange, Quaternion.identity, Main.MaskEntity);
         float distance, nearestDistance = InteractRange * InteractRange;
@@ -269,6 +289,7 @@ public class Control
             if (target == null) continue;
             if (target is EntityMachine em && em.Info is ItemInfo itemInfo && !itemInfo.CanPickUp)
                 continue;
+            if (filter != null && !filter(target)) continue;
             distance = Helper.SquaredDistance(collider.transform.position, Main.Player.transform.position);
             if (distance < nearestDistance)
             {

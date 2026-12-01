@@ -22,6 +22,8 @@ public struct PlayerSyncMessage : NetworkMessage
 
     public int health;
     public int healthMax;
+    public int guard;
+    public int guardMax;
     public float mana;
     public float sanity;
     public int hunger;
@@ -268,6 +270,7 @@ public static class PlayerSync
             position = player.position, destroyed = destroyed,
             controllingClientId = PlayerControllers.GetValueOrDefault(player.uid, -1),
             health = player.Health, healthMax = player.HealthMax,
+            guard = player.GuardCurrent, guardMax = player.GuardMax,
             mana = player.Mana, sanity = player.Sanity,
             hunger = player.Hunger, hungerMax = player.HungerMax,
             stamina = player.Stamina, playerStatus = (int)player.PlayerStatus,
@@ -471,6 +474,7 @@ public static class PlayerSync
             // Local player: only sync server-authoritative fields (stats).
             // Inventory is client-authoritative — don't overwrite with host broadcast.
             pi.Health = msg.health; pi.HealthMax = msg.healthMax;
+            pi.GuardCurrent = msg.guard; pi.GuardMax = msg.guardMax;
             pi.Mana = msg.mana; pi.Sanity = msg.sanity;
             pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
             pi.Stamina = msg.stamina;
@@ -666,6 +670,7 @@ public static class PlayerSync
     private static void CopyAll(PlayerInfo pi, PlayerSyncMessage msg)
     {
         pi.Health = msg.health; pi.HealthMax = msg.healthMax;
+        pi.GuardCurrent = msg.guard; pi.GuardMax = msg.guardMax;
         pi.Mana = msg.mana; pi.Sanity = msg.sanity;
         pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
         pi.Stamina = msg.stamina;

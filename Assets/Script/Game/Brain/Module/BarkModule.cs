@@ -46,6 +46,11 @@ public class BarkModule : DynamicModule
         "My weapon broke!", "It snapped!", "Damn, it broke!", "I'm unarmed!", "Not again...",
     };
 
+    private static readonly string[] ArmorLines =
+    {
+        "Guard up.", "Feels sturdier.", "Armor on.", "I can take a hit now.",
+    };
+
     private string[] _chatter;
     private string[] _hungry;
     private string[] _starving;
@@ -133,6 +138,8 @@ public class BarkModule : DynamicModule
     private void Say(string[] pool) => Say(pool[Random.Range(0, pool.Length)]);
 
     public void OnWeaponBroke() => Say(WeaponBrokeLines[Random.Range(0, WeaponBrokeLines.Length)]);
+
+    public void OnArmorEquipped() => Say(ArmorLines[Random.Range(0, ArmorLines.Length)]);
 
     public void Say(string line) => FloatingText.Say(Info, line);
 }

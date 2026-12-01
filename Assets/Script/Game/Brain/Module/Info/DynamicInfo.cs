@@ -170,6 +170,10 @@ public class DynamicInfo : Info
         if (IframesCurrent > 0) IframesCurrent--; 
     }   
     
+    protected virtual int AbsorbDamage(int damage) => damage;
+
+    protected virtual bool TryEvade() => false;
+
     public override bool OnHitInternal(Projectile projectile)
     { 
         if (IframesCurrent != 0) return false;
@@ -192,6 +196,11 @@ public class DynamicInfo : Info
                 break;
         }
         IframesCurrent = Iframes; 
+        if (TryEvade())
+        {
+            FloatingText.ShowEvade(Machine.transform.position + new Vector3(0, 0.9f, 0));
+            return true;
+        }
         Audio.PlaySFX(HitSfx, Machine.transform.position);
         if (IgnoresFriendlyHit(projectile.SourceInfo))
         {
@@ -201,6 +210,7 @@ public class DynamicInfo : Info
             return true;
         }
         int damage = projectile.GetDamage(out bool crit) - Defense;
+        damage = AbsorbDamage(damage);
         Health -= damage;
         FlashHit();
         Shove(projectile);

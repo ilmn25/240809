@@ -68,7 +68,7 @@ public class GUICursor : GUI
         }
         else
         {
-            SetCursorIcon(HeldItemIcon(Data.ID), Data.Stack.ToString());
+            SetCursorIcon(HeldItemIcon(Data.ID), Data.Stack > 1 ? Data.Stack.ToString() : "");
         } 
     }
 

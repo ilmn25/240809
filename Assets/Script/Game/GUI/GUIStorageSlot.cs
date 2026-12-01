@@ -37,7 +37,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         {
             _image.sprite =Cache.LoadSprite("Sprite/" + slot.ID);
             _image.color = Color.white;
-            _text.text = slot.Stack.ToString();
+            _text.text = slot.Stack > 1 ? slot.Stack.ToString() : "";
         }
         else 
         {

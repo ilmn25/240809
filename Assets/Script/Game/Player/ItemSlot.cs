@@ -90,6 +90,11 @@ public class ItemSlot
                     yield return line;
                 break;
 
+            case ItemType.Armor:
+                foreach (string line in ArmorStats())
+                    yield return line;
+                break;
+
             case ItemType.Consumable:
                 foreach (string line in ConsumableStats())
                     yield return line;
@@ -134,6 +139,14 @@ public class ItemSlot
             yield return Info.MaxHpBonus + " max health permanently";
         if (Info.MaxHungerBonus > 0)
             yield return Info.MaxHungerBonus + " max hunger permanently";
+    }
+
+    private IEnumerable<string> ArmorStats()
+    {
+        yield return Info.GuardHearts + " guard hearts";
+        if (Info.EvadeChance > 0)
+            yield return Mathf.RoundToInt(Info.EvadeChance * 100f) + "% evade";
+        yield return Durability + " hits";
     }
 
     private IEnumerable<string> ToolStats()

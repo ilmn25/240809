@@ -49,7 +49,7 @@ public static class Lightning
         Vector3 impact = new Vector3(position.x, position.y + 0.1f, position.z);
         Particle.Create(impact, Particles.Lightning, false);
         Flash();
-        ScreenShake.Shake(60f, 0.2f, 0.3f);
+        ScreenShake.Shake(60f, 0.9f, 0.4f);
         Audio.PlaySFX(SfxID.Thunder, impact);
 
         if (!dealDamage) return;

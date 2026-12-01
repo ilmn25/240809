@@ -286,5 +286,17 @@ public enum ID
     Javelin,
     PipeBomb,
     Molotov,
-    Lockbox
+    Lockbox,
+    GuardPlate,
+    PaddedHood,
+    PaddedVest,
+    PaddedGreaves,
+    WoodenShield,
+    SteelHelmet,
+    SteelGreaves,
+    SteelShield,
+    SteelVest,
+    WoodenHelmet,
+    WoodenVest,
+    WoodenGreaves
 }

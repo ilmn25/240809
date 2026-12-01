@@ -17,6 +17,7 @@ public static class FloatingText
     private const float HealLife = 0.9f;
     private const float RareLife = 1.5f;
     private const float RiseSpeed = 0.8f;
+    private const float NameHeight = 1.4f;
     private const float ReferenceHeight = 1080f;
 
     private static readonly List<Entry> Entries = new();
@@ -25,9 +26,11 @@ public static class FloatingText
     private static readonly Color CritColor = new Color(1f, 0.85f, 0.25f);
     private static readonly Color HealColor = new Color(0.35f, 0.95f, 0.45f);
     private static readonly Color RareFindColor = new Color(1f, 0.72f, 0.25f);
+    private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
 
     private static int _nextId;
     private static GUIStyle _style;
+    private static Info _nameTarget;
 
     // ------------------------------------------------------------------ public API
 
@@ -42,6 +45,11 @@ public static class FloatingText
     {
         if (amount > 0) Add(world, "+" + amount, HealColor, HealLife, SpeechSize);
     }
+
+    public static void ShowEvade(Vector3 world) => Add(world, "Evade!", EvadeColor, DamageLife, 25);
+
+    public static void ShowGuard(Vector3 world, int guardHearts) =>
+        Add(world, "Guard +" + guardHearts, EvadeColor, HealLife, SpeechSize);
 
     /// <summary>Pickup label. Rapid pickups of the same item extend one label instead of
     /// stacking new ones, and the count simply adds up ("2 Sword" → "5 Sword").</summary>
@@ -63,6 +71,8 @@ public static class FloatingText
         if (slot?.Info == null) return;
         Add(world + Vector3.up * 0.6f, "Rare! " + ItemName(slot), RareFindColor, RareLife, SpeechSize + 4);
     }
+
+    public static void SetName(Info target) => _nameTarget = target;
 
     public static void Say(Info speaker, string text)
     {
@@ -116,7 +126,7 @@ public static class FloatingText
 
     public static void OnGUI()
     {
-        if (Entries.Count == 0 || Main.Camera == null) return;
+        if (Main.Camera == null) return;
         if (UnityEngine.Event.current.type != UnityEngine.EventType.Repaint) return;
 
         GUIStyle style = Style;
@@ -125,6 +135,8 @@ public static class FloatingText
 
         foreach (Entry entry in Entries)
             Draw(style, entry);
+
+        DrawName(style);
 
         UnityEngine.GUI.color = Color.white;
     }
@@ -149,26 +161,41 @@ public static class FloatingText
     {
         if (!TryGetScreenPosition(entry, out Vector3 screen)) return;
 
-        style.fontSize = ScaledSize(entry.Size);
         string text = VisibleText(entry);
         if (text.Length == 0) return;
 
-        GUIContent content = new GUIContent(text);
-        Vector2 size = style.CalcSize(content);
-        float alpha = Alpha(entry);
-        Rect rect = new Rect(
-            screen.x - size.x * 0.5f,
-            Screen.height - screen.y - size.y * 0.5f,
-            size.x,
-            size.y);
+        DrawText(style, screen, text, entry.Color, Alpha(entry), entry.Size, entry.IsSpeech);
+    }
 
-        if (entry.IsSpeech)
+    private static void DrawName(GUIStyle style)
+    {
+        if (_nameTarget == null) return;
+        if (!TryWorldToScreen(_nameTarget.position + Vector3.up * NameHeight, out Vector3 screen)) return;
+
+        string text = Helper.ToDisplayName(_nameTarget.id);
+        style.font?.RequestCharactersInTexture(text, ScaledSize(SpeechSize), FontStyle.Bold);
+        DrawText(style, screen, text, Color.white, 1f, SpeechSize, true);
+    }
+
+    private static void DrawText(GUIStyle style, Vector3 screen, string text, Color color, float alpha, int size,
+        bool shadow)
+    {
+        style.fontSize = ScaledSize(size);
+        GUIContent content = new GUIContent(text);
+        Vector2 dimensions = style.CalcSize(content);
+        Rect rect = new Rect(
+            screen.x - dimensions.x * 0.5f,
+            Screen.height - screen.y - dimensions.y * 0.5f,
+            dimensions.x,
+            dimensions.y);
+
+        if (shadow)
         {
             UnityEngine.GUI.color = new Color(0f, 0f, 0f, alpha * 0.85f);
             UnityEngine.GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), content, style);
         }
 
-        UnityEngine.GUI.color = new Color(entry.Color.r, entry.Color.g, entry.Color.b, alpha);
+        UnityEngine.GUI.color = new Color(color.r, color.g, color.b, alpha);
         UnityEngine.GUI.Label(rect, content, style);
     }
 
@@ -186,7 +213,12 @@ public static class FloatingText
         }
         else anchor = entry.World + Vector3.up * (entry.Age * RiseSpeed);
 
-        screen = Main.Camera.WorldToScreenPoint(anchor);
+        return TryWorldToScreen(anchor, out screen);
+    }
+
+    private static bool TryWorldToScreen(Vector3 world, out Vector3 screen)
+    {
+        screen = Main.Camera.WorldToScreenPoint(world);
         return screen.z >= 0f;
     }
 

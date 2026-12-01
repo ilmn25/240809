@@ -32,8 +32,12 @@ public class PlayerInfo : MobInfo
     public float Mana;
     public float Sanity;
     public int Hunger;
-    public int HungerMax = 20;
+    public int HungerMax = 10;
     public float Stamina;
+    [NonSerialized] public int GuardCurrent;
+    [NonSerialized] public int GuardMax;
+    [NonSerialized] public float GuardRechargeAt;
+    [NonSerialized] private float _guardAccumulator;
     [NonSerialized] public bool Resting;
 
     public const float StaminaMax = 200f;
@@ -264,6 +268,7 @@ public class PlayerInfo : MobInfo
         }
 
         UpdateStatusEffects();
+        UpdateGuard();
         UpdateHungerStage();
         UpdateBleedVisuals();
 
@@ -355,6 +360,41 @@ public class PlayerInfo : MobInfo
         }
         Inventory.RefreshInventory();
         Machine.SetState<DefaultState>();
+    }
+
+    protected override int AbsorbDamage(int damage) =>
+        Helper.IsHost() ? Guard.Absorb(this, damage) : damage;
+
+    protected override bool TryEvade() =>
+        Helper.IsHost() && UnityEngine.Random.value < Guard.Evade(Storage);
+
+    private void UpdateGuard()
+    {
+        int previousMax = GuardMax;
+        Guard.Refresh(this);
+        if (GuardMax > previousMax)
+        {
+            FloatingText.ShowGuard(position + Vector3.up, GuardMax - previousMax);
+            Machine?.GetModule<BarkModule>()?.OnArmorEquipped();
+        }
+        if (GuardMax != previousMax) GUIBar.Update();
+        if (!Helper.IsHost()) return;
+        if (GuardCurrent >= GuardMax)
+        {
+            _guardAccumulator = 0f;
+            return;
+        }
+        if (Time.time < GuardRechargeAt)
+        {
+            _guardAccumulator = 0f;
+            return;
+        }
+
+        _guardAccumulator += Helper.GetDeltaTime();
+        if (_guardAccumulator < Guard.RechargeInterval) return;
+        _guardAccumulator = 0f;
+        GuardCurrent++;
+        GUIBar.Update();
     }
 
     private void UpdateStatusEffects()

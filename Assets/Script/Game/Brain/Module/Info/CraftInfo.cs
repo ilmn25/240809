@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 [System.Serializable]
 public class CraftInfo : SpriteStructureInfo
 {
-private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Toolbench, ID.Torch, ID.MulchBlock, ID.Campfire);
+private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Toolbench, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield);
 
     private static readonly ID[] MaterialWants =
     {
@@ -29,9 +29,9 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Toolbench, new PoolDef(0, true, ID.Hammer, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Javelin, ID.Shelf, ID.Lockbox, ID.Workbench, ID.Furnace) },
 
         // Tier 2 — machines, bows and general building.
-        { ID.Workbench, new PoolDef(0, true, ID.Arrow, ID.ShortBow, ID.LongBow, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot, ID.Bucket) },
+        { ID.Workbench, new PoolDef(0, true, ID.Arrow, ID.ShortBow, ID.WoodenVest, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot, ID.Bucket) },
         { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp) },
-        { ID.MasonryWorkbench, new PoolDef(0, true, ID.Smelter, ID.Stonecutter, ID.OwlStatue) },
+        { ID.MasonryWorkbench, new PoolDef(0, true, ID.Smelter, ID.Stonecutter, ID.OwlStatue, ID.GuardPlate, ID.SteelHelmet, ID.SteelVest, ID.SteelGreaves, ID.SteelShield) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
 
         // Processing stations.
@@ -39,9 +39,9 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
         { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead, ID.Sulphur, ID.Gunpowder) },
         { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
-        { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap) },
+        { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap, ID.WoodenHelmet, ID.WoodenVest, ID.WoodenGreaves) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
-        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages) },
+        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.PaddedHood, ID.PaddedVest, ID.PaddedGreaves) },
 
         // Tier 3 — the anvil forges steel arms, then ammunition and explosives.
         { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.MetalAxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },

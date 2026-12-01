@@ -29,6 +29,8 @@ public partial class Item
     public int DamageValue; // damage dealt to the eater when consumed (0 = safe)
     public int MaxHpBonus; // permanent max-health increase when consumed (0 = none)
     public int MaxHungerBonus; // permanent max-hunger increase when consumed (0 = none)
+    public int GuardHearts; // guard hearts this armor grants while carried (0 = none)
+    public float EvadeChance; // chance to dodge a hit while this armor is carried (0 = none)
     public bool HealOnPickup;
     public bool Glow; // lights up the held tool's Glow light (torch, ...)
 
@@ -212,6 +214,23 @@ public partial class Item
         itemData.Glow = glow;
         itemData.Worth = worth;
         Register(itemData, materials, craftStack, time, modifiers);
+    }
+
+    private static void AddArmorDefinition(
+        ID id,
+        int guardHearts,
+        float evadeChance,
+        int durability,
+        string description = "",
+        Dictionary<ID, int> materials = null,
+        int time = 0,
+        ItemRarity rarity = ItemRarity.Common)
+    {
+        Item itemData = Make(id, ItemType.Armor, description, 1, rarity, scale: 1);
+        itemData.GuardHearts = guardHearts;
+        itemData.EvadeChance = evadeChance;
+        itemData.Durability = durability;
+        Register(itemData, materials, 1, time);
     }
 
     private static void AddStructureDefinition(
