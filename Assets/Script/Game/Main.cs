@@ -94,6 +94,7 @@ public class Main : MonoBehaviour
         ScreenFade.Update();
         ScreenDamageFlash.Update();
         FloatingText.Update();
+        SpriteDebris.Update();
         Environment.Update();
         if (SceneMode != SceneMode.Game) return;
         if (Intermission.Active)

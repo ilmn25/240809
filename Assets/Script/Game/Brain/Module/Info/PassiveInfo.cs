@@ -38,6 +38,7 @@ public class PassiveInfo : MobInfo
             if (Machine.IsInteracting)
                 Machine.SetState<DefaultState>();
             Loot.Gettable(((EntityMachine)Machine).Info.id).Spawn(Machine.transform.position);
+            SpriteDebris.Spawn(SpriteCharRenderer);
             Destroy();
             Audio.PlaySFX(DeathSfx, Machine.transform.position);
         }

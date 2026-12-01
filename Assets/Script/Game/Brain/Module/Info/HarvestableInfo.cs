@@ -44,7 +44,10 @@ public class HarvestableInfo : SpriteStructureInfo
         // they can be harvested again; others are consumed. Either way they
         // aren't an infinite source of drops.
         if (definition.DestroyOnHarvest)
+        {
+            SpriteDebris.Spawn(SpriteRenderer);
             Destroy();
+        }
         else if (definition.RegrowTime > 0f)
             RegrowTimer = definition.RegrowTime;
     }

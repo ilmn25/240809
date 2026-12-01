@@ -177,6 +177,9 @@ public class StructureInfo : Info
             if (SpawnsRubble)
                 Entity.Spawn(ID.Rubble, Vector3Int.FloorToInt(position));
             OnDestroy(info);
+            SpriteDebris.Spawn(SpriteRenderer != null
+                ? SpriteRenderer
+                : Machine.transform.Find("Sprite").GetComponent<SpriteRenderer>());
             // Clear the attacker's target so the swing animation isn't reset by
             // re-targeting this now-destroyed structure (null attacker = no target).
             if (info != null && info.Target == this)

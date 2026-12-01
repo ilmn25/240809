@@ -14,6 +14,7 @@ public class OldPotInfo : HarvestableInfo
         {
             Audio.PlaySFX(SfxID.HitStone, Machine.transform.position);
             Entity.Spawn(ID.Viper, Vector3Int.FloorToInt(Machine.transform.position));
+            SpriteDebris.Spawn(SpriteRenderer);
             Destroy();
         }
         else

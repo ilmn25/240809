@@ -35,6 +35,7 @@ public class EnemyInfo : MobInfo
             Loot.Gettable(id).Spawn(position, lucky: true);
             DropCoins(position);
             DropHeart(position);
+            SpriteDebris.Spawn(SpriteCharRenderer);
             Destroy();
             Audio.PlaySFX(DeathSfx, position);
         }
