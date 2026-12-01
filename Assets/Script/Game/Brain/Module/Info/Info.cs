@@ -22,6 +22,13 @@ public class Info : EntityModule
     [NonSerialized] public bool IsInRenderRange;
     public virtual bool OnHitInternal(Projectile projectile) { return false; }
     public virtual void AbstractHit(Projectile projectile) { }
+
+    public bool ApplyHit(Projectile projectile)
+    {
+        if (!OnHitInternal(projectile)) return false;
+        AbstractHit(projectile);
+        return true;
+    }
     public void Destroy() {Destroyed = true;}
     
     /// <summary>Does the local context (host or client) have authority over this entity?

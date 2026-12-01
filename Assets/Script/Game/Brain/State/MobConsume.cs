@@ -35,7 +35,7 @@ class MobConsume : MobState
             (_consumable.HungerValue <= 0 && _consumable.HealValue <= 0 && _consumable.DamageValue <= 0 && _consumable.MaxHpBonus <= 0 && _consumable.MaxHungerBonus <= 0)) return;
         if (Info is not PlayerInfo player) return;
 
-        Tutorial.OnConsume();
+        Tutorial.OnConsume(_consumable.ID);
         Info.Machine.GetModule<BarkModule>()?.OnConsume();
 
         // Permanent max-health boost (cradle of blood) — also heals for the same amount.

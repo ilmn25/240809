@@ -42,7 +42,7 @@ public class ProjectileInfo
     }
 
     /// <summary>Damage entities in a sphere: 0 hits everything in range, 1 hits only the
-    /// closest. The attacker's own target also goes through AbstractHit so structures react.</summary>
+    /// closest. Every hit runs the full pipeline so structures react too.</summary>
     protected void HitSphere(Projectile projectile, Vector3 center, float radius, int maxTargets = 0)
     {
         int hitCount = Physics.OverlapSphereNonAlloc(center, radius, HitBuffer, Main.MaskEntity);
@@ -65,12 +65,12 @@ public class ProjectileInfo
 
         for (int i = 0; i < hitCount; i++)
         {
-            IActionPrimary target = HitBuffer[i].GetComponent<IActionPrimary>();
-            if (target == null || source == (Machine)target) continue;
+            Machine machine = HitBuffer[i].GetComponent<IActionPrimary>() as Machine;
+            if (machine == null || machine == source) continue;
 
             if (maxTargets == 0)
             {
-                Hit(projectile, (Machine)target);
+                machine.GetModule<Info>().ApplyHit(projectile);
                 continue;
             }
 
@@ -78,11 +78,12 @@ public class ProjectileInfo
             if (distSqr < closestDistSqr)
             {
                 closestDistSqr = distSqr;
-                closest = (Machine)target;
+                closest = machine;
             }
         }
 
-        if (closest != null) Hit(projectile, closest);
+        if (closest != null)
+            closest.GetModule<Info>().ApplyHit(projectile);
     }
 
     /// <summary>Visit each machine in a sphere except the source; the float is squared distance.</summary>
@@ -99,13 +100,4 @@ public class ProjectileInfo
             action(machine, (machine.transform.position - projectile.transform.position).sqrMagnitude);
         }
     }
-
-    private static void Hit(Projectile projectile, Machine target)
-    {
-        Info info = target.GetModule<Info>();
-        info.OnHitInternal(projectile);
-        if (info == projectile.SourceInfo.Target)
-            projectile.SourceInfo.Target.AbstractHit(projectile);
-    }
- 
 }

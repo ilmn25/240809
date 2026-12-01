@@ -217,7 +217,6 @@ public class Control
         }
         if (next == prevIndex) return;
 
-        Tutorial.OnSwap();
         SwitchToPlayer(next);
     }
 

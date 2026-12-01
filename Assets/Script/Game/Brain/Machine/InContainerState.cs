@@ -8,8 +8,6 @@ public class InContainerState : State
     {
         Audio.PlaySFX(SfxID.Text);
         _playerIndex = Control.CurrentPlayerIndex;
-        if (Storage != Main.PlayerInfo.Storage)
-            Tutorial.OnTeammateInventory();
         GUIMain.Show(true);
         GUIMain.Storage.ShowStorage(Storage, Storage != Main.PlayerInfo.Storage);
         GUIMain.RefreshStorage(); 

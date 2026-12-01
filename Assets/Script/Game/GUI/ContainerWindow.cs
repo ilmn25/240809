@@ -33,8 +33,6 @@ public static class ContainerWindow
         if (owner == null || !owner.HasInventory || Main.PlayerInfo == null) return;
 
         Audio.PlaySFX(SfxID.Text);
-        if (owner.Storage != Main.PlayerInfo.Storage)
-            Tutorial.OnTeammateInventory();
 
         GUIMain.Show(true);
         GUIMain.Storage.ShowStorage(owner.Storage);

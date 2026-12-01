@@ -20,6 +20,10 @@ public static class ScreenShake
         return noise * Mathf.Max(0f, strength);
     }
 
+    public static void Crit() => Shake(80f, 0.1f, 0.12f);
+
+    public static void Kill() => Shake(80f, 0.15f, 0.15f);
+
     public static void Shake(float speed, float strength, float duration)
     {
         _speed = Mathf.Max(0f, speed);

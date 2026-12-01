@@ -236,11 +236,11 @@ public partial class Item
             materials: new Dictionary<ID, int> { { ID.Fabric, 1 }, { ID.Wool, 1 } }, time: 1000);
         AddArmorDefinition(ID.WoodenShield, 2, 0.06f, 15,
             "A slatted wooden shield. Blocks hits with its guard hearts and helps dodge.",
-            materials: new Dictionary<ID, int> { { ID.Log, 5 }, { ID.Sticks, 2 } }, time: 1500);
+            materials: new Dictionary<ID, int> { { ID.Log, 4 }, { ID.Sticks, 2 } }, time: 1500);
         AddArmorDefinition(ID.SteelHelmet, 2, 0.06f, 30,
             "A forged steel helmet. Two guard hearts and a steady eye for dodging.",
             materials: new Dictionary<ID, int> { { ID.Steel, 2 } }, time: 2000, rarity: ItemRarity.Rare);
-        AddArmorDefinition(ID.SteelVest, 2, 0.05f, 30,
+        AddArmorDefinition(ID.SteelVest, 2, 0.05f, 30,  
             "A riveted steel vest. Guard hearts over the chest with a little footwork.",
             materials: new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Fabric, 1 } }, time: 2000, rarity: ItemRarity.Rare);
         AddArmorDefinition(ID.GuardPlate, 3, 0.05f, 30,

@@ -44,8 +44,8 @@ public class DoorBashModule : MobModule
                 return;
             }
 
-            // Damage only applies when the hit entity is the attacker's current target,
-            // so keep it locked on the door even if the AI swaps targets after a hit.
+            // The swing damages every structure it overlaps, so keep the door locked as
+            // the target while it still blocks the path.
             if (Info.Target != _door)
             {
                 Info.AcquireTarget(_door);

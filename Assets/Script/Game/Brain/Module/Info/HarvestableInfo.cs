@@ -1,3 +1,5 @@
+using UnityEngine;
+
 [System.Serializable]
 public class HarvestableInfo : SpriteStructureInfo
 {
@@ -27,6 +29,7 @@ public class HarvestableInfo : SpriteStructureInfo
 
         Particle.Create(position, Particles.HitDust, false);
         OnHarvest(definition);
+        if (id == ID.FallenTree) Tutorial.OnFallenLogChopped();
 
         return true;
     }
@@ -36,7 +39,9 @@ public class HarvestableInfo : SpriteStructureInfo
     /// can override, calling base to keep the default.</summary>
     protected virtual void OnHarvest(HarvestableDefinition definition)
     {
-        definition.Drops?.Spawn(position);
+        bool dropped = definition.Drops?.Spawn(position) ?? false;
+        if (dropped && id == ID.Grass)
+            Particle.Create(position + Vector3.up * 0.5f, Particles.Spark, true);
 
         Audio.PlaySFX(SfxID.Item, position);
 

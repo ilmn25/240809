@@ -62,7 +62,7 @@ public class RangedProjectileInfo : ProjectileInfo
             if (target == null || projectile.SourceInfo.Machine == (Machine)target) continue;
 
             Info targetInfo = ((Machine)target).GetModule<Info>();
-            if (targetInfo.OnHitInternal(projectile))
+            if (targetInfo.ApplyHit(projectile))
             {
                 Particle.Create(projectile.transform.position, Particles.Spark, false);
                 OnHitTarget(projectile, (Machine)target);

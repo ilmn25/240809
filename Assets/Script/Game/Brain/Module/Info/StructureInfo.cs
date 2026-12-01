@@ -166,11 +166,16 @@ public class StructureInfo : Info
         {
             FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false);
             if (crit)
+            {
                 Particle.Create(position + Vector3.up * 0.6f, Particles.Spark, true);
+                if (info == Main.PlayerInfo)
+                    ScreenShake.Crit();
+            }
         }
-        Tutorial.OnTreeHit(this, info);
         if (Health <= 0)
         { 
+            if (info == Main.PlayerInfo)
+                ScreenShake.Kill();
             Audio.PlaySFX(SfxDestroy, position);
             if (Loot != ID.Null)
                 SpawnLoot(position);

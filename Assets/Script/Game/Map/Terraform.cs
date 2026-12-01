@@ -110,7 +110,6 @@ public static class Terraform
             return;
         }
 
-        Tutorial.OnBlockPlaced();
         World.SetBlock(cell, Block.ConvertID(Target));
         RemoveHeldItem();
     }

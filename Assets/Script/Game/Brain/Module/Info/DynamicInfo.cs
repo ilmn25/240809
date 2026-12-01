@@ -221,11 +221,11 @@ public class DynamicInfo : Info
             {
                 Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);
                 if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
-                    ScreenShake.Shake(80f, 0.1f, 0.12f);
+                    ScreenShake.Crit();
             }
         }
         if (Health <= 0 && Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
-            ScreenShake.Shake(80f, 0.15f, 0.15f);
+            ScreenShake.Kill();
         bool blackBlood = HitboxType == HitboxType.Enemy;
         Particle.Create(Machine.transform.position + new Vector3(0, 0.5f, 0), blackBlood ? Particles.BloodBlack : Particles.BloodRed, false);
         if (Helper.IsHost())

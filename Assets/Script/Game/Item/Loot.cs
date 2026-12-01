@@ -80,14 +80,17 @@ public class Loot
         return slot;
     }
 
-    public void Spawn(Vector3 position, bool lucky = false)
+    public bool Spawn(Vector3 position, bool lucky = false)
     {
+        bool dropped = false;
         foreach (var (itemID, rare) in Roll())
         {
+            dropped = true;
             ItemSlot slot = CreateDrop(itemID, lucky, out bool jackpot);
             Entity.SpawnItem(slot, position, stackOnSpawn: false);
             AnnounceRare(position, slot, rare || jackpot);
         }
+        return dropped;
     }
 
     public void SpawnOneRandom(Vector3 position)
