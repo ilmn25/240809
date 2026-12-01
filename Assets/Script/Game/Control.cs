@@ -80,12 +80,13 @@ public class Control
     public static void SetPlayer(int i)
     {
         if (i < 0 || i >= global::Save.Inst.players.Count) return;
-        if (global::Save.Inst.players[i].IsDelver) return;
-        Main.PlayerInfo = global::Save.Inst.players[i];
-        Main.PlayerInfo.PathingStatus = PathingStatus.Stuck;
-        GUIMain.StorageInv.Storage = Main.PlayerInfo.Storage;
-        // A pet carries nothing: leave the hotbar panel out entirely.
-        GUIMain.StorageInv.SetVisible(Main.PlayerInfo.HasInventory);
+        PlayerInfo player = global::Save.Inst.players[i];
+        if (player.IsDelver) return;
+
+        Main.PlayerInfo = player;
+        player.PathingStatus = PathingStatus.Stuck;
+        GUIMain.StorageInv.Storage = player.Storage;
+        GUIMain.StorageInv.SetVisible(player.HasInventory);
         Inventory.RefreshInventory();
         GUIBar.Update();
         GUIMain.SyncHudVisibility();
@@ -113,9 +114,9 @@ public class Control
     {
         if (i < 0 || i >= global::Save.Inst.players.Count) return;
         if (i == CurrentPlayerIndex) return;
-        if (global::Save.Inst.players[i].IsDelver) return;
 
         PlayerInfo nextPlayer = global::Save.Inst.players[i];
+        if (nextPlayer.IsDelver) return;
         if (nextPlayer.Resting)
         {
             nextPlayer.Resting = false;
@@ -141,8 +142,6 @@ public class Control
         }
         SetPlayer(i);
 
-        // A station or trader window belongs to the character that opened it. Otherwise the
-        // new character keeps the old one's station menu and can craft from anywhere.
         if (GUIMain.GUICraft != null && GUIMain.GUICraft.ActiveCraftInfo != null)
         {
             GUIMain.GUICraft.UseDefaultStorage();
@@ -152,14 +151,11 @@ public class Control
         if (!Helper.IsHost())
         {
             PlayerSync.SendClientPlayerBatch();
+            return;
         }
-        else
-        {
-            string prevUid = global::Save.Inst.players[prevIndex].uid;
-            string newUid = global::Save.Inst.players[i].uid;
-            PlayerSync.HostReleasePlayer(prevUid);
-            PlayerSync.HostClaimPlayer(newUid);
-        }
+
+        PlayerSync.HostReleasePlayer(prev.uid);
+        PlayerSync.HostClaimPlayer(nextPlayer.uid);
     }
     
     public static void Update()
@@ -167,32 +163,9 @@ public class Control
         HoverInteract = false;
         HoverEntity = false;
 
-        if (Inst.SwapChar.KeyDown())
-        { 
-            Audio.PlaySFX(SfxID.Text);
-            int prevIndex = CurrentPlayerIndex;
-            int next = CurrentPlayerIndex;
-            int count = global::Save.Inst.players.Count;
-            if (count == 0) return;
-            for (int i = 0; i < count; i++)
-            {
-                next = (next + 1) % count;
-                if (next == prevIndex) break;
-                var p = global::Save.Inst.players[next];
-                if (p.Machine != null && !p.IsDelver) break;
-            }
-            if (next == prevIndex) return;
-            Tutorial.OnSwap();
-            SwitchToPlayer(next);
-        }
-        
-        if (Inst.FullScreen.KeyDown())
-        {
-            if (Screen.fullScreen)
-                Screen.SetResolution(960, 540, false);
-            else
-                Screen.SetResolution(1920, 1080, true);
-        }
+        HandleSwapCharacter();
+
+        if (Inst.FullScreen.KeyDown()) ToggleFullScreen();
 
         if (Inst.RevealMap.KeyDown() && World.Inst?.Map != null)
         {
@@ -212,30 +185,59 @@ public class Control
             return;
         }
 
+        IActionSecondary near = GetNearestInteractable<IActionSecondary>(NotPlayer);
+        IActionSecondary named = GetNearestInteractable<IActionSecondary>(NameVisible);
+
         HandlePendingInteraction();
+        HandleActionButton(near);
+        FloatingText.SetName(named is EntityMachine nameTarget ? nameTarget.Info : null);
 
-        HandleActionButton();
-
-        FloatingText.SetName(GetNearestInteractable<IActionSecondary>(HasName) is EntityMachine nameTarget
-            ? nameTarget.Info
-            : null);
-        
         HandleScroll();
-        
-        HandleRaycast(); 
-        
+        HandleRaycast();
         HandleInput();
-
-        if (Inst.ActionPrimary.KeyDown() && !GUIMain.IsHover && !GUIMain.CursorActive &&
-            Main.PlayerInfo?.CanAttack == true &&
-            Main.PlayerInfo.Machine is EntityMachine em &&
-            (Helper.IsHost() || PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid)))
-        {
-            em.Attack();
-        }
+        HandleAttack();
     }
 
-    private static void HandleActionButton()
+    private static void HandleSwapCharacter()
+    {
+        if (!Inst.SwapChar.KeyDown()) return;
+
+        Audio.PlaySFX(SfxID.Text);
+        int prevIndex = CurrentPlayerIndex;
+        int next = CurrentPlayerIndex;
+        int count = global::Save.Inst.players.Count;
+        if (count == 0) return;
+
+        for (int i = 0; i < count; i++)
+        {
+            next = (next + 1) % count;
+            if (next == prevIndex) break;
+            var p = global::Save.Inst.players[next];
+            if (p.Machine != null && !p.IsDelver) break;
+        }
+        if (next == prevIndex) return;
+
+        Tutorial.OnSwap();
+        SwitchToPlayer(next);
+    }
+
+    private static void ToggleFullScreen()
+    {
+        bool full = Screen.fullScreen;
+        Screen.SetResolution(full ? 960 : 1920, full ? 540 : 1080, !full);
+    }
+
+    private static void HandleAttack()
+    {
+        if (!Inst.ActionPrimary.KeyDown() || GUIMain.IsHover || GUIMain.CursorActive) return;
+        if (Main.PlayerInfo?.CanAttack != true) return;
+        if (Main.PlayerInfo.Machine is not EntityMachine em) return;
+        if (!Helper.IsHost() && !PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid)) return;
+
+        em.Attack();
+    }
+
+    private static void HandleActionButton(IActionSecondary near)
     {
         if (GUIMain.CursorActive) return;
         if (!Helper.IsHost() && NetworkClient.isConnected &&
@@ -244,60 +246,56 @@ public class Control
             return;
 
         if (Inst.ActionPrimaryNear.KeyDown())
-        { 
-            IActionPrimaryResource target = GetNearestInteractable<IActionPrimaryResource>();
-            if (target == null) return;
-            // Same acquisition path as a swing: a structure order also becomes the player's
-            // remembered work order, so an ally keeps the job after control moves on.
-            Main.PlayerInfo.AcquireTarget(((EntityMachine)target).Info);
-        }
-        else if (Inst.ActionSecondaryNear.KeyDown() && !Dialogue.Showing)
         {
-            IActionSecondary target = GetNearestInteractable<IActionSecondary>();
-            if (target == null) return;
-
-            if (target is IActionSecondaryInteract)
+            if (GetNearestInteractable<IActionPrimaryResource>() is not EntityMachine resource) return;
+            Main.PlayerInfo.AcquireTarget(resource.Info);
+        }
+        else if (Inst.ActionSecondaryNear.KeyDown() && !Dialogue.Showing && near is EntityMachine machine)
+        {
+            if (near is IActionSecondaryInteract)
             {
-                RunInteract(((EntityMachine)target).transform);
+                RunInteract(machine.transform);
                 return;
             }
 
             if (Helper.IsHost() || NetworkClient.isConnected)
             {
-                Main.PlayerInfo.Target = ((EntityMachine)target).Info;
+                Main.PlayerInfo.Target = machine.Info;
                 Main.PlayerInfo.ActionType = IActionType.PickUp;
             }
         }
     }
 
-    private static bool HasName(IActionSecondary target)
-    {
-        if (target is not EntityMachine machine) return false;
-        Info info = machine.Info;
-        return info is MobInfo || (info is StructureInfo && info is not BlockInfo);
-    }
+    private static bool NotPlayer(IActionSecondary target) =>
+        target is not EntityMachine machine || machine.Info is not PlayerInfo;
+
+    private static bool NameVisible(IActionSecondary target) =>
+        target is EntityMachine machine && IsNamed(machine.Info);
+
+    private static bool IsNamed(Info info) =>
+        (info is MobInfo and not PlayerInfo) || (info is StructureInfo and not BlockInfo);
 
     private static T GetNearestInteractable<T>(Func<T, bool> filter = null) where T : class, IAction
     {
-        Collider[] hitColliders = Physics.OverlapBox(Main.Player.transform.position, Vector3.one * InteractRange, Quaternion.identity, Main.MaskEntity);
-        float distance, nearestDistance = InteractRange * InteractRange;
-        T target, nearTarget = null;
+        Vector3 origin = Main.Player.transform.position;
+        Collider[] hitColliders = Physics.OverlapBox(origin, Vector3.one * InteractRange, Quaternion.identity, Main.MaskEntity);
+        float nearest = InteractRange * InteractRange;
+        T nearTarget = null;
+
         foreach (Collider collider in hitColliders)
         {
             if (collider.gameObject == Main.Player) continue;
-            target = collider.gameObject.GetComponent<T>();
-            if (target == null) continue;
-            if (target is EntityMachine em && em.Info is ItemInfo itemInfo && !itemInfo.CanPickUp)
-                continue;
+            if (collider.GetComponent<T>() is not T target) continue;
+            if (target is EntityMachine { Info: ItemInfo { CanPickUp: false } }) continue;
             if (filter != null && !filter(target)) continue;
-            distance = Helper.SquaredDistance(collider.transform.position, Main.Player.transform.position);
-            if (distance < nearestDistance)
-            {
-                nearestDistance = distance;
-                nearTarget = target;
-            }
+
+            float distance = Helper.SquaredDistance(collider.transform.position, origin);
+            if (distance >= nearest) continue;
+
+            nearest = distance;
+            nearTarget = target;
         }
-        return nearTarget; 
+        return nearTarget;
     }
 
     private static void HandleScroll()
@@ -319,13 +317,8 @@ public class Control
     {
         if (GUIMain.CursorActive) return;
 
-        MouseTarget = MouseLayer != -1 && MouseLayer != Main.MaskMap
-            ? _mouseRaycastInfo.collider.transform
-            : null;
-
         bool clicked = Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover;
         if (clicked && HandleDialogueClick()) return;
-
         if (clicked && TryTakeControl(MouseTarget)) return;
 
         HoverInteract = HoveringWorld() && !Dialogue.Showing && IsHoverInteractable(MouseTarget);
@@ -335,18 +328,12 @@ public class Control
             RunInteract(MouseTarget);
     }
 
-    /// <summary>Consumes a right-click while a dialogue box is open. Returns true when the
-    /// click belonged to the dialogue and must not also start an interaction.</summary>
     private static bool HandleDialogueClick()
     {
         bool boxBusy = Dialogue.Showing || (Main.GUIDialogue != null && Main.GUIDialogue.activeSelf);
         if (!boxBusy) return false;
 
         bool sameSpeaker = _dialogueSource != null && _dialogueSource == MouseTarget;
-
-        // A plain line from the same speaker is left to Dialogue.Update, which advances
-        // the page. Anything else closes the box; clicking a different target also queues
-        // that target so the interaction resumes once the box is gone.
         if (sameSpeaker && !Dialogue.ChoicesActive) return true;
 
         Dialogue.Show(false);
@@ -358,34 +345,26 @@ public class Control
         return true;
     }
 
-    private static bool HoveringWorld()
-    {
-        return MouseTarget != null
-            && MouseTarget.gameObject != Main.Player
-            && Vector3.Distance(MousePosition, Main.ViewPortObject.transform.position) < InteractRange;
-    }
+    private static bool HoveringWorld() =>
+        MouseTarget != null &&
+        MouseTarget.gameObject != Main.Player &&
+        Vector3.Distance(MousePosition, Main.ViewPortObject.transform.position) < InteractRange;
 
     private static void RunInteract(Transform target, bool queued = false)
     {
-        IAction action = target.GetComponent<IActionSecondary>();
-        if (action == null) return;
+        if (!target.TryGetComponent<IActionSecondary>(out var action)) return;
 
-        if (action is IActionSecondaryPickUp && ((EntityMachine)action).Info is ItemInfo itemInfo)
+        if (action is IActionSecondaryPickUp && action is EntityMachine { Info: ItemInfo itemInfo })
         {
-            if (!queued && (Dialogue.Showing ||
-                !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>()))
-                return;
-
             if (!itemInfo.CanPickUp) return;
+            if (!queued && (Dialogue.Showing || !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>())) return;
 
             Main.PlayerInfo.Target = itemInfo;
             Main.PlayerInfo.ActionType = IActionType.PickUp;
         }
         else if (action is IActionSecondaryInteract interact)
         {
-            if (!queued && !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() &&
-                !Dialogue.Showing)
-                return;
+            if (!queued && !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() && !Dialogue.Showing) return;
 
             _dialogueSource = target;
             interact.OnActionSecondary(Main.PlayerInfo);
@@ -410,19 +389,14 @@ public class Control
         RunInteract(target, true);
     }
 
-    /// <summary>True when the cursor is over empty or non-interactable world
-    /// space. Re-raycasts first so callers outside <see cref="Update"/> (the
-    /// dialogue, which runs during the intermission too) see the live target.</summary>
     public static bool CursorOverEmptiness()
     {
         HandleRaycast();
         return !IsCursorOnInteractable();
     }
 
-    private static bool IsCursorOnInteractable()
-    {
-        return MouseTarget != null && IsHoverInteractable(MouseTarget);
-    }
+    private static bool IsCursorOnInteractable() =>
+        MouseTarget != null && IsHoverInteractable(MouseTarget);
 
     private static bool IsHoverInteractable(Transform target)
     {
@@ -437,14 +411,13 @@ public class Control
         return action is IActionSecondaryInteract;
     }
 
-    /// <summary>True when the cursor is over any living entity (player, NPC, animal or
-    /// enemy), so the cursor can show its target reticle instead of the default pointer.</summary>
     private static bool IsHoverEntity(Transform target)
     {
         if (target == null || target.gameObject == Main.Player) return false;
         if (target.GetComponentInParent<EntityMachine>() is not { } machine) return false;
         return machine.Info is MobInfo;
     }
+
     private static bool TryTakeControl(Transform target)
     {
         if (target == null || target.gameObject == Main.Player) return false;
@@ -453,44 +426,35 @@ public class Control
     }
 
     private static void HandleRaycast()
-    { 
+    {
         Ray ray = Main.Camera.ScreenPointToRay(Input.mousePosition);
-        
+
         if (MapCull.YCheck)
         {
             float yThreshold = MapCull.YThreshold + 0.05f;
             Vector3 thresholdPoint = ray.origin + ray.direction * ((yThreshold - ray.origin.y) / ray.direction.y);
-            
+
             if (NavMap.Get(Vector3Int.FloorToInt(thresholdPoint) + Vector3Int.down) != NavMap.Air)
-            { 
+            {
                 MouseLayer = Main.MaskMap;
-                MousePosition = Vector3Int.FloorToInt(thresholdPoint); ;
+                MousePosition = Vector3Int.FloorToInt(thresholdPoint);
                 MouseDirection = Vector3.down;
                 MouseTarget = null;
                 return;
             }
             ray = new Ray(thresholdPoint, ray.direction);
-            Physics.Raycast(ray, out _mouseRaycastInfo);
-        }
-        else
-        {
-            Physics.Raycast(ray, out _mouseRaycastInfo);
         }
 
-        if (_mouseRaycastInfo.collider)
-        {
-            MouseLayer = _mouseRaycastInfo.collider.includeLayers; 
-            MousePosition = _mouseRaycastInfo.point;
-            MouseDirection = ray.direction;
-            MouseTarget = MouseLayer != Main.MaskMap ? _mouseRaycastInfo.collider.transform : null;
-        }
-        else
+        if (!Physics.Raycast(ray, out _mouseRaycastInfo))
         {
             MouseLayer = -1;
             MouseTarget = null;
+            return;
         }
+
+        MouseLayer = _mouseRaycastInfo.collider.includeLayers;
+        MousePosition = _mouseRaycastInfo.point;
+        MouseDirection = ray.direction;
+        MouseTarget = MouseLayer != Main.MaskMap ? _mouseRaycastInfo.collider.transform : null;
     }
- 
- 
-      
 }

@@ -36,7 +36,7 @@ public static class MobSpawner
     private static readonly Pool DayRoamers = new()
     {
         (ID.Slime, 2.1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f), (ID.Gnome, 0.1f),
-        (ID.Thrall, 1f), (ID.Bear, 0.15f),
+        (ID.Thrall, 0.5f), (ID.Bear, 0.15f),
     };
 
     private static readonly Dictionary<BiomeType, Pool> DayByBiome = new()
@@ -88,9 +88,9 @@ public static class MobSpawner
     {
         Rules rules = Save.Inst.difficulty switch
         {
-            MobDifficulty.Peaceful => new Rules(3f, 3, 8, false),
+            MobDifficulty.Peaceful => new Rules(3f, 3, 4, false),
             MobDifficulty.Overwhelming => new Rules(1.2f, 9, 18, true),
-            _ => new Rules(2.5f, 5, 10, true),
+            _ => new Rules(2.5f, 5, 8, true),
         };
 
         if (Save.Inst.current == GenType.Dungeon)

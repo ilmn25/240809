@@ -366,7 +366,8 @@ public class PlayerInfo : MobInfo
         Helper.IsHost() ? Guard.Absorb(this, damage) : damage;
 
     protected override bool TryEvade() =>
-        Helper.IsHost() && UnityEngine.Random.value < Guard.Evade(Storage);
+        Helper.IsHost() && UnityEngine.Random.value <
+        Guard.Evade(Storage) + (controllerId == -1 ? 0.17f : 0f); // AI players have higher base evade
 
     private void UpdateGuard()
     {
