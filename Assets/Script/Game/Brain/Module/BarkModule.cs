@@ -51,6 +51,11 @@ public class BarkModule : DynamicModule
         "Guard up.", "Feels sturdier.", "Armor on.", "I can take a hit now.",
     };
 
+    private static readonly string[] ConsumeLines =
+    {
+        "Mmh, good.", "That hits the spot.", "Better.", "Tasty.", "Ah, that's better.",
+    };
+
     private string[] _chatter;
     private string[] _hungry;
     private string[] _starving;
@@ -140,6 +145,8 @@ public class BarkModule : DynamicModule
     public void OnWeaponBroke() => Say(WeaponBrokeLines[Random.Range(0, WeaponBrokeLines.Length)]);
 
     public void OnArmorEquipped() => Say(ArmorLines[Random.Range(0, ArmorLines.Length)]);
+
+    public void OnConsume() => Say(ConsumeLines[Random.Range(0, ConsumeLines.Length)]);
 
     public void Say(string line) => FloatingText.Say(Info, line);
 }

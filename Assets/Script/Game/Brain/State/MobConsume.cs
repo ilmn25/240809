@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Consuming state: plays the swing animation, then on impact restores
+/// <summary>Consuming state: plays the full consume animation, then on finish restores
 /// hunger (and health if full) and consumes one consumable item.</summary>
 class MobConsume : MobState
 {
@@ -10,41 +10,23 @@ class MobConsume : MobState
 
     public override void OnEnterState()
     {
-        Info.Animator.speed = Main.PlayerInfo == Info ? 0.7f : 0.3f;
         Info.SpriteToolEffect.localPosition = new Vector3(0.8f, -0.3f, 0);
         _consumable = Info.Equipment?.Info;
         Info.SpeedModifier = 0.25f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        Info.Animator.Play("EquipConsume", 0, 0f);
     }
 
     public override void OnUpdateState()
     {
         // Host processes consuming for all entities; client only for owned entities.
         if (!Helper.IsHost() && !Info.IsOwner()) return;
+        AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
+        if (!state.IsName("EquipConsume") || state.normalizedTime < 1f) return;
 
-        AnimatorStateInfo stateInfo = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        if (stateInfo.normalizedTime >= 1f)
-        {
-            if (stateInfo.IsName("EquipSwingTelegraph"))
-            {
-                Info.Animator.speed = 1;
-                Info.Animator.Play("EquipSwing", 0, 0f);
-                Consume();
-            }
-            else if (stateInfo.IsName("EquipSwing"))
-            {
-                Info.Animator.speed = 1f;
-                Audio.PlaySFX(SfxID.Item, Info.position);
-                Info.SpeedModifier = 0.8f;
-                Info.Animator.Play("EquipSwingCooldown", 0, 0f);
-            }
-            else if (stateInfo.IsName("EquipSwingCooldown"))
-            {
-                Info.Animator.speed = 1f;
-                Info.Animator.Play("EquipIdle", 0, 0f);
-                Machine.SetState<DefaultState>();
-            }
-        }
+        Audio.PlaySFX(SfxID.Item, Info.position);
+        Consume();
+        Info.Animator.Play("EquipIdle", 0, 0f);
+        Machine.SetState<DefaultState>();
     }
 
     private void Consume()
@@ -54,6 +36,7 @@ class MobConsume : MobState
         if (Info is not PlayerInfo player) return;
 
         Tutorial.OnConsume();
+        Info.Machine.GetModule<BarkModule>()?.OnConsume();
 
         // Permanent max-health boost (cradle of blood) — also heals for the same amount.
         if (_consumable.MaxHpBonus > 0)
