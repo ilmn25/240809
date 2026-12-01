@@ -83,7 +83,7 @@ public enum ID
     BirchTree,
     CrudePickaxe,
     CrudeHatchet,
-    CrudeMallet,
+    Hammer,
     ImprovisedPlanter,
     FieldStation,
     CarpenterWorkbench,

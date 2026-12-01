@@ -691,7 +691,7 @@ public partial class Item
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
-            Id = ID.CrudeMallet,
+            Id = ID.Hammer,
             Speed = 2.8f, Damage = 1, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 3, Operation = OperationType.Dismantling,
             Description = "A rough mallet. The only tool that takes a placed structure apart intact.",

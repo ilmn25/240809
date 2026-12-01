@@ -26,11 +26,11 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
         // Tier 1 — hand tools and the first stations.
-        { ID.Toolbench, new PoolDef(0, true, ID.CrudeMallet, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Javelin, ID.Sledgehammer, ID.Workbench, ID.Furnace) },
+        { ID.Toolbench, new PoolDef(0, true, ID.Hammer, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Javelin, ID.Shelf, ID.Lockbox, ID.Workbench, ID.Furnace) },
 
         // Tier 2 — machines, bows and general building.
         { ID.Workbench, new PoolDef(0, true, ID.Arrow, ID.ShortBow, ID.LongBow, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot, ID.Bucket) },
-        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Shelf, ID.Lamp) },
+        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp) },
         { ID.MasonryWorkbench, new PoolDef(0, true, ID.Smelter, ID.Stonecutter, ID.OwlStatue) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
 
@@ -39,7 +39,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
         { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead, ID.Sulphur, ID.Gunpowder) },
         { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
-        { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.Lockbox, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap) },
+        { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
         { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages) },
 

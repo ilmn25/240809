@@ -64,7 +64,7 @@ public class GenTaskGraveyard : GenTaskScatter
         double chance = 0;
         if ((chance += 0.25) > roll) return ID.CrudeHatchet;
         if ((chance += 0.25) > roll) return ID.CrudePickaxe;
-        if ((chance += 0.2) > roll) return ID.CrudeMallet;
+        if ((chance += 0.2) > roll) return ID.Hammer;
         if ((chance += 0.2) > roll) return ID.Flint;
         return ID.Sticks;
     }
