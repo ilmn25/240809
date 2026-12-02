@@ -19,6 +19,13 @@ public static class FloatingText
     private const float RiseSpeed = 0.8f;
     private const float NameHeight = 1.4f;
     private const float ReferenceHeight = 1080f;
+    private const int LandmarkSize = 22;
+    private const float LandmarkMargin = 16f;
+    private const float ArrowGap = 6f;
+    private const int ArrowSize = LandmarkSize * 2;
+
+    private static readonly ID[] Landmarks = { ID.OwlStatue };
+    private static readonly Dictionary<string, Landmark> LandmarkCache = new();
 
     private static readonly List<Entry> Entries = new();
     private static readonly Font GameFont = Resources.Load<Font>("Font/OrangeKid/OrangeKid");
@@ -89,6 +96,7 @@ public static class FloatingText
 
     public static void Update()
     {
+        UpdateLandmarkCache();
         for (int i = Entries.Count - 1; i >= 0; i--)
         {
             Entry entry = Entries[i];
@@ -141,6 +149,7 @@ public static class FloatingText
             Draw(style, entry);
 
         DrawName(style);
+        DrawLandmarks(style);
 
         UnityEngine.GUI.color = Color.white;
     }
@@ -179,6 +188,113 @@ public static class FloatingText
         string text = Helper.ToDisplayName(_nameTarget.id);
         style.font?.RequestCharactersInTexture(text, ScaledSize(SpeechSize), FontStyle.Bold);
         DrawText(style, screen, text, Color.white, 1f, SpeechSize, true);
+    }
+
+    private static void DrawLandmarks(GUIStyle style)
+    {
+        if (Main.SceneMode != SceneMode.Game || Intermission.Active || Main.PlayerInfo == null) return;
+
+        foreach (ID id in Landmarks)
+        {
+            if (!TryNearestLandmark(id, Main.PlayerInfo.position, out Vector3 position)) continue;
+
+            int meters = Mathf.RoundToInt(Vector3.Distance(Main.PlayerInfo.position, position));
+            string text = Helper.ToDisplayName(id) + " " + meters + "m";
+            style.font?.RequestCharactersInTexture(text, ScaledSize(LandmarkSize), FontStyle.Bold);
+            Vector2 size = style.CalcSize(new GUIContent(text));
+            Vector3 projected = Main.Camera.WorldToScreenPoint(position);
+            if (IsOnScreen(projected)) continue;
+
+            Vector3 screen = EdgePoint(projected, new Vector2(ArrowSize, ArrowSize), out Vector2 direction);
+            direction.Normalize();
+            DrawArrow(style, direction, screen);
+            Vector2 textPoint = (Vector2)screen - direction * (ArrowSize * 0.5f + ArrowGap + size.x * 0.5f);
+            DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
+        }
+    }
+
+    private static void UpdateLandmarkCache()
+    {
+        foreach (Info info in Info.Dictionary.Values)
+        {
+            if (!IsLandmark(info.id)) continue;
+            if (info.Destroyed) LandmarkCache.Remove(info.uid);
+            else LandmarkCache[info.uid] = new Landmark(info.id, info.position);
+        }
+    }
+
+    private static bool IsLandmark(ID id)
+    {
+        foreach (ID landmark in Landmarks)
+            if (landmark == id) return true;
+        return false;
+    }
+
+    private static bool TryNearestLandmark(ID id, Vector3 from, out Vector3 position)
+    {
+        position = default;
+        float best = float.MaxValue;
+        foreach (Landmark landmark in LandmarkCache.Values)
+        {
+            if (landmark.Id != id) continue;
+            float distance = (landmark.Position - from).sqrMagnitude;
+            if (distance >= best) continue;
+            best = distance;
+            position = landmark.Position;
+        }
+        return best < float.MaxValue;
+    }
+
+    private static bool IsOnScreen(Vector3 projected)
+    {
+        return projected.z > 0f &&
+               projected.x > 0f && projected.x < Screen.width &&
+               projected.y > 0f && projected.y < Screen.height;
+    }
+
+    /// <summary>Clamps the label to the screen edge along the landmark's direction,
+    /// mirroring the point when the landmark is behind the camera.</summary>
+    private static Vector3 EdgePoint(Vector3 projected, Vector2 size, out Vector2 direction)
+    {
+        Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        Vector2 point = projected.z < 0f
+            ? center * 2f - new Vector2(projected.x, projected.y)
+            : new Vector2(projected.x, projected.y);
+
+        direction = point - center;
+        if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
+
+        float halfW = center.x - size.x * 0.5f - LandmarkMargin;
+        float halfH = center.y - size.y * 0.5f - LandmarkMargin;
+        Vector2 clamped = direction * Mathf.Min(halfW / Mathf.Abs(direction.x), halfH / Mathf.Abs(direction.y));
+        return new Vector3(center.x + clamped.x, center.y + clamped.y, projected.z);
+    }
+
+    /// <summary>Draws a rotated "&gt;" at the given screen point, pointing along the
+    /// direction from the screen center to the landmark.</summary>
+    private static void DrawArrow(GUIStyle style, Vector2 direction, Vector2 point)
+    {
+        int size = ScaledSize(ArrowSize);
+        style.font?.RequestCharactersInTexture(">", size, FontStyle.Bold);
+        style.fontSize = size;
+
+        Vector2 pivot = new Vector2(point.x, Screen.height - point.y);
+        Matrix4x4 saved = UnityEngine.GUI.matrix;
+        GUIUtility.RotateAroundPivot(-Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, pivot);
+        DrawText(style, new Vector3(point.x, point.y, 0f), ">", Color.white, 1f, ArrowSize, true);
+        UnityEngine.GUI.matrix = saved;
+    }
+
+    private readonly struct Landmark
+    {
+        public readonly ID Id;
+        public readonly Vector3 Position;
+
+        public Landmark(ID id, Vector3 position)
+        {
+            Id = id;
+            Position = position;
+        }
     }
 
     private static void DrawText(GUIStyle style, Vector3 screen, string text, Color color, float alpha, int size,
