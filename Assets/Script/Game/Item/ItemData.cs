@@ -176,7 +176,7 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.5f, 1, ID.Sticks);
         AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Slag, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into refined brick parts quickly.");
-        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Steel, 1 }, { ID.Slag, 3 }, { ID.Log, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
+        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Slag, 3 }, { ID.Log, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
         AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Log, 6 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
         AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Log, 5 }, { ID.Gravel, 8 } }, 100, description: "Smelts metal materials into slag and steel.");
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
@@ -194,7 +194,7 @@ public partial class Item
         AddStructureDefinition(ID.DriedWell, new Dictionary<ID, int> { { ID.StoneBlock, 6 }, { ID.Plank, 2 } }, 100, furniture: true, description: "A dried-up stone well, long since gone dry.");
         AddStructureDefinition(ID.Chair, new Dictionary<ID, int> { { ID.Plank, 2 } }, 100, furniture: true, description: "A simple wooden chair.");
         AddStructureDefinition(ID.Bookshelf, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Paper, 2 } }, 100, furniture: true, description: "A sturdy wooden bookshelf for storing tomes.");
-        AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Log, 6 }, { ID.Sticks, 4 } }, 100, description: "A wooden shelf that holds a stack of stored items.");
+        AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Sticks, 4 } }, 100, description: "A wooden shelf that holds a stack of stored items.");
         AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
