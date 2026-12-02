@@ -9,7 +9,7 @@ public class ScavTentMachine : SpawnerStructureMachine
     protected override int MaxUnits => 1;
     protected override bool SpawnsHostiles => true;
 
-    private const float GuardLeash = 2f;
+    private const float GuardLeash = 8;
 
     public static Info CreateInfo() => CreateSpawnerInfo(120, ID.ScavTent);
 

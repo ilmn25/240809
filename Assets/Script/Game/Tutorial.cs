@@ -23,14 +23,14 @@ public static class Tutorial
 
     public static void OnCraft(ID id)
     {
-        if (Settings.Inst.TutorialEnabled && _progress == 1 && id == ID.Toolbench)
+        if (Settings.Inst.TutorialEnabled && _progress == 1 && id == ID.Workbench)
             _toolbenchCrafted = true;
     }
 
     public static void OnPlaced(ID structure)
     {
         if (!Settings.Inst.TutorialEnabled) return;
-        if (_progress == 1 && structure == ID.Toolbench) _toolbenchPlaced = true;
+        if (_progress == 1 && structure == ID.Workbench) _toolbenchPlaced = true;
         else if (_progress == 2 && structure == ID.Shelf) _progress = 3;
     }
 

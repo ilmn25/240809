@@ -10,6 +10,7 @@ public class IronBoulderMachine : StructureMachine
             SfxHit = SfxID.HitMetal,
             SfxDestroy = SfxID.HitMetal,
             operationType = OperationType.Mining,
+            threshold = 2,
             SpawnsRubble = false,
         };
     }

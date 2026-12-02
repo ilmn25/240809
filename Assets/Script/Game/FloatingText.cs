@@ -48,6 +48,8 @@ public static class FloatingText
 
     public static void ShowEvade(Vector3 world) => Add(world, "Evade!", EvadeColor, DamageLife, 25);
 
+    public static void ShowBlocked(Vector3 world) => Add(world, "Blocked!", EvadeColor, DamageLife, 25);
+
     public static void ShowGuard(Vector3 world, int guardHearts) =>
         Add(world, "Guard +" + guardHearts, EvadeColor, HealLife, SpeechSize);
 
@@ -74,11 +76,13 @@ public static class FloatingText
 
     public static void SetName(Info target) => _nameTarget = target;
 
-    public static void Say(Info speaker, string text)
+    public static void Say(Info speaker, string text) => Say(speaker, text, SpeechColor);
+
+    public static void Say(Info speaker, string text, Color color)
     {
         ClearSpeech(speaker.uid);
         float life = text.Length / SpeechCharsPerSecond + SpeechHoldTime + SpeechFadeTime;
-        Add(Vector3.zero, text, SpeechColor, life, SpeechSize, speaker.uid);
+        Add(Vector3.zero, text, color, life, SpeechSize, speaker.uid);
     }
 
     // --------------------------------------------------------------- entry storage

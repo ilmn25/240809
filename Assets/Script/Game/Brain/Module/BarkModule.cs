@@ -2,6 +2,10 @@ using UnityEngine;
 
 public class BarkModule : DynamicModule
 {
+    public static readonly Color WarnColor = Color.white;
+    public static readonly Color NpcWarnColor = new Color(0.55f, 0.9f, 1f);
+    public static readonly Color RaidWarnColor = new Color(1f, 0.35f, 0.3f);
+
     private const float HungryFraction = 0.35f;
     private const float HurtCooldown = 8f;
     private const float HungerCooldown = 20f;
@@ -149,4 +153,9 @@ public class BarkModule : DynamicModule
     public void OnConsume() => Say(ConsumeLines[Random.Range(0, ConsumeLines.Length)]);
 
     public void Say(string line) => FloatingText.Say(Info, line);
+
+    public void Say(string line, Color color) => FloatingText.Say(Info, line, color);
+
+    public static void Notify(string line, Color color) =>
+        Main.PlayerInfo?.Machine?.GetModule<BarkModule>()?.Say(line, color);
 }

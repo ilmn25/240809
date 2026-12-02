@@ -75,7 +75,7 @@ public class StructureInfo : Info
         if (attacker != Main.PlayerInfo) return;
         if (Time.time - _lastDismantleWarnTime < 2f) return;
         _lastDismantleWarnTime = Time.time;
-        Dialogue.ShowEvent(DismantleBlockedMessage);
+        BarkModule.Notify(DismantleBlockedMessage, BarkModule.WarnColor);
     }
 
     private static float _lastToolWarnTime = -999f;
@@ -89,7 +89,7 @@ public class StructureInfo : Info
         if (tool.OperationType != operationType || tool.Breaking >= threshold) return;
         if (Time.time - _lastToolWarnTime < 2f) return;
         _lastToolWarnTime = Time.time;
-        Dialogue.ShowEvent("I need a better tool...");
+        BarkModule.Notify("I need a better tool...", BarkModule.WarnColor);
     }
 
     public override bool OnHitInternal(Projectile projectile)

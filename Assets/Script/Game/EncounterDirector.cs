@@ -49,9 +49,9 @@ public static class EncounterDirector
             _active = Entity.Spawn(_roll(), Event.SpawnPointAroundPlayer(_spawnDistance));
 
             if (_active?.Machine is IEncounterAnnounce announcer)
-                Dialogue.ShowEvent(announcer.Announce);
+                BarkModule.Notify(announcer.Announce, BarkModule.NpcWarnColor);
             else if (_message != null)
-                Dialogue.ShowEvent(_message);
+                BarkModule.Notify(_message, BarkModule.NpcWarnColor);
         }
 
         public void MarkLeft() => _active = null;

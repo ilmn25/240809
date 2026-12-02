@@ -362,8 +362,14 @@ public class PlayerInfo : MobInfo
         Machine.SetState<DefaultState>();
     }
 
-    protected override int AbsorbDamage(int damage) =>
-        Helper.IsHost() ? Guard.Absorb(this, damage) : damage;
+    protected override int AbsorbDamage(int damage)
+    {
+        if (!Helper.IsHost()) return damage;
+        int remaining = Guard.Absorb(this, damage);
+        if (damage > 0 && remaining == 0)
+            FloatingText.ShowBlocked(position + Vector3.up * 0.9f);
+        return remaining;
+    }
 
     protected override bool TryEvade() =>
         Helper.IsHost() && UnityEngine.Random.value <

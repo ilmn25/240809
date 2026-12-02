@@ -83,12 +83,13 @@ public class Entity
                 loot.Add(0.7f, 1, ID.Flint);
                 loot.Add(0.5f, 1, ID.Flint);
                 loot.Add(0.15f, 1, ID.Geode);
+                loot.Add(0.1f, 1, ID.LeadChunks);
 
                 AddStructure<MeteorMachine>(ID.Meteor, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 loot = new (ID.Meteor);
                 loot.Add(1, 3, ID.Meteorite);
                 loot.Add(0.7f, 2, ID.Meteorite);
-                loot.Add(0.5f, 1, ID.MetalChunks);
+                loot.Add(0.5f, 1, ID.IronChunks);
                 loot.Add(0.5f, 1, ID.LeadChunks);
                 loot.Add(0.5f, 1, ID.LeadChunks);
 
@@ -112,17 +113,24 @@ public class Entity
 
                 AddStructure<IronBoulderMachine>(ID.IronBoulder, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 loot = new (ID.IronBoulder);
-                loot.Add(1, 3, ID.MetalChunks);
-                loot.Add(0.7f, 2, ID.MetalChunks);
+                loot.Add(1, 3, ID.IronChunks);
+                loot.Add(0.7f, 2, ID.IronChunks);
                 loot.Add(0.5f, 1, ID.Gravel);
                 loot.Add(0.3f, 1, ID.Flint);
                 loot.Add(0.1f, 1, ID.Geode);
+
+                AddStructure<LeadBoulderMachine>(ID.LeadBoulder, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
+                loot = new (ID.LeadBoulder);
+                loot.Add(1, 3, ID.LeadChunks);
+                loot.Add(0.7f, 2, ID.LeadChunks);
+                loot.Add(0.5f, 1, ID.Gravel);
+                loot.Add(0.15f, 1, ID.Geode);
 
                 AddStructure<HarvestableMachine>(ID.FallenTree, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<HarvestableMachine>(ID.MudPile, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 
                 AddStructure<ComputerMachine>(ID.Computer, Vector3Int.one, Main.IndexCollide);
-                AddStructure<ToolbenchMachine>(ID.Toolbench, Vector3Int.one, Main.IndexCollide);
+                AddStructure<ToolbenchMachine>(ID.Workbench, Vector3Int.one, Main.IndexCollide);
                 AddStructure<CarpenterWorkbenchMachine>(ID.CarpenterWorkbench, Vector3Int.one, Main.IndexCollide);
                 AddStructure<LoomMachine>(ID.Loom, Vector3Int.one, Main.IndexCollide);
                 AddStructure<FurnaceMachine>(ID.Furnace, Vector3Int.one, Main.IndexCollide);
@@ -140,7 +148,7 @@ public class Entity
                 AddStructure<PondMachine>(ID.Pond, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<SprinklerMachine>(ID.Sprinkler, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<LightningRodMachine>(ID.LightningRod, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
-                AddStructure<WorkbenchMachine>(ID.Workbench, Vector3Int.one, Main.IndexCollide);
+                AddStructure<WorkbenchMachine>(ID.Desk, Vector3Int.one, Main.IndexCollide);
                 AddStructure<DoorMachine>(ID.Door, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
                 AddStructure<DungeonDoorMachine>(ID.DungeonDoor, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
                 AddStructure<MawDoorMachine>(ID.MawDoor, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
@@ -170,13 +178,13 @@ public class Entity
                 loot.Add(1, 1, ID.Steel);
                 loot.Add(0.5f, 1, ID.Gunpowder);
 
-                loot = new (ID.Workbench);
+                loot = new (ID.Desk);
                 loot.Add(1, 3, ID.Log);
                 loot.Add(0.5f, 4, ID.Log);
                 loot.Add(1, 1, ID.Flint);
                 loot.Add(0.5f, 1, ID.Flint);
 
-                loot = new (ID.Toolbench);
+                loot = new (ID.Workbench);
                 loot.Add(1, 3, ID.Log);
                 loot.Add(0.5f, 4, ID.Log);
 
@@ -245,12 +253,12 @@ public class Entity
                 
                 AddStructure<BasicChestMachine>(ID.Chest, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.Chest);
-                loot.Add(1, 1, ID.MetalChunks);
+                loot.Add(1, 1, ID.IronChunks);
                 loot.Add(0.6f, 2, ID.Steel);
                 loot.Add(0.6f, 2, ID.Copper);
                 loot.Add(1, 3, ID.Brick); 
                 loot.Add(0.7f, 1, ID.Charcoal, ID.Flint);
-                loot.Add(1, 1, ID.Spear, ID.StoneHatchet); 
+                loot.Add(1, 1, ID.Spear, ID.LeadHatchet); 
                 loot.Add(0.35f, 1, ID.OldRadio); 
 
                 // A scavenger camp's stash: scrap and improvised gear, not a raider warband's kit.
@@ -260,18 +268,18 @@ public class Entity
                 loot.Add(0.8f, 2, ID.Flint);
                 loot.Add(0.6f, 1, ID.Charcoal);
                 loot.Add(0.5f, 1, ID.Copper);
-                loot.Add(0.4f, 1, ID.MetalChunks);
+                loot.Add(0.4f, 1, ID.IronChunks);
                 loot.Add(0.6f, 3, ID.Arrow);
-                loot.Add(0.4f, 1, ID.ShortBow, ID.StoneHatchet);
+                loot.Add(0.4f, 1, ID.ShortBow, ID.LeadHatchet);
 
                 AddStructure<DungeonChestMachine>(ID.DungeonChest, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.DungeonChest);
-                loot.Add(1, 1, ID.MetalChunks);
+                loot.Add(1, 1, ID.IronChunks);
                 loot.Add(0.6f, 2, ID.Steel);
                 loot.Add(0.6f, 2, ID.Copper);
                 loot.Add(1, 3, ID.Brick);
                 loot.Add(0.7f, 1, ID.Charcoal, ID.Flint);
-                loot.Add(1, 1, ID.Spear, ID.StoneHatchet);
+                loot.Add(1, 1, ID.Spear, ID.LeadHatchet);
                 loot.Add(0.35f, 1, ID.OldRadio);
 
                 // A sealed chest guarded by a Cyclops boss — see CyclopsChestMachine.
@@ -490,9 +498,9 @@ public class Entity
                                 HealthMax = 8, DistRoam = 7, DistAlert = 10, DistDisengage = 15,
                                 CharSprite = ID.Raider,
                         },
-                        new MeleeEnemy { Weapon = ID.StoneHatchet });
+                        new MeleeEnemy { Weapon = ID.LeadHatchet });
                 loot = new (ID.Scavenger);
-                loot.Add(0.4f, 1, ID.StoneHatchet);
+                loot.Add(0.4f, 1, ID.LeadHatchet);
                 loot.Add(0.5f, 2, ID.Sticks);
                 loot.Add(0.3f, 1, ID.Flint);
 

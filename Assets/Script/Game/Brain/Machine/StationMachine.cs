@@ -2,7 +2,7 @@ public class WorkbenchMachine: CraftingMachine
 {
     public static Info CreateInfo()
     {
-        return CraftInfo.CreateStructureInfo(ID.Workbench, 500, SfxID.HitStone, SfxID.HitStone);
+        return CraftInfo.CreateStructureInfo(ID.Desk, 500, SfxID.HitStone, SfxID.HitStone);
     }
 }
 public class AnvilMachine: CraftingMachine

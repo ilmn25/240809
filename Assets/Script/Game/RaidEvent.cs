@@ -106,8 +106,7 @@ public static class RaidEvent
 
     private static void ShowRaidWarning(string message)
     {
-        Dialogue.Target = new Dialogue { Text = message };
-        Dialogue.Show(true);
+        BarkModule.Notify(message, BarkModule.RaidWarnColor);
         Audio.PlaySFX(SfxID.Notification);
     }
 }

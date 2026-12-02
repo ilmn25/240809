@@ -45,7 +45,7 @@ public static class CombustionRegistry
 
         // Wooden structures: collapse into charred rubble and drop their loot,
         // burnable wood converting to charcoal.
-        BurnStructure(ID.Workbench);
+        BurnStructure(ID.Desk);
         BurnStructure(ID.FieldStation);
         BurnStructure(ID.Sawmill);
         BurnStructure(ID.ImprovisedPlanter);

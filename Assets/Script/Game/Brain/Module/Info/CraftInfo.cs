@@ -6,11 +6,11 @@ using Random = UnityEngine.Random;
 [System.Serializable]
 public class CraftInfo : SpriteStructureInfo
 {
-private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Toolbench, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield);
+private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield);
 
     private static readonly ID[] MaterialWants =
     {
-        ID.LeadChunks, ID.MetalChunks, ID.Meteorite, ID.Log, ID.Plank, ID.Sticks, ID.Wool,
+        ID.LeadChunks, ID.IronChunks, ID.Meteorite, ID.Log, ID.Plank, ID.Sticks, ID.Wool,
         ID.Flint, ID.Gravel, ID.Sand, ID.Slag, ID.Charcoal, ID.Steel, ID.Lead, ID.Sulphur, ID.Casing,
         ID.Gunpowder, ID.Geode, ID.Fossil,
     };
@@ -21,17 +21,17 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         ID.BlazeReap, ID.CradleOfBlood, ID.HornOfPlenty,
     };
 
-    // Craft stations are ordered by progression tier. Every pool here is drawn as a
-    // fixed 9-slot grid, so a shared (RandomCount == 0) pool must hold at most 9 items.
+    // Craft stations are ordered by progression tier. Every pool here is drawn on a
+    // two-row, 9-wide grid, so a shared (RandomCount == 0) pool must hold at most 18 items.
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
         // Tier 1 — hand tools and the first stations.
-        { ID.Toolbench, new PoolDef(0, true, ID.Hammer, ID.StonePickaxe, ID.StoneHatchet, ID.Stake, ID.Javelin, ID.Shelf, ID.Lockbox, ID.Workbench, ID.Furnace) },
+        { ID.Desk, new PoolDef(0, true, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Stake, ID.Javelin, ID.Shelf, ID.Lockbox, ID.Desk, ID.Furnace) },
 
         // Tier 2 — machines, bows and general building.
-        { ID.Workbench, new PoolDef(0, true, ID.Arrow, ID.ShortBow, ID.WoodenVest, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot, ID.Bucket) },
-        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp) },
-        { ID.MasonryWorkbench, new PoolDef(0, true, ID.Smelter, ID.Stonecutter, ID.OwlStatue, ID.GuardPlate, ID.SteelHelmet, ID.SteelVest, ID.SteelGreaves, ID.SteelShield) },
+        { ID.Workbench, new PoolDef(0, true, ID.WoodenVest, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.Sawmill, ID.CrockPot, ID.Bucket) },
+        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow) },
+        { ID.MasonryWorkbench, new PoolDef(0, true, ID.Stonecutter, ID.OwlStatue, ID.GuardPlate, ID.SteelHelmet, ID.SteelVest, ID.SteelGreaves, ID.SteelShield) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
 
         // Processing stations.
@@ -42,12 +42,10 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Sawmill, new PoolDef(0, true, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap, ID.WoodenHelmet, ID.WoodenVest, ID.WoodenGreaves) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
         { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.PaddedHood, ID.PaddedVest, ID.PaddedGreaves) },
+        { ID.SteelPickaxe, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },
 
-        // Tier 3 — the anvil forges steel arms, then ammunition and explosives.
-        { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.MetalAxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },
-
-        { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.StonePickaxe, ID.StoneHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.MetalAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },
-        { ID.Nomad, new PoolDef(4, false, RelicWants, ID.DiamondAxe, ID.Rapier, ID.MetalAxe, ID.Spear, ID.Dagger, ID.Bandages, ID.Sulphur, ID.Casing, ID.Paper) },
+        { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.LeadPickaxe, ID.LeadHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.SteelAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },
+        { ID.Nomad, new PoolDef(4, false, RelicWants, ID.DiamondAxe, ID.Rapier, ID.SteelAxe, ID.Spear, ID.Dagger, ID.Bandages, ID.Sulphur, ID.Casing, ID.Paper) },
 
         { ID.Exchanger, new PoolDef(0, false, ID.Silver, ID.Gold) },
         { ID.Collector, new PoolDef(5, false, ID.Slag, ID.Charcoal, ID.LeadChunks, ID.Gravel, ID.Sand, ID.Flint, ID.Shell, ID.Mud, ID.Ash, ID.BirdShit, ID.SpiderWeb, ID.Sticks, ID.Cytoplasm, ID.Wool, ID.Cotton) },
