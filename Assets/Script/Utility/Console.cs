@@ -285,6 +285,12 @@ public class Console : MonoBehaviour
             case "pet":
                 SpawnPet();
                 break;
+            case "horse":
+                SpawnHorse();
+                break;
+            case "carriage":
+                SpawnCarriage();
+                break;
             case "j":
                 _ = new CoroutineTask(Server.StartClient(_command.Length > 1 ? _command[1] : null));
                 break;
@@ -410,19 +416,39 @@ public class Console : MonoBehaviour
         Print("Delver joined the world (AI-only, persisted on save).");
     }
 
-    /// <summary>Spawns a pet (a player-like companion with no inventory) near the current
-    /// player and persists it in the save's player list, so it survives save/load and can be
-    /// taken over with the party-switch key.</summary>
-    private static void SpawnPet()
+    /// <summary>Spawns a pet near the current player and keeps it in the save's pet list, so
+    /// it follows the party across saves and worlds.</summary>
+    private static void SpawnPet() =>
+        SpawnCompanion(ID.Pet, "Pet joined the party (bites; pulls the carriage; persisted on save).");
+
+    /// <summary>Spawns a horse pet — the same companion as a dog, but a far stronger
+    /// puller for the party's carriage.</summary>
+    private static void SpawnHorse() =>
+        SpawnCompanion(ID.Horse, "Horse joined the party (hauls the carriage hard; persisted on save).");
+
+    private static void SpawnCompanion(ID id, string message)
     {
         if (Save.Inst == null || Main.PlayerInfo == null)
         {
             Print("No active game.");
             return;
         }
-        Vector3 pos = Main.PlayerInfo.position + Vector3.left * 1.5f;
-        PetMachine.Spawn(pos);
-        Print("Pet joined the party (no inventory, bites; persisted on save).");
+        Info pet = Entity.Spawn(id, Vector3Int.FloorToInt(Main.PlayerInfo.position + Vector3.left * 1.5f));
+        Save.Inst.pets.Add((MobInfo)pet);
+        Print(message);
+    }
+
+    /// <summary>Spawns the party's carriage beside the current player. It stores loot the
+    /// allies haul in, and only moves while a pet is in range to pull it.</summary>
+    private static void SpawnCarriage()
+    {
+        if (Save.Inst == null || Main.PlayerInfo == null)
+        {
+            Print("No active game.");
+            return;
+        }
+        Entity.Spawn(ID.Carriage, Vector3Int.FloorToInt(Main.PlayerInfo.position + Vector3.right * 2f));
+        Print("Carriage arrived (allies haul loot into it; a pet must pull it).");
     }
 
     private static void Teleport()

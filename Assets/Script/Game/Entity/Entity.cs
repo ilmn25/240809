@@ -399,9 +399,13 @@ public class Entity
                 // Delvers are player-like AI-only entities (never human-controlled),
                 // persisted in the save's player list via PlayerInfo.IsDelver.
                 AddMob<DelverMachine>(ID.Delver);
-                // Pets are player-like companions with no inventory; controllable like a
-                // party member, AI bites like a bear, persisted via PlayerInfo.IsPet.
+                // Pets are animal companions: they trail the party and haul the wagon train.
+                // They are persisted in the save's pet list rather than the party.
                 AddMob<PetMachine>(ID.Pet);
+                loot = new (ID.Pet); // the pet drops nothing
+                // The horse is the same kind of pet, but hauls a wagon far harder.
+                AddMob<HorseMachine>(ID.Horse);
+                loot = new (ID.Horse); // the horse drops nothing
 
                 AddMob<ScoutMachine>(ID.Chito); 
                 loot = new (ID.Chito);
@@ -469,6 +473,9 @@ public class Entity
 
                 AddMob<CaravanMachine>(ID.Caravan);
                 loot = new (ID.Caravan); // the caravan drops nothing
+
+                AddMob<CarriageMachine>(ID.Carriage);
+                loot = new (ID.Carriage); // the carriage keeps its cargo in its own storage
 
                 AddMob<CowMachine>(ID.Cow);
                 loot = new (ID.Cow);

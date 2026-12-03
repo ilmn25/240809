@@ -9,13 +9,13 @@ public class FurnitureInfo : StructureInfo
     public override bool OnHitInternal(Projectile projectile)
     {
         // Enemies can't touch furniture; only a mallet lifts it.
-        if (!IsDismantlingHit(projectile.SourceInfo)) return false;
+        if (!IsDismantling(projectile.SourceInfo)) return false;
         return base.OnHitInternal(projectile);
     }
 
     public override void AbstractHit(Projectile projectile)
     {
-        if (!IsDismantlingHit(projectile.SourceInfo)) return;
+        if (!IsDismantling(projectile.SourceInfo)) return;
         base.AbstractHit(projectile);
     }
 }

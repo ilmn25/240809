@@ -1,13 +1,9 @@
 using UnityEngine;
 
-/// <summary>A pet — a player-like companion that can be taken over like any party member.
-/// It has no inventory at all: while you control it, the only thing it can carry is the
-/// item on the cursor. Left to itself it follows the party and attacks with a bear-style
-/// bite instead of a weapon.</summary>
-public class PetMachine : PlayerMachine
+/// <summary>A pet: an animal companion that trails the party leader, bites anything hostile
+/// that closes on it, and hauls the party's wagon train. It carries nothing.</summary>
+public class PetMachine : GroundMobMachine
 {
-    /// <summary>The pet's natural attack: a bear-style bite, so it needs no weapon and no
-    /// bag to fight.</summary>
     private static readonly ProjectileInfo Bite = new ContactDamageProjectileInfo
     {
         Damage = 2,
@@ -16,53 +12,78 @@ public class PetMachine : PlayerMachine
         Radius = 0.9f,
     };
 
-    public static new Info CreateInfo()
+    /// <summary>How hard this pet hauls: the same train tires a weak puller out more.</summary>
+    public virtual float PullPower => 2f;
+
+    /// <summary>Drag of the wagon train it hauls, refreshed by the lead wagon. Decays back to
+    /// normal when a refresh stops arriving (the train left), so a pet can never stay bogged
+    /// down by a wagon that is gone.</summary>
+    private float Pull => Time.time - _pullAt < PullDecay ? _pullMultiplier : 1f;
+
+    private const float PullDecay = 2f;
+    private float _pullMultiplier = 1f;
+    private float _pullAt;
+
+    public void SetPull(float multiplier)
     {
-        // Start from the exact player stat block, then make it a pet.
-        PlayerInfo pet = (PlayerInfo)PlayerMachine.CreateInfo();
-        pet.IsPet = true;
-        pet.CharSprite = ID.Watchdog;
-        // No bag at all: a pet carries nothing (see Inventory.TryPickUpToCursor).
-        pet.Storage = new Storage(0);
-        pet.HealthMax = 14;
-        pet.SpeedLogic = 7;
-        pet.SpeedGround = 8;
-        pet.SpeedAir = 8;
-        pet.Hunger = pet.HungerMax;
-        return pet;
+        _pullMultiplier = multiplier;
+        _pullAt = Time.time;
     }
 
-    /// <summary>Spawn a pet at <paramref name="position"/> and keep it in the party list,
-    /// so it survives save/load and can be selected with the rest of the party.</summary>
-    public static PetMachine Spawn(Vector3 position)
+    public static Info CreateInfo()
     {
-        PlayerInfo pet = (PlayerInfo)Entity.CreateInfo(ID.Pet, position);
-        Save.Inst.players.Add(pet);
-        return (PetMachine)Entity.SpawnFromInfo(pet, false);
+        return new PassiveInfo
+        {
+            HealthMax = 20,
+            SpeedGround = 10,
+            SpeedAir = 10,
+            DistAttack = 2,
+            DistAlert = 7,
+            DistFollow = 1.5f,
+            targetHitboxType = HitboxType.Enemy,
+            CharSprite = ID.Watchdog,
+            IsPet = true,
+        };
     }
 
     public override void OnStart()
     {
         base.OnStart();
-        // Turn the swing the player machine already owns into a natural bite (the bear's
-        // attack): it freezes to lunge, then claws whatever is in front of it.
-        MobAttackSwing swing = GetState<MobAttackSwing>();
-        if (swing != null) swing.NaturalWeapon = Bite;
+        AddState(new MobChase());
+        AddState(new MobHit());
+        AddState(new MobAttackSwing(Bite));
     }
 
-    /// <summary>A human swings whatever is on the cursor. The AI has no bag to draw a
-    /// weapon from, so it bites instead.</summary>
-    public override void Attack()
+    public override void OnUpdate()
     {
-        if (Main.PlayerInfo == Info)
+        if (IsCurrentState<MobHit>() || IsCurrentState<MobAttackSwing>()) return;
+
+        Info.SpeedModifier = Pull;
+
+        // Pets never leave the party: they bite only what walks into reach.
+        if (InBiteRange() is { } enemy)
         {
-            if (Info.Equipment?.Info.Type == ItemType.Tool) base.Attack();
-            else SetState<MobAttackSwing>();
+            Info.Target = enemy;
+            Info.AimPosition = enemy.position;
+            SetState<MobAttackSwing>();
             return;
         }
 
-        if (Info.Target == null) return;
-        Info.AimPosition = Info.Target.position;
-        SetState<MobAttackSwing>();
+        FollowLeader();
+    }
+
+    private MobInfo InBiteRange() =>
+        EntityScan.FindNearest(transform.position, Info.DistAttack, i => i is EnemyInfo { Destroyed: false }) as MobInfo;
+
+    private void FollowLeader()
+    {
+        if (Main.PlayerInfo is not { Destroyed: false } leader) return;
+        if (Helper.SquaredDistance(leader.position, transform.position) < Info.DistFollow * Info.DistFollow) return;
+
+        Info.Target = leader;
+        Info.ActionType = IActionType.Follow;
+        Info.PathingStatus = PathingStatus.Pending;
+        SetState<MobChase>();
     }
 }
+

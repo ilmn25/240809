@@ -30,7 +30,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
 
         // Tier 2 — machines, bows and general building.
         { ID.Workbench, new PoolDef(0, true, ID.WoodenVest, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },
-        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow) },
+        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow, ID.Carriage) },
         { ID.MasonryWorkbench, new PoolDef(0, true, ID.Stonecutter, ID.OwlStatue, ID.GuardPlate, ID.SteelHelmet, ID.SteelVest, ID.SteelGreaves, ID.SteelShield) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
 

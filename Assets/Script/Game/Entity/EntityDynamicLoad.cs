@@ -34,7 +34,9 @@ public class EntityDynamicLoad
     {
         List<EntityMachine> removeList = new List<EntityMachine>();
         foreach (var entityMachine in _activeEntities)
-        { 
+        {
+            // Placed wagons hold the party's cargo — never discard one for being far away.
+            if (entityMachine is CarriageMachine) continue;
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
             if (!Scene.AnyPlayerInChunkRange(entityChunkPosition, Scene.LogicDistance))
                 removeList.Add(entityMachine);

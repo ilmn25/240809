@@ -27,7 +27,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (_image == null) return;
         if (GUIStorage.Storage?.List == null || slotNumber >= GUIStorage.Storage.List.Count)
         {
-            // A storage with no slots (a pet's empty bag) has nothing to draw here.
+            // A storage with no slots has nothing to draw here.
             _image.color = Color.clear;
             _text.text = "";
             return;
@@ -62,7 +62,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (!GUIMain.Showing || !GUIStorage.Showing) return;
         if (GUIStorage.ScaleTask is { Running: true }) return;
         if (GUIStorage.IsDrag) return;
-        // Slots past the storage's end (a pet's empty bag) aren't real slots.
+        // Slots past the storage's end aren't real slots.
         if (GUIStorage.Storage?.List == null || slotNumber >= GUIStorage.Storage.List.Count) return;
         if (GUIStorage.Storage.List[slotNumber].Stack != 0)
             Audio.PlaySFX(SfxID.Text);

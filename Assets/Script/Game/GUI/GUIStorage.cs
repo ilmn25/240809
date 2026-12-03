@@ -164,7 +164,7 @@ public abstract class GUIStorage : GUI
         base.Show(true);
     }
 
-    /// <summary>Show or hide the panel itself — a player with no bag (a pet) has no slots
+    /// <summary>Show or hide the panel itself — a storage with no slots has nothing
     /// to draw.</summary>
     public void SetVisible(bool visible)
     {

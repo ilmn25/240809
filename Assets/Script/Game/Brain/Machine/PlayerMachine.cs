@@ -72,8 +72,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     public void OnActionSecondary(Info info)
     {
-        // A pet carries nothing, so there is no bag to open.
-        if (!Info.HasInventory) return;
         // A bag is UI, not a state of its owner: opening it here would stall the ally's
         // brain (which only runs in Default/MobChaseAction) for as long as it is looked at.
         ContainerWindow.Toggle(Info);
@@ -270,7 +268,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private bool TryDefendSelf(MobInfo threat)
     {
-        if (Info.HasInventory && !Info.Storage.SetWeapon()) return false;
+        if (!Info.Storage.SetWeapon()) return false;
         Info.Target = threat;
         Info.ActionType = IActionType.Hit;
         return true;
@@ -329,7 +327,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return threat != null && !IsBeyondPartyRange(threat.position) ? threat : null;
     }
 
-    private bool CanFight => !Info.HasInventory || Info.Storage.HasWeapon();
+    private bool CanFight => Info.Storage.HasWeapon();
 
     private bool InCombat =>
         CanFight && (FindNearbyThreat() != null || Leader is { Target: MobInfo mob } && IsThreat(mob));
@@ -377,13 +375,15 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private const float ShelfRange = 6f;
 
+    private const float CarriageRange = 8f;
+
     private const float ShelfScanInterval = 0.5f;
 
     private float _nextShelfScan;
 
     private bool TryStoreLootInContainer()
     {
-        if (!Helper.IsHost() || !Info.HasInventory) return false;
+        if (!Helper.IsHost()) return false;
         if (!CanSweepLoot()) return false;
         if (Time.time < _nextShelfScan) return false;
         _nextShelfScan = Time.time + ShelfScanInterval;
@@ -392,24 +392,34 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         bool carryingCoins = Info.Storage.List.Exists(IsCarriedCoin);
         if (!carryingLoot && !carryingCoins) return false;
 
-        // Money is stashed in a lockbox; loose loot goes on a shelf.
-        ContainerInfo target = carryingCoins ? FindDepositTarget(ID.Lockbox, CanDepositCoinsTo) : null;
-        if (target == null && carryingLoot) target = FindDepositTarget(ID.Shelf, CanDepositTo);
-        if (target == null) return false;
+        // The party wagon takes everything, loot and coin alike; without one, money is
+        // stashed in a lockbox and loose loot goes on a shelf.
+        var deposit = FindDepositTarget(ID.Carriage, CanDepositAnythingTo, CarriageRange);
+        deposit ??= carryingCoins ? FindDepositTarget(ID.Lockbox, CanDepositCoinsTo, ShelfRange) : null;
+        if (deposit == null && carryingLoot) deposit = FindDepositTarget(ID.Shelf, CanDepositTo, ShelfRange);
+        if (deposit == null) return false;
 
-        Info.Target = target;
+        Info.Target = deposit;
         Info.ActionType = IActionType.Store;
         Info.PathingStatus = PathingStatus.Pending;
         return true;
     }
 
-    private ContainerInfo FindDepositTarget(ID id, System.Func<Storage, bool> canDeposit)
+    private Info FindDepositTarget(ID id, System.Func<Storage, bool> canDeposit, float range)
     {
-        return EntityScan.FindNearest(transform.position, ShelfRange,
-                i => i is ContainerInfo { Destroyed: false, Storage: not null } candidate &&
-                     candidate.id == id && canDeposit(candidate.Storage))
-            as ContainerInfo;
+        return EntityScan.FindNearest(transform.position, range,
+            i => i.id == id && !i.Destroyed && InStoreReach(i.position) &&
+                 i.Container is Storage storage && canDeposit(storage));
     }
+
+    /// <summary>Whether a container sits inside the party bubble, so hauling to it never
+    /// pulls the ally out of range and back — that made them pace back and forth.</summary>
+    private bool InStoreReach(Vector3 point) =>
+        Leader is PlayerInfo leader && Vector3.Distance(leader.position, point) <= PartyRange - 2f;
+
+    private bool CanDepositAnythingTo(Storage wagon) =>
+        Info.Storage.List.Exists(slot =>
+            (IsStorableCarried(slot) || IsCarriedCoin(slot)) && wagon.CanFit(slot));
 
     private bool CanDepositTo(Storage shelf) =>
         Info.Storage.List.Exists(slot => IsStorableCarried(slot) && shelf.CanFit(slot));
@@ -427,11 +437,15 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (shelf == null) return;
 
-        bool storeCoinsOnly = shelf.info is ContainerInfo { id: ID.Lockbox };
+        bool lockbox = shelf.info is ContainerInfo { id: ID.Lockbox };
+        bool wagon = shelf.info is CarriageInfo;
         bool moved = false;
         foreach (ItemSlot slot in Info.Storage.List)
         {
-            if (storeCoinsOnly ? !IsCarriedCoin(slot) : !IsStorableCarried(slot)) continue;
+            bool storable = lockbox ? IsCarriedCoin(slot)
+                : wagon ? IsStorableCarried(slot) || IsCarriedCoin(slot)
+                : IsStorableCarried(slot);
+            if (!storable) continue;
             if (shelf.TryStore(slot)) moved = true;
         }
         if (!moved) return;
@@ -463,7 +477,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     public void MakeRoomForPickup(ItemInfo item)
     {
-        if (item == null || Main.PlayerInfo == Info || !Info.HasInventory) return;
+        if (item == null || Main.PlayerInfo == Info) return;
         ItemSlot drop = SlotToDropFor(item.item);
         if (drop == null) return;
         Inventory.DropToWorld(drop, drop.Stack, Info.Storage, transform.position);
@@ -472,7 +486,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private ItemSlot SlotToDropFor(ItemSlot incoming)
     {
         if (incoming == null || incoming.isEmpty() || incoming.Info == null) return null;
-        if (!Info.HasInventory) return null;
         if (Info.Storage.CanFit(incoming)) return null;
 
         bool wantTool = incoming.Info.Type == ItemType.Tool;

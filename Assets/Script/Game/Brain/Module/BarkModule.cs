@@ -41,10 +41,6 @@ public class BarkModule : DynamicModule
         "Hey! Watch it!", "Ow! Ruffian!", "I bruise easily, you know.", "Have some manners!",
     };
 
-    private static readonly string[] PetChatter = { "Woof.", "*sniff sniff*", "*tail wag*", "Yip!" };
-    private static readonly string[] PetYelps = { "Yelp!", "Whine!", "*scampers away*" };
-    private static readonly string[] PetWhimpers = { "*weak whimper*", "*whimpers softly*" };
-
     private static readonly string[] WeaponBrokeLines =
     {
         "My weapon broke!", "It snapped!", "Damn, it broke!", "I'm unarmed!", "Not again...",
@@ -80,11 +76,6 @@ public class BarkModule : DynamicModule
     {
         switch (Info)
         {
-            case PlayerInfo { IsPet: true }:
-                _chatter = PetChatter;
-                _moans = PetYelps;
-                _painedMoans = PetWhimpers;
-                break;
             case PlayerInfo:
                 _chatter = PlayerChatter;
                 _hungry = PlayerHungry;
@@ -115,7 +106,7 @@ public class BarkModule : DynamicModule
         if (Info.Health < _lastHealth) OnHurt();
         _lastHealth = Info.Health;
 
-        if (Info is PlayerInfo { IsPet: false } player) UpdateHunger(player);
+        if (Info is PlayerInfo player) UpdateHunger(player);
     }
 
     /// <summary>Called when this entity takes real damage, or (for an NPC) is shoved by a

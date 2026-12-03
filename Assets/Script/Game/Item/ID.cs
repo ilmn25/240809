@@ -300,5 +300,7 @@ public enum ID
     WoodenHelmet,
     WoodenVest,
     WoodenGreaves,
-    SteelPickaxe
+    SteelPickaxe,
+    Carriage,
+    Horse
 }

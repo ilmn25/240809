@@ -37,8 +37,8 @@ public class Storage
         {
                 if (!SuppressSync) OnChanged?.Invoke(this);
                 if (info is not MobInfo mobInfo) return;
-                // Refresh the hand even for a slot-less storage (a pet): its held item lives
-                // on the cursor, and dropping it must clear what the machine is holding.
+                // Refresh the hand even when no slot changed: a held item on the cursor
+                // must clear what the machine is holding when it is dropped.
                 Inventory.RefreshHeldItem(mobInfo);
                 if (List == null || List.Count == 0) return;
                 if (!SuppressRefresh) Inventory.RefreshInventory();

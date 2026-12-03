@@ -154,10 +154,9 @@ public static class StorageSync
         var info = ResolveInfo(entityUid);
         if (info == null) return;
 
-        Storage storage = null;
-        if (info is ContainerInfo ci) storage = ci.Storage;
-        else if (info is PlayerInfo pi) storage = pi.Storage;
-        else if (info is CraftInfo craft) storage = craft.GetStoragePool();
+        Storage storage = info.Container;
+        if (storage == null && info is PlayerInfo pi) storage = pi.Storage;
+        else if (storage == null && info is CraftInfo craft) storage = craft.GetStoragePool();
 
         if (storage == null) return;
 

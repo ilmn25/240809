@@ -328,12 +328,12 @@ public static class EntitySync
         // modification). Batch creates the entity; storage follows in-order.
         void SendContainerStorageFor(EntityMachine em)
         {
-            if (em == null || em.Info is not ContainerInfo container || container.Storage?.List == null) return;
-            if (!_containerStorageSent.Add(container.uid)) return; // already sent once
+            if (em?.Info?.Container is not { List: not null } storage) return;
+            if (!_containerStorageSent.Add(em.Info.uid)) return; // already sent once
             NetworkServer.SendToAll(new StorageSyncMessage
             {
-                entityUid = container.uid,
-                storageData = Helper.SerializeObject(container.Storage.List)
+                entityUid = em.Info.uid,
+                storageData = Helper.SerializeObject(storage.List)
             });
         }
         foreach (var em in EntityDynamicLoad.ActiveEntities) SendContainerStorageFor(em);

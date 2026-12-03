@@ -29,8 +29,7 @@ public static class ContainerWindow
 
     public static void Open(PlayerInfo owner)
     {
-        // A pet carries nothing, so there is no bag to show.
-        if (owner == null || !owner.HasInventory || Main.PlayerInfo == null) return;
+        if (owner == null || Main.PlayerInfo == null) return;
 
         Audio.PlaySFX(SfxID.Text);
 

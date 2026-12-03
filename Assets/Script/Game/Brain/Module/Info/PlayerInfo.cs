@@ -15,16 +15,8 @@ public class PlayerInfo : MobInfo
     /// member but is excluded from control switching, client claims, and the
     /// death handoff.</summary>
     public bool IsDelver;
-    /// <summary>True for a pet: a player-like companion that can be taken over like any
-    /// party member but carries nothing of its own (its Storage has no slots). It never
-    /// counts as the last human standing, and it never starves.</summary>
-    public bool IsPet;
-    /// <summary>False for a pet (and anything else with a slot-less Storage): there is no
-    /// bag to open or fill, so drops go to the cursor instead.</summary>
-    public bool HasInventory => Storage?.List != null && Storage.List.Count > 0;
-    /// <summary>True when left click can swing something: a tool in hand, or a pet's own
-    /// natural attack (it has no bag to draw a weapon from).</summary>
-    public bool CanAttack => IsPet || Equipment?.Info.Type == ItemType.Tool;
+    /// <summary>True when left click can swing something: a tool in hand.</summary>
+    public bool CanAttack => Equipment?.Info.Type == ItemType.Tool;
     /// <summary>True for contracted companions (hired mercenaries, escorts): they follow
     /// and fight, but never pick up loot — the party's share stays with the party.</summary>
     [NonSerialized] public bool CantLoot;
@@ -144,8 +136,6 @@ public class PlayerInfo : MobInfo
             while (!Destroyed)
             {
                 yield return new WaitForSeconds(120);
-                // A pet has no rations and no bag: it never goes hungry.
-                if (IsPet) continue;
                 if (Hunger <= 0)  
                 {
                     Health--;
@@ -328,7 +318,7 @@ public class PlayerInfo : MobInfo
         // Hand control to the next surviving party member. Covers both the normal
         // case (this was the controlled player) and a dangling Main.PlayerInfo that
         // still points at this removed player.
-        bool humansAlive = Save.Inst.players.Exists(p => !p.IsDelver && !p.IsPet && !p.Destroyed && p.Machine != null);
+        bool humansAlive = Save.Inst.players.Exists(p => !p.IsDelver && !p.Destroyed && p.Machine != null);
         if (wasControlled || Main.PlayerInfo == this || Main.PlayerInfo?.Machine == null)
         {
             if (!humansAlive)
@@ -506,25 +496,25 @@ public class PlayerInfo : MobInfo
 
     private bool IsStoring => ActionType == IActionType.Store;
 
-    /// <summary>Bark shown while hauling loot to a shelf, varying with how full that
-    /// shelf already is so the player reacts once it is half full and when it fills up.</summary>
+    /// <summary>Bark shown while hauling loot to a container, varying with how full that
+    /// container already is so the player reacts once it is half full and when it fills up.</summary>
     private string StorageStatusLine()
     {
-        if (Target is ContainerInfo container && container.Storage?.List != null)
+        if (Target?.Container is { List: not null } storage)
         {
             int used = 0;
-            foreach (ItemSlot slot in container.Storage.List)
+            foreach (ItemSlot slot in storage.List)
                 if (slot is { Stack: > 0 }) used++;
 
-            if (used >= 7) return "Shelf's full!";
-            if (used >= 4) return "Shelf's getting full.";
+            if (used >= 7) return "Storage's full!";
+            if (used >= 4) return "Storage's getting full.";
         }
         return "On it!";
     }
 
     private void UpdateHungerStage()
     {
-        if (IsPet || !Helper.IsHost()) return;
+        if (!Helper.IsHost()) return;
 
         HungerStage stage = CurrentHungerStage;
         if (stage == HungerStage.V)
@@ -548,7 +538,7 @@ public class PlayerInfo : MobInfo
 
     private void UpdateMovementHunger()
     {
-        if (IsPet || !Helper.IsHost() || Resting) { _moveHungerAccumulator = 0; return; }
+        if (!Helper.IsHost() || Resting) { _moveHungerAccumulator = 0; return; }
         if (Direction == Vector3.zero) { _moveHungerAccumulator = 0; return; }
         _moveHungerAccumulator += Helper.GetDeltaTime();
         if (_moveHungerAccumulator < MoveHungerInterval) return;

@@ -51,6 +51,8 @@ public class Saves
     public static void EnsureWorlds()
     {
         if (Save.Inst == null) return;
+        // Saves written before pets existed have no list to spawn companions from.
+        Save.Inst.pets ??= new();
         foreach (GenType gen in System.Enum.GetValues(typeof(GenType)))
             if (!Save.Inst.worlds.ContainsKey(gen))
                 Save.Inst.worlds[gen] = new World(gen);
@@ -81,6 +83,9 @@ public class Save
     public DayLength dayLength = DayLength.Normal;
     public QuestState quest = new();
     public List<PlayerInfo> players = new();
+    /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
+    /// from the party: pets are never controlled and never carry a bag.</summary>
+    public List<MobInfo> pets = new();
     public Dictionary<GenType, World> worlds = new();
 
     /// <summary>Which floor of the dungeon the current run is on (1 = first floor below

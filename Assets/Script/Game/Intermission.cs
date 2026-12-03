@@ -51,6 +51,15 @@ public static class Intermission
         }
         PlayerSync.HostClaimPlayer(Save.Inst.players[0].uid);
 
+        // Pets follow the party into every world they enter.
+        foreach (MobInfo pet in Save.Inst.pets)
+        {
+            if (pet.Destroyed) continue;
+            pet.position = spawnPosition;
+            if (pet.Machine == null) Entity.SpawnFromInfo(pet, true);
+            pet.Machine.transform.position = spawnPosition;
+        }
+
         Environment.Target = EnvironmentType.Null;
         ScreenFade.FadeOut(0.3f);
         yield return new WaitForSeconds(2.4f); 

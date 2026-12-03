@@ -59,14 +59,14 @@ public class StructureInfo : Info
 
     /// <summary>True when the attacker is swinging a dismantling tool (a mallet).
     /// Enemies never dismantle.</summary>
-    protected static bool IsDismantlingHit(MobInfo attacker)
+    public static bool IsDismantling(MobInfo attacker)
     {
         if (attacker == null || attacker.HitboxType == HitboxType.Enemy) return false;
         return attacker.Equipment?.Info?.ProjectileInfo?.OperationType == OperationType.Dismantling;
     }
 
     private bool CanDismantle(MobInfo attacker) =>
-        IsDismantlingHit(attacker) && IsDismantlable && CanDismantleNow;
+        IsDismantling(attacker) && IsDismantlable && CanDismantleNow;
 
     private static float _lastDismantleWarnTime = -999f;
 
@@ -95,7 +95,7 @@ public class StructureInfo : Info
     public override bool OnHitInternal(Projectile projectile)
     {
         MobInfo attacker = projectile.SourceInfo;
-        if (IsDismantlingHit(attacker) && IsDismantlable)
+        if (IsDismantling(attacker) && IsDismantlable)
         {
             if (!CanDismantleNow)
             {

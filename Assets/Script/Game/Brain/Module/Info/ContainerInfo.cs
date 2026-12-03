@@ -2,6 +2,8 @@
 public class ContainerInfo : SpriteStructureInfo
 {
     public Storage Storage;
+
+    public override Storage Container => Storage;
     public override void Initialize()
     { 
         base.Initialize();

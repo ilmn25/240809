@@ -13,6 +13,8 @@ public class DynamicInfo : Info
     /// target and damage them, and they flee when attacked; a friendly attack only
     /// shoves them.</summary>
     public bool IsNPC;
+    /// <summary>True for pets (dog, horse). Party members can never harm them.</summary>
+    public bool IsPet;
     public ID CharSprite = ID.Null;
     public SfxID HitSfx = SfxID.HitMob;
     public SfxID DeathSfx = SfxID.DeathPlayer; 
@@ -249,19 +251,19 @@ public class DynamicInfo : Info
         Velocity += (isAway? Machine.transform.position - position : Machine.transform.position + position).normalized * force;
     }
 
-    /// <summary>True when a friendly attack cannot harm this entity: a friendly NPC is
-    /// only shoved back by one, never damaged, bled, ignited or statused. Enemy attacks
-    /// still hurt it.</summary>
+    /// <summary>True when a friendly attack cannot harm this entity: a friendly NPC or a
+    /// pet is only shoved back by one, never damaged, bled, ignited or statused. Enemy
+    /// attacks still hurt it.</summary>
     public bool IgnoresFriendlyHit(MobInfo attacker) =>
-        IsNPC && attacker.HitboxType != HitboxType.Enemy;
+        (IsNPC || IsPet) && attacker != null && attacker.HitboxType != HitboxType.Enemy;
 
-    /// <summary>Other players and friendly NPCs never take a hostile status
+    /// <summary>Other players, friendly NPCs and pets never take a hostile status
     /// (burning, etc.) from a friendly source.</summary>
     public bool IgnoresFriendlyStatus(MobInfo attacker) =>
         IsNonHostile && attacker.HitboxType != HitboxType.Enemy;
 
     public bool IsNonHostile =>
-        IsNPC || this is PlayerInfo;
+        IsNPC || IsPet || this is PlayerInfo;
 
     /// <summary>Pushes the entity away from the hit. A friendly NPC in the middle of a
     /// conversation stays put.</summary>

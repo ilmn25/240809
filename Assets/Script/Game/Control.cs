@@ -86,7 +86,7 @@ public class Control
         Main.PlayerInfo = player;
         player.PathingStatus = PathingStatus.Stuck;
         GUIMain.StorageInv.Storage = player.Storage;
-        GUIMain.StorageInv.SetVisible(player.HasInventory);
+        GUIMain.StorageInv.SetVisible(true);
         Inventory.RefreshInventory();
         GUIBar.Update();
         GUIMain.SyncHudVisibility();

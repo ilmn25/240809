@@ -41,9 +41,21 @@ public static class GenBlocks
             int localX = block.x - chunkCoord.x;
             int localY = block.y - chunkCoord.y;
             int localZ = block.z - chunkCoord.z;
-            if (localY == 0) continue;
 
-            if (chunk[localX, localY, localZ] == 0 && chunk[localX, localY - 1, localZ] != 0)
+            int below;
+            if (localY == 0)
+            {
+                Vector3Int belowChunkCoord = chunkCoord - new Vector3Int(0, World.ChunkSize, 0);
+                Chunk belowChunk = world[belowChunkCoord];
+                if (belowChunk == null || belowChunk == Chunk.Zero) continue;
+                below = belowChunk[localX, World.ChunkSize - 1, localZ];
+            }
+            else
+            {
+                below = chunk[localX, localY - 1, localZ];
+            }
+
+            if (chunk[localX, localY, localZ] == 0 && below != 0)
                 return y;
         }
         return -1;

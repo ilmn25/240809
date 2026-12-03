@@ -16,8 +16,7 @@ class MobAttackSwing : MobState {
     }
 
     /// <summary>Natural weapon this mob attacks with (a beast's bite). Used only when
-    /// nothing usable is in hand, so a controlled pet that picked a tool up on the cursor
-    /// still swings it.</summary>
+    /// nothing usable is in hand, so a mob that picked an item up still swings it.</summary>
     public ProjectileInfo NaturalWeapon { get; set; }
 
     private Item _equipment;
@@ -50,11 +49,16 @@ class MobAttackSwing : MobState {
         }
     }
 
+    private Vector3 AimPoint =>
+        Main.PlayerInfo == Info || Info.Target == null
+            ? Info.AimPosition
+            : Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
+
     protected virtual void Attack()
     {
         if (UsesNaturalWeapon)
         {
-            Projectile.Spawn(Info.SpriteToolTrack.position, Info.AimPosition,
+            Projectile.Spawn(Info.SpriteToolTrack.position, AimPoint,
                 NaturalWeapon, Info.targetHitboxType, Info);
             return;
         }
@@ -64,7 +68,7 @@ class MobAttackSwing : MobState {
         Vector3 direction = Info.GetDirection();
         ProjectileSync.SpawnProjectile(Info,
             Info.SpriteToolTrack.position + direction * _equipment.ProjectileOffset,
-            Info.AimPosition,
+            AimPoint,
             _equipment.ProjectileInfo,
             Info.targetHitboxType, Info.Equipment.ID, Info.Equipment.Modifier);
 

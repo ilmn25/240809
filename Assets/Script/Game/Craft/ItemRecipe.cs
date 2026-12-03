@@ -78,7 +78,7 @@ public partial class ItemRecipe
         {
             if (player == null || player == Main.PlayerInfo || player.Destroyed ||
                 player.Machine == null || player.PlayerStatus == PlayerStatus.Incapacitated ||
-                !player.HasInventory || InReach(player) != inReach)
+                InReach(player) != inReach)
                 continue;
             yield return player;
         }

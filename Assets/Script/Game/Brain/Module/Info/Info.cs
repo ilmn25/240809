@@ -20,6 +20,8 @@ public class Info : EntityModule
     public float FireLevel;
     [NonSerialized] public bool Destroyed = false;
     [NonSerialized] public bool IsInRenderRange;
+    /// <summary>Storage this entity exposes as an item container (chest, wagon), or null.</summary>
+    public virtual Storage Container => null;
     public virtual bool OnHitInternal(Projectile projectile) { return false; }
     public virtual void AbstractHit(Projectile projectile) { }
 
@@ -29,7 +31,7 @@ public class Info : EntityModule
         AbstractHit(projectile);
         return true;
     }
-    public void Destroy() {Destroyed = true;}
+    public virtual void Destroy() {Destroyed = true;}
     
     /// <summary>Does the local context (host or client) have authority over this entity?
     /// 0 = host, >0 = remote client connection ID.</summary>
