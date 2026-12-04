@@ -11,9 +11,7 @@ public abstract class Machine : MonoBehaviour
     protected State StatePrevious = State.DefaultState; 
     
     public virtual void OnStart() {}
-    public virtual void OnReset() {}
     public virtual void OnUpdate() {}
-    public virtual void OnTerminate() {}
  
     public void AddState(State state, bool current = false)
     {
@@ -79,6 +77,8 @@ public abstract class Machine : MonoBehaviour
 
     protected void ClearModules()
     {
+        for (int i = 0; i < Modules.Count; i++)
+            Modules[i].Terminate();
         Modules.Clear();
         _moduleCache.Clear();
     }

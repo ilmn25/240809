@@ -103,7 +103,6 @@ public class Control
             PlayerInfo p = global::Save.Inst.players[i];
             if (p == null || p.Machine == null || p.Destroyed || p.IsDelver) continue;
 
-            p.Resting = false;
             SetPlayer(i);
             if (Helper.IsHost()) PlayerSync.HostClaimPlayer(p.uid);
             return;
@@ -117,11 +116,6 @@ public class Control
 
         PlayerInfo nextPlayer = global::Save.Inst.players[i];
         if (nextPlayer.IsDelver) return;
-        if (nextPlayer.Resting)
-        {
-            nextPlayer.Resting = false;
-            if (!Helper.IsHost()) PlayerSync.SendRest(nextPlayer.uid, false);
-        }
 
         int prevIndex = CurrentPlayerIndex;
         PlayerInfo prev = global::Save.Inst.players[prevIndex];

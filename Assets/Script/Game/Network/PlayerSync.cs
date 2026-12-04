@@ -30,7 +30,6 @@ public struct PlayerSyncMessage : NetworkMessage
     public int hungerMax;
     public float stamina;
     public int playerStatus;
-    public bool resting;
     public bool tired;
 
     public Vector3 direction;
@@ -72,13 +71,6 @@ public struct ClientToServerPlayerMessage : NetworkMessage
     public string destroyUid;        // item the client destroyed (pickup)
 
     public int selectedSlot;         // inventory slot index (-1 = none) the client has selected
-}
-
-/// <summary>Client asks the host to set a player's resting state.</summary>
-public struct PlayerRestMessage : NetworkMessage
-{
-    public string uid;
-    public bool resting;
 }
 
 /// <summary>Client asks the host to drop a player's structure job (tree/rock).</summary>
@@ -190,7 +182,6 @@ public static class PlayerSync
     {
         NetworkClient.ReplaceHandler<PlayerSyncMessage>(OnPlayerSyncMessageReceived, false);
         NetworkServer.ReplaceHandler<ClientToServerPlayerMessage>(OnClientToServerPlayerMessageReceived, false);
-        NetworkServer.ReplaceHandler<PlayerRestMessage>(OnPlayerRestMessageReceived, false);
         NetworkServer.ReplaceHandler<PlayerReleaseWorkMessage>(OnPlayerReleaseWorkMessageReceived, false);
         NetworkClient.ReplaceHandler<YourConnectionIdMessage>(OnYourConnectionIdReceived, false);
         if (Application.isPlaying)
@@ -274,7 +265,6 @@ public static class PlayerSync
             mana = player.Mana, sanity = player.Sanity,
             hunger = player.Hunger, hungerMax = player.HungerMax,
             stamina = player.Stamina, playerStatus = (int)player.PlayerStatus,
-            resting = player.Resting,
             tired = player.IsTired,
             direction = player.Direction, isGrounded = player.IsGrounded,
             speedCurrent = player.SpeedCurrent, speedTarget = player.SpeedTarget,
@@ -344,13 +334,6 @@ public static class PlayerSync
     // ═══════════════════════════════════════════════════════════════
 
     #region Client Send
-
-    /// <summary>Client asks the host to set a player's resting state.</summary>
-    public static void SendRest(string uid, bool resting)
-    {
-        if (Helper.IsHost() || !NetworkClient.isConnected || string.IsNullOrEmpty(uid)) return;
-        NetworkClient.Send(new PlayerRestMessage { uid = uid, resting = resting });
-    }
 
     /// <summary>Client asks the host to drop a player's structure job (tree/rock).</summary>
     public static void SendReleaseWork(string uid)
@@ -479,7 +462,6 @@ public static class PlayerSync
             pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
             pi.Stamina = msg.stamina;
             pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
-            pi.Resting = msg.resting;
             pi.IsTired = msg.tired;
             pi.CharSprite = (ID)msg.charSprite;
         }
@@ -565,13 +547,6 @@ public static class PlayerSync
 
         // If the host is spectating a player that just became free, auto-claim it
         TryHostClaimCurrentPlayer();
-    }
-
-    private static void OnPlayerRestMessageReceived(NetworkConnectionToClient _, PlayerRestMessage msg)
-    {
-        if (!NetworkServer.active || Save.Inst == null) return;
-        if (!Info.Dictionary.TryGetValue(msg.uid, out Info info) || info is not PlayerInfo pi) return;
-        pi.Resting = msg.resting;
     }
 
     private static void OnPlayerReleaseWorkMessageReceived(NetworkConnectionToClient _, PlayerReleaseWorkMessage msg)
@@ -675,7 +650,6 @@ public static class PlayerSync
         pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
         pi.Stamina = msg.stamina;
         pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
-        pi.Resting = msg.resting;
         pi.IsTired = msg.tired;
         pi.Direction = msg.direction; pi.IsGrounded = msg.isGrounded;
         pi.SpeedCurrent = msg.speedCurrent; pi.SpeedTarget = msg.speedTarget;

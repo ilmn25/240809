@@ -60,6 +60,7 @@ public abstract class EntityMachine : Machine, IInfoProvider
             EntityItemLoad.ForgetEntity(this);
         else
             EntityDynamicLoad.ForgetEntity(this);
+        ClearModules();
         ObjectPool.ReturnObject(gameObject); 
     }
 

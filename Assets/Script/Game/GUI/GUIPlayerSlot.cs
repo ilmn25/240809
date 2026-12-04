@@ -5,8 +5,7 @@ using UnityEngine.UI;
 
 /// <summary>A single player entry in the player list. Shows the player's
 /// sprite and current HP, pops up the info panel on hover, and takes control
-/// of the player on click. Right-click releases their tree/rock job, or
-/// toggles rest when they have none.</summary>
+/// of the player on click. Right-click releases their tree/rock job.</summary>
 public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     private Image _image;

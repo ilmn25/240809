@@ -30,6 +30,7 @@ public class Saves
         { 
             yield return new WaitForEndOfFrame();  
             Questmaster.Reset();
+            EntityStaticLoad.SnapshotActiveToChunks();
             EntityItemLoad.UnloadWorld();
             Save data = Save.Inst;
             data.id = DateTime.Now.ToString("yyMMddHHmmssfff");

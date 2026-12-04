@@ -143,21 +143,37 @@ public static class GUIMain
     {
         Tutorial.Update();
 
+        const string Sky = "#8ECAE6";
+        const string Dim = "#9AA0A6";
+        const string Red = "#EF5350";
+        const string Purple = "#C792EA";
+        const string Yellow = "#FFEE58";
+        const string Body = "#E6E6E6";
+        const string Warn = "#FFB74D";
+
+        static string Tint(string text, string hex) => $"<color={hex}>{text}</color>";
+
+        string RaidLine()
+        {
+            string raid = RaidEvent.GetCountdownText();
+            return Tint(raid, raid == "Raid today" ? Red : Dim);
+        }
+
         string BuildTimeHudText()
         {
-            if (Save.Inst == null) return "Day ?, ?";
+            if (Save.Inst == null) return Tint("Day ?, ?", Sky);
             if (Save.Inst.time >= Environment.NightStartTime &&
                 Environment.IsNight(Save.Inst.weather))
             {
                 string nightType = Save.Inst.weather == EnvironmentType.NightBright
                     ? "Bright"
                     : "Dark";
-                return $"Day {Save.Inst.day}, {nightType} night\n{RaidEvent.GetCountdownText()}";
+                return Tint($"Day {Save.Inst.day}, {nightType} night", Purple) + "\n" + RaidLine();
             }
 
             int minutesUntilNight = Mathf.Max(0, Environment.NightStartTime - Save.Inst.time);
             string countdown = Helper.FormatDuration(minutesUntilNight * Environment.SecondsPerGameMinute);
-            return $"Day {Save.Inst.day}, {countdown} until night\n{RaidEvent.GetCountdownText()}";
+            return Tint($"Day {Save.Inst.day}, {countdown} until night", Sky) + "\n" + RaidLine();
         }
 
         string BuildCameraDirText()
@@ -171,14 +187,14 @@ public static class GUIMain
             float angle = Mathf.Atan2(fwd.x, -fwd.z) * Mathf.Rad2Deg;
             if (angle < 0) angle += 360f;
             string[] dirs = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
-            return dirs[Mathf.RoundToInt(angle / 45f) % 8];
+            return Tint(dirs[Mathf.RoundToInt(angle / 45f) % 8], Dim);
         }
 
         string BuildTargetHudText(Info target)
         {
             // Downed player: show status instead of the (cancelled) target.
             if (Main.PlayerInfo?.PlayerStatus == PlayerStatus.Incapacitated)
-                return "Incapacitated";
+                return Tint("Incapacitated", Red);
 
             if (target == null)
                 return "";
@@ -189,10 +205,10 @@ public static class GUIMain
                 Main.PlayerInfo?.Equipment?.Info?.ProjectileInfo != null &&
                 Main.PlayerInfo.Equipment.Info.ProjectileInfo.Breaking < structureInfo.threshold)
             {
-                text += " (tool too weak)";
+                return Tint(text, Body) + Tint(" (tool too weak)", Warn);
             }
 
-            return text;
+            return Tint(text, Body);
         }
 
         // Mouse/inventory shortcuts, matching the actual slot/cursor behavior.
@@ -242,11 +258,11 @@ public static class GUIMain
         UpdateHoveredTooltip();
         Main.GUIHudText.text =
             $"{BuildTimeHudText()} | {BuildCameraDirText()}\n" +
-            (controlStatus.Length > 0 ? controlStatus + "\n" : "") +
+            (controlStatus.Length > 0 ? Tint(controlStatus, Yellow) + "\n" : "") +
             BuildTargetHudText(Main.PlayerInfo?.Target) +
-            (effects.Length > 0 ? "\nEffects: " + effects : "") +
+            (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
             (tutorial.Length > 0 ? "\n" + tutorial : "") +
-            "\n" + BuildShortcutsText();
+            "\n" + Tint(BuildShortcutsText(), Dim);
     }
 
     private static void UpdateHoveredTooltip()

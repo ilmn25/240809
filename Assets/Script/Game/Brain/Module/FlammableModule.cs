@@ -44,6 +44,11 @@ public class FlammableModule : EntityModule
             FireRegistry.Register(this);
     }
 
+    public override void Terminate()
+    {
+        FireRegistry.Unregister(this);
+    }
+
     public override void Update()
     {
         if (!Helper.IsHost()) return;

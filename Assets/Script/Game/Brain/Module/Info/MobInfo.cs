@@ -104,21 +104,20 @@ public class MobInfo : DynamicInfo
         base.OnUpdate();
         // Server-side broadcasting is handled centrally by EntitySync's batch loop.
 
-        if (Target != null)
+        if (Target == null) return;
+        if (Target.Destroyed)
         {
-            if (Target.Destroyed)
-            {
-                // Just drop the dead target without resetting the state machine,
-                // so the swing animation isn't interrupted on the killing blow.
-                Target = null;
-                PathingStatus = PathingStatus.Stuck;
-            }
-            else
-            {
-                TargetScreenDir = (Camera.main.WorldToScreenPoint(Target.position) - 
-                                   Camera.main.WorldToScreenPoint(Machine.transform.position)).normalized;
-            }
+            // Just drop the dead target without resetting the state machine,
+            // so the swing animation isn't interrupted on the killing blow.
+            Target = null;
+            PathingStatus = PathingStatus.Stuck;
+            return;
         }
+        if (!IsInRenderRange) return;
+
+        Camera camera = Main.Camera;
+        TargetScreenDir = (camera.WorldToScreenPoint(Target.position) -
+                           camera.WorldToScreenPoint(Machine.transform.position)).normalized;
     }
 
     public Vector3 GetDirection()

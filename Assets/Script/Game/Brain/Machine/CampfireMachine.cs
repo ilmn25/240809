@@ -10,7 +10,7 @@ public class CampfireMachine: CraftingMachine
     private static readonly Collider[] HealBuffer = new Collider[32];
 
     private static readonly StatusEffect Cozy = new StatusEffect(
-        ID.Campfire, EffectType.Heal, duration: 3f, tickInterval: 12f, amountPerTick: 1, name: "Cozy");
+        ID.Campfire, EffectType.Heal, duration: 3f, tickInterval: 4f, amountPerTick: 1, name: "Cozy");
 
     public static Info CreateInfo()
     {

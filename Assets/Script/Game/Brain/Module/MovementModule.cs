@@ -16,53 +16,42 @@ public abstract class MovementModule : DynamicModule
  
     protected void HandleObstacle(Vector3 position)
     {
-        NewPosition = Machine.transform.position;
-        //! go any possible direction when going diagonally against a wall
-        if (Info.Direction.x != 0 && IsMovable(new Vector3(position.x, Machine.transform.position.y, Machine.transform.position.z)))
+        Vector3 current = Machine.transform.position;
+        NewPosition = current;
+        bool alongX = Info.Direction.x != 0;
+        //! slide along the free axis when hitting a wall diagonally
+        if (alongX && IsMovable(new Vector3(position.x, current.y, current.z)))
         {
-            NewPosition = new Vector3(position.x, Machine.transform.position.y, Machine.transform.position.z);
+            NewPosition = new Vector3(position.x, current.y, current.z);
+            return;
         }
-        else if (Info.Direction.z != 0 && IsMovable(new Vector3(Machine.transform.position.x, Machine.transform.position.y, position.z)))
+        if (Info.Direction.z != 0 && IsMovable(new Vector3(current.x, current.y, position.z)))
         {
-            NewPosition = new Vector3(Machine.transform.position.x, Machine.transform.position.y, position.z);
+            NewPosition = new Vector3(current.x, current.y, position.z);
+            return;
+        }
+
+        //! slide against the wall, testing both sideways offsets
+        float step = Info.SpeedCurrent * DeltaTime;
+        _testPosition = alongX
+            ? current.x + SlideDegree * Info.Direction.x * step
+            : current.z + SlideDegree * Info.Direction.z * step;
+        _testPositionA = alongX ? new Vector3(_testPosition, current.y, current.z) : new Vector3(current.x, current.y, _testPosition);
+        _testPositionB = _testPositionA;
+        if (alongX)
+        {
+            _testPositionA.z -= step;
+            _testPositionB.z += step;
         }
         else
         {
-            //! slide against wall if possible
-            if (Info.Direction.x != 0)
-            {
-                _testPosition = Machine.transform.position.x + SlideDegree * Info.Direction.x * Info.SpeedCurrent * DeltaTime;
-                _testPositionA = new Vector3(_testPosition, Machine.transform.position.y, Machine.transform.position.z);
-                _testPositionB = new Vector3(_testPosition, Machine.transform.position.y, Machine.transform.position.z);
-                _testPositionA.z += -1 * Info.SpeedCurrent * DeltaTime;
-                _testPositionB.z += 1 * Info.SpeedCurrent * DeltaTime;
-                if (IsMovable(_testPositionA) && !IsMovable(_testPositionB))
-                {
-                    NewPosition = _testPositionA;
-                }
-                else if (!IsMovable(_testPositionA) && IsMovable(_testPositionB))
-                {
-                    NewPosition = _testPositionB;
-                }
-            }
-            else
-            {
-                _testPosition = Machine.transform.position.z + SlideDegree * Info.Direction.z * Info.SpeedCurrent * DeltaTime;
-                _testPositionA = new Vector3(Machine.transform.position.x, Machine.transform.position.y, _testPosition);
-                _testPositionB = new Vector3(Machine.transform.position.x, Machine.transform.position.y, _testPosition);
-                _testPositionA.x += -1 * Info.SpeedCurrent * DeltaTime;
-                _testPositionB.x += 1 * Info.SpeedCurrent * DeltaTime;
-                if (IsMovable(_testPositionA) && !IsMovable(_testPositionB))
-                {
-                    NewPosition = _testPositionA;
-                }
-                else if (!IsMovable(_testPositionA) && IsMovable(_testPositionB))
-                {
-                    NewPosition = _testPositionB;
-                }
-            }
+            _testPositionA.x -= step;
+            _testPositionB.x += step;
         }
-    } 
+        bool movableA = IsMovable(_testPositionA);
+        if (movableA != IsMovable(_testPositionB))
+            NewPosition = movableA ? _testPositionA : _testPositionB;
+    }
     
     protected void HandleMove()
     { 

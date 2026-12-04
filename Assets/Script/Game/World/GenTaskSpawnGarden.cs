@@ -4,7 +4,7 @@ public class GenTaskSpawnGarden : GenTaskScatter
 {
     public const int GardenRadius = 8;
 
-    private const int CorpseCount = 3;
+    private const int CorpseCount = 4;
 
     private static readonly (double Weight, int FadeRadius, System.Func<System.Random, ID> Pick)[] Decor =
     {

@@ -23,7 +23,7 @@ public class EntityStaticLoad
         List<EntityMachine> removeList = new List<EntityMachine>();
         foreach (EntityMachine entityMachine in ActiveEntities[key].Item2)
         { 
-            ActiveEntities[key].Item1.Add(entityMachine.Info); 
+            AddStatic(ActiveEntities[key].Item1, entityMachine.Info);
             removeList.Add(entityMachine);
         }
         foreach (var entityMachine in removeList) entityMachine.Unload();
@@ -44,6 +44,11 @@ public class EntityStaticLoad
         activeEntities.Clear();
     } 
 
+    private static void AddStatic(List<Info> statics, Info info)
+    {
+        if (!statics.Contains(info)) statics.Add(info);
+    }
+
     /// <summary>Save active static entities back into their chunk lists.</summary>
     public static void SnapshotToChunks()
     {
@@ -51,9 +56,23 @@ public class EntityStaticLoad
         {
             foreach (var entityMachine in new List<EntityMachine>(kv.Value.Item2))
             {
-                kv.Value.Item1.Add(entityMachine.Info);
+                AddStatic(kv.Value.Item1, entityMachine.Info);
                 entityMachine.Unload();
             }
+        }
+    }
+
+    /// <summary>Write active static entities into their chunk.StaticEntity lists without
+    /// unloading them, so a save taken mid-game keeps worldgen entities that were moved
+    /// out of the chunk lists on load.</summary>
+    public static void SnapshotActiveToChunks()
+    {
+        foreach (var kv in ActiveEntities)
+        {
+            if (!World.IsInWorldBounds(kv.Key)) continue;
+            List<Info> statics = World.Inst[kv.Key].StaticEntity;
+            foreach (EntityMachine entityMachine in kv.Value.Item2)
+                AddStatic(statics, entityMachine.Info);
         }
     }
 

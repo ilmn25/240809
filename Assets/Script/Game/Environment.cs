@@ -144,13 +144,6 @@ public class Environment
     /// clients through EnvironmentSync, so only the host may change it. Returns
     /// false when the request was ignored.
     /// </summary>
-    public static bool SetLighting(EnvironmentType type)
-    {
-        if (!Helper.IsHost() || Save.Inst == null) return false;
-        Lighting = type;
-        return true;
-    }
-
     /// <summary>
     /// Sets the initial environment state so _current/_previous track the
     /// actual visual state. Call once at startup (e.g. Main.Start) instead

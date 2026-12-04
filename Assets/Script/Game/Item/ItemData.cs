@@ -127,13 +127,13 @@ public partial class Item
         AddMaterialDefinition(ID.IronChunks, "Chunks of metal for smelting.", worth: 6);
         AddMaterialDefinition(ID.Meteorite, "Rare meteoric ore from a fallen meteor.", worth: 8);
         AddMaterialDefinition(ID.LeadChunks, "Chunks of lead ore for smelting.", worth: 5);
-        AddMaterialDefinition(ID.Lead, "Strong forged lead for crafting and building.", materials: new Dictionary<ID, int> { { ID.LeadChunks, 3 }, { ID.Charcoal, 2 } }, time:2000);
+        AddMaterialDefinition(ID.Lead, "Strong forged lead for crafting and building.", materials: new Dictionary<ID, int> { { ID.LeadChunks, 3 }, { ID.Charcoal, 1 } }, time:2000);
         AddMaterialDefinition(ID.Copper, "A minted copper coin, the smallest denomination.", stackSize: CoinsPerTier, worth: CopperWorth);
-        AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Log, 2 } }, time:1500);
-        AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 2} }, time:2000);
+        AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Log, 1 } }, time:1000);
+        AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
         AddMaterialDefinition(ID.Brick, "Refined brick piece for sturdy construction.", materials: new Dictionary<ID, int> { { ID.Slag, 3 } }, time:1500);
         AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Log, 3 } }, burnResult: ID.Charcoal);
-        AddMaterialDefinition(ID.Slag, "Molten industrial residue used in crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 3 }, {ID.Charcoal, 2} }, time:1500);
+        AddMaterialDefinition(ID.Slag, "Molten industrial residue used in crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 2 }, {ID.Charcoal, 1} }, time:1500);
         AddMaterialDefinition(ID.Log, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 4);
         AddMaterialDefinition(ID.MourningWood, "Eerie wood harvested from a tree mimic.", burnResult: ID.Charcoal, worth: 6);
         AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Log, 3 } }, time:1500, burnResult: ID.Charcoal);

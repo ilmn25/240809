@@ -30,7 +30,6 @@ public class PlayerInfo : MobInfo
     [NonSerialized] public int GuardMax;
     [NonSerialized] public float GuardRechargeAt;
     [NonSerialized] private float _guardAccumulator;
-    [NonSerialized] public bool Resting;
 
     public const float StaminaMax = 200f;
     private const float StaminaRegenPerSecond = 14f;
@@ -57,7 +56,6 @@ public class PlayerInfo : MobInfo
     [NonSerialized] private float _tiredBlinkPhase;
     [NonSerialized] private string _statusLine;
     [NonSerialized] public bool IsTired;
-    [NonSerialized] private bool _restedForWork = true;
 
     public override float KnockbackDealt => Mathf.Lerp(1f, TiredKnockbackScale, Tiredness);
 
@@ -74,13 +72,13 @@ public class PlayerInfo : MobInfo
 
     private const float WellFedThreshold = 0.85f;
     private const float MoveHungerInterval = 45f;
-    private const float RestHealInterval = 1f;
+    private const float PassiveHealInterval = 0.5f;
     private const float TorchBurnInterval = 1f; // seconds of carrying per point of durability
     private float _moveHungerAccumulator;
-    private float _restHealAccumulator;
+    private float _passiveHealAccumulator;
     private float _torchBurnAccumulator;
     private static readonly StatusEffect WellFed = new StatusEffect(
-        ID.WellFed, EffectType.Heal, duration: 120f, tickInterval: 40f, amountPerTick: 1, name: "Well Fed");
+        ID.WellFed, EffectType.Heal, duration: 120f, tickInterval: 10f, amountPerTick: 1, name: "Well Fed");
 
     public int BaseHealthMax;
     private enum HungerStage { None, I, II, III, IV, V }
@@ -193,7 +191,11 @@ public class PlayerInfo : MobInfo
     {
         if (controllerId == -1) return;
         // Hitting a structure is an order to work on it, kept after control moves on.
-        if (target is StructureInfo job) WorkOrder = job;
+        if (target is StructureInfo job)
+        {
+            WorkOrder = job;
+            PlayerMachine.OrderIdleAllies(job);
+        }
         base.AcquireTarget(target);
     }
 
@@ -249,13 +251,7 @@ public class PlayerInfo : MobInfo
         }
 
         UpdateHeldBurn();
-
-        if (Resting)
-        {
-            Direction = Vector3.zero;
-            SpeedTarget = 0;
-            RestHeal();
-        }
+        PassiveHeal();
 
         UpdateStatusEffects();
         UpdateGuard();
@@ -268,7 +264,7 @@ public class PlayerInfo : MobInfo
         bool blockedByOther = PlayerSync.IsClaimedByRemoteClient(uid);
         bool claimedByOtherClient = !Helper.IsHost() && !PlayerSync.CanLocalClientControl(uid);
 
-        if (isSelected && !Resting && !blockedByOther && !claimedByOtherClient && (Target == null || !ActionType.IsPickUpOrInteract()))
+        if (isSelected && !blockedByOther && !claimedByOtherClient && (Target == null || !ActionType.IsPickUpOrInteract()))
         {
             TargetScreenDir = (Input.mousePosition - new Vector3(Screen.width / 2f, Screen.height / 2f, 0)).normalized;
             AimPosition = Control.MouseTarget ?
@@ -278,7 +274,7 @@ public class PlayerInfo : MobInfo
             if (CurrentHungerStage == HungerStage.IV) { SpeedTarget = 0f; }
             else { SpeedTarget = Control.Inst.Sprint.Key() ? SpeedAir : SpeedGround; HandleMovement(); }
         }
-        else if (!isSelected && !blockedByOther && !Resting)
+        else if (!isSelected && !blockedByOther)
         {
             if (Target != null) AimPosition = Target.position;
             // AI-controlled party members move 1.5x faster 
@@ -451,13 +447,6 @@ public class PlayerInfo : MobInfo
         Particle.Create(Machine.transform.position + new Vector3(0f, 0.9f, 0f), Particles.Bleed, true);
     }
 
-    public bool CanSwingWork()
-    {
-        if (Stamina > SwingStaminaCost) _restedForWork = true;
-        else if (IsTired) _restedForWork = false;
-        return _restedForWork;
-    }
-
     private void UpdateStatusVisuals()
     {
         bool active = PlayerStatus == PlayerStatus.Active;
@@ -538,7 +527,7 @@ public class PlayerInfo : MobInfo
 
     private void UpdateMovementHunger()
     {
-        if (!Helper.IsHost() || Resting) { _moveHungerAccumulator = 0; return; }
+        if (!Helper.IsHost()) { _moveHungerAccumulator = 0; return; }
         if (Direction == Vector3.zero) { _moveHungerAccumulator = 0; return; }
         _moveHungerAccumulator += Helper.GetDeltaTime();
         if (_moveHungerAccumulator < MoveHungerInterval) return;
@@ -573,12 +562,12 @@ public class PlayerInfo : MobInfo
         Storage?.NotifyChanged();
     }
 
-    private void RestHeal()
+    private void PassiveHeal()
     {
-        if (!Helper.IsHost() || Health >= HealthMax) { _restHealAccumulator = 0; return; }
-        _restHealAccumulator += Helper.GetDeltaTime();
-        if (_restHealAccumulator < RestHealInterval) return;
-        _restHealAccumulator = 0;
+        if (!Helper.IsHost() || Health >= HealthMax) { _passiveHealAccumulator = 0; return; }
+        _passiveHealAccumulator += Helper.GetDeltaTime();
+        if (_passiveHealAccumulator < PassiveHealInterval) return;
+        _passiveHealAccumulator = 0;
         Health++;
         GUIBar.Update();
     }

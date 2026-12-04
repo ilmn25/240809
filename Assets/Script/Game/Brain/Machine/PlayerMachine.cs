@@ -111,7 +111,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Main.PlayerInfo == Info)
         {
             HandleInput();
-            if (!IsCurrentState<DefaultState>() || Info.Resting) return;
+            if (!IsCurrentState<DefaultState>()) return;
 
             if (Info.Target != null && Info.ActionType.IsPickUpOrInteract())
             {
@@ -147,6 +147,21 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
     }
 
+    public static void OrderIdleAllies(StructureInfo job)
+    {
+        if (job.Destroyed || Save.Inst?.players == null) return;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
+            if (player.Machine is not PlayerMachine ally || player.Target != null) continue;
+            if (!player.Storage.SetTool(job.operationType)) continue;
+            ally.Info.WorkOrder = job;
+            ally.Info.Target = job;
+            ally.Info.ActionType = IActionType.Hit;
+            ally.SetState<MobChaseAction>();
+        }
+    }
+
     // Drives non-controlled party members. Priority order:
     //   1. finish a fight already under way (an ally only starts one when idle),
     //   2. finish the structure job this ally was ordered to do, unless a threat closes on
@@ -160,11 +175,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     // DelverMachine can drive itself with the same brain.
     protected void UpdateAllyBrain()
     {
-        if (Info.Resting)
-        {
-            Info.CancelTarget();
-            return;
-        }
         if (Info.PlayerStatus == PlayerStatus.Incapacitated) return;
         if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChaseAction>()) return;
 
@@ -528,7 +538,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player == null || player.Destroyed || player.Machine == null) continue;
-            if (player.Resting || player.PlayerStatus == PlayerStatus.Incapacitated) continue;
+            if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
             if (player.Target == item && player.ActionType.IsPickUpOrInteract()) return true;
         }
         return false;
@@ -539,7 +549,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Main.PlayerInfo != Info && !PlayerSync.IsClaimedByRemoteClient(Info.uid))
         {
             if (!EnsureToolForTarget()) return;
-            if (Info.IsWorking && !Info.CanSwingWork()) return;
         }
 
         if (Info.Equipment == null)

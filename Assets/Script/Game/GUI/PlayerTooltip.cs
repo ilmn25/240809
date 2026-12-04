@@ -38,7 +38,6 @@ public static class PlayerTooltip
     private static string Activity(PlayerInfo player)
     {
         if (player.PlayerStatus == PlayerStatus.Incapacitated) return "Incapacitated";
-        if (player.Resting) return "Resting";
 
         Info target = player.Target;
         if (target == null) return "Idle";

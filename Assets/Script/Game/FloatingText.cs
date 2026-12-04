@@ -36,6 +36,7 @@ public static class FloatingText
     private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
 
     private static int _nextId;
+    private static float _landmarkTimer;
     private static GUIStyle _style;
     private static Info _nameTarget;
 
@@ -96,7 +97,12 @@ public static class FloatingText
 
     public static void Update()
     {
-        UpdateLandmarkCache();
+        _landmarkTimer -= Time.deltaTime;
+        if (_landmarkTimer <= 0f)
+        {
+            _landmarkTimer = 0.25f;
+            UpdateLandmarkCache();
+        }
         for (int i = Entries.Count - 1; i >= 0; i--)
         {
             Entry entry = Entries[i];

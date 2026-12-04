@@ -115,8 +115,6 @@ public partial class ItemRecipe
         return true;
     }
 
-    public static int AvailableAmount(ID item) => AmountIn(Sources(), item);
-
     public bool IsCraftable()
     {
         if (Main.CreativeMode) return true;

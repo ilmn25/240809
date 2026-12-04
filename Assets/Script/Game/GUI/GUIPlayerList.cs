@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 /// <summary>A simple player list. Builds an empty parent in code and keeps a
 /// pool of GUIPlayerSlot entries (one per player). Hovering a slot pops up that
 /// player's info in the same tooltip items use. Clicking a free player takes
-/// control of them; right-click releases their work order or toggles rest.</summary>
+/// control of them; right-click releases their work order.</summary>
 public class GUIPlayerList : GUI
 {
     private const int PoolSize = 8;
@@ -81,30 +81,16 @@ public class GUIPlayerList : GUI
 
         int index = Save.Inst.players.IndexOf(player);
         if (index < 0) return false;
-        if (player.Resting) SetRest(player, false);
         Control.SwitchToPlayer(index);
         Audio.PlaySFX(SfxID.Text);
         return true;
     }
 
-    /// <summary>Toggle whether the given player rests (stands still, regains
-    /// health, and stops burning hunger from walking).</summary>
-    public void ToggleRest(PlayerInfo player)
-    {
-        if (player == null) return;
-        SetRest(player, !player.Resting);
-    }
-
     /// <summary>Right-click on a slot: release the tree/rock job the player is working on
-    /// (so an ally stops mining/cutting and goes back to following). With no such job it
-    /// toggles rest instead.</summary>
+    /// (so an ally stops mining/cutting and goes back to following).</summary>
     public void HandleRightClick(PlayerInfo player)
     {
-        if (!player.ReleaseWork())
-        {
-            ToggleRest(player);
-            return;
-        }
+        if (!player.ReleaseWork()) return;
         PlayerSync.SendReleaseWork(player.uid);
         Audio.PlaySFX(SfxID.Text);
     }
@@ -120,18 +106,9 @@ public class GUIPlayerList : GUI
     /// actually do to that player — the player-list counterpart of the item-slot hint.</summary>
     public static string HoveredShortcuts(PlayerInfo player)
     {
-        string rightClick = player.IsWorking ? "RMB: abandon task" : "RMB: stay still";
-        return !player.IsDelver && player.controllerId == -1
-            ? "LMB: take control | " + rightClick
-            : rightClick;
-    }
-
-    private void SetRest(PlayerInfo player, bool resting)
-    {
-        if (player == null || player.Resting == resting) return;
-        player.Resting = resting;
-        Audio.PlaySFX(SfxID.Text);
-        if (!Helper.IsHost())
-            PlayerSync.SendRest(player.uid, resting);
+        string rightClick = player.IsWorking ? "RMB: abandon task" : "";
+        bool canTakeControl = !player.IsDelver && player.controllerId == -1;
+        if (canTakeControl) return rightClick.Length > 0 ? "LMB: take control | " + rightClick : "LMB: take control";
+        return rightClick;
     }
 }

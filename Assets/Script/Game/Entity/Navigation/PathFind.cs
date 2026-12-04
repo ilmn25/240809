@@ -58,9 +58,11 @@ public class PathFind
         openList.Add(new Node(startPosition, null, 0, Helper.SquaredDistance(startPosition, endPosition), false, new Vector3Int(0, 0, 0)));
         while (openList.Count > 0 && closedList.Count < scanCount)
         { 
-            openList.Sort((A, B) => A.F.CompareTo(B.F)); 
-            currentNode = openList[0];
-            openList.RemoveAt(0);
+            int bestIndex = 0;
+            for (int i = 1; i < openList.Count; i++)
+                if (openList[i].F < openList[bestIndex].F) bestIndex = i;
+            currentNode = openList[bestIndex];
+            openList.RemoveAt(bestIndex);
             closedList.Add(currentNode.Position);
             
             delta = endPosition - currentNode.Position;
@@ -83,8 +85,12 @@ public class PathFind
                 if (direction.x != 0 && direction.z != 0 && isFloat) gCost++;
                 if (NavMap.IsSemiBlocking(NavMap.Get(dirPosition))) gCost += ObstaclePenalty;
                   
-                if (openList.Exists(node => node.Position == dirPosition && node.G <= gCost) || 
-                    !agent.IsValidPosition(dirPosition, direction, currentNode)) continue;   
+                bool alreadyOpen = false;
+                for (int i = 0; i < openList.Count; i++)
+                {
+                    if (openList[i].Position == dirPosition && openList[i].G <= gCost) { alreadyOpen = true; break; }
+                }
+                if (alreadyOpen || !agent.IsValidPosition(dirPosition, direction, currentNode)) continue;   
 
                 hCost = Helper.SquaredDistance(dirPosition, endPosition); 
                 neighborNode = new Node(dirPosition, currentNode, gCost, hCost, isFloat, direction);

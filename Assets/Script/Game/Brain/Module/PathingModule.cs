@@ -19,9 +19,9 @@ public abstract class PathingModule : MobModule
     protected const float SelfMovedDistance = 0.002f;
     protected const float TargetMovedDistance = 0.5f;
 
-    private bool _repathRoutine; 
     private bool _isPathFinding; 
     private bool _repathRequested;
+    private float _repathTimer;
     private int _pathGeneration;
 
     /// <summary>Target the path being walked was computed for. Callers retarget by assigning
@@ -123,7 +123,8 @@ public abstract class PathingModule : MobModule
 
         if (Info.PathingStatus != PathingStatus.Pending || PathingTarget == PathingTarget.None) return;
         Info.Direction = Vector3.zero;       
-        if (!_repathRoutine) CheckRepathRoutine();
+        _repathTimer += Time.deltaTime;
+        if (_repathTimer >= RepathInterval) CheckRepathRoutine();
 
         if (_updateSelfPosition)
         {
@@ -230,11 +231,9 @@ public abstract class PathingModule : MobModule
         }
         return nextPoint;
     }
-    private async void CheckRepathRoutine()
+    private void CheckRepathRoutine()
     { 
-        _repathRoutine = true;
-        await Task.Delay((int)RepathInterval * 1000); 
- 
+        _repathTimer = 0f;
         if (_nextPointQueued == -1 && Info.PathingStatus == PathingStatus.Pending && !_isPathFinding )
         { 
             if (PathingTarget == PathingTarget.Target &&
@@ -249,8 +248,6 @@ public abstract class PathingModule : MobModule
             }
         }   
         _updateSelfPosition = true; 
-
-        _repathRoutine = false;  
     }
   
     private bool IsStuck()

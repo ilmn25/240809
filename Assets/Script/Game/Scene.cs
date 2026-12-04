@@ -8,6 +8,7 @@ public class Scene
 { 
     public static Vector3Int PlayerChunkPosition;
     private static Vector3Int _playerChunkPositionPrevious;
+    private static readonly List<Vector3Int> PlayerChunks = new List<Vector3Int>();
 
     public static readonly int RenderRange = 2;
     public static readonly int LogicRange = 3; 
@@ -124,6 +125,7 @@ public class Scene
     {   
         if (!Main.Player) return;
         PlayerChunkPosition = World.GetChunkCoordinate(Main.Player.transform.position);
+        RefreshPlayerChunks();
 
         // Reveal the map around the local player (fog of war).
         if (World.Inst?.Map != null)
@@ -142,16 +144,23 @@ public class Scene
     /// <summary>Is any player within <paramref name="distance"/> (world units) of the given chunk coordinate?</summary>
     public static bool AnyPlayerInChunkRange(Vector3 chunkCoord, float distance)
     {
-        foreach (var player in Save.Inst.players)
+        for (int i = 0; i < PlayerChunks.Count; i++)
         {
-            if (player.Machine == null || player.controllerId == -1) continue;
-            Vector3Int playerChunk = World.GetChunkCoordinate(player.Machine.transform.position);
+            Vector3Int playerChunk = PlayerChunks[i];
             if (chunkCoord.x >= playerChunk.x - distance && chunkCoord.x <= playerChunk.x + distance + 1 &&
                 chunkCoord.y >= playerChunk.y - distance && chunkCoord.y <= playerChunk.y + distance + 1 &&
                 chunkCoord.z >= playerChunk.z - distance && chunkCoord.z <= playerChunk.z + distance + 1)
                 return true;
         }
         return false;
+    }
+
+    private static void RefreshPlayerChunks()
+    {
+        PlayerChunks.Clear();
+        foreach (PlayerInfo player in Save.Inst.players)
+            if (player.Machine != null && player.controllerId != -1)
+                PlayerChunks.Add(World.GetChunkCoordinate(player.Machine.transform.position));
     }
 
     public static bool InPlayerChunkRange(Vector3 position, float distance)
@@ -163,17 +172,4 @@ public class Scene
                position.z >= PlayerChunkPosition.z - distance &&
                position.z <= PlayerChunkPosition.z + distance + 1;
     }
-
-    public static bool InPlayerBlockRange(Vector3 position, float distance)
-    {
-        Vector3 playerPos = Main.ViewPortObject.transform.position;
-
-        return position.x >= playerPos.x - distance &&
-               position.x <= playerPos.x + distance &&
-               position.y >= playerPos.y - distance &&
-               position.y <= playerPos.y + distance &&
-               position.z >= playerPos.z - distance &&
-               position.z <= playerPos.z + distance;
-    }
-
 }

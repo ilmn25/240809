@@ -185,11 +185,21 @@ public static class MobSpawner
         _ => 1,
     };
 
-    public static int CountMobs(Func<MobInfo, bool> where = null, Vector3 near = default, float radius = 0f) =>
-        EntityDynamicLoad.ActiveEntities.Count(em =>
-            em?.Info is MobInfo mob && mob is not PlayerInfo &&
-            (radius <= 0f || Vector3.Distance(em.transform.position, near) <= radius) &&
-            (where == null || where(mob)));
+    public static int CountMobs(Func<MobInfo, bool> where = null, Vector3 near = default, float radius = 0f)
+    {
+        float radiusSqr = radius * radius;
+        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
+        int count = 0;
+        for (int i = 0; i < active.Count; i++)
+        {
+            EntityMachine em = active[i];
+            if (em == null || em.Info is not MobInfo mob || mob is PlayerInfo) continue;
+            if (radius > 0f && (em.transform.position - near).sqrMagnitude > radiusSqr) continue;
+            if (where != null && !where(mob)) continue;
+            count++;
+        }
+        return count;
+    }
 
     private static bool IsPassiveMob(ID id) => id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick;
 

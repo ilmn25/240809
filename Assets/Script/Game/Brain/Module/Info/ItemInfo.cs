@@ -34,7 +34,7 @@ public class ItemInfo : Info
         if (Machine)
         {
             Vector3 newPosition = Machine.transform.position;
-            if (Vector3.Distance(newPosition, _lastSyncedPosition) > 0.1f)
+            if ((newPosition - _lastSyncedPosition).sqrMagnitude > 0.01f)
                 PositionDirty = true;
             position = newPosition;
             if (Helper.IsHost())
