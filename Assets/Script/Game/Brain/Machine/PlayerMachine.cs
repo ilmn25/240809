@@ -477,8 +477,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private float _nextOrganize;
 
-    /// <summary>When the bag is full, walk to a party member with room and hand them a
-    /// stackable stack, freeing a slot.</summary>
+    /// <summary>Merge split stacks across the party: walk to a member and hand them a
+    /// stackable stack so the same item ends up in one place, or free a slot when full.</summary>
     private bool TryHandOffSurplus()
     {
         if (!Helper.IsHost() || !CanSweepLoot()) return false;
@@ -490,9 +490,19 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Time.time < _nextOrganize) return false;
         _nextOrganize = Time.time + OrganizeInterval;
 
-        ItemSlot spare = SpareSlot();
-        PlayerInfo recipient = spare == null ? null : FindGiftRecipient(spare);
-        if (recipient == null) return false;
+        bool full = !Info.Storage.List.Exists(slot => slot.isEmpty());
+        ItemSlot gift = null;
+        PlayerInfo recipient = null;
+        foreach (ItemSlot slot in Info.Storage.List)
+        {
+            if (!IsGiftable(slot)) continue;
+            PlayerInfo candidate = FindGiftRecipient(slot, full);
+            if (candidate == null) continue;
+            if (gift != null && slot.Stack >= gift.Stack) continue;
+            gift = slot;
+            recipient = candidate;
+        }
+        if (gift == null) return false;
 
         Info.Target = recipient;
         Info.ActionType = IActionType.Store;
@@ -500,43 +510,42 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return true;
     }
 
-    // Only a full bag shares: hand over the smallest stackable to free a slot.
-    private ItemSlot SpareSlot()
-    {
-        if (Info.Storage.List.Exists(slot => slot.isEmpty())) return null;
-
-        ItemSlot spare = null;
-        foreach (ItemSlot slot in Info.Storage.List)
-        {
-            if (!IsGiftable(slot)) continue;
-            if (spare == null || slot.Stack < spare.Stack) spare = slot;
-        }
-        return spare;
-    }
-
     private bool IsGiftable(ItemSlot slot) =>
         slot is { Stack: > 0, Info: not null } && !slot.Locked &&
         !ReferenceEquals(slot, Info.Equipment) && !Trade.IsCoin(slot.ID) &&
         slot.Info.Type is ItemType.Material or ItemType.Block or ItemType.Consumable;
 
-    private PlayerInfo FindGiftRecipient(ItemSlot gift)
+    private PlayerInfo FindGiftRecipient(ItemSlot gift, bool allowNewStack)
     {
         if (Save.Inst?.players == null) return null;
 
         PlayerInfo recipient = null;
-        int recipientCount = int.MaxValue;
+        float bestScore = float.MaxValue;
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player == null || player == Info || player.Destroyed) continue;
             if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
             if (player.Storage == null || !player.Storage.CanFit(gift)) continue;
 
-            int count = player.Storage.Count(gift.ID);
-            if (count >= recipientCount) continue;
-            recipientCount = count;
+            bool merges = player.Storage.Count(gift.ID) > 0;
+            // A stack only moves to a new owner to free a slot, and only into a bag with
+            // room to spare — two full bags would otherwise keep handing it back and forth.
+            if (!merges && (!allowNewStack || EmptySlots(player.Storage) < 2)) continue;
+
+            float score = (merges ? 0f : 1000f) + Vector3.Distance(transform.position, player.position);
+            if (score >= bestScore) continue;
+            bestScore = score;
             recipient = player;
         }
         return recipient;
+    }
+
+    private static int EmptySlots(Storage storage)
+    {
+        int empty = 0;
+        foreach (ItemSlot slot in storage.List)
+            if (slot.isEmpty()) empty++;
+        return empty;
     }
 
     private void Give(PlayerInfo recipient, ItemSlot gift)
@@ -551,13 +560,24 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         Info.Storage.NotifyChanged();
     }
 
-    /// <summary>Hand a spare stack to a party member once the walk over to them is done.</summary>
+    /// <summary>Hand a stack over once the walk to the recipient is done, preferring an
+    /// item that recipient already carries so the stacks merge.</summary>
     public void HandOver(PlayerInfo recipient)
     {
-        ItemSlot spare = SpareSlot();
-        if (spare == null) return;
-        if (recipient?.Storage == null || !recipient.Storage.CanFit(spare)) return;
-        Give(recipient, spare);
+        if (recipient?.Storage == null) return;
+
+        ItemSlot gift = null;
+        foreach (ItemSlot slot in Info.Storage.List)
+        {
+            if (!IsGiftable(slot) || !recipient.Storage.CanFit(slot)) continue;
+            if (recipient.Storage.Count(slot.ID) > 0)
+            {
+                gift = slot;
+                break;
+            }
+            gift ??= slot;
+        }
+        if (gift != null) Give(recipient, gift);
     }
 
     private bool IsWantedLoot(Info info)

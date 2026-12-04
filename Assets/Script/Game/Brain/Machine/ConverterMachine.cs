@@ -28,8 +28,8 @@ public abstract class ConverterMachine : ChestMachine
     public override void LateUpdate()
     {
         base.LateUpdate();
-        if (GlowsWhenConverting && GlowLight != null && Info is StructureInfo)
-            SetGlow(((ConverterInfo)Info).IsConverting());
+        if (Info is ConverterInfo converter)
+            UpdateConvertVisuals(converter.IsConverting(), GlowsWhenConverting);
     }
 
     public override void OnActionSecondary(Info info)

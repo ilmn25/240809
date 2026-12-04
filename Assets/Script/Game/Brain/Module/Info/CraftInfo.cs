@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 [System.Serializable]
 public class CraftInfo : SpriteStructureInfo
 {
+    private const int QueuePreview = 2;
 private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield);
 
     private static readonly ID[] MaterialWants =
@@ -118,6 +120,31 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     public bool IsConverting()
     {
         return Pending.Count > 0;
+    }
+
+    public override string ToString()
+    {
+        string text = base.ToString();
+        string crafting = CraftingLabel();
+        return crafting != null ? text + " | Crafting: " + crafting : text;
+    }
+
+    public string CraftingLabel()
+    {
+        if (Pending.Count == 0) return null;
+
+        ItemRecipe recipe = ItemRecipe.GetRecipe(Pending[0]);
+        var text = new StringBuilder(Helper.ToDisplayName(Pending[0]));
+        if (recipe is { Time: > 0 } && Helper.IsHost())
+            text.Append(' ').Append(Mathf.RoundToInt(Mathf.Clamp01(_counter / (float)recipe.Time) * 100f)).Append('%');
+
+        int shown = Mathf.Min(Pending.Count - 1, QueuePreview);
+        for (int i = 1; i <= shown; i++)
+            text.Append(i == 1 ? " -> " : ", ").Append(Helper.ToDisplayName(Pending[i]));
+
+        int hidden = Pending.Count - 1 - shown;
+        if (hidden > 0) text.Append(" +").Append(hidden);
+        return text.ToString();
     }
 
     public static CraftInfo CreateStructureInfo(ID structureId, float health, SfxID sfxHit, SfxID sfxDestroy)

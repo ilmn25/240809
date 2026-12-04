@@ -1,12 +1,36 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StructureMachine : EntityMachine, IActionPrimaryResource
 {
+    private static readonly Dictionary<ID, Particles[]> ConvertParticles = new()
+    {
+        [ID.Campfire] = new[] { Particles.Fire, Particles.Smoke },
+        [ID.Furnace] = new[] { Particles.Fire },
+        [ID.Smelter] = new[] { Particles.Fire },
+        [ID.Refinery] = new[] { Particles.Fire, Particles.Smoke },
+        [ID.CrockPot] = new[] { Particles.Smoke },
+        [ID.Pulverizer] = new[] { Particles.Dust },
+        [ID.Sawmill] = new[] { Particles.Dust },
+        [ID.Stonecutter] = new[] { Particles.Dust },
+        [ID.Loom] = new[] { Particles.Dust },
+        [ID.FieldStation] = new[] { Particles.Dust },
+        [ID.Anvil] = new[] { Particles.Spark },
+        [ID.Workbench] = new[] { Particles.Spark },
+        [ID.Desk] = new[] { Particles.Spark },
+        [ID.CarpenterWorkbench] = new[] { Particles.Spark },
+        [ID.MasonryWorkbench] = new[] { Particles.Spark },
+    };
+    private static readonly Particles[] DefaultConvertParticles = { Particles.Smoke };
+
     protected SpriteRenderer SpriteRenderer;
     protected Light GlowLight;
     protected SpriteRenderer AttachmentRenderer;
+    private Vector3 _spritePosition;
+    private float _glowIntensity;
+    private int _particleCursor;
     private bool _powered;
 
     public bool Powered => _powered;
@@ -30,6 +54,9 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         SpriteRenderer = transform.Find("Sprite").GetComponent<SpriteRenderer>();
         SpriteRenderer.sprite = Cache.LoadSprite("Sprite/" + Info.id);
         GlowLight = transform.Find("Sprite/Glow")?.GetComponent<Light>();
+        if (GlowLight != null)
+            _glowIntensity = GlowLight.intensity;
+        _spritePosition = SpriteRenderer.transform.localPosition;
         WorldLights.Register(GlowLight);
         AttachmentRenderer = transform.Find("Sprite/Attachment")?.GetComponent<SpriteRenderer>();
         SetGlow(false);
@@ -42,6 +69,8 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         // Pooled GameObjects are reused: reset glow/attachment left by the previous occupant.
         SetGlow(false);
         SetAttachment(null, false);
+        ResetGlow();
+        ResetSpritePosition();
         SetGlow(Info is StructureInfo si && si.GlowOn);
     }
 
@@ -49,6 +78,41 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         if (GlowLight != null)
             GlowLight.enabled = on;
+    }
+
+    protected void PulseGlow()
+    {
+        if (GlowLight != null)
+            GlowLight.intensity = _glowIntensity * (0.8f + 0.2f * Mathf.Sin(Time.time * 8f));
+    }
+
+    protected void ResetGlow()
+    {
+        if (GlowLight != null)
+            GlowLight.intensity = _glowIntensity;
+    }
+
+    private void ResetSpritePosition()
+    {
+        if (SpriteRenderer != null)
+            SpriteRenderer.transform.localPosition = _spritePosition;
+    }
+
+    protected void UpdateConvertVisuals(bool converting, bool glow)
+    {
+        if (SpriteRenderer != null)
+            SpriteRenderer.transform.localPosition = converting ? WorkOffset() : _spritePosition;
+        if (!glow || GlowLight == null) return;
+
+        SetGlow(converting);
+        if (converting) PulseGlow();
+        else ResetGlow();
+    }
+
+    private Vector3 WorkOffset()
+    {
+        float t = Time.time * 20f;
+        return _spritePosition + new Vector3(Mathf.Sin(t) * 0.03f, Mathf.Abs(Mathf.Sin(t * 0.5f)) * 0.05f, 0f);
     }
 
     protected void SetAttachment(Sprite sprite, bool shown = true)
@@ -64,14 +128,19 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         {
             while (gameObject.activeSelf)
             {
-                yield return new WaitForSeconds(3);
                 if (isConverting() && Helper.IsHost())
-                {
-                    Particle.Create(transform.position, Particles.Smoke, false);
-                    Particle.Create(transform.position, Particles.Fire, false);
-                }
+                    EmitConvertParticle();
+                yield return new WaitForSeconds(1);
             }
         }
         StartCoroutine(Enumerator());
     }
+
+    private void EmitConvertParticle()
+    {
+        Particles[] particles = ConvertParticles.TryGetValue(LootID, out Particles[] themed) ? themed : DefaultConvertParticles;
+        Particle.Create(transform.position, particles[_particleCursor++ % particles.Length], false);
+    }
+
+    private ID LootID => Info.id != ID.Null ? Info.id : Info is StructureInfo structure ? structure.Loot : ID.Null;
 } 

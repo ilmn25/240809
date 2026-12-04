@@ -20,10 +20,8 @@ public abstract class CraftingMachine: StructureMachine, IActionSecondaryInterac
     public override void LateUpdate()
     {
         base.LateUpdate();
-        // Keep the glow in sync with crafting on the host (authoritative) and on
-        // clients (Pending is kept up to date via StorageSync).
-        if (GlowsWhenCrafting && GlowLight != null && Info is StructureInfo)
-            SetGlow(((CraftInfo)Info).IsConverting());
+        if (Info is CraftInfo craft)
+            UpdateConvertVisuals(craft.IsConverting(), GlowsWhenCrafting);
     }
 
     public void OnActionSecondary(Info info)

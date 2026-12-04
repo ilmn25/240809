@@ -23,9 +23,14 @@ public static class FloatingText
     private const float LandmarkMargin = 16f;
     private const float ArrowGap = 6f;
     private const int ArrowSize = LandmarkSize * 2;
+    private const int CraftLabelSize = 20;
+    private const float CraftLabelHeight = 1.9f;
+    private const float CraftLabelRadius = 12f;
+    private static readonly Color CraftColor = new Color(1f, 0.9f, 0.55f);
 
     private static readonly ID[] Landmarks = { ID.OwlStatue };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
+    private static readonly Dictionary<string, CraftLabel> CraftCache = new();
 
     private static readonly List<Entry> Entries = new();
     private static readonly Font GameFont = Resources.Load<Font>("Font/OrangeKid/OrangeKid");
@@ -102,6 +107,7 @@ public static class FloatingText
         {
             _landmarkTimer = 0.25f;
             UpdateLandmarkCache();
+            UpdateCraftCache();
         }
         for (int i = Entries.Count - 1; i >= 0; i--)
         {
@@ -156,6 +162,7 @@ public static class FloatingText
 
         DrawName(style);
         DrawLandmarks(style);
+        DrawCrafting(style);
 
         UnityEngine.GUI.color = Color.white;
     }
@@ -216,6 +223,35 @@ public static class FloatingText
             DrawArrow(style, direction, screen);
             Vector2 textPoint = (Vector2)screen - direction * (ArrowSize * 0.5f + ArrowGap + size.x * 0.5f);
             DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
+        }
+    }
+
+    private static void DrawCrafting(GUIStyle style)
+    {
+        if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
+
+        foreach (CraftLabel label in CraftCache.Values)
+        {
+            if (!TryWorldToScreen(label.Position + Vector3.up * CraftLabelHeight, out Vector3 screen)) continue;
+            style.font?.RequestCharactersInTexture(label.Text, ScaledSize(CraftLabelSize), FontStyle.Bold);
+            DrawText(style, screen, label.Text, CraftColor, 1f, CraftLabelSize, true);
+        }
+    }
+
+    private static void UpdateCraftCache()
+    {
+        CraftCache.Clear();
+        if (Main.PlayerInfo == null) return;
+
+        Vector3 player = Main.PlayerInfo.position;
+        float radius = CraftLabelRadius * CraftLabelRadius;
+        foreach (Info info in Info.Dictionary.Values)
+        {
+            if (info is not CraftInfo craft || info.Destroyed) continue;
+            if ((info.position - player).sqrMagnitude > radius) continue;
+
+            string text = craft.CraftingLabel();
+            if (text != null) CraftCache[info.uid] = new CraftLabel(text, info.position);
         }
     }
 
@@ -299,6 +335,18 @@ public static class FloatingText
         public Landmark(ID id, Vector3 position)
         {
             Id = id;
+            Position = position;
+        }
+    }
+
+    private readonly struct CraftLabel
+    {
+        public readonly string Text;
+        public readonly Vector3 Position;
+
+        public CraftLabel(string text, Vector3 position)
+        {
+            Text = text;
             Position = position;
         }
     }
