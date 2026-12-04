@@ -62,11 +62,7 @@ public static class Lightning
             if (info is StructureInfo structure)
                 structure.ApplyEnvironmentalDamage(Damage);
             else if (info is DynamicInfo mob && mob.Health > 0)
-            {
-                mob.Health = Mathf.Max(0, mob.Health - Damage);
-                if (mob.HitboxType == HitboxType.Enemy)
-                    FloatingText.ShowDamage(mob.position + new Vector3(0, 0.9f, 0), Damage, false, false);
-            }
+                mob.ApplyDamage(Damage);
         });
     }
 

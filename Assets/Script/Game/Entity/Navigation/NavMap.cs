@@ -43,11 +43,14 @@ public class NavMap
         {
             for (int x = 0; x < World.ChunkSize; x++)
             {
-                for (int y = 0; y < World.ChunkSize; y++)
+                for (int z = 0; z < World.ChunkSize; z++)
                 {
-                    for (int z = 0; z < World.ChunkSize; z++)
+                    int worldX = coordinate.x + x;
+                    int worldZ = coordinate.z + z;
+                    bool outside = World.IsOutsideWorld(worldX, worldZ);
+                    for (int y = 0; y < World.ChunkSize; y++)
                     {
-                        Set(coordinate.x + x, coordinate.y + y, coordinate.z + z, chunk[x, y, z] == 0 ? Air : Block);
+                        Set(worldX, coordinate.y + y, worldZ, outside || chunk[x, y, z] != 0 ? Block : Air);
                     }
                 }
             }

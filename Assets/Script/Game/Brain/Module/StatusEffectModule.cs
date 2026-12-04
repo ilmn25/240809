@@ -152,25 +152,18 @@ public class StatusEffectModule : EntityModule
         switch (definition.Type)
         {
             case EffectType.Heal:
-                int healed = definition.AmountPerTick;
                 if (info is DynamicInfo dynamicInfo)
-                {
-                    healed = Mathf.Min(dynamicInfo.HealthMax, dynamicInfo.Health + definition.AmountPerTick) - dynamicInfo.Health;
-                    dynamicInfo.Health += healed;
-                }
+                    dynamicInfo.ApplyHeal(definition.AmountPerTick);
                 else if (info is StructureInfo structure)
+                {
                     structure.Health += definition.AmountPerTick;
-
-                FloatingText.ShowHeal(EntityMachine.transform.position + new Vector3(0, 0.9f, 0), healed);
+                    FloatingText.ShowHeal(EntityMachine.transform.position + new Vector3(0, 0.9f, 0), definition.AmountPerTick);
+                }
                 break;
 
             case EffectType.Damage:
                 if (info is DynamicInfo damageInfo)
-                {
-                    damageInfo.Health -= definition.AmountPerTick;
-                    if (damageInfo.HitboxType == HitboxType.Enemy)
-                        FloatingText.ShowDamage(EntityMachine.transform.position + new Vector3(0, 0.9f, 0), definition.AmountPerTick, false, false);
-                }
+                    damageInfo.ApplyDamage(definition.AmountPerTick);
                 else if (info is StructureInfo damageStructure)
                     damageStructure.Health -= definition.AmountPerTick;
                 break;
@@ -212,14 +205,14 @@ public class StatusEffectModule : EntityModule
         {
             player.BaseHealthMax = Mathf.Max(1, player.BaseHealthMax - amount);
             player.HealthMax = Mathf.Max(1, player.HealthMax - amount);
-            if (player.Health > player.HealthMax) player.Health = player.HealthMax;
+            if (player.Health > player.HealthMax) player.ApplyDamage(player.Health - player.HealthMax);
             // Refresh the HUD heart bar so the lowered max HP shows immediately.
             if (Main.PlayerInfo == player) GUIBar.Update();
         }
         else if (EntityMachine.Info is DynamicInfo dynamicInfo)
         {
             dynamicInfo.HealthMax = Mathf.Max(1, dynamicInfo.HealthMax - amount);
-            if (dynamicInfo.Health > dynamicInfo.HealthMax) dynamicInfo.Health = dynamicInfo.HealthMax;
+            if (dynamicInfo.Health > dynamicInfo.HealthMax) dynamicInfo.ApplyDamage(dynamicInfo.Health - dynamicInfo.HealthMax);
         }
         effect.MaxHealthReduced = amount;
     }

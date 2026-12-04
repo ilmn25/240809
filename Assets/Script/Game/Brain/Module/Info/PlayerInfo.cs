@@ -97,6 +97,15 @@ public class PlayerInfo : MobInfo
         }
     }
 
+    private float HungerScale => CurrentHungerStage switch
+    {
+        HungerStage.I => 0.9f,
+        HungerStage.II => 0.8f,
+        HungerStage.III => 0.7f,
+        HungerStage.IV => 0.5f,
+        _ => 1f,
+    };
+
     private const float JumpGraceTime = 0.1f; 
     private const float CoyoteTime = 0.1f; 
     public float AirTime;
@@ -136,7 +145,7 @@ public class PlayerInfo : MobInfo
                 yield return new WaitForSeconds(120);
                 if (Hunger <= 0)  
                 {
-                    Health--;
+                    ApplyDamage(1);
                     Audio.PlaySFX(SfxID.HitPlayer, position);
                 }
                 else Hunger--; 
@@ -271,8 +280,8 @@ public class PlayerInfo : MobInfo
                 Control.MouseTarget.transform.position + Vector3.up * 0.55f :
                 Control.MousePosition + Vector3.up * 0.15f;
             if (!IsInRenderRange) return;
-            if (CurrentHungerStage == HungerStage.IV) { SpeedTarget = 0f; }
-            else { SpeedTarget = Control.Inst.Sprint.Key() ? SpeedAir : SpeedGround; HandleMovement(); }
+            SpeedTarget = (Control.Inst.Sprint.Key() ? SpeedAir : SpeedGround) * HungerScale;
+            HandleMovement();
         }
         else if (!isSelected && !blockedByOther)
         {
@@ -288,8 +297,9 @@ public class PlayerInfo : MobInfo
         else {
             if (AirTime > 75)
             {
-                Health += (int)(Velocity.y * 3 / Gravity);
-                GUIBar.Update();
+                int change = (int)(Velocity.y * 3 / Gravity);
+                if (change > 0) ApplyHeal(change);
+                else ApplyDamage(-change);
                 Audio.PlaySFX(SfxID.HitPlayer, position);
             }
             AirTime = 0;
@@ -505,24 +515,14 @@ public class PlayerInfo : MobInfo
     {
         if (!Helper.IsHost()) return;
 
-        HungerStage stage = CurrentHungerStage;
-        if (stage == HungerStage.V)
+        if (CurrentHungerStage == HungerStage.V)
         {
-            Health = 0;
+            ApplyDamage(Health);
             return;
         }
 
-        float multiplier = stage switch
-        {
-            HungerStage.I => 0.9f,
-            HungerStage.II => 0.8f,
-            HungerStage.III => 0.7f,
-            HungerStage.IV => 0.5f,
-            _ => 1f,
-        };
-
-        HealthMax = Mathf.Max(1, (int)(BaseHealthMax * multiplier));
-        if (Health > HealthMax) Health = HealthMax;
+        HealthMax = Mathf.Max(1, (int)(BaseHealthMax * HungerScale));
+        if (Health > HealthMax) ApplyDamage(Health - HealthMax);
     }
 
     private void UpdateMovementHunger()

@@ -58,8 +58,9 @@ class MobChaseAction : MobState {
                 Machine.SetState<EquipSelectState>();
                 break;
             }
-            case IActionType.Store when Info.Target is { Destroyed: false } target && target.Container is { } storage && Machine is PlayerMachine player:
-                player.StoreLoot(storage);
+            case IActionType.Store when Info.Target is { Destroyed: false } target && Machine is PlayerMachine player:
+                if (target is PlayerInfo recipient) player.HandOver(recipient);
+                else if (target.Container is { } storage) player.StoreLoot(storage);
                 Info.CancelTarget();
                 Machine.SetState<EquipSelectState>();
                 break;

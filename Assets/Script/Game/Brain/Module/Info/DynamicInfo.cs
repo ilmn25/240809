@@ -176,6 +176,30 @@ public class DynamicInfo : Info
 
     protected virtual bool TryEvade() => false;
 
+    /// <summary>The single health-loss path: applies the change and floats its marker.</summary>
+    public void ApplyDamage(int amount, bool crit = false)
+    {
+        if (amount <= 0) return;
+        Health -= amount;
+        FloatingText.ShowDamage(Machine.transform.position + Vector3.up * 0.9f, amount, crit, this is PlayerInfo);
+        RefreshHealthBar();
+    }
+
+    /// <summary>The single heal path: applies the change and floats its marker.</summary>
+    public void ApplyHeal(int amount)
+    {
+        if (amount <= 0 || Health >= HealthMax) return;
+        int healed = Mathf.Min(HealthMax, Health + amount) - Health;
+        Health += healed;
+        FloatingText.ShowHeal(Machine.transform.position + Vector3.up * 0.9f, healed);
+        RefreshHealthBar();
+    }
+
+    private void RefreshHealthBar()
+    {
+        if (Main.PlayerInfo == this) GUIBar.Update();
+    }
+
     public override bool OnHitInternal(Projectile projectile)
     { 
         if (IframesCurrent != 0) return false;
@@ -213,18 +237,14 @@ public class DynamicInfo : Info
         }
         int damage = projectile.GetDamage(out bool crit) - Defense;
         damage = AbsorbDamage(damage);
-        Health -= damage;
+        ApplyDamage(damage, crit);
         FlashHit();
         Shove(projectile);
-        if (damage > 0)
+        if (damage > 0 && crit)
         {
-            FloatingText.ShowDamage(Machine.transform.position + new Vector3(0, 0.9f, 0), damage, crit, this is PlayerInfo);
-            if (crit)
-            {
-                Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);
-                if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
-                    ScreenShake.Crit();
-            }
+            Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);
+            if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
+                ScreenShake.Crit();
         }
         if (Health <= 0 && Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
             ScreenShake.Kill();

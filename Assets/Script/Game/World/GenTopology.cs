@@ -76,7 +76,7 @@ public static class GenTopology
         EnsureGenerated();
         if (_nodes == null || _nodes.Count == 0) return BiomeType.Grass;
 
-        // DST-style circular coastline — beyond it is empty void.
+        // DST-style circular coastline — beyond it is outside the world.
         Vector3Int c = _nodeWorld[0];
         float radius = IslandRadius * Mathf.Min(World.Inst.Bounds.x, World.Inst.Bounds.z) * CoastlineNoise(x, z);
         if (Dist(x, z, c.x, c.z) > radius) return BiomeType.Void;

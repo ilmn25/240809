@@ -136,6 +136,9 @@ public class World
         return false;
     }
 
+    public static bool IsOutsideWorld(int x, int z)
+        => Inst.GenType == GenType.Abyss && GenHelpBiome.GetBiomeType(x, z) == BiomeType.Void;
+
     public static Vector3Int GetChunkCoordinate(Vector3 coordinate) 
     {
         Vector3Int chunkPosition = new Vector3Int(

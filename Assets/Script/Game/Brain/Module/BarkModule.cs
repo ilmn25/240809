@@ -121,15 +121,14 @@ public class BarkModule : DynamicModule
     private void UpdateHunger(PlayerInfo player)
     {
         int band = player.Hunger <= 0 ? 2 : player.Hunger < player.HungerMax * HungryFraction ? 1 : 0;
-        if (band == _hungerBand) return;
-
-        if (band < _hungerBand)
+        if (band == 0)
         {
-            _hungerBand = band;
+            _hungerBand = 0;
             return;
         }
 
-        if (Time.time < _hungerAt) return;
+        bool escalated = band > _hungerBand;
+        if (!escalated && Time.time < _hungerAt) return;
         _hungerAt = Time.time + HungerCooldown;
         _hungerBand = band;
         Say(band == 2 ? _starving : _hungry);

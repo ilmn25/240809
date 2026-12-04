@@ -8,9 +8,9 @@ public class GenAbyss : Gen
 
     protected override IGenTask[] Tasks => new IGenTask[]
     {
-        // Chunk pass: base land → biome surfaces → mountains → void edge → caves.
+        // Chunk pass: base land → biome surfaces → mountains → caves.
         new GenTaskStone(), new GenTaskGranite(), new GenTaskMarble(), new GenTaskDirt(),
-        new GenTaskSand(), new GenTaskForest(), new GenTaskMountain(), new GenTaskVoid(),
+        new GenTaskSand(), new GenTaskForest(), new GenTaskMountain(),
         // new GenTaskCaves(),
         // World pass: flatten the spawn pad, entrances, spawn statue + garden, surface
         // scatter, entities last.

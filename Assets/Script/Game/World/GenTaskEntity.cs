@@ -88,6 +88,9 @@ public class GenTaskEntity : IGenTask
                     {
                         Vector3Int position = currentCoordinate + new Vector3Int(x, y + 1, z);
 
+                        if (World.IsOutsideWorld(position.x, position.z))
+                            continue;
+
                         if (HasStaticEntity(currentChunk, preexistingStatic, position))
                             continue;
 

@@ -105,10 +105,7 @@ public class ItemInfo : Info
         if (item?.Info is not { HealOnPickup: true } info) return false;
         if (player.Health <= 0 || player.Health >= player.HealthMax) return false;
 
-        int healed = Mathf.Min(player.HealthMax, player.Health + info.HealValue) - player.Health;
-        player.Health += healed;
-        FloatingText.ShowHeal(position + Vector3.up, healed);
-        GUIBar.Update();
+        player.ApplyHeal(info.HealValue);
         return true;
     }
 

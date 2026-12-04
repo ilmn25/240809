@@ -224,13 +224,11 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         if (TryContinueWork() || (!Info.IsTired && (TryEngageEnemy() || TryAcquireLootTarget())) ||
-            TryStoreLootInContainer())
+            TryStoreLootInContainer() || TryHandOffSurplus())
         {
             SetState<MobChaseAction>();
             return;
         }
-
-        TryOrganizeInventory();
 
         FollowLeader();
     }
@@ -479,36 +477,38 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private float _nextOrganize;
 
-    /// <summary>Keep the bag tidy: fold duplicate stacks together, then hand a spare
-    /// stackable item to whichever party member can take it with the least of it.</summary>
-    private void TryOrganizeInventory()
+    /// <summary>When the bag is full, walk to a party member with room and hand them a
+    /// stackable stack, freeing a slot.</summary>
+    private bool TryHandOffSurplus()
     {
-        if (!Helper.IsHost() || !CanSweepLoot()) return;
-        if (Time.time < _nextOrganize) return;
-        _nextOrganize = Time.time + OrganizeInterval;
+        if (!Helper.IsHost() || !CanSweepLoot()) return false;
 
-        if (Info.Storage.Compact())
-        {
-            Info.Storage.NotifyChanged();
-            return;
-        }
+        // Already hauling a stack to somebody: keep walking until the Store action fires.
+        if (Info.ActionType == IActionType.Store && Info.Target is PlayerInfo { Destroyed: false })
+            return true;
+
+        if (Time.time < _nextOrganize) return false;
+        _nextOrganize = Time.time + OrganizeInterval;
 
         ItemSlot spare = SpareSlot();
         PlayerInfo recipient = spare == null ? null : FindGiftRecipient(spare);
-        if (recipient != null) Give(recipient, spare);
+        if (recipient == null) return false;
+
+        Info.Target = recipient;
+        Info.ActionType = IActionType.Store;
+        Info.PathingStatus = PathingStatus.Pending;
+        return true;
     }
 
-    // Sharing happens when a stack overflows a slot, or when the bag is full and a party
-    // member can carry a stack the ally can spare.
+    // Only a full bag shares: hand over the smallest stackable to free a slot.
     private ItemSlot SpareSlot()
     {
-        bool crowded = !Info.Storage.List.Exists(slot => slot.isEmpty());
+        if (Info.Storage.List.Exists(slot => slot.isEmpty())) return null;
 
         ItemSlot spare = null;
         foreach (ItemSlot slot in Info.Storage.List)
         {
             if (!IsGiftable(slot)) continue;
-            if (!crowded && Info.Storage.Count(slot.ID) <= slot.Info.StackSize) continue;
             if (spare == null || slot.Stack < spare.Stack) spare = slot;
         }
         return spare;
@@ -530,7 +530,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             if (player == null || player == Info || player.Destroyed) continue;
             if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
             if (player.Storage == null || !player.Storage.CanFit(gift)) continue;
-            if (IsBeyondPartyRange(player.position)) continue;
 
             int count = player.Storage.Count(gift.ID);
             if (count >= recipientCount) continue;
@@ -552,6 +551,15 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         Info.Storage.NotifyChanged();
     }
 
+    /// <summary>Hand a spare stack to a party member once the walk over to them is done.</summary>
+    public void HandOver(PlayerInfo recipient)
+    {
+        ItemSlot spare = SpareSlot();
+        if (spare == null) return;
+        if (recipient?.Storage == null || !recipient.Storage.CanFit(spare)) return;
+        Give(recipient, spare);
+    }
+
     private bool IsWantedLoot(Info info)
     {
         if (info is not ItemInfo item || item.Destroyed) return false;
@@ -569,13 +577,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (item == null || Main.PlayerInfo == Info) return;
         ItemSlot drop = SlotToDropFor(item.item);
         if (drop == null) return;
-
-        PlayerInfo recipient = FindGiftRecipient(drop);
-        if (recipient != null)
-        {
-            Give(recipient, drop);
-            return;
-        }
         Inventory.DropToWorld(drop, drop.Stack, Info.Storage, transform.position);
     }
 

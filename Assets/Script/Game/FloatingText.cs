@@ -45,7 +45,7 @@ public static class FloatingText
     public static void ShowDamage(Vector3 world, int damage, bool crit, bool onPlayer)
     {
         Color color = onPlayer ? Color.red : crit ? new Color(1f, 0.5f, 0f) : Color.white;
-        Add(world, damage.ToString(), color, crit ? CritLife : DamageLife, crit ? 35 : 25);
+        Add(world, "-" + damage, color, crit ? CritLife : DamageLife, crit ? 35 : 25);
         if (crit) Add(world + Vector3.up * 0.4f, "Crit!", CritColor, 0.9f, SpeechSize);
     }
 

@@ -78,8 +78,7 @@ public static class MawQuota
         if (player == null) return;
         player.BaseHealthMax += amount;
         player.HealthMax += amount;
-        player.Health += amount;
-        GUIBar.Update();
+        player.ApplyHeal(amount);
     }
 
     private static void DevourMaxHealth(PlayerInfo player)
@@ -87,7 +86,7 @@ public static class MawQuota
         if (player == null) return;
         player.BaseHealthMax = Mathf.Max(1, player.BaseHealthMax - 1);
         player.HealthMax = Mathf.Max(1, player.HealthMax - 1);
-        player.Health = Mathf.Min(player.Health, player.HealthMax);
+        if (player.Health > player.HealthMax) player.ApplyDamage(player.Health - player.HealthMax);
         GUIBar.Update();
     }
 }

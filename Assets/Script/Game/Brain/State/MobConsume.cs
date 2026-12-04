@@ -43,7 +43,7 @@ class MobConsume : MobState
         {
             player.BaseHealthMax += _consumable.MaxHpBonus;
             player.HealthMax += _consumable.MaxHpBonus;
-            player.Health += _consumable.MaxHpBonus;
+            player.ApplyHeal(_consumable.MaxHpBonus);
         }
 
         // Permanent max-hunger boost (horn of plenty) — also fills hunger for the same amount.
@@ -55,12 +55,12 @@ class MobConsume : MobState
 
         // Direct heal (bandages, cooked mushroom) applies first.
         if (_consumable.HealValue > 0)
-            player.Health = Mathf.Min(player.HealthMax, player.Health + _consumable.HealValue);
+            player.ApplyHeal(_consumable.HealValue);
 
         // Poisonous food (raw deathcap) hurts the eater.
         if (_consumable.DamageValue > 0)
         {
-            player.Health -= _consumable.DamageValue;
+            player.ApplyDamage(_consumable.DamageValue);
             Audio.PlaySFX(SfxID.HitPlayer, Info.position);
         }
 
@@ -69,7 +69,7 @@ class MobConsume : MobState
         player.Hunger += hungerGain;
         int overflow = _consumable.HungerValue - hungerGain;
         if (overflow > 0)
-            player.Health = Mathf.Min(player.HealthMax, player.Health + overflow);
+            player.ApplyHeal(overflow);
 
         // Consume one consumable item from the held slot (cursor when non-empty, else hotbar).
         if (Inventory.CurrentItem != null && Inventory.CurrentItem.Stack > 0)
