@@ -294,6 +294,29 @@ public class Storage
                 return moved;
         }
 
+        /// <summary>Fold duplicate stacks of the same item into the fullest slot. Returns
+        /// true when anything moved.</summary>
+        public bool Compact()
+        {
+                if (List == null) return false;
+
+                bool merged = false;
+                for (int i = 0; i < List.Count; i++)
+                {
+                        ItemSlot target = List[i];
+                        if (target.isEmpty() || target.Locked || target.isFull()) continue;
+                        for (int j = i + 1; j < List.Count; j++)
+                        {
+                                ItemSlot source = List[j];
+                                if (!target.isSame(source) || source.Locked) continue;
+                                target.Add(source);
+                                merged = true;
+                                if (target.isFull()) break;
+                        }
+                }
+                return merged;
+        }
+
         public int GetAmount(ID stringID)
         {
                 int count = 0;

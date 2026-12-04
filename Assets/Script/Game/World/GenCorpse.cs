@@ -26,8 +26,7 @@ public static class GenCorpse
         double chance = 0;
         if ((chance += 0.25) > roll) return ID.CrudeHatchet;
         if ((chance += 0.25) > roll) return ID.CrudePickaxe;
-        if ((chance += 0.18) > roll) return ID.Spear;
-        if ((chance += 0.18) > roll) return ID.WoodenShield;
-        return ID.Torch;
+        if ((chance += 0.25) > roll) return ID.Spear;
+        return ID.WoodenShield;
     }
 }

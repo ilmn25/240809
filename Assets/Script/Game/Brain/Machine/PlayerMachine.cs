@@ -230,6 +230,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             return;
         }
 
+        TryOrganizeInventory();
+
         FollowLeader();
     }
 
@@ -473,6 +475,83 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         slot is { Stack: > 0 } && slot.Info != null && !Trade.IsCoin(slot.ID) &&
         slot.Info.Type is ItemType.Material or ItemType.Block;
 
+    private const float OrganizeInterval = 1f;
+
+    private float _nextOrganize;
+
+    /// <summary>Keep the bag tidy: fold duplicate stacks together, then hand a spare
+    /// stackable item to whichever party member can take it with the least of it.</summary>
+    private void TryOrganizeInventory()
+    {
+        if (!Helper.IsHost() || !CanSweepLoot()) return;
+        if (Time.time < _nextOrganize) return;
+        _nextOrganize = Time.time + OrganizeInterval;
+
+        if (Info.Storage.Compact())
+        {
+            Info.Storage.NotifyChanged();
+            return;
+        }
+
+        ItemSlot spare = SpareSlot();
+        PlayerInfo recipient = spare == null ? null : FindGiftRecipient(spare);
+        if (recipient != null) Give(recipient, spare);
+    }
+
+    // Sharing happens when a stack overflows a slot, or when the bag is full and a party
+    // member can carry a stack the ally can spare.
+    private ItemSlot SpareSlot()
+    {
+        bool crowded = !Info.Storage.List.Exists(slot => slot.isEmpty());
+
+        ItemSlot spare = null;
+        foreach (ItemSlot slot in Info.Storage.List)
+        {
+            if (!IsGiftable(slot)) continue;
+            if (!crowded && Info.Storage.Count(slot.ID) <= slot.Info.StackSize) continue;
+            if (spare == null || slot.Stack < spare.Stack) spare = slot;
+        }
+        return spare;
+    }
+
+    private bool IsGiftable(ItemSlot slot) =>
+        slot is { Stack: > 0, Info: not null } && !slot.Locked &&
+        !ReferenceEquals(slot, Info.Equipment) && !Trade.IsCoin(slot.ID) &&
+        slot.Info.Type is ItemType.Material or ItemType.Block or ItemType.Consumable;
+
+    private PlayerInfo FindGiftRecipient(ItemSlot gift)
+    {
+        if (Save.Inst?.players == null) return null;
+
+        PlayerInfo recipient = null;
+        int recipientCount = int.MaxValue;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player == Info || player.Destroyed) continue;
+            if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
+            if (player.Storage == null || !player.Storage.CanFit(gift)) continue;
+            if (IsBeyondPartyRange(player.position)) continue;
+
+            int count = player.Storage.Count(gift.ID);
+            if (count >= recipientCount) continue;
+            recipientCount = count;
+            recipient = player;
+        }
+        return recipient;
+    }
+
+    private void Give(PlayerInfo recipient, ItemSlot gift)
+    {
+        ItemSlot moved = new ItemSlot(gift.ID, gift.Stack)
+        {
+            Modifier = gift.Modifier,
+            Durability = gift.Durability
+        };
+        gift.clear();
+        recipient.Storage.AddItem(moved);
+        Info.Storage.NotifyChanged();
+    }
+
     private bool IsWantedLoot(Info info)
     {
         if (info is not ItemInfo item || item.Destroyed) return false;
@@ -490,6 +569,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (item == null || Main.PlayerInfo == Info) return;
         ItemSlot drop = SlotToDropFor(item.item);
         if (drop == null) return;
+
+        PlayerInfo recipient = FindGiftRecipient(drop);
+        if (recipient != null)
+        {
+            Give(recipient, drop);
+            return;
+        }
         Inventory.DropToWorld(drop, drop.Stack, Info.Storage, transform.position);
     }
 

@@ -1,41 +1,48 @@
-using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine; 
 
 public class PathFind 
 {
-
-    private static readonly int MaxTaskCount = 10;
-    private static SemaphoreSlim _semaphore;
     private const float ObstaclePenalty = 10f; // cost per door/semi cell, so A* prefers paths around them
-    static PathFind(){
-        _semaphore = new SemaphoreSlim(MaxTaskCount, MaxTaskCount);
-    } 
-           
-          
-    private static Vector3Int _startPosition; 
-    private static Vector3Int _endPosition; 
+
     public static async Task<List<Node>> FindPath(PathingModule agent, int scanCount)
     {
-        await _semaphore.WaitAsync();
+        await PathScheduler.Acquire(GetPriority(agent));
         try
         { 
-            if (agent.Machine.transform)
-            {
-                _startPosition = NavMap.GetRelativePosition(Vector3Int.FloorToInt(agent.Machine.transform.position));
-                _endPosition = NavMap.GetRelativePosition(Vector3Int.FloorToInt(agent.GetTargetPosition())); 
+            if (!agent.Machine.transform) return null;
 
-                return await Task.Run(() => FindPathAsync(agent, _startPosition, _endPosition, scanCount));
-            } 
-            return null;
+            Vector3Int startPosition = NavMap.GetRelativePosition(Vector3Int.FloorToInt(agent.Machine.transform.position));
+            Vector3Int endPosition = NavMap.GetRelativePosition(Vector3Int.FloorToInt(agent.GetTargetPosition())); 
+            return await Task.Run(() => FindPathAsync(agent, startPosition, endPosition, scanCount));
         }
         finally
         {
-            _semaphore.Release();
+            PathScheduler.Release();
         }
     } 
+
+    private static float GetPriority(PathingModule agent)
+    {
+        MobInfo info = agent.Info;
+        float priority = agent.PathingTarget switch
+        {
+            PathingTarget.Target => 400f,
+            PathingTarget.Escape => 320f,
+            PathingTarget.Evade => 240f,
+            PathingTarget.Strafe => 160f,
+            PathingTarget.Home => 120f,
+            _ => 0f,
+        } + (info is PlayerInfo ? 400f : 0f) + (info.HostileToPlayers ? 120f : 0f) + (info.IsInRenderRange ? 200f : 0f);
+
+        if (Main.PlayerInfo != null)
+            priority += Mathf.Max(0f, 1f - Vector3.Distance(Main.PlayerInfo.position, info.position) / Scene.LogicDistance) * 300f;
+        if (agent.PathingTarget == PathingTarget.Target && info.Target != null)
+            priority += Mathf.Max(0f, 1f - Vector3.Distance(info.position, info.Target.position) / Scene.LogicDistance) * 100f;
+
+        return priority;
+    }
  
     private static List<Node> FindPathAsync(PathingModule agent, Vector3Int startPosition, Vector3Int endPosition, int scanCount)
     {  
