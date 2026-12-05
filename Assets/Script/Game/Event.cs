@@ -10,7 +10,6 @@ public static class Event
         if (_initialized) return;
         _initialized = true;
 
-        RaidEvent.Subscribe();
         Weather.Initialize();
         EncounterDirector.Subscribe();
     }

@@ -94,6 +94,7 @@ public class StructureInfo : Info
 
     public override bool OnHitInternal(Projectile projectile)
     {
+        if (projectile.Info is ContactDamageProjectileInfo) return false;
         MobInfo attacker = projectile.SourceInfo;
         if (IsDismantling(attacker) && IsDismantlable)
         {
@@ -164,18 +165,24 @@ public class StructureInfo : Info
         Health -= damage;
         if (damage > 0)
         {
-            FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false);
+            FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false, uid);
             if (crit)
             {
                 Particle.Create(position + Vector3.up * 0.6f, Particles.Spark, true);
                 if (info == Main.PlayerInfo)
+                {
                     ScreenShake.Crit();
+                    HitStop.Crit();
+                }
             }
         }
         if (Health <= 0)
         { 
             if (info == Main.PlayerInfo)
+            {
                 ScreenShake.Kill();
+                HitStop.Kill();
+            }
             Audio.PlaySFX(SfxDestroy, position);
             if (Loot != ID.Null)
                 SpawnLoot(position);

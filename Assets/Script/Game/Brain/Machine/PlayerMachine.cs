@@ -77,9 +77,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         ContainerWindow.Toggle(Info);
     }
     
-    /// <summary>True while a snare flea is latched on (its Bugged slow is active).</summary>
-    private bool IsBugged() => GetModule<StatusEffectModule>()?.Has(ID.SnareFlea) ?? false;
-    
     private void HandleInput()
     {
         if (transform.position.y < -50)
@@ -120,7 +117,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             }
 
             if (GUIStorage.HoveringSlot || GUIMain.Map is { IsOpen: true }) return;
-            if (Info.CanAttack && Control.Inst.ActionPrimary.Key() && !IsBugged())
+            if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                 Attack();
             else if (Info.Equipment?.Info.Type == ItemType.Consumable && Control.Inst.ActionPrimary.KeyDown())
                 SetState<MobConsume>();

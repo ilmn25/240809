@@ -136,6 +136,51 @@ public static class Trade
         return true;
     }
 
+    public static int Count(IReadOnlyList<Storage> sources)
+    {
+        int total = 0;
+        foreach (Storage storage in sources)
+            total += Count(storage);
+        return total;
+    }
+
+    public static bool TryPay(int coins) => TryPay(ID.Null, 0, coins);
+
+    public static bool CanAfford(ID item, int amount, int coins)
+    {
+        if (item == ID.Null && coins <= 0) return true;
+
+        List<Storage> sources = ItemRecipe.Sources();
+        if (coins > 0 && Count(sources) < coins) return false;
+        if (item != ID.Null && ItemRecipe.AmountIn(sources, item) < amount) return false;
+        return true;
+    }
+
+    public static bool TryPay(ID item, int amount, int coins)
+    {
+        if (!CanAfford(item, amount, coins)) return false;
+
+        List<Storage> sources = ItemRecipe.Sources();
+        if (coins > 0) TrySpend(sources, coins);
+        if (item != ID.Null) ItemRecipe.RemoveFrom(sources, item, amount);
+        return true;
+    }
+
+    public static bool TrySpend(IReadOnlyList<Storage> sources, int price)
+    {
+        if (price <= 0) return true;
+
+        int held = Count(sources);
+        if (held < price) return false;
+
+        foreach (Storage storage in sources)
+            foreach (ID coin in Tiers)
+                storage.RemoveItem(coin, storage.Count(coin));
+
+        Pay(sources[0], held - price);
+        return true;
+    }
+
     public static void Pay(Storage storage, int copper)
     {
         if (storage?.List == null) return;
@@ -161,6 +206,15 @@ public static class Trade
         if (gold > 0) yield return new KeyValuePair<ID, int>(ID.Gold, gold);
         if (silver > 0) yield return new KeyValuePair<ID, int>(ID.Silver, silver);
         if (copper > 0) yield return new KeyValuePair<ID, int>(ID.Copper, copper);
+    }
+
+    public static string Format(ID item, int amount, int coins, string empty)
+    {
+        if (coins > 0 && item != ID.Null)
+            return $"{Format(coins)} and {amount} {Helper.ToDisplayName(item)}";
+        if (coins > 0) return Format(coins);
+        if (item != ID.Null) return $"{amount} {Helper.ToDisplayName(item)}";
+        return empty;
     }
 
     public static string Format(int copper)

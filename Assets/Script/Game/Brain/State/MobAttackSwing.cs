@@ -54,8 +54,34 @@ class MobAttackSwing : MobState {
             ? Info.AimPosition
             : Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
 
+    private void ShowMissIfJustOutOfReach()
+    {
+        if (Info is not PlayerInfo) return;
+
+        Vector3 origin = Machine.transform.position;
+        float reach = Info.DistAttack;
+        Info enemy = EntityScan.FindNearest(origin, reach + 1f, info => IsForwardEnemy(info, origin));
+        if (enemy == null) return;
+
+        Vector3 enemyPosition = enemy.Machine.transform.position;
+        if (Vector3.SqrMagnitude(enemyPosition - origin) <= reach * reach) return;
+
+        FloatingText.ShowMiss(enemyPosition + Vector3.up * 0.9f);
+    }
+
+    private bool IsForwardEnemy(Info info, Vector3 origin)
+    {
+        if (info is not EnemyInfo enemy || enemy.Destroyed || enemy.Health <= 0) return false;
+
+        Vector3 to = enemy.Machine.transform.position - origin;
+        to.y = 0f;
+        return Vector3.Dot(to.normalized, Info.GetDirection()) > 0f;
+    }
+
     protected virtual void Attack()
     {
+        ShowMissIfJustOutOfReach();
+
         if (UsesNaturalWeapon)
         {
             Projectile.Spawn(Info.SpriteToolTrack.position, AimPoint,
@@ -80,14 +106,15 @@ class MobAttackSwing : MobState {
     {
         _task?.Stop();
         _task = null;
-        Info.Animator.speed = Main.PlayerInfo == Info ? 0.7f : 0.3f;
+        bool isPlayer = Info is PlayerInfo;
+        Info.Animator.speed = isPlayer ? 0.7f : 0.3f;
         _equipment = Info.Equipment?.Info;
         if (Info is PlayerInfo player && SpendsSwingStamina && !UsesNaturalWeapon)
             player.SpendSwingStamina();
         if (_equipment != null)
             Info.SpriteToolEffect.localPosition = ToolEffectPosition;
-        // Armed mobs keep creeping in; natural attackers freeze until the swing is done.
-        Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.25f;
+        // Armed mobs keep creeping in; natural attackers and players hold their ground.
+        Info.SpeedModifier = UsesNaturalWeapon || isPlayer ? 0f : 0.25f;
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(AttackRoutine());
     }

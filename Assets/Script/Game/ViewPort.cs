@@ -22,8 +22,6 @@ public partial class ViewPort
     public static event Action UpdateOrbitRotate;
     public static event Action OnOrbitRotate;
     
-    private static float _screenWidth;
-    private static float _screenHeight; 
     private static int _lastWindowWidth;
     private static int _lastWindowHeight;
     private static float _lastAspectApplyTime = float.NegativeInfinity;
@@ -37,8 +35,6 @@ public partial class ViewPort
     public static void Initialize()
     {  
         Main.Camera.transparencySortMode = TransparencySortMode.CustomAxis; 
-        _screenWidth = Screen.width;
-        _screenHeight = Screen.height;
         _lastWindowWidth = Screen.width;
         _lastWindowHeight = Screen.height;
 
@@ -142,22 +138,22 @@ public partial class ViewPort
     {
         float mouseX = Input.mousePosition.x;
         float mouseY = Input.mousePosition.y;
-        
-        float angleX = mouseX / _screenWidth * 2 - 1; // Normalize to range [-1, 1]
-        float angleY = mouseY / _screenHeight * 2 - 1; // Normalize to range [-1, 1]
 
-        float newRotationY =  angleX * TiltDegreeY;
-        float newRotationX =  angleY * TiltDegreeX;
+        float angleX = mouseX / Screen.width * 2 - 1;
+        float angleY = mouseY / Screen.height * 2 - 1;
 
-        Main.CameraObject.transform.localRotation = Quaternion.Lerp(Main.CameraObject.transform.localRotation, 
-            Quaternion.Euler(45 - newRotationX, newRotationY , 0), Time.deltaTime * TiltSpeed);
-        Main.CameraObject.transform.localPosition = Vector3.Lerp(Main.CameraObject.transform.localPosition, 
+        float newRotationY = angleX * TiltDegreeY;
+        float newRotationX = angleY * TiltDegreeX;
+
+        Main.CameraObject.transform.localRotation = Quaternion.Lerp(Main.CameraObject.transform.localRotation,
+            Quaternion.Euler(45 - newRotationX, newRotationY, 0), Time.deltaTime * TiltSpeed);
+        Main.CameraObject.transform.localPosition = Vector3.Lerp(Main.CameraObject.transform.localPosition,
             new Vector3(newRotationY * PanDegree, Distance, -Distance), Time.deltaTime * TiltSpeed);
     }
 
     private static void HandlePlayerFollow()
     {
-        Main.ViewPortObject.transform.position = Vector3.Lerp(Main.ViewPortObject.transform.position, 
+        Main.ViewPortObject.transform.position = Vector3.Lerp(Main.ViewPortObject.transform.position,
             Main.PlayerInfo.position, Time.deltaTime * FollowSpeed) + ScreenShake.Offset;
     }
 

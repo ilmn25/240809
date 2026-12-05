@@ -4,13 +4,11 @@ using UnityEngine;
 /// bandwagon's shop, which sells goods for specific resources. When spawned by a
 /// caravan the nomad follows the wagon and leaves with it (see
 /// GroundMobMachine.UpdateCaravanFollow).</summary>
-public class NomadMachine : PassiveNPCMachine, IActionSecondaryInteract, ITrader
+public class NomadMachine : TraderNPCMachine
 {
-    /// <summary>The goods sold, shown through the craft UI. Created fresh per nomad so
-    /// trade state never bleeds between instances.</summary>
-    public CraftInfo Menu { get; private set; }
-
-    public TradeMode Mode => TradeMode.Shop;
+    public override TradeMode Mode => TradeMode.Shop;
+    protected override ID MenuId => ID.Nomad;
+    protected override string Greeting => "The road is long. Take a look at what we've gathered.";
 
     public static Info CreateInfo()
     {
@@ -19,20 +17,5 @@ public class NomadMachine : PassiveNPCMachine, IActionSecondaryInteract, ITrader
         info.DistDisengage = 40;
         info.CharSprite = ID.Nomad;
         return info;
-    }
-
-    public override void OnStart()
-    {
-        base.OnStart();
-
-        AddState(new TradeState());
-
-        Menu = new CraftInfo { id = ID.Nomad };
-    }
-
-    public void OnActionSecondary(Info info)
-    {
-        BeginInteraction();
-        ToggleStation<TradeState>("The road is long. Take a look at what we've gathered.");
     }
 }

@@ -25,29 +25,11 @@ public abstract class RecruitableNPCMachine : TravellerNPCMachine
 
     protected override EncounterDirector.Kind EncounterKind => EncounterDirector.Kind.Survivor;
 
-    private bool IsFree => CostItem == ID.Null && CostCoins <= 0;
+    private string CostText => Trade.Format(CostItem, CostAmount, CostCoins, "free");
 
-    private string CostText =>
-        CostCoins > 0 ? Trade.Format(CostCoins)
-        : CostItem != ID.Null ? $"{CostAmount} {Helper.ToDisplayName(CostItem)}"
-        : "free";
+    private bool CanAfford() => Trade.CanAfford(CostItem, CostAmount, CostCoins);
 
-    private bool CanAfford(PlayerInfo payer)
-    {
-        if (IsFree) return true;
-        if (payer?.Storage == null) return false;
-        if (CostCoins > 0) return Trade.Count(payer.Storage) >= CostCoins;
-        return payer.Storage.Count(CostItem) >= CostAmount;
-    }
-
-    /// <summary>Takes their price out of the payer's bag. Only call after
-    /// <see cref="CanAfford"/> passes.</summary>
-    private void Pay(PlayerInfo payer)
-    {
-        if (payer?.Storage == null) return;
-        if (CostCoins > 0) Trade.TrySpend(payer.Storage, CostCoins);
-        if (CostItem != ID.Null) payer.Storage.RemoveItem(CostItem, CostAmount);
-    }
+    private void Pay() => Trade.TryPay(CostItem, CostAmount, CostCoins);
 
     public override void OnStart()
     {
@@ -63,7 +45,7 @@ public abstract class RecruitableNPCMachine : TravellerNPCMachine
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
         string terms = StaySeconds > 0f ? $"{Helper.FormatDuration(StaySeconds)} contract" : "joins for good";
 
-        if (CanAfford(payer))
+        if (CanAfford())
         {
             options[$"Recruit ({CostText}, {terms})"] = new Dialogue
             {
@@ -92,9 +74,9 @@ public abstract class RecruitableNPCMachine : TravellerNPCMachine
     private void Recruit(PlayerInfo payer)
     {
         if (Save.Inst == null || payer?.Storage == null) return;
-        if (!CanAfford(payer)) return;
+        if (!CanAfford()) return;
 
-        Pay(payer);
+        Pay();
 
         if (StaySeconds > 0f)
             HireCompanion();
@@ -108,8 +90,7 @@ public abstract class RecruitableNPCMachine : TravellerNPCMachine
     /// loots, exactly like a hired mercenary. It leaves when the contract runs out.</summary>
     private void HireCompanion()
     {
-        DelverMachine.Spawn(transform.position, Info.CharSprite,
-            persist: false, expireAt: Time.time + StaySeconds, startingWeapon: Weapon);
+        SpawnCompanion(Info.CharSprite, StaySeconds, Weapon);
     }
 
     /// <summary>Joins for good as a real party member — fully controllable, selectable

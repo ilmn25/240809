@@ -69,6 +69,12 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         if (Info.Target is EnemyInfo) Info.CancelTarget();
     }
 
+    protected void SpawnCompanion(ID charSprite, float staySeconds, ID weapon = ID.CrudeHatchet)
+    {
+        DelverMachine.Spawn(transform.position, charSprite, persist: false,
+            expireAt: Time.time + staySeconds, startingWeapon: weapon);
+    }
+
     protected void ShowDialogue(Dialogue dialogue)
     {
         DialogueState state = GetState<DialogueState>();

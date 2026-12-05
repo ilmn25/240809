@@ -8,6 +8,7 @@ public class DynamicInfo : Info
     public DynamicInfo() { updateMode = UpdateMode.Everyone; Flammable = true; }
     private const int KnockbackInterval = 3;
     private const float HitFlashTime = 0.1f;
+    private static readonly Color HitFlashColor = new Color(1f, 0.3f, 0.25f);
     public HitboxType HitboxType;
     /// <summary>True for friendly NPCs (merchant, guide, bound NPC). Enemies will
     /// target and damage them, and they flee when attacked; a friendly attack only
@@ -140,13 +141,20 @@ public class DynamicInfo : Info
     {
         if (this is PlayerInfo) return;
         _hitFlash?.Stop();
-        SpriteCharRenderer.color = Color.red;
+        SpriteCharRenderer.color = HitFlashColor;
         _hitFlash = new CoroutineTask(HitFlashRoutine());
     }
 
     private IEnumerator HitFlashRoutine()
     {
-        yield return new WaitForSeconds(HitFlashTime);
+        float elapsed = 0f;
+        while (elapsed < HitFlashTime)
+        {
+            elapsed += Time.deltaTime;
+            float intensity = 1f - elapsed / HitFlashTime;
+            SpriteCharRenderer.color = Color.Lerp(Color.white, HitFlashColor, intensity * intensity);
+            yield return null;
+        }
         SpriteCharRenderer.color = Color.white;
     }
 
@@ -181,7 +189,7 @@ public class DynamicInfo : Info
     {
         if (amount <= 0) return;
         Health -= amount;
-        FloatingText.ShowDamage(Machine.transform.position + Vector3.up * 0.9f, amount, crit, this is PlayerInfo);
+        FloatingText.ShowDamage(Machine.transform.position + Vector3.up * 0.9f, amount, crit, this is PlayerInfo, uid);
         RefreshHealthBar();
     }
 
@@ -244,10 +252,16 @@ public class DynamicInfo : Info
         {
             Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);
             if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
+            {
                 ScreenShake.Crit();
+                HitStop.Crit();
+            }
         }
         if (Health <= 0 && Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
+        {
             ScreenShake.Kill();
+            HitStop.Kill();
+        }
         bool blackBlood = HitboxType == HitboxType.Enemy;
         Particle.Create(Machine.transform.position + new Vector3(0, 0.5f, 0), blackBlood ? Particles.BloodBlack : Particles.BloodRed, false);
         if (Helper.IsHost())

@@ -7,6 +7,7 @@ public class Audio
     private const int AmbiencePoolSize = 4;
     private const float SfxFullVolumeDistance = 4f;
     private const float SfxSilentDistance = 16f;
+    private const float SfxPitchJitter = 0.06f;
 
     private static readonly Dictionary<SfxID, float> BaseVolumes = new Dictionary<SfxID, float>
     {
@@ -151,6 +152,7 @@ public class Audio
         voice.Position = position;
         voice.Source.clip = clip;
         voice.Source.loop = loop;
+        voice.Source.pitch = 1f + Random.Range(-SfxPitchJitter, SfxPitchJitter);
         voice.ApplyVolume(Settings.Inst.SfxVolume);
         voice.Source.Play();
         return voice.Source;

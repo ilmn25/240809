@@ -47,6 +47,7 @@ public class Main : MonoBehaviour
  
     public static TextMeshProUGUI GUIMenu;
     public static TextMeshProUGUI GUIRecipe;
+    public static TextMeshProUGUI GUIRaid;
     public static TextMeshProUGUI GUIConsole;
     public void Awake()
     { 
@@ -90,6 +91,7 @@ public class Main : MonoBehaviour
     private void Update()
     {   
         ViewPort.UpdateWindowAspect();
+        HitStop.Update();
         GUIMain.UpdateMenu();
         ScreenFade.Update();
         ScreenDamageFlash.Update();
@@ -111,7 +113,7 @@ public class Main : MonoBehaviour
         MapCull.Update();
         Environment.UpdatePlayerLight();
         ViewPort.Update();  
-        MobSpawner.Update();
+        Raid.Update();
         Lightning.Update();
     } 
     
@@ -160,6 +162,10 @@ public class Main : MonoBehaviour
         GUIRecipe = GUIObject.transform.Find("Recipe").GetComponent<TextMeshProUGUI>();
         // Only shown while hovering a slot, so never let the authored scene text show.
         GUIRecipe.gameObject.SetActive(false);
+        GUIRaid = GUIObject.transform.Find("Raid").GetComponent<TextMeshProUGUI>();
+        GUIRaid.gameObject.SetActive(false);
+        GUIRaid.enableWordWrapping = false;
+        GUIRaid.overflowMode = TextOverflowModes.Overflow;
         GUIConsole = GUIObject.transform.Find("Console").GetComponent<TextMeshProUGUI>();
         GUIInv = GUIObject.transform.Find("Inventory").gameObject;
         GUIHudText = GUIInv.transform.Find("HUD").GetComponent<TextMeshProUGUI>();

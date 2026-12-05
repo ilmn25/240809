@@ -12,48 +12,56 @@ public class BarkModule : DynamicModule
 
     private static readonly string[] PlayerChatter =
     {
-        "What a miserable place.", "I should keep moving.", "Wonder what's over that hill.",
-        "Quiet... too quiet.", "My feet are killing me.", "Nothing but mud and misery.",
+        "Rain's coming. I can smell it.", "Every road out here ends in mud.",
+        "Keep moving. Just keep moving.", "Quiet... too quiet.",
+        "My boots weren't made for this.", "The dark feels closer than it should.",
+        "Nothing but mud and misery.", "Something's watching us. I know it.",
     };
 
     private static readonly string[] PlayerHungry =
     {
-        "I'm getting hungry.", "My stomach is growling.", "I could eat a whole boar.", "Food. Need food.",
+        "I'm getting hungry.", "My stomach's growling.", "I could eat a whole boar.",
+        "Food. Need food.", "Just a bite. Anything.",
     };
 
     private static readonly string[] PlayerStarving =
     {
-        "I'm starving!", "I'm going to die of hunger!", "So hungry I could scream.", "Please... anything edible.",
+        "I'm starving!", "I'm going to waste away out here.", "So hungry I could scream.",
+        "Please... anything edible.", "My hands won't stop shaking.",
     };
 
     // A hurt player just moans; complaints are for NPCs taking a friendly hit.
-    private static readonly string[] PlayerMoans = { "Agh...", "Ngh!", "Ugh...", "Gah!" };
-    private static readonly string[] PlayerPainedMoans = { "Nnngh...", "Agh...", "*pained groan*", "Hnngh..." };
+    private static readonly string[] PlayerMoans = { "Agh...", "Ngh!", "Ugh...", "Gah!", "Argh!" };
+    private static readonly string[] PlayerPainedMoans = { "Nnngh...", "Agh...", "*pained groan*", "Hnngh...", "Not... like this..." };
 
     private static readonly string[] NpcChatter =
     {
         "Fine goods, all of it.", "Business has been slow.", "Mind the mud, friend.",
-        "A strange night, isn't it?", "I've seen worse roads.", "Keep your coin close.",
+        "A strange night, isn't it?", "I've seen worse roads. Not many.",
+        "Keep your coin close.", "Buy something. Anything. Please.",
     };
 
     private static readonly string[] NpcShoved =
     {
-        "Hey! Watch it!", "Ow! Ruffian!", "I bruise easily, you know.", "Have some manners!",
+        "Hey! Watch it!", "Ow! Ruffian!", "I bruise easily, you know.",
+        "Have some manners!", "Was that necessary?!", "Barbarian!",
     };
 
     private static readonly string[] WeaponBrokeLines =
     {
-        "My weapon broke!", "It snapped!", "Damn, it broke!", "I'm unarmed!", "Not again...",
+        "My weapon broke!", "It snapped!", "Damn, it broke!", "I'm unarmed!",
+        "Not again...", "Just my luck!",
     };
 
     private static readonly string[] ArmorLines =
     {
-        "Guard up.", "Feels sturdier.", "Armor on.", "I can take a hit now.",
+        "Guard up.", "Feels sturdier.", "Armor on.", "I can take a hit now.", "Let them try.",
     };
 
     private static readonly string[] ConsumeLines =
     {
         "Mmh, good.", "That hits the spot.", "Better.", "Tasty.", "Ah, that's better.",
+        "Not bad, out here.",
     };
 
     private string[] _chatter;

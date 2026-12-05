@@ -1,10 +1,14 @@
-/// <summary>Linear early-game tutorial shown in the HUD; game systems report
-/// events (craft, place, chop, consume) and advance the current objective.</summary>
+using UnityEngine;
+
 public static class Tutorial
 {
     private const int StepCount = 6;
+    private const float StepFlashTime = 0.6f;
+    private static readonly Color StepColor = new Color(1f, 0.82f, 0.4f);
+    private static readonly Color StepFlashColor = new Color(1f, 1f, 1f);
 
     private static int _progress;
+    private static float _stepFlash;
     private static bool _furnaceCrafted;
     private static bool _furnacePlaced;
     private static bool _plankCrafted;
@@ -14,6 +18,7 @@ public static class Tutorial
     public static void Reset()
     {
         _progress = 0;
+        _stepFlash = 0f;
         _furnaceCrafted = _furnacePlaced = _plankCrafted = _shelfCrafted = _shelfPlaced = false;
     }
 
@@ -21,15 +26,17 @@ public static class Tutorial
     public static void Update()
     {
         if (!Settings.Inst.TutorialEnabled) return;
-        if (_progress == 2 && _furnaceCrafted && _furnacePlaced) _progress = 3;
-        else if (_progress == 3 && _plankCrafted) _progress = 4;
-        else if (_progress == 4 && _shelfCrafted && _shelfPlaced) _progress = 5;
+        _stepFlash = Mathf.Max(0f, _stepFlash - Time.deltaTime);
+
+        if (_progress == 2 && _furnaceCrafted && _furnacePlaced) Advance(3);
+        else if (_progress == 3 && _plankCrafted) Advance(4);
+        else if (_progress == 4 && _shelfCrafted && _shelfPlaced) Advance(5);
     }
 
     public static void OnCraft(ID id)
     {
         if (!Settings.Inst.TutorialEnabled) return;
-        if (_progress == 1 && id == ID.WoodenShield) _progress = 2;
+        if (_progress == 1 && id == ID.WoodenShield) Advance(2);
         else if (_progress == 2 && id == ID.Furnace) _furnaceCrafted = true;
         else if (_progress == 3 && id == ID.Plank) _plankCrafted = true;
         else if (_progress == 4 && id == ID.Shelf) _shelfCrafted = true;
@@ -44,19 +51,28 @@ public static class Tutorial
 
     public static void OnFallenLogChopped()
     {
-        if (Settings.Inst.TutorialEnabled && _progress == 0) _progress = 1;
+        if (Settings.Inst.TutorialEnabled && _progress == 0) Advance(1);
     }
 
     public static void OnConsume(ID id)
     {
-        if (Settings.Inst.TutorialEnabled && _progress == 5 && id == ID.CookedMeat) _progress = 6;
+        if (Settings.Inst.TutorialEnabled && _progress == 5 && id == ID.CookedMeat) Advance(6);
     }
 
     /// <summary>Current objective text for the HUD, or "" once the tutorial is complete or disabled.</summary>
     public static string BuildHudText()
     {
         if (!Settings.Inst.TutorialEnabled || _progress >= StepCount) return "";
-        return "> <color=#FFD166>" + BuildLabel(_progress) + "</color>" + ProgressSuffix();
+
+        string color = ColorUtility.ToHtmlStringRGB(Color.Lerp(StepColor, StepFlashColor, _stepFlash / StepFlashTime));
+        return "> <color=#" + color + ">" + BuildLabel(_progress) + "</color>" + ProgressSuffix();
+    }
+
+    private static void Advance(int next)
+    {
+        _progress = next;
+        _stepFlash = StepFlashTime;
+        Audio.PlaySFX(SfxID.Notification);
     }
 
     private static string BuildLabel(int i) => i switch

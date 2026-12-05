@@ -24,37 +24,12 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
 
     protected override EncounterDirector.Kind EncounterKind => EncounterDirector.Kind.Petitioner;
 
-    private bool IsFree => RequestItem == ID.Null && RequestCoins <= 0;
+    private bool CanAfford() => Trade.CanAfford(RequestItem, RequestAmount, RequestCoins);
+
+    private void Pay() => Trade.TryPay(RequestItem, RequestAmount, RequestCoins);
 
     /// <summary>What they ask for, phrased for a dialogue line.</summary>
-    private string RequestText => Format(RequestCoins, RequestItem, RequestAmount, "free");
-
-    private static string Format(int coins, ID item, int amount, string empty)
-    {
-        if (coins > 0 && item != ID.Null)
-            return $"{Trade.Format(coins)} and {amount} {Helper.ToDisplayName(item)}";
-        if (coins > 0) return Trade.Format(coins);
-        if (item != ID.Null) return $"{amount} {Helper.ToDisplayName(item)}";
-        return empty;
-    }
-
-    private bool CanAfford(PlayerInfo payer)
-    {
-        if (IsFree) return true;
-        if (payer?.Storage == null) return false;
-        if (RequestCoins > 0 && Trade.Count(payer.Storage) < RequestCoins) return false;
-        if (RequestItem != ID.Null && payer.Storage.Count(RequestItem) < RequestAmount) return false;
-        return true;
-    }
-
-    /// <summary>Takes what they asked for out of the payer's bag. Only call after
-    /// <see cref="CanAfford"/> passes.</summary>
-    private void Pay(PlayerInfo payer)
-    {
-        if (payer?.Storage == null) return;
-        if (RequestCoins > 0) Trade.TrySpend(payer.Storage, RequestCoins);
-        if (RequestItem != ID.Null) payer.Storage.RemoveItem(RequestItem, RequestAmount);
-    }
+    private string RequestText => Trade.Format(RequestItem, RequestAmount, RequestCoins, "free");
 
     /// <summary>Hands the reward over to the payer.</summary>
     private void Grant(PlayerInfo payer)
@@ -69,7 +44,7 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
-        if (CanAfford(payer))
+        if (CanAfford())
         {
             options[$"Hand over {RequestText}"] = new Dialogue
             {
@@ -97,9 +72,9 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
     private void Exchange(PlayerInfo payer)
     {
         if (Save.Inst == null || payer?.Storage == null) return;
-        if (!CanAfford(payer)) return;
+        if (!CanAfford()) return;
 
-        Pay(payer);
+        Pay();
         Grant(payer);
         Depart();
     }

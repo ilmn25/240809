@@ -14,8 +14,14 @@ public static class FloatingText
 
     private const float DamageLife = 0.7f;
     private const float CritLife = 1f;
+    private const int DamageSize = 25;
+    private const int CritDamageSize = 35;
     private const float HealLife = 0.9f;
     private const float RareLife = 1.5f;
+    private const float DamageMergeWindow = 0.35f;
+    private const float PopTime = 0.16f;
+    private const float CritPopScale = 1.45f;
+    private const float DamagePopScale = 1.12f;
     private const float RiseSpeed = 0.8f;
     private const float NameHeight = 1.4f;
     private const float ReferenceHeight = 1080f;
@@ -39,6 +45,7 @@ public static class FloatingText
     private static readonly Color HealColor = new Color(0.35f, 0.95f, 0.45f);
     private static readonly Color RareFindColor = new Color(1f, 0.72f, 0.25f);
     private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
+    private static readonly Color MissColor = new Color(0.8f, 0.8f, 0.85f);
 
     private static int _nextId;
     private static float _landmarkTimer;
@@ -47,11 +54,41 @@ public static class FloatingText
 
     // ------------------------------------------------------------------ public API
 
-    public static void ShowDamage(Vector3 world, int damage, bool crit, bool onPlayer)
+    public static void ShowDamage(Vector3 world, int damage, bool crit, bool onPlayer, string targetKey = null)
     {
+        if (targetKey != null && TryMergeDamage(targetKey, world, damage, crit, onPlayer)) return;
+
         Color color = onPlayer ? Color.red : crit ? new Color(1f, 0.5f, 0f) : Color.white;
-        Add(world, "-" + damage, color, crit ? CritLife : DamageLife, crit ? 35 : 25);
+        Entry entry = Add(world, "-" + damage, color, DamageLife, DamageSize);
+        entry.DamageKey = targetKey;
+        entry.OnPlayer = onPlayer;
+        SetDamage(entry, damage, crit);
         if (crit) Add(world + Vector3.up * 0.4f, "Crit!", CritColor, 0.9f, SpeechSize);
+    }
+
+    private static bool TryMergeDamage(string key, Vector3 world, int damage, bool crit, bool onPlayer)
+    {
+        foreach (Entry entry in Entries)
+        {
+            if (entry.DamageKey != key || entry.Crit != crit || entry.OnPlayer != onPlayer) continue;
+            if (entry.Age > DamageMergeWindow) continue;
+
+            entry.World = world;
+            entry.Age = 0f;
+            SetDamage(entry, entry.Amount + damage, crit);
+            return true;
+        }
+        return false;
+    }
+
+    private static void SetDamage(Entry entry, int damage, bool crit)
+    {
+        entry.Amount = damage;
+        entry.Crit = crit;
+        entry.Text = "-" + damage;
+        entry.Life = crit ? CritLife : DamageLife;
+        entry.Size = crit ? CritDamageSize : DamageSize;
+        entry.PopScale = crit ? CritPopScale : DamagePopScale;
     }
 
     public static void ShowHeal(Vector3 world, int amount)
@@ -59,9 +96,14 @@ public static class FloatingText
         if (amount > 0) Add(world, "+" + amount, HealColor, HealLife, SpeechSize);
     }
 
-    public static void ShowEvade(Vector3 world) => Add(world, "Evade!", EvadeColor, DamageLife, 25);
+    public static void ShowEvade(Vector3 world) => AddStatus(world, "Evade!", EvadeColor);
 
-    public static void ShowBlocked(Vector3 world) => Add(world, "Blocked!", EvadeColor, DamageLife, 25);
+    public static void ShowBlocked(Vector3 world) => AddStatus(world, "Blocked!", EvadeColor);
+
+    public static void ShowMiss(Vector3 world) => AddStatus(world, "Miss!", MissColor);
+
+    private static void AddStatus(Vector3 world, string text, Color color) =>
+        Add(world, text, color, DamageLife, DamageSize);
 
     public static void ShowGuard(Vector3 world, int guardHearts) =>
         Add(world, "Guard +" + guardHearts, EvadeColor, HealLife, SpeechSize);
@@ -95,7 +137,7 @@ public static class FloatingText
     {
         ClearSpeech(speaker.uid);
         float life = text.Length / SpeechCharsPerSecond + SpeechHoldTime + SpeechFadeTime;
-        Add(Vector3.zero, text, color, life, SpeechSize, speaker.uid);
+        Add(Vector3.zero, text, color, life, SpeechSize, speaker.uid, false);
     }
 
     // --------------------------------------------------------------- entry storage
@@ -117,8 +159,12 @@ public static class FloatingText
         }
     }
 
-    private static Entry Add(Vector3 world, string text, Color color, float life, int size, string speaker = null)
+    private static Entry Add(Vector3 world, string text, Color color, float life, int size, string speaker = null,
+        bool jitter = true)
     {
+        if (jitter)
+            world += new Vector3(UnityEngine.Random.Range(-0.12f, 0.12f), 0f, UnityEngine.Random.Range(-0.12f, 0.12f));
+
         Entry entry = new Entry
         {
             Id = ++_nextId,
@@ -190,7 +236,8 @@ public static class FloatingText
         string text = VisibleText(entry);
         if (text.Length == 0) return;
 
-        DrawText(style, screen, text, entry.Color, Alpha(entry), entry.Size, entry.IsSpeech);
+        DrawText(style, screen, text, entry.Color, Alpha(entry), Mathf.RoundToInt(entry.Size * EntryScale(entry)),
+            entry.IsSpeech);
     }
 
     private static void DrawName(GUIStyle style)
@@ -385,7 +432,12 @@ public static class FloatingText
             }
             anchor = speaker.position + Vector3.up * (SpeechHeight + entry.Age * SpeechRiseSpeed);
         }
-        else anchor = entry.World + Vector3.up * (entry.Age * RiseSpeed);
+        else
+        {
+            float t = Mathf.Clamp01(entry.Age / entry.Life);
+            float eased = 1f - (1f - t) * (1f - t);
+            anchor = entry.World + Vector3.up * (eased * entry.Life * RiseSpeed);
+        }
 
         return TryWorldToScreen(anchor, out screen);
     }
@@ -407,7 +459,14 @@ public static class FloatingText
     private static float Alpha(Entry entry)
     {
         if (entry.IsSpeech) return Mathf.Clamp01((entry.Life - entry.Age) / SpeechFadeTime);
-        return 1f - entry.Age / entry.Life;
+        float t = Mathf.Clamp01(entry.Age / entry.Life);
+        return 1f - t * t;
+    }
+
+    private static float EntryScale(Entry entry)
+    {
+        float t = Mathf.Clamp01(entry.Age / PopTime);
+        return Mathf.Lerp(entry.PopScale, 1f, 1f - (1f - t) * (1f - t));
     }
 
     private static int ScaledSize(int size)
@@ -437,6 +496,11 @@ public static class FloatingText
         public float Life;
         public int Size;
         public string Speaker;
+        public int Amount;
+        public string DamageKey;
+        public bool Crit;
+        public bool OnPlayer;
+        public float PopScale = 1f;
 
         public bool IsSpeech => Speaker != null;
     }

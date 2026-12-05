@@ -21,11 +21,11 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
     }
 
     /// <summary>The flower types the payer is short of, FlowerCost being the mark.</summary>
-    private static List<ID> MissingFlowers(PlayerInfo payer)
+    private static List<ID> MissingFlowers(List<Storage> sources)
     {
         List<ID> missing = new List<ID>();
         foreach (ID flower in FlowerTypes)
-            if (payer.Storage.Count(flower) < FlowerCost)
+            if (ItemRecipe.AmountIn(sources, flower) < FlowerCost)
                 missing.Add(flower);
         return missing;
     }
@@ -36,14 +36,14 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
         Sprite portrait = Cache.LoadSprite("Sprite/Guide");
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
-        List<ID> missing = MissingFlowers(payer);
+        List<ID> missing = MissingFlowers(ItemRecipe.Sources());
         if (missing.Count == 0)
         {
             options[$"Recruit for {FlowerCost} of each flower"] = new Dialogue
             {
                 Text = $"\"I'll walk with you a while.\" The Guide takes the flowers and joins you for {CompanionDuration:0} seconds.",
                 Sprite = portrait,
-                OnOpen = () => CompleteRecruit(payer),
+                OnOpen = CompleteRecruit,
             };
         }
         else
@@ -67,16 +67,15 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
     }
 
     /// <summary>Pays the flowers and spawns a temporary Guide companion, like a hired mercenary.</summary>
-    private void CompleteRecruit(PlayerInfo payer)
+    private void CompleteRecruit()
     {
-        if (Save.Inst == null || payer?.Storage == null) return;
-        if (MissingFlowers(payer).Count > 0) return;
+        List<Storage> sources = ItemRecipe.Sources();
+        if (MissingFlowers(sources).Count > 0) return;
 
         foreach (ID flower in FlowerTypes)
-            payer.Storage.RemoveItem(flower, FlowerCost);
+            ItemRecipe.RemoveFrom(sources, flower, FlowerCost);
 
-        DelverMachine.Spawn(transform.position, ID.Guide, persist: false,
-            expireAt: Time.time + CompanionDuration, startingWeapon: ID.CrudeHatchet);
+        SpawnCompanion(ID.Guide, CompanionDuration);
 
         Info.Destroy();
         Unload();

@@ -98,12 +98,21 @@ public partial class ItemRecipe
         sources.Add(storage);
     }
 
-    private static int AmountIn(List<Storage> sources, ID item)
+    public static int AmountIn(List<Storage> sources, ID item)
     {
         int amount = 0;
         foreach (Storage storage in sources)
             amount += storage.GetAmount(item);
         return amount;
+    }
+
+    public static void RemoveFrom(List<Storage> sources, ID item, int amount)
+    {
+        foreach (Storage storage in sources)
+        {
+            amount = storage.RemoveItem(item, amount);
+            if (amount <= 0) break;
+        }
     }
 
     private static bool HasIngredients(List<Storage> sources, Dictionary<ID, int> ingredients)
@@ -203,14 +212,7 @@ public partial class ItemRecipe
 
         Audio.PlaySFX(SfxID.Item);
         foreach (var ingredient in Dictionary[stringID].Ingredients)
-        {
-            int missing = ingredient.Value;
-            foreach (Storage storage in sources)
-            {
-                missing = storage.RemoveItem(ingredient.Key, missing);
-                if (missing <= 0) break;
-            }
-        }
+            RemoveFrom(sources, ingredient.Key, ingredient.Value);
         return true;
     }
 }

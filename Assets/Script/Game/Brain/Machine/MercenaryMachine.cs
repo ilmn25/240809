@@ -21,35 +21,31 @@ public class MercenaryMachine : PassiveNPCMachine, IActionSecondaryInteract
     {
         BeginInteraction();
 
-        PlayerInfo payer = info as PlayerInfo ?? Main.PlayerInfo;
-
-        int carried = Trade.Count(payer.Storage);
+        int carried = Trade.Count(ItemRecipe.Sources());
         if (carried < HireCost)
         {
             Dialogue.ShowEvent($"\"I need {Trade.Format(HireCost)}. You only have {Trade.Format(carried)}.\"");
             return;
         }
-
-        ShowMenu(payer);
+        ShowMenu();
     }
 
     /// <summary>Offers a short contract and hires on the spot.</summary>
-    private void ShowMenu(PlayerInfo payer)
+    private void ShowMenu()
     {
         ShowDialogue(new Dialogue
         {
             Text = $"\"Need a hand? {Trade.Format(HireCost)} for a short contract.\"",
-            OnOpen = () => CompleteHire(payer),
+            OnOpen = CompleteHire,
         });
     }
 
-    private void CompleteHire(PlayerInfo payer)
+    private void CompleteHire()
     {
-        if (Save.Inst == null || payer?.Storage == null) return;
-        if (!Trade.TrySpend(payer.Storage, HireCost)) return;
+        if (Save.Inst == null) return;
+        if (!Trade.TryPay(HireCost)) return;
 
-        DelverMachine.Spawn(transform.position, ID.Raider, persist: false,
-            expireAt: Time.time + CompanionDuration, startingWeapon: ID.CrudeHatchet);
+        SpawnCompanion(ID.Raider, CompanionDuration);
 
         Tent?.Consume();
 

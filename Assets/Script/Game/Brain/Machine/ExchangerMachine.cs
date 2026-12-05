@@ -1,29 +1,14 @@
+using UnityEngine;
+
 /// <summary>A travelling money changer of the bandwagon: right-click it to open the exchange
 /// and click a coin to trade up a tier, forty copper for a silver and forty silver for a
 /// gold.</summary>
-public class ExchangerMachine : PassiveNPCMachine, IActionSecondaryInteract, ITrader
+public class ExchangerMachine : TraderNPCMachine
 {
-    /// <summary>The coin tiers this exchanger trades, shown through the craft UI: clicking one
-    /// crafts it from a full stack of the tier below. Kept off the mob Info (which must stay a
-    /// PassiveInfo).</summary>
-    public CraftInfo Menu { get; private set; }
-
-    /// <summary>The coins are ordinary recipes, so the window crafts rather than buys.</summary>
-    public TradeMode Mode => TradeMode.Craft;
+    public override TradeMode Mode => TradeMode.Craft;
+    protected override ID MenuId => ID.Exchanger;
+    protected override string Greeting => "Looking to exchange money?";
+    protected override Sprite Portrait => Cache.LoadSprite("Sprite/Exchanger");
 
     public static Info CreateInfo() => PassiveInfo.CreateNpc();
-
-    public override void OnStart()
-    {
-        base.OnStart();
-
-        Menu = new CraftInfo { id = ID.Exchanger };
-        AddState(new TradeState());
-    }
-
-    public void OnActionSecondary(Info info)
-    {
-        BeginInteraction();
-        ToggleStation<TradeState>("Looking to exchange money?", Cache.LoadSprite("Sprite/Exchanger"));
-    }
 }

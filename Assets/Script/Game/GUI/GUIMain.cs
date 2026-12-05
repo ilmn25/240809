@@ -85,6 +85,7 @@ public static class GUIMain
     public static void OnGameEnd()
     {
         ContainerWindow.Close();
+        Main.GUIRaid.gameObject.SetActive(false);
         Show(false);
     }
 
@@ -153,11 +154,14 @@ public static class GUIMain
 
         static string Tint(string text, string hex) => $"<color={hex}>{text}</color>";
 
-        string RaidLine()
+        static void UpdateRaidText()
         {
-            string raid = RaidEvent.GetCountdownText();
-            return Tint(raid, raid == "Raid today" ? Red : Dim);
+            string raid = GUIMenu.Showing ? "" : Raid.GetHudText();
+            Main.GUIRaid.gameObject.SetActive(raid.Length > 0);
+            Main.GUIRaid.text = raid;
         }
+
+        UpdateRaidText();
 
         string BuildTimeHudText()
         {
@@ -168,12 +172,12 @@ public static class GUIMain
                 string nightType = Save.Inst.weather == EnvironmentType.NightBright
                     ? "Bright"
                     : "Dark";
-                return Tint($"Day {Save.Inst.day}, {nightType} night", Purple) + "\n" + RaidLine();
+                return Tint($"Day {Save.Inst.day}, {nightType} night", Purple);
             }
 
             int minutesUntilNight = Mathf.Max(0, Environment.NightStartTime - Save.Inst.time);
             string countdown = Helper.FormatDuration(minutesUntilNight * Environment.SecondsPerGameMinute);
-            return Tint($"Day {Save.Inst.day}, {countdown} until night", Sky) + "\n" + RaidLine();
+            return Tint($"Day {Save.Inst.day}, {countdown} until night", Sky);
         }
 
         string BuildCameraDirText()

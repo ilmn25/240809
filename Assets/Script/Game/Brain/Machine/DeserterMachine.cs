@@ -16,5 +16,4 @@ public class DeserterMachine : RecruitableNPCMachine
     protected override string RecruitText => "\"Take me along and I'll keep the wolves off your back.\"";
     protected override ID CostItem => ID.Meat;
     protected override int CostAmount => 3;
-    protected override ID Weapon => ID.CrudeHatchet;
 }

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public static class ScreenShake
 {
+    private const float DecayPower = 1.5f;
+
     private static float _speed;
     private static float _strength;
     private static float _duration;
@@ -26,28 +28,26 @@ public static class ScreenShake
 
     public static void Shake(float speed, float strength, float duration)
     {
-        _speed = Mathf.Max(0f, speed);
-        _strength = Mathf.Max(0f, strength);
-        _duration = Mathf.Max(0f, duration);
-        _timeRemaining = _duration;
+        if (duration <= 0f || strength <= 0f) return;
 
-        if (_duration <= 0f || _strength <= 0f)
-        {
-            Offset = Vector3.zero;
-        }
+        float remainingFraction = _duration > 0f ? _timeRemaining / _duration : 0f;
+        _strength = Mathf.Max(_strength * remainingFraction, strength);
+        _speed = Mathf.Max(0f, speed);
+        _duration = Mathf.Max(duration, _timeRemaining);
+        _timeRemaining = _duration;
     }
 
     public static void Update()
     {
-        if (_timeRemaining <= 0f || _duration <= 0f || _strength <= 0f)
+        if (_timeRemaining <= 0f)
         {
             Offset = Vector3.zero;
             return;
         }
 
         _timeRemaining = Mathf.Max(0f, _timeRemaining - Time.deltaTime);
-        float decay = _timeRemaining / _duration;
+        float strength = _strength * Mathf.Pow(_timeRemaining / _duration, DecayPower);
 
-        Offset = SampleNoiseOffset(_speed, _strength * decay);
+        Offset = SampleNoiseOffset(_speed, strength);
     }
 }

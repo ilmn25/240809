@@ -60,31 +60,62 @@ public class ProjectileInfo
     private static void HitOverlap(Projectile projectile, int hitCount, int maxTargets)
     {
         Machine source = projectile.SourceInfo?.Machine;
-        Machine closest = null;
-        float closestDistSqr = float.MaxValue;
+
+        if (maxTargets == 0)
+        {
+            for (int i = 0; i < hitCount; i++)
+            {
+                Machine machine = HitBuffer[i].GetComponent<IActionPrimary>() as Machine;
+                if (machine == null || machine == source) continue;
+                machine.GetModule<Info>().ApplyHit(projectile);
+            }
+            return;
+        }
+
+        // A single-target swing still lands on the closest structure and the closest
+        // mob, while harvestables and friendly NPCs are all hit.
+        Machine closestStructure = null;
+        Machine closestMob = null;
+        float structureDistSqr = float.MaxValue;
+        float mobDistSqr = float.MaxValue;
 
         for (int i = 0; i < hitCount; i++)
         {
             Machine machine = HitBuffer[i].GetComponent<IActionPrimary>() as Machine;
             if (machine == null || machine == source) continue;
 
-            if (maxTargets == 0)
-            {
-                machine.GetModule<Info>().ApplyHit(projectile);
-                continue;
-            }
-
+            Info info = machine.GetModule<Info>();
             float distSqr = (HitBuffer[i].transform.position - projectile.transform.position).sqrMagnitude;
-            if (distSqr < closestDistSqr)
+
+            if (IsUncappedTarget(info))
             {
-                closestDistSqr = distSqr;
-                closest = machine;
+                info.ApplyHit(projectile);
+            }
+            else if (info is StructureInfo)
+            {
+                if (distSqr < structureDistSqr)
+                {
+                    structureDistSqr = distSqr;
+                    closestStructure = machine;
+                }
+            }
+            else if (distSqr < mobDistSqr)
+            {
+                mobDistSqr = distSqr;
+                closestMob = machine;
             }
         }
 
-        if (closest != null)
-            closest.GetModule<Info>().ApplyHit(projectile);
+        if (closestStructure != null)
+            closestStructure.GetModule<Info>().ApplyHit(projectile);
+        if (closestMob != null)
+            closestMob.GetModule<Info>().ApplyHit(projectile);
     }
+
+    private static bool IsUncappedTarget(Info info) =>
+        info is HarvestableInfo or PlayerInfo ||
+        info is DynamicInfo { IsNPC: true } ||
+        info is DynamicInfo { IsPet: true };
 
     /// <summary>Visit each machine in a sphere except the source; the float is squared distance.</summary>
     protected void ForEachMachine(Projectile projectile, Vector3 center, float radius, Action<Machine, float> action)
