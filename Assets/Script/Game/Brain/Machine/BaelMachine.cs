@@ -22,8 +22,9 @@ public class BaelMachine : GroundMobMachine
 
     public static Info CreateInfo()
     {
-        return new EnemyInfo
+        return new BaelInfo
         {
+            KnockBackResistance = 0.15f,
             HealthMax = 300,
             DistAttack = 2,
             DistAlert = 12,
@@ -37,12 +38,6 @@ public class BaelMachine : GroundMobMachine
             Defense = 1,
             DeathSfx = SfxID.Thunder,
         };
-    }
-
-    public override void OnSetup()
-    {
-        base.OnSetup();
-        Info.SpriteChar.localScale *= 1.5f;
     }
 
     public override void OnStart()
@@ -108,5 +103,14 @@ public class BaelMachine : GroundMobMachine
         Particle.Create(transform.position + Vector3.up * 0.5f, Particles.Fire, true);
         Particle.Create(transform.position, Particles.HitDust, true);
         Dialogue.ShowEvent("Bael is enraged!");
+    }
+}
+
+class BaelInfo : EnemyInfo
+{
+    protected override void OnHit(Projectile projectile)
+    {
+        Target = projectile.SourceInfo;
+        PathingStatus = PathingStatus.Reached;
     }
 }

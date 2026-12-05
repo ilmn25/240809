@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class GenTopology
 {
-    public enum PlateKind { Main, Island, Void }
+    public enum PlateKind { Main, Island }
 
     public class Node
     {
@@ -21,7 +21,6 @@ public static class GenTopology
     private const float BranchWinding = 40f;
     private const float BranchTether = 0.36f;
     private const float IslandChance = 0.25f;
-    private const float VoidChance = 0.20f;
     private const float IslandRadius = 0.42f;
     private const float CoastScale = 0.02f;
     private const int RimLinks = 3;
@@ -82,7 +81,7 @@ public static class GenTopology
         if (Dist(x, z, c.x, c.z) > radius) return BiomeType.Void;
 
         if (!TryGetNearestTwo(x, z, out int best, out _)) return BiomeType.Grass;
-        return _nodes[best].Kind == PlateKind.Void ? BiomeType.Void : _nodes[best].Biome;
+        return _nodes[best].Biome;
     }
 
     private static float CoastlineNoise(int x, int z)
@@ -141,8 +140,7 @@ public static class GenTopology
         {
             if (_nodes[i].Ring <= 1) { _nodes[i].Kind = PlateKind.Main; continue; }
             double roll = rng.NextDouble();
-            if (roll < VoidChance) _nodes[i].Kind = PlateKind.Void;
-            else if (roll < VoidChance + IslandChance) _nodes[i].Kind = PlateKind.Island;
+            if (roll < IslandChance) _nodes[i].Kind = PlateKind.Island;
             else _nodes[i].Kind = PlateKind.Main;
         }
     }

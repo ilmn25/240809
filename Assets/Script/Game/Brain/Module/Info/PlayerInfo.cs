@@ -72,10 +72,8 @@ public class PlayerInfo : MobInfo
 
     private const float WellFedThreshold = 0.85f;
     private const float MoveHungerInterval = 45f;
-    private const float PassiveHealInterval = 0.5f;
     private const float TorchBurnInterval = 1f; // seconds of carrying per point of durability
     private float _moveHungerAccumulator;
-    private float _passiveHealAccumulator;
     private float _torchBurnAccumulator;
     private static readonly StatusEffect WellFed = new StatusEffect(
         ID.WellFed, EffectType.Heal, duration: 120f, tickInterval: 10f, amountPerTick: 1, name: "Well Fed");
@@ -260,7 +258,6 @@ public class PlayerInfo : MobInfo
         }
 
         UpdateHeldBurn();
-        PassiveHeal();
 
         UpdateStatusEffects();
         UpdateGuard();
@@ -560,16 +557,6 @@ public class PlayerInfo : MobInfo
             SetEquipment(null);
         }
         Storage?.NotifyChanged();
-    }
-
-    private void PassiveHeal()
-    {
-        if (!Helper.IsHost() || Health >= HealthMax) { _passiveHealAccumulator = 0; return; }
-        _passiveHealAccumulator += Helper.GetDeltaTime();
-        if (_passiveHealAccumulator < PassiveHealInterval) return;
-        _passiveHealAccumulator = 0;
-        Health++;
-        GUIBar.Update();
     }
 
     private void HandleMovement()
