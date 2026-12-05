@@ -142,13 +142,8 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
 
     protected virtual void Harvest()
     {
-        Vector3 offset = new Vector3(
-            Random.value > 0.5f ? 0.65f : -0.65f,
-            1.8f,
-            Random.value > 0.5f ? 0.65f : -0.65f);
-
         int amount = Random.Range(Info.HarvestMin, Info.HarvestMax + 1);
-        Entity.SpawnItem(Info.HarvestID, transform.position + offset, amount: amount, stackOnSpawn: false);
+        Entity.SpawnItem(Info.HarvestID, transform.position + StructureInfo.DropOffset(), amount: amount, stackOnSpawn: false);
 
         Info.IsPlanted = false;
         Info.IsGrown = false;

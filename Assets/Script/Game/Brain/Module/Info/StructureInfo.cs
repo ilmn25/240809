@@ -39,13 +39,15 @@ public class StructureInfo : Info
     public ID KeyId = ID.Null;
     [NonSerialized] public SpriteRenderer SpriteRenderer; 
 
-    protected Vector3 OutputOffset()
+    public static Vector3 DropOffset()
     {
         return new Vector3(
             UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f,
             1.8f,
             UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f);
     }
+
+    protected Vector3 OutputOffset() => DropOffset();
 
     // Unified breaking rule for any attacker: hostiles bash any structure outright;
     // everyone else needs a matching tool with enough Breaking.
@@ -205,12 +207,8 @@ public class StructureInfo : Info
             
             if (Loot != ID.Null && Health < 25 && UnityEngine.Random.Range(0, 14) == 0)
             {
-                Vector3 offset = new Vector3(
-                    UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f,
-                    1.8f,
-                    UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f);
                 if (global::Loot.TryGet(Loot, out global::Loot table))
-                    table.SpawnOneRandom(position + offset);
+                    table.SpawnOneRandom(position + DropOffset());
             }
             
             OnHit(info); 

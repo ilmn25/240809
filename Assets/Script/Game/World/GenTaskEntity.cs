@@ -75,6 +75,8 @@ public class GenTaskEntity : IGenTask
         // cells and never spawn surface filler on top of them.
         int preexistingStatic = currentChunk.StaticEntity.Count;
         Chunk aboveChunk = world[currentCoordinate + new Vector3Int(0, World.ChunkSize, 0)];
+        bool hasAbove = aboveChunk != null && aboveChunk != Chunk.Zero;
+        int preexistingAbove = hasAbove ? aboveChunk.StaticEntity.Count : 0;
 
         for (int x = 0; x < World.ChunkSize; x++)
         {
@@ -86,7 +88,7 @@ public class GenTaskEntity : IGenTask
                     Chunk owner = aboveY < World.ChunkSize ? currentChunk : aboveChunk;
                     bool airAbove = owner == currentChunk
                         ? currentChunk[x, aboveY, z] == 0
-                        : aboveChunk != Chunk.Zero && aboveChunk[x, 0, z] == 0;
+                        : hasAbove && aboveChunk[x, 0, z] == 0;
 
                     if (currentChunk[x, y, z] != 0 && airAbove)
                     {
@@ -95,7 +97,7 @@ public class GenTaskEntity : IGenTask
                         if (World.IsOutsideWorld(position.x, position.z))
                             continue;
 
-                        int preexistingOwner = owner == currentChunk ? preexistingStatic : owner.StaticEntity.Count;
+                        int preexistingOwner = owner == currentChunk ? preexistingStatic : preexistingAbove;
                         if (HasStaticEntity(owner, preexistingOwner, position))
                             continue;
 
@@ -121,41 +123,41 @@ public class GenTaskEntity : IGenTask
                             {
                                 double treeRoll = rng.NextDouble();
                                 ID treeID = treeRoll <= 0.7 ? ID.PineTree : treeRoll <= 0.95 ? ID.BirchTree : ID.OakTree;
-                                currentChunk.PlaceEntity(treeID, position);
+                                owner.PlaceEntity(treeID, position);
                             }
                             else if (roll <= (chance += ForestGrassChance))
                             {
-                                currentChunk.PlaceEntity(ID.Grass, position);
+                                owner.PlaceEntity(ID.Grass, position);
                             }
                             else if (roll <= (chance += ForestDeathcapChance))
                             {
-                                currentChunk.PlaceEntity(ID.Deathcap, position);
+                                owner.PlaceEntity(ID.Deathcap, position);
                             }
                             else if (roll <= (chance += ForestOysterShroomChance))
                             {
-                                currentChunk.PlaceEntity(ID.OysterShrooms, position);
+                                owner.PlaceEntity(ID.OysterShrooms, position);
                             }
                             else if (roll <= (chance += ForestToadstoolChance))
                             {
-                                currentChunk.PlaceEntity(ID.Toadstool, position);
+                                owner.PlaceEntity(ID.Toadstool, position);
                             }
                             else if (roll <= (chance += ForestSpiderNestChance))
                             {
-                                if (!spawnClearing) currentChunk.PlaceEntity(ID.SpiderNest, position);
+                                if (!spawnClearing) owner.PlaceEntity(ID.SpiderNest, position);
                             }
                             else if (roll <= (chance += ForestHiveChance))
                             {
-                                if (!spawnClearing) currentChunk.PlaceEntity(ID.Hive, position);
+                                if (!spawnClearing) owner.PlaceEntity(ID.Hive, position);
                             }
                             else if (roll <= (chance += ForestFallenTreeChance))
                             {
-                                currentChunk.PlaceEntity(ID.FallenTree, position);
+                                owner.PlaceEntity(ID.FallenTree, position);
                             }
                             else if (WorldSettings.DensityRoll(rng) < GroundItemChance)
                             {
                                 ID groundItem = PickGrassItem(rng, ForestGroundItemFlintChance);
                                 if (groundItem != ID.Null)
-                                    currentChunk.PlaceEntity(groundItem, position);
+                                    owner.PlaceEntity(groundItem, position);
                             }
                         }
                         else if (currentChunk[x, y, z] == Dirt)
@@ -164,53 +166,53 @@ public class GenTaskEntity : IGenTask
                             if (roll <= chance)
                             {
                                 ID treeID = rng.NextDouble() <= 0.8 ? ID.PineTree : ID.BirchTree;
-                                currentChunk.PlaceEntity(treeID, position);
+                                owner.PlaceEntity(treeID, position);
                             }
                             else if (roll <= (chance += DirtGrassChance))
                             {
-                                currentChunk.PlaceEntity(ID.Grass, position);
+                                owner.PlaceEntity(ID.Grass, position);
                             }
                             else if (roll <= (chance += FlowerCHance))
                             {
-                                currentChunk.PlaceEntity(PickMeadowFlower(rng), position);
+                                owner.PlaceEntity(PickMeadowFlower(rng), position);
                             }
                             else if (roll <= (chance += DirtScavTentChance))
                             {
-                                if (!spawnClearing) currentChunk.PlaceEntity(ID.ScavTent, position);
+                                if (!spawnClearing) owner.PlaceEntity(ID.ScavTent, position);
                             }
                             else if (roll <= (chance += DirtFallenTreeChance))
                             {
-                                currentChunk.PlaceEntity(ID.FallenTree, position);
+                                owner.PlaceEntity(ID.FallenTree, position);
                             }
                             else if (roll <= (chance += DirtMudPileChance))
                             {
-                                currentChunk.PlaceEntity(ID.MudPile, position);
+                                owner.PlaceEntity(ID.MudPile, position);
                             }
                             else if (roll <= (chance += DirtRockPileChance))
                             {
-                                currentChunk.PlaceEntity(ID.RockPile, position);
+                                owner.PlaceEntity(ID.RockPile, position);
                             }
                             else if (roll <= (chance += DirtToadstoolChance))
                             {
-                                currentChunk.PlaceEntity(ID.Toadstool, position);
+                                owner.PlaceEntity(ID.Toadstool, position);
                             }
                             else if (roll <= (chance += DirtCottonChance))
                             {
-                                currentChunk.PlaceEntity(ID.Cotton, position);
+                                owner.PlaceEntity(ID.Cotton, position);
                             }
                             else if (roll <= (chance += SurfaceSlabChance))
                             {
-                                currentChunk.PlaceEntity(ID.StoneBoulder, position);
+                                owner.PlaceEntity(ID.StoneBoulder, position);
                             }
                             else if (roll <= (chance += SurfaceMeteorChance))
                             {
-                                if (!spawnClearing) currentChunk.PlaceEntity(ID.Meteor, position);
+                                if (!spawnClearing) owner.PlaceEntity(ID.Meteor, position);
                             }
                             else if (WorldSettings.DensityRoll(rng) < GroundItemChance)
                             {
                                 ID groundItem = PickGrassItem(rng, DirtGroundItemFlintChance);
                                 if (groundItem != ID.Null)
-                                    currentChunk.PlaceEntity(groundItem, position);
+                                    owner.PlaceEntity(groundItem, position);
                             }
                         }
                         else
@@ -221,18 +223,18 @@ public class GenTaskEntity : IGenTask
                             {
                                 if (!spawnClearing)
                                 {
-                                    ContainerInfo chest = (ContainerInfo)currentChunk.PlaceEntity(ID.Chest, position);
+                                    ContainerInfo chest = (ContainerInfo)owner.PlaceEntity(ID.Chest, position);
                                     Loot.Gettable(ID.Chest).AddToContainer(chest.Storage);
                                 }
                             } 
                             else if (isDesert && roll <= (chance += SurfaceSandStructureChance))
                             {
                                 ID spawnID = rng.NextDouble() <= 0.5 ? ID.SandPile : ID.SandDebris;
-                                currentChunk.PlaceEntity(spawnID, position);
+                                owner.PlaceEntity(spawnID, position);
                             }
                             else if (!isDesert && roll <= (chance += SurfaceSlabChance))
                             {
-                                currentChunk.PlaceEntity(ID.StoneBoulder, position);
+                                owner.PlaceEntity(ID.StoneBoulder, position);
                             }
                             else
                             {
@@ -242,25 +244,25 @@ public class GenTaskEntity : IGenTask
                                 {
                                     ID groundItem = PickDesertItem(rng);
                                     if (groundItem != ID.Null)
-                                        currentChunk.PlaceEntity(groundItem, position);
+                                        owner.PlaceEntity(groundItem, position);
                                 }
                                 else if (isRock && WorldSettings.DensityRoll(rng) < SurfaceRockPileChance)
                                 {
-                                    currentChunk.PlaceEntity(ID.RockPile, position);
+                                    owner.PlaceEntity(ID.RockPile, position);
                                 }
                                 else if (isRock && WorldSettings.DensityRoll(rng) < SurfaceIronBoulderChance)
                                 {
-                                    currentChunk.PlaceEntity(ID.IronBoulder, position);
+                                    owner.PlaceEntity(ID.IronBoulder, position);
                                 }
                                 else if (isRock && WorldSettings.DensityRoll(rng) < SurfaceLeadBoulderChance)
                                 {
-                                    currentChunk.PlaceEntity(ID.LeadBoulder, position);
+                                    owner.PlaceEntity(ID.LeadBoulder, position);
                                 }
                                 else if (isRock && WorldSettings.DensityRoll(rng) < StoneGroundItemChance)
                                 {
                                     ID groundItem = PickStoneItem(rng);
                                     if (groundItem != ID.Null)
-                                        currentChunk.PlaceEntity(groundItem, position);
+                                        owner.PlaceEntity(groundItem, position);
                                 }
                             }
                         }

@@ -9,6 +9,20 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
     /// <summary>Every meadow flower the Guide asks for, two of each.</summary>
     private static readonly ID[] FlowerTypes = { ID.Orchids, ID.Tulips, ID.Daisies };
 
+    private static readonly (ID[] AnyOf, string Tip)[] GearTips =
+    {
+        (new[] { ID.WoodenShield, ID.SteelShield },
+            "\"You carry no shield. Craft one — it blocks hits before they reach you.\""),
+        (new[] { ID.Spear, ID.SteelSword, ID.Rapier, ID.Dagger },
+            "\"You carry no weapon. A spear keeps the beasts at arm's length.\""),
+        (new[] { ID.CrudeHatchet, ID.LeadHatchet, ID.SteelAxe, ID.DiamondAxe },
+            "\"No hatchet? You will need one to chop fallen logs.\""),
+        (new[] { ID.CrudePickaxe, ID.LeadPickaxe, ID.SteelPickaxe },
+            "\"No pickaxe? You will need one to break stone.\""),
+        (new[] { ID.Torch },
+            "\"Take a torch. Night in the Abyss is dark, and worse things wake in it.\""),
+    };
+
     public static Info CreateInfo() => PassiveInfo.CreateNpc();
 
     protected override ID DefensiveWeapon => ID.CrudeHatchet;
@@ -36,7 +50,8 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
         Sprite portrait = Cache.LoadSprite("Sprite/Guide");
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
-        List<ID> missing = MissingFlowers(ItemRecipe.Sources());
+        List<Storage> sources = ItemRecipe.Sources();
+        List<ID> missing = MissingFlowers(sources);
         if (missing.Count == 0)
         {
             options[$"Recruit for {FlowerCost} of each flower"] = new Dialogue
@@ -55,7 +70,7 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
             };
         }
 
-        options["Ask for advice"] = CreateGuideDialogue();
+        options["Ask for advice"] = CreateGuideDialogue(sources);
         options["Leave"] = new Dialogue { Text = "\"Stay safe out there.\"" };
 
         ShowDialogue(new Dialogue
@@ -83,7 +98,7 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
 
     // Steps the player through the early-game progression. Pressing the interact
     // key again advances to the next tip.
-    private static Dialogue CreateGuideDialogue()
+    private static Dialogue CreateGuideDialogue(List<Storage> sources)
     {
         Dialogue tip(string text, Dialogue next = null)
         {
@@ -95,10 +110,30 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
             };
         }
 
-        return tip("Are you also a delver?, welcome to the Abyss!",
-            tip("The Abyss is a dangerous place.",
-                tip("You can craft items using the resources you find.",
-                    tip("You can also build structures to protect yourself.",
-                        tip("Good luck!")))));
+        List<string> tips = new List<string>
+        {
+            "Are you also a delver?, welcome to the Abyss!",
+            "The Abyss is a dangerous place.",
+            "You can craft items using the resources you find.",
+            "You can also build structures to protect yourself.",
+        };
+
+        foreach (var gear in GearTips)
+            if (IsMissing(sources, gear.AnyOf))
+                tips.Add(gear.Tip);
+
+        tips.Add("Good luck!");
+
+        Dialogue dialogue = null;
+        for (int i = tips.Count - 1; i >= 0; i--)
+            dialogue = tip(tips[i], dialogue);
+        return dialogue;
+    }
+
+    private static bool IsMissing(List<Storage> sources, ID[] anyOf)
+    {
+        foreach (ID id in anyOf)
+            if (ItemRecipe.AmountIn(sources, id) > 0) return false;
+        return true;
     }
 }

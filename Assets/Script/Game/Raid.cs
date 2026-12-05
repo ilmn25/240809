@@ -18,6 +18,7 @@ public static class Raid
     private const int FriendlyCapPerPlayer = 5;
 
     private const float WaveBreakTime = 8f;
+    private const float PrepareTime = 60f;
     private const float BaseSpawnInterval = 1.6f;
     private const float SpawnIntervalStep = 0.08f;
     private const float MinSpawnInterval = 0.35f;
@@ -83,6 +84,7 @@ public static class Raid
     private static Save _world;
     private static WaveRules _rules;
     private static string _name;
+    private static bool _started;
     private static int _tier = -1;
     private static int _wave;
     private static int _kills;
@@ -103,10 +105,12 @@ public static class Raid
         }
 
         if (Save.Inst.difficulty == MobDifficulty.Peaceful) return;
-        if (_wave == 0)
+        if (!_started)
         {
-            BeginWave(1);
-            return;
+            _started = true;
+            _breakRemaining = PrepareTime;
+            BarkModule.Notify("A raid gathers in the dark...", BarkModule.RaidWarnColor);
+            Audio.PlaySFX(SfxID.Notification);
         }
 
         UpdateWave();
@@ -114,7 +118,7 @@ public static class Raid
 
     public static string GetHudText()
     {
-        if (_wave == 0) return "";
+        if (!_started) return "";
         if (Save.Inst.difficulty == MobDifficulty.Peaceful) return "";
         return ActiveText();
     }
@@ -123,6 +127,7 @@ public static class Raid
     {
         if (Save.Inst == _world) return;
         _world = Save.Inst;
+        _started = false;
         _wave = 0;
         _kills = 0;
         _killsRequired = 0;
@@ -174,7 +179,9 @@ public static class Raid
 
         PlayerInfo player = ready[Random.Range(0, ready.Count)];
         Vector3 playerPos = player.Machine.transform.position;
-        if (CountEnemiesNear(playerPos, Scene.RenderDistance) >= _rules.AliveCap) return;
+        int alive = CountEnemiesNear(playerPos, Scene.RenderDistance);
+        if (alive >= _rules.AliveCap) return;
+        if (_kills + alive >= _killsRequired) return;
 
         _nextWaveSpawn = Time.time + _rules.Interval;
         SpawnWaveMob(player, playerPos);
@@ -308,6 +315,10 @@ public static class Raid
 
     private static string ActiveText()
     {
+        if (_wave == 0)
+            return $"<color={Red}>RAID</color>\n" +
+                   $"<color={Dim}>The raid arrives in {Mathf.CeilToInt(_breakRemaining)}s</color>";
+
         if (_breakRemaining > 0f)
             return $"<color={Red}>RAID: {_name}</color>\n" +
                    $"<color={Dim}>Wave {_wave} cleared, wave {_wave + 1} in {Mathf.CeilToInt(_breakRemaining)}s</color>";
