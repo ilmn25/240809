@@ -51,24 +51,30 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
     /// <summary>Nearest player or friendly NPC within alert range.</summary>
     private Info FindNearestAggroTarget()
     {
-        Info best = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert);
-        Info npc = EntityScan.FindNearest(transform.position, Info.DistAlert, i => i is DynamicInfo d && d.IsNPC);
+        Info best = EntityScan.FindNearestPlayer(transform.position, AggroRange);
+        Info npc = EntityScan.FindNearest(transform.position, AggroRange, i => i is DynamicInfo d && d.IsNPC);
         if (npc != null && (best == null ||
             (npc.position - transform.position).sqrMagnitude < (best.position - transform.position).sqrMagnitude))
             best = npc;
         return best;
     }
 
+    private const float RelentlessAggroRange = 96f;
+
+    /// <summary>Alert range, widened for relentless enemies so they re-acquire a party
+    /// member no matter how far the wave has drifted from where they spawned.</summary>
+    private float AggroRange => Info is EnemyInfo { Relentless: true } ? RelentlessAggroRange : Info.DistAlert;
+
     /// <summary>Lock onto the player on sight and drop them once they retreat past
     /// disengage range. For mobs that ignore NPCs; <see cref="UpdateAggro"/> also picks
     /// up friendly NPCs.</summary>
     protected void UpdatePlayerAggro() =>
-        AcquireOrRelease(() => EntityScan.FindNearestPlayer(transform.position, Info.DistAlert));
+        AcquireOrRelease(() => EntityScan.FindNearestPlayer(transform.position, AggroRange));
 
     /// <summary>Lock onto the nearest entity matching <paramref name="isThreat"/> within
     /// alert range; release it once it retreats past disengage range.</summary>
     protected void UpdateThreat(Func<Info, bool> isThreat) =>
-        AcquireOrRelease(() => EntityScan.FindNearest(transform.position, Info.DistAlert, isThreat));
+        AcquireOrRelease(() => EntityScan.FindNearest(transform.position, AggroRange, isThreat));
 
     private const float AggroScanInterval = 0.25f;
     private float _aggroCooldown;
@@ -89,6 +95,7 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
             }
         }
         else if (Info.Target != null &&
+                 Info is not EnemyInfo { Relentless: true } &&
                  Vector3.Distance(Info.Target.position, transform.position) > Info.DistDisengage)
             Info.CancelTarget();
     }

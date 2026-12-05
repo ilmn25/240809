@@ -74,6 +74,7 @@ public class GenTaskEntity : IGenTask
         // scan below can't see them. Record how many already exist so we skip those
         // cells and never spawn surface filler on top of them.
         int preexistingStatic = currentChunk.StaticEntity.Count;
+        Chunk aboveChunk = world[currentCoordinate + new Vector3Int(0, World.ChunkSize, 0)];
 
         for (int x = 0; x < World.ChunkSize; x++)
         {
@@ -81,17 +82,21 @@ public class GenTaskEntity : IGenTask
             {
                 for (int z = 0; z <  World.ChunkSize; z++)
                 {
-                    if (
-                        y + 1 < World.ChunkSize &&
-                        currentChunk[x, y, z] != 0 && 
-                        currentChunk[x, y + 1, z] == 0)
+                    int aboveY = y + 1;
+                    Chunk owner = aboveY < World.ChunkSize ? currentChunk : aboveChunk;
+                    bool airAbove = owner == currentChunk
+                        ? currentChunk[x, aboveY, z] == 0
+                        : aboveChunk != Chunk.Zero && aboveChunk[x, 0, z] == 0;
+
+                    if (currentChunk[x, y, z] != 0 && airAbove)
                     {
-                        Vector3Int position = currentCoordinate + new Vector3Int(x, y + 1, z);
+                        Vector3Int position = currentCoordinate + new Vector3Int(x, aboveY, z);
 
                         if (World.IsOutsideWorld(position.x, position.z))
                             continue;
 
-                        if (HasStaticEntity(currentChunk, preexistingStatic, position))
+                        int preexistingOwner = owner == currentChunk ? preexistingStatic : owner.StaticEntity.Count;
+                        if (HasStaticEntity(owner, preexistingOwner, position))
                             continue;
 
                         // The spawn clearing (map centre) stays free of structures — no

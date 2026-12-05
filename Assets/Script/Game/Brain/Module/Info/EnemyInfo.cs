@@ -12,6 +12,10 @@ public class EnemyInfo : MobInfo
     /// <summary>Raised when an enemy dies, with the killed enemy's id.</summary>
     public static event System.Action<ID> Killed;
 
+    /// <summary>Hunts the world's party across any distance (raid waves). Such an enemy
+    /// never drops its assigned target and re-scans far beyond its own alert range.</summary>
+    [NonSerialized] public bool Relentless;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -19,6 +23,7 @@ public class EnemyInfo : MobInfo
         HitboxType = HitboxType.Enemy;
         targetHitboxType = HitboxType.Player; 
         ActionType = IActionType.Hit;
+        Relentless = false;
     }
 
     protected override void OnUpdate()

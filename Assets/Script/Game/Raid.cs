@@ -62,18 +62,18 @@ public static class Raid
 
     private static readonly Pool[] WavePools =
     {
-        PoolOf((ID.SnareFlea, 1f)),
+        PoolOf((ID.Thrall, 1f)),
         PoolOf((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f)),
-        PoolOf((ID.Harpy, 1f)),
+        PoolOf((ID.Watchdog, 1f), (ID.Bear, 0.8f)),
         PoolOf((ID.Raider, 1f), (ID.RaiderGuard, 0.3f)),
-        PoolOf((ID.Cultist, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f), (ID.Congregant, 0.6f)),
+        PoolOf((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f)),
     };
 
     private static readonly string[][] RaidNames =
     {
-        new[] { "Flea Swarm", "Skittering Tide" },
+        new[] { "Thrall Horde", "Shambling Tide" },
         new[] { "Scavenger Pack", "Ragged Hunt" },
-        new[] { "Harpy Flock", "Winged Terror" },
+        new[] { "Wild Hunt", "Beast Pack" },
         new[] { "Raider Host", "Iron Column" },
         new[] { "Black Congregation", "Cult of the Deep" },
     };
@@ -190,8 +190,9 @@ public static class Raid
     {
         if (!TryWaveSpawnPoint(playerPos, out Vector3Int position)) return;
 
-        MobInfo mob = (MobInfo)Entity.Spawn(PickWeighted(_rules.Mobs), position);
-        mob.Target = player;
+        EnemyInfo enemy = (EnemyInfo)Entity.Spawn(PickWeighted(_rules.Mobs), position);
+        enemy.Relentless = true;
+        enemy.Target = player;
     }
 
     private static bool TryWaveSpawnPoint(Vector3 playerPos, out Vector3Int position)
