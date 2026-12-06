@@ -9,44 +9,50 @@ public static class Tutorial
 
     private static int _progress;
     private static float _stepFlash;
+    private static bool _shieldCrafted;
     private static bool _furnaceCrafted;
     private static bool _furnacePlaced;
     private static bool _plankCrafted;
     private static bool _shelfCrafted;
     private static bool _shelfPlaced;
+    private static bool _meatEaten;
 
     public static void Reset()
     {
         _progress = 0;
         _stepFlash = 0f;
-        _furnaceCrafted = _furnacePlaced = _plankCrafted = _shelfCrafted = _shelfPlaced = false;
+        _shieldCrafted = _furnaceCrafted = _furnacePlaced = false;
+        _plankCrafted = _shelfCrafted = _shelfPlaced = _meatEaten = false;
     }
 
-    /// <summary>Advance objectives satisfied by inventory state or combined flags.</summary>
     public static void Update()
     {
         if (!Settings.Inst.TutorialEnabled) return;
         _stepFlash = Mathf.Max(0f, _stepFlash - Time.deltaTime);
 
-        if (_progress == 2 && _furnaceCrafted && _furnacePlaced) Advance(3);
+        if (_progress == 1 && _shieldCrafted) Advance(2);
+        else if (_progress == 2 && _furnaceCrafted && _furnacePlaced) Advance(3);
         else if (_progress == 3 && _plankCrafted) Advance(4);
         else if (_progress == 4 && _shelfCrafted && _shelfPlaced) Advance(5);
+        else if (_progress == 5 && _meatEaten) Advance(6);
     }
 
     public static void OnCraft(ID id)
     {
         if (!Settings.Inst.TutorialEnabled) return;
-        if (_progress == 1 && id == ID.WoodenShield) Advance(2);
-        else if (_progress == 2 && id == ID.Furnace) _furnaceCrafted = true;
-        else if (_progress == 3 && id == ID.Plank) _plankCrafted = true;
-        else if (_progress == 4 && id == ID.Shelf) _shelfCrafted = true;
+
+        if (id == ID.WoodenShield) _shieldCrafted = true;
+        else if (id == ID.Furnace) _furnaceCrafted = true;
+        else if (id == ID.Plank) _plankCrafted = true;
+        else if (id == ID.Shelf) _shelfCrafted = true;
     }
 
     public static void OnPlaced(ID structure)
     {
         if (!Settings.Inst.TutorialEnabled) return;
-        if (_progress == 2 && structure == ID.Furnace) _furnacePlaced = true;
-        else if (_progress == 4 && structure == ID.Shelf) _shelfPlaced = true;
+
+        if (structure == ID.Furnace) _furnacePlaced = true;
+        else if (structure == ID.Shelf) _shelfPlaced = true;
     }
 
     public static void OnFallenLogChopped()
@@ -56,10 +62,9 @@ public static class Tutorial
 
     public static void OnConsume(ID id)
     {
-        if (Settings.Inst.TutorialEnabled && _progress == 5 && id == ID.CookedMeat) Advance(6);
+        if (Settings.Inst.TutorialEnabled && id == ID.CookedMeat) _meatEaten = true;
     }
 
-    /// <summary>Current objective text for the HUD, or "" once the tutorial is complete or disabled.</summary>
     public static string BuildHudText()
     {
         if (!Settings.Inst.TutorialEnabled || _progress >= StepCount) return "";
