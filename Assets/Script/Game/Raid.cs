@@ -17,8 +17,9 @@ public static class Raid
     private const int FriendlyCap = 36;
     private const int FriendlyCapPerPlayer = 5;
 
-    private const float WaveBreakTime = 60f;
-    private const float PrepareTime = 60f;
+    private const float BaseCooldown = 60f;
+    private const float DawnTime = 10f;
+    private const float DuskTime = 15f;
     private const float BaseSpawnInterval = 1.6f;
     private const float SpawnIntervalStep = 0.04f;
     private const float MinSpawnInterval = 0.35f;
@@ -34,7 +35,6 @@ public static class Raid
 
     private const string Red = "#EF5350";
     private const string Dim = "#9AA0A6";
-    private const string Body = "#E6E6E6";
 
     private readonly struct WaveRules
     {
@@ -85,6 +85,7 @@ public static class Raid
     private static WaveRules _rules;
     private static string _name;
     private static bool _started;
+    private static bool _active;
     private static int _tier = -1;
     private static int _wave;
     private static int _kills;
@@ -92,7 +93,13 @@ public static class Raid
     private static float _nextAmbientPulse;
     private static float _nextWaveSpawn;
     private static float _breakRemaining;
+    private static int _lightStage;
     private static readonly List<Info> _caches = new();
+
+    private static float Cooldown => BaseCooldown * Save.Inst.dayLength.Scale();
+
+    public static void SkipCooldown(float seconds) =>
+        _breakRemaining = Mathf.Max(0f, _breakRemaining - seconds);
 
     public static void Update()
     {
@@ -109,12 +116,12 @@ public static class Raid
         if (!_started)
         {
             _started = true;
-            _breakRemaining = PrepareTime;
-            BarkModule.Notify("A raid gathers in the dark...", BarkModule.RaidWarnColor);
+            _breakRemaining = Cooldown;
+            BarkModule.Notify("A raid gathers...", BarkModule.RaidWarnColor);
             Audio.PlaySFX(SfxID.Notification);
         }
 
-        UpdateWave();
+        UpdateCycle();
     }
 
     public static string GetHudText()
@@ -129,25 +136,29 @@ public static class Raid
         if (Save.Inst == _world) return;
         _world = Save.Inst;
         _started = false;
+        _active = false;
         _wave = 0;
         _kills = 0;
         _killsRequired = 0;
         _tier = -1;
         _name = null;
         _breakRemaining = 0f;
+        _lightStage = -1;
         _caches.Clear();
     }
 
-    private static void BeginWave(int wave)
+    private static void BeginRaid()
     {
         ClearUpgradeCaches();
-        _wave = wave;
+        _active = true;
+        _lightStage = 3;
+        _wave++;
         _kills = 0;
-        _rules = RulesForWave(wave);
+        _rules = RulesForWave(_wave);
         _killsRequired = _rules.Quota;
         _nextWaveSpawn = Time.time + _rules.Interval;
 
-        int tier = TierOf(wave);
+        int tier = TierOf(_wave);
         if (tier != _tier)
         {
             _tier = tier;
@@ -155,27 +166,59 @@ public static class Raid
             BarkModule.Notify($"The {_name} rises...", BarkModule.RaidWarnColor);
         }
 
-        BarkModule.Notify($"Wave {wave} begins.", BarkModule.RaidWarnColor);
+        Environment.BeginRaidNight();
+        BarkModule.Notify($"Wave {_wave} begins.", BarkModule.RaidWarnColor);
         Audio.PlaySFX(SfxID.Notification);
     }
 
-    private static void UpdateWave()
+    private static void EndRaid()
     {
-        if (_breakRemaining > 0f)
+        _active = false;
+        _breakRemaining = Cooldown;
+        SpawnUpgradeCache();
+        BarkModule.Notify($"Wave {_wave} cleared.", BarkModule.RaidWarnColor);
+    }
+
+    private static void UpdateCycle()
+    {
+        if (_active)
         {
-            _breakRemaining -= Time.deltaTime;
-            if (_breakRemaining <= 0f) BeginWave(_wave + 1);
+            if (_kills < _killsRequired) TrySpawnWaveMob();
+            else if (!AnyRaidEnemiesAlive()) EndRaid();
             return;
         }
 
-        if (_kills >= _killsRequired)
-        {
-            _breakRemaining = WaveBreakTime;
-            SpawnUpgradeCache();
-            BarkModule.Notify($"Wave {_wave} cleared.", BarkModule.RaidWarnColor);
-            return;
-        }
+        _breakRemaining -= Time.deltaTime;
+        ApplyIntermissionLighting();
+        if (_breakRemaining <= 0f) BeginRaid();
+    }
 
+    private static void ApplyIntermissionLighting()
+    {
+        float cooldown = Cooldown;
+        int stage = _breakRemaining > cooldown - DawnTime ? 0
+            : _breakRemaining <= DuskTime ? 2
+            : 1;
+        if (stage == _lightStage) return;
+        _lightStage = stage;
+
+        switch (stage)
+        {
+            case 0:
+                Environment.SetRaidSunrise();
+                break;
+            case 1:
+                Environment.SetRaidDay();
+                break;
+            default:
+                Environment.SetRaidSunset();
+                BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
+                break;
+        }
+    }
+
+    private static void TrySpawnWaveMob()
+    {
         if (Time.time < _nextWaveSpawn) return;
 
         List<PlayerInfo> ready = ReadyPlayers();
@@ -191,9 +234,18 @@ public static class Raid
         SpawnWaveMob(player, playerPos);
     }
 
+    private static bool AnyRaidEnemiesAlive()
+    {
+        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
+        for (int i = 0; i < active.Count; i++)
+            if (active[i].Info is EnemyInfo { Relentless: true })
+                return true;
+        return false;
+    }
+
     private static void OnEnemyKilled(ID id)
     {
-        if (_wave == 0 || _breakRemaining > 0f || _kills >= _killsRequired) return;
+        if (!_active || _kills >= _killsRequired) return;
         if (_rules.Mobs.Any(mob => mob.id == id)) _kills++;
     }
 
@@ -383,15 +435,14 @@ public static class Raid
 
     private static string ActiveText()
     {
-        if (_wave == 0)
-            return $"<color={Red}>RAID</color>\n" +
-                   $"<color={Dim}>The raid arrives in {Mathf.CeilToInt(_breakRemaining)}s</color>";
+        if (!_active)
+            return _wave == 0
+                ? $"<color={Red}>RAID</color>\n" +
+                  $"<color={Dim}>The raid arrives in {Mathf.CeilToInt(_breakRemaining)}s</color>"
+                : $"<color={Red}>RAID</color>\n" +
+                  $"<color={Dim}>Wave {_wave} cleared. Next raid in {Mathf.CeilToInt(_breakRemaining)}s</color>";
 
-        if (_breakRemaining > 0f)
-            return $"<color={Red}>RAID</color>\n" +
-                   $"<color={Dim}>Wave {_wave} cleared. Next wave in {Mathf.CeilToInt(_breakRemaining)}s</color>";
-
-        return $"<color={Red}>RAID: {_name}</color>  Wave {_wave}  <color={Body}>{_kills}/{_killsRequired}</color>\n" +
+        return $"<color={Red}>RAID: {_name}</color>  Wave {_wave}\n" +
                $"<color={Red}>{Bar()}</color> <color={Dim}>{_killsRequired - _kills} left</color>";
     }
 

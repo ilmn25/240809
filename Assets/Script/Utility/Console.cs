@@ -223,10 +223,6 @@ public class Console : MonoBehaviour
             case "t":
                 Gather();
                 break; 
-            case "time":
-                if (_command.Length > 1 && int.TryParse(_command[1], out int units))
-                    Environment.MoveTime(units * 60);
-                break; 
             case "storm":
             case "rain":
                 Print(Weather.StartStorm()

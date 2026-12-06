@@ -25,6 +25,8 @@ public class Dialogue
     public Dictionary<string, Dialogue> Next;
     /// <summary>One-shot side effect run when this node becomes active.</summary>
     public Action OnOpen;
+    /// <summary>A locked node can't be dismissed; the player must pick a choice.</summary>
+    public bool Locked;
 
     /// <summary>True while the current dialogue waits for a numbered choice.</summary>
     public static bool ChoicesActive => GetChoices(Target) != null;
@@ -55,6 +57,8 @@ public class Dialogue
         }
         else
         {
+            if (Target != null && Target.Locked) return;
+
             Target = null;
             Source = null;
             _anchored = false;

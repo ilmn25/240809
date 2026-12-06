@@ -2,8 +2,18 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
-public class UpgradeCacheInfo : SpriteStructureInfo
+public class UpgradeCacheInfo : HarvestableInfo
 {
+    protected override void OnHarvest(HarvestableDefinition definition)
+    {
+        Audio.PlaySFX(SfxID.Item, position);
+        SpriteDebris.Spawn(SpriteRenderer);
+        UpgradeCacheMachine.Open(uid);
+        Destroy();
+    }
+
+    public override void AbstractHit(Projectile projectile) { }
+
     public override void Destroy()
     {
         World.Inst[World.GetChunkCoordinate(position)].StaticEntity.Remove(this);
@@ -16,11 +26,9 @@ public class UpgradeCacheInfo : SpriteStructureInfo
     }
 }
 
-public class UpgradeCacheMachine : StructureMachine, IActionSecondaryInteract
+public class UpgradeCacheMachine : StructureMachine
 {
     private const int ChoiceCount = 3;
-
-    private MessageState _state;
 
     public static Info CreateInfo()
     {
@@ -37,52 +45,42 @@ public class UpgradeCacheMachine : StructureMachine, IActionSecondaryInteract
         SpriteRenderer.sprite = Cache.LoadSprite("Sprite/" + ID.Skeleton);
     }
 
-    public override void OnStart()
+    public static void Open(string cacheUid)
     {
-        base.OnStart();
-        _state = new MessageState(BuildDialogue());
-        AddState(_state);
+        Dialogue.Target = BuildDialogue(cacheUid);
+        Dialogue.Source = null;
+        Dialogue.Show(true);
     }
 
-    private Dialogue BuildDialogue()
+    private static Dialogue BuildDialogue(string cacheUid)
     {
         Dialogue root = new Dialogue
         {
             Text = "You found something...",
             Next = new Dictionary<string, Dialogue>(),
+            Locked = true,
         };
 
-        foreach (UpgradeId upgrade in Upgrades.RollOffers(Info.uid, ChoiceCount))
+        foreach (UpgradeId upgrade in Upgrades.RollOffers(cacheUid, ChoiceCount))
         {
             UpgradeId choice = upgrade;
             root.Next[Upgrades.Label(choice)] = new Dialogue
             {
                 Text = Upgrades.FoundText(choice),
-                OnOpen = () => Claim(choice),
+                OnOpen = () => Claim(cacheUid, choice),
             };
         }
         return root;
     }
 
-    private void Claim(UpgradeId upgrade)
+    private static void Claim(string cacheUid, UpgradeId upgrade)
     {
         PlayerInfo player = Main.PlayerInfo;
         if (player == null) return;
 
         if (Helper.IsHost())
-        {
             Upgrades.Apply(player, upgrade);
-            Info.Destroy();
-        }
         else
-            UpgradeSync.Request(Info.uid, player.uid, upgrade);
-
-        Dialogue.Show(false);
-    }
-
-    public void OnActionSecondary(Info info)
-    {
-        if (IsCurrentState<DefaultState>() && !Info.Destroyed)
-            SetState<MessageState>();
+            UpgradeSync.Request(cacheUid, player.uid, upgrade);
     }
 }

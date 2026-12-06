@@ -25,8 +25,7 @@ public static class Weather
     private const int WinterStartDay = 15;
     // Chance precipitation stops, or starts when it was clear, on a given hour.
     private const float PrecipitationEndChance = 0.45f;
-    private const float PrecipitationStartChanceDay = 0.10f;
-    private const float PrecipitationStartChanceNight = 0.28f;
+    private const float PrecipitationStartChance = 0.18f;
     // Winter mostly brings snow, but rain can still fall.
     private const float SnowShareInWinter = 0.75f;
     // Once it rains, how likely it also thunders, and keeps thundering.
@@ -93,18 +92,12 @@ public static class Weather
             if (Random.value < PrecipitationEndChance)
                 raining = snowing = false;
         }
-        else
+        else if (Random.value < PrecipitationStartChance)
         {
-            // Evenings and nights are wetter than midday.
-            bool night = hour < 5 || hour >= 19;
-            float startChance = night ? PrecipitationStartChanceNight : PrecipitationStartChanceDay;
-            if (Random.value < startChance)
-            {
-                if (day >= WinterStartDay && Random.value < SnowShareInWinter)
-                    snowing = true;
-                else
-                    raining = true;
-            }
+            if (day >= WinterStartDay && Random.value < SnowShareInWinter)
+                snowing = true;
+            else
+                raining = true;
         }
 
         // Lightning only exists inside a rainstorm.

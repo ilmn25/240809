@@ -124,6 +124,8 @@ public static class HarvestableRegistry
         mudPile.Add(0.2f, 1, ID.Gravel);
         Register(ID.MudPile, new HarvestableDefinition(mudPile, requiredTool: OperationType.Mining));
 
+        Register(ID.UpgradeCache, new HarvestableDefinition(destroyOnHarvest: false));
+
         Loot rockPile = new Loot(ID.RockPile);
         rockPile.Add(1f, 2, ID.Gravel);
         rockPile.Add(0.5f, 1, ID.Gravel);

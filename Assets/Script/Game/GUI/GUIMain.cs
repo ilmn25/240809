@@ -163,21 +163,20 @@ public static class GUIMain
 
         UpdateRaidText();
 
-        string BuildTimeHudText()
-        {
-            if (Save.Inst == null) return Tint("Day ?, ?", Sky);
-            if (Save.Inst.time >= Environment.NightStartTime &&
-                Environment.IsNight(Save.Inst.weather))
-            {
-                string nightType = Save.Inst.weather == EnvironmentType.NightBright
-                    ? "Bright"
-                    : "Dark";
-                return Tint($"Day {Save.Inst.day}, {nightType} night", Purple);
-            }
+        string BuildTimeHudText() => Tint($"Day {Save.Inst.day}", Sky);
 
-            int minutesUntilNight = Mathf.Max(0, Environment.NightStartTime - Save.Inst.time);
-            string countdown = Helper.FormatDuration(minutesUntilNight * Environment.SecondsPerGameMinute);
-            return Tint($"Day {Save.Inst.day}, {countdown} until night", Sky);
+        string BuildWeatherHudText()
+        {
+            string phase = Environment.PhaseName(Save.Inst.weather);
+            string weather = Weather.Lightning ? "Stormy"
+                : Weather.Rain ? "Rainy"
+                : Weather.Snow ? "Snowy"
+                : Weather.Leaf ? "Windy"
+                : "";
+            string color = Environment.IsNight(Save.Inst.weather) ? Purple : Sky;
+            if (weather.Length == 0)
+                return Tint(char.ToUpperInvariant(phase[0]) + phase.Substring(1), color);
+            return Tint($"{weather} {phase}", color);
         }
 
         string BuildCameraDirText()
@@ -261,7 +260,7 @@ public static class GUIMain
         string effects = Main.PlayerInfo?.Machine?.GetModule<StatusEffectModule>()?.ActiveEffectsText() ?? "";
         UpdateHoveredTooltip();
         Main.GUIHudText.text =
-            $"{BuildTimeHudText()} | {BuildCameraDirText()}\n" +
+            $"{BuildTimeHudText()} | {BuildWeatherHudText()} | {BuildCameraDirText()}\n" +
             (controlStatus.Length > 0 ? Tint(controlStatus, Yellow) + "\n" : "") +
             BuildTargetHudText(Main.PlayerInfo?.Target) +
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
