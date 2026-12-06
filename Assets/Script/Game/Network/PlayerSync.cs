@@ -29,6 +29,7 @@ public struct PlayerSyncMessage : NetworkMessage
     public int hunger;
     public int hungerMax;
     public float stamina;
+    public float speedBonus;
     public int playerStatus;
     public bool tired;
 
@@ -264,7 +265,8 @@ public static class PlayerSync
             guard = player.GuardCurrent, guardMax = player.GuardMax,
             mana = player.Mana, sanity = player.Sanity,
             hunger = player.Hunger, hungerMax = player.HungerMax,
-            stamina = player.Stamina, playerStatus = (int)player.PlayerStatus,
+            stamina = player.Stamina, speedBonus = player.UpgradeSpeedBonus,
+            playerStatus = (int)player.PlayerStatus,
             tired = player.IsTired,
             direction = player.Direction, isGrounded = player.IsGrounded,
             speedCurrent = player.SpeedCurrent, speedTarget = player.SpeedTarget,
@@ -461,6 +463,7 @@ public static class PlayerSync
             pi.Mana = msg.mana; pi.Sanity = msg.sanity;
             pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
             pi.Stamina = msg.stamina;
+            pi.UpgradeSpeedBonus = msg.speedBonus;
             pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
             pi.IsTired = msg.tired;
             pi.CharSprite = (ID)msg.charSprite;
@@ -649,6 +652,7 @@ public static class PlayerSync
         pi.Mana = msg.mana; pi.Sanity = msg.sanity;
         pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
         pi.Stamina = msg.stamina;
+        pi.UpgradeSpeedBonus = msg.speedBonus;
         pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
         pi.IsTired = msg.tired;
         pi.Direction = msg.direction; pi.IsGrounded = msg.isGrounded;

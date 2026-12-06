@@ -286,6 +286,7 @@ public class Entity
                 AddStructure<CyclopsChestMachine>(ID.CyclopsChest, Vector3Int.one, Main.IndexCollide);
 
                 AddStructure<SkeletonMachine>(ID.Skeleton, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
+                AddStructure<UpgradeCacheMachine>(ID.UpgradeCache, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 
                 AddStructure<HarvestableMachine>(ID.Bush, Vector3Int.one, Main.IndexNoCollide);
                 // Harvestable plants need a non-zero bounds so a collider is added
@@ -379,6 +380,7 @@ public class Entity
                 AddStructure<BookshelfMachine>(ID.Bookshelf, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ShelfMachine>(ID.Shelf, Vector3Int.one, Main.IndexCollide);
                 AddStructure<LockboxMachine>(ID.Lockbox, Vector3Int.one, Main.IndexCollide);
+                AddStructure<WoodenCrateMachine>(ID.WoodenCrate, Vector3Int.one, Main.IndexCollide);
                 loot.Add(0.5f, 1, ID.Glass);
                 loot = new (ID.Shelf);
                 loot.Add(1, 1, ID.Shelf);

@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class CraftInfo : SpriteStructureInfo
 {
     private const int QueuePreview = 2;
-private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield);
+private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield, ID.Shelf);
 
     private static readonly ID[] MaterialWants =
     {
@@ -28,7 +28,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
         // Tier 1 — hand tools and the first stations.
-        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.Shelf, ID.Lockbox) },
+        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.WoodenCrate, ID.Lockbox) },
 
         // Tier 2 — machines, bows and general building.
         { ID.Workbench, new PoolDef(0, true, ID.WoodenVest, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },

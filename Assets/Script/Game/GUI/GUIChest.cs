@@ -1,9 +1,23 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GUIChest : GUIStorage
 {
     protected override string PanelSprite =>
-        ReferenceEquals(this, GUIMain.StorageInv) ? "GUI/Inventory" : "GUI/Container";
+        ReferenceEquals(this, GUIMain.StorageInv) ? "GUI/Inventory" : "GUI/ContainerNine";
+
+    protected override int VisibleSlotCount(Storage storage) =>
+        storage?.List?.Count ?? base.VisibleSlotCount(storage);
+
+    protected override int SlotColumns(Storage storage) => VisibleSlotCount(storage);
+
+    protected override void OnStorageChanged()
+    {
+        if (ReferenceEquals(this, GUIMain.StorageInv)) return;
+
+        string panel = VisibleSlotCount(Storage) <= 4 ? "GUI/ContainerFour" : "GUI/ContainerNine";
+        GameObject.transform.Find("Panel").GetComponent<Image>().sprite = Cache.LoadSprite(panel);
+    }
 
     protected override void ActionPrimaryDown()
     {

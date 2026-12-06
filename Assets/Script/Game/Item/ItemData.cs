@@ -194,7 +194,8 @@ public partial class Item
         AddStructureDefinition(ID.DriedWell, new Dictionary<ID, int> { { ID.StoneBlock, 6 }, { ID.Plank, 2 } }, 100, furniture: true, description: "A dried-up stone well, long since gone dry.");
         AddStructureDefinition(ID.Chair, new Dictionary<ID, int> { { ID.Plank, 2 } }, 100, furniture: true, description: "A simple wooden chair.");
         AddStructureDefinition(ID.Bookshelf, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Paper, 2 } }, 100, furniture: true, description: "A sturdy wooden bookshelf for storing tomes.");
-        AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Sticks, 4 } }, 100, description: "A wooden shelf that holds a stack of stored items.");
+        AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Log, 2 } }, 100, description: "A small wooden shelf that holds four stacks of items.");
+        AddStructureDefinition(ID.WoodenCrate, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Sticks, 4 } }, 100, description: "A wooden crate that holds a stack of stored items.");
         AddStructureDefinition(ID.Carriage, new Dictionary<ID, int> { { ID.Plank, 12 }, { ID.Lead, 2 }, { ID.Stake, 2 } }, 200, description: "A sturdy wagon the party stores loot in. Hitch pets to it to haul it along.");
         AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");

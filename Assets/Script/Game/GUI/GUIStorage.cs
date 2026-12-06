@@ -15,6 +15,7 @@ public abstract class GUIStorage : GUI
     private int _reopenToken;
     private CoroutineTask _reopenTask;
     private Storage _pendingStorage;
+    private readonly List<GameObject> _slots = new List<GameObject>();
     
     public Storage Storage; 
     public int RowAmount = 1;
@@ -53,6 +54,43 @@ public abstract class GUIStorage : GUI
             GUIStorageSlot guiStorageSlot = slot.AddComponent<GUIStorageSlot>();
             guiStorageSlot.slotNumber = row * SlotAmount + column;
             guiStorageSlot.GUIStorage = this;
+            _slots.Add(slot);
+        }
+
+        LayoutSlots(SlotAmount * RowAmount, SlotAmount);
+    }
+
+    protected virtual int VisibleSlotCount(Storage storage) => SlotAmount * RowAmount;
+
+    protected virtual int SlotColumns(Storage storage) => SlotAmount;
+
+    protected virtual void OnStorageChanged() { }
+
+    private void ApplyStorageLayout()
+    {
+        LayoutSlots(VisibleSlotCount(Storage), SlotColumns(Storage));
+        OnStorageChanged();
+    }
+
+    private void LayoutSlots(int count, int columns)
+    {
+        int visible = Mathf.Clamp(count, 0, _slots.Count);
+        int cols = Mathf.Clamp(columns, 1, Mathf.Max(visible, 1));
+        float spacing = SlotSize + _margin.x;
+        float half = (cols - 1) * spacing * 0.5f;
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            GameObject slot = _slots[i];
+            bool shown = i < visible;
+            slot.SetActive(shown);
+            if (!shown) continue;
+
+            int row = i / cols;
+            int column = i % cols;
+            slot.GetComponent<RectTransform>().anchoredPosition = new Vector2(
+                column * spacing - half,
+                -row * (SlotSize + _margin.y)
+            );
         }
     }
  
@@ -121,6 +159,7 @@ public abstract class GUIStorage : GUI
         if (!switching)
         {
             Storage = storage;
+            ApplyStorageLayout();
             Show(visible);
             return;
         }
@@ -160,6 +199,7 @@ public abstract class GUIStorage : GUI
 
         Storage = _pendingStorage;
         _pendingStorage = null;
+        ApplyStorageLayout();
         GUIMain.RefreshStorage();
         base.Show(true);
     }

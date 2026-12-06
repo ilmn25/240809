@@ -34,7 +34,7 @@ public static class FloatingText
     private const float CraftLabelRadius = 12f;
     private static readonly Color CraftColor = new Color(1f, 0.9f, 0.55f);
 
-    private static readonly ID[] Landmarks = { ID.OwlStatue };
+    private static readonly ID[] Landmarks = { ID.OwlStatue, ID.Guide, ID.UpgradeCache };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
     private static readonly Dictionary<string, CraftLabel> CraftCache = new();
 
@@ -310,6 +310,17 @@ public static class FloatingText
             if (info.Destroyed) LandmarkCache.Remove(info.uid);
             else LandmarkCache[info.uid] = new Landmark(info.id, info.position);
         }
+
+        List<string> stale = null;
+        foreach (KeyValuePair<string, Landmark> kv in LandmarkCache)
+        {
+            bool transient = kv.Value.Id == ID.Guide || kv.Value.Id == ID.UpgradeCache;
+            if (!transient || Info.Dictionary.ContainsKey(kv.Key)) continue;
+            if (stale == null) stale = new List<string>();
+            stale.Add(kv.Key);
+        }
+        if (stale == null) return;
+        foreach (string uid in stale) LandmarkCache.Remove(uid);
     }
 
     private static bool IsLandmark(ID id)

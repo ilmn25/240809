@@ -26,6 +26,11 @@ public class PlayerInfo : MobInfo
     public int Hunger;
     public int HungerMax = 10;
     public float Stamina;
+    public float StaminaMaxBonus;
+    public float StaminaRegenBonus;
+    public float UpgradeSpeedBonus;
+    public float UpgradeSpeedMultiplier => 1f + UpgradeSpeedBonus;
+    public float StaminaCap => StaminaMax + StaminaMaxBonus;
     [NonSerialized] public int GuardCurrent;
     [NonSerialized] public int GuardMax;
     [NonSerialized] public float GuardRechargeAt;
@@ -286,7 +291,7 @@ public class PlayerInfo : MobInfo
             // AI-controlled party members move 1.5x faster 
             SpeedTarget = (IsGrounded ? SpeedGround : SpeedAir) * 1.7f;
         }
-        SpeedTarget *= EffectiveSpeedModifier;
+        SpeedTarget *= EffectiveSpeedModifier * UpgradeSpeedMultiplier;
  
         
         //fall damage
@@ -342,7 +347,7 @@ public class PlayerInfo : MobInfo
         Machine?.GetModule<StatusEffectModule>()?.RemoveAll();
         Hunger = HungerMax;
         Health = HealthMax;
-        Stamina = StaminaMax;
+        Stamina = StaminaCap;
         IsTired = false;
         Velocity = Vector2.zero;
         PlayerStatus = PlayerStatus.Active;
@@ -406,7 +411,7 @@ public class PlayerInfo : MobInfo
             float hungerScale = HungerMax > 0
                 ? Mathf.Lerp(StarvingStaminaRegenScale, 1f, (float)Hunger / HungerMax)
                 : 1f;
-            Stamina = Mathf.Min(StaminaMax, Stamina + StaminaRegenPerSecond * hungerScale * Helper.GetDeltaTime());
+            Stamina = Mathf.Min(StaminaCap, Stamina + (StaminaRegenPerSecond + StaminaRegenBonus) * hungerScale * Helper.GetDeltaTime());
         }
 
         if (IsTired)

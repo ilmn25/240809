@@ -87,6 +87,7 @@ public static class Server
         NetworkServer.UnregisterHandler<PlayerReleaseWorkMessage>();
         LampSync.UnregisterHandlers();
         BarrelSync.UnregisterHandlers();
+        UpgradeSync.UnregisterHandlers();
     }
 
     private static void RegisterHandlers()
@@ -110,6 +111,7 @@ public static class Server
         NavMapSync.RegisterHandlers();
         LampSync.RegisterHandlers();
         BarrelSync.RegisterHandlers();
+        UpgradeSync.RegisterHandlers();
         NetworkServer.OnConnectedEvent += serverConnectedHandler;
         NetworkServer.OnDisconnectedEvent += PlayerSync.OnServerDisconnected;
         handlersRegistered = true;

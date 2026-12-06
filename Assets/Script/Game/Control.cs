@@ -357,8 +357,6 @@ public class Control
         }
         else if (action is IActionSecondaryInteract interact)
         {
-            if (!queued && !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() && !Dialogue.Showing) return;
-
             _dialogueSource = target;
             interact.OnActionSecondary(Main.PlayerInfo);
         }

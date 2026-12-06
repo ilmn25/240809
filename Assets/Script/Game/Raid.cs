@@ -17,10 +17,10 @@ public static class Raid
     private const int FriendlyCap = 36;
     private const int FriendlyCapPerPlayer = 5;
 
-    private const float WaveBreakTime = 8f;
+    private const float WaveBreakTime = 60f;
     private const float PrepareTime = 60f;
     private const float BaseSpawnInterval = 1.6f;
-    private const float SpawnIntervalStep = 0.08f;
+    private const float SpawnIntervalStep = 0.04f;
     private const float MinSpawnInterval = 0.35f;
     private const int BaseQuota = 8;
     private const int QuotaStep = 4;
@@ -92,6 +92,7 @@ public static class Raid
     private static float _nextAmbientPulse;
     private static float _nextWaveSpawn;
     private static float _breakRemaining;
+    private static readonly List<Info> _caches = new();
 
     public static void Update()
     {
@@ -134,10 +135,12 @@ public static class Raid
         _tier = -1;
         _name = null;
         _breakRemaining = 0f;
+        _caches.Clear();
     }
 
     private static void BeginWave(int wave)
     {
+        ClearUpgradeCaches();
         _wave = wave;
         _kills = 0;
         _rules = RulesForWave(wave);
@@ -168,6 +171,7 @@ public static class Raid
         if (_kills >= _killsRequired)
         {
             _breakRemaining = WaveBreakTime;
+            SpawnUpgradeCache();
             BarkModule.Notify($"Wave {_wave} cleared.", BarkModule.RaidWarnColor);
             return;
         }
@@ -190,7 +194,7 @@ public static class Raid
     private static void OnEnemyKilled(ID id)
     {
         if (_wave == 0 || _breakRemaining > 0f || _kills >= _killsRequired) return;
-        if (WavePools[_tier].Any(mob => mob.id == id)) _kills++;
+        if (_rules.Mobs.Any(mob => mob.id == id)) _kills++;
     }
 
     private static void SpawnWaveMob(PlayerInfo player, Vector3 playerPos)
@@ -217,19 +221,83 @@ public static class Raid
     private static WaveRules RulesForWave(int wave)
     {
         float scale = Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
-        int quota = Mathf.RoundToInt((BaseQuota + QuotaStep * (wave - 1)) * scale);
+        int quota = Mathf.RoundToInt((BaseQuota + QuotaStep * Mathf.Sqrt(wave - 1)) * scale);
         float interval = Mathf.Max(MinSpawnInterval, BaseSpawnInterval - SpawnIntervalStep * (wave - 1)) / scale;
-        int aliveCap = Mathf.Min(MaxAliveCap, BaseAliveCap + wave / 2);
-        return new WaveRules(quota, interval, aliveCap, WavePools[TierOf(wave)]);
+        int aliveCap = Mathf.Min(MaxAliveCap, BaseAliveCap + wave / 3);
+        return new WaveRules(quota, interval, aliveCap, CompositionFor(wave));
+    }
+
+    private static Pool CompositionFor(int wave)
+    {
+        int tier = TierOf(wave);
+        if (tier == 0) return WavePools[0];
+
+        float progress = TierProgress(wave, tier);
+        float newWeight = Mathf.Lerp(0.15f, 0.85f, progress);
+        return Blend(WavePools[tier - 1], 1f - newWeight, WavePools[tier], newWeight);
+    }
+
+    private static float TierProgress(int wave, int tier)
+    {
+        int start = TierStartWave(tier);
+        int end = tier < WavePools.Length - 1 ? TierStartWave(tier + 1) : start + 16;
+        return Mathf.Clamp01((wave - start) / (float)(end - start));
+    }
+
+    private static int TierStartWave(int tier) => tier switch
+    {
+        0 => 1,
+        1 => 3,
+        2 => 7,
+        3 => 13,
+        _ => 21,
+    };
+
+    private static Pool Blend(Pool from, float fromWeight, Pool to, float toWeight)
+    {
+        Pool pool = PoolOf();
+        foreach (var (id, weight) in from) pool.Add((id, weight * fromWeight));
+        foreach (var (id, weight) in to) pool.Add((id, weight * toWeight));
+        return pool;
     }
 
     private static int TierOf(int wave)
     {
         if (wave <= 2) return 0;
-        if (wave <= 5) return 1;
-        if (wave <= 9) return 2;
-        if (wave <= 14) return 3;
+        if (wave <= 6) return 1;
+        if (wave <= 12) return 2;
+        if (wave <= 20) return 3;
         return 4;
+    }
+
+    private static void SpawnUpgradeCache()
+    {
+        if (!Helper.IsHost()) return;
+        List<PlayerInfo> ready = ReadyPlayers();
+        if (ready.Count == 0) return;
+        Vector3 origin = ready[Random.Range(0, ready.Count)].Machine.transform.position;
+
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            Vector3 point = origin + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * Random.Range(4f, 9f);
+            Vector3Int cell = Vector3Int.FloorToInt(point);
+            if (!NavMap.TryFindSurface(ref cell)) continue;
+            if (Mathf.Abs(cell.y - origin.y) > 3) continue;
+
+            Info cache = Entity.Spawn(ID.UpgradeCache, cell);
+            if (cache == null) continue;
+            _caches.Add(cache);
+            return;
+        }
+    }
+
+    private static void ClearUpgradeCaches()
+    {
+        if (!Helper.IsHost()) return;
+        foreach (Info cache in _caches)
+            if (cache.Machine != null && !cache.Destroyed) cache.Destroy();
+        _caches.Clear();
     }
 
     private static List<PlayerInfo> ReadyPlayers() =>
@@ -320,8 +388,8 @@ public static class Raid
                    $"<color={Dim}>The raid arrives in {Mathf.CeilToInt(_breakRemaining)}s</color>";
 
         if (_breakRemaining > 0f)
-            return $"<color={Red}>RAID: {_name}</color>\n" +
-                   $"<color={Dim}>Wave {_wave} cleared, wave {_wave + 1} in {Mathf.CeilToInt(_breakRemaining)}s</color>";
+            return $"<color={Red}>RAID</color>\n" +
+                   $"<color={Dim}>Wave {_wave} cleared. Next wave in {Mathf.CeilToInt(_breakRemaining)}s</color>";
 
         return $"<color={Red}>RAID: {_name}</color>  Wave {_wave}  <color={Body}>{_kills}/{_killsRequired}</color>\n" +
                $"<color={Red}>{Bar()}</color> <color={Dim}>{_killsRequired - _kills} left</color>";

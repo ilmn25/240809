@@ -302,5 +302,7 @@ public enum ID
     WoodenGreaves,
     SteelPickaxe,
     Carriage,
-    Horse
+    Horse,
+    UpgradeCache,
+    WoodenCrate
 }
