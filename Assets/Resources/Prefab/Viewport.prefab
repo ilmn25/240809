@@ -11494,7 +11494,6 @@ GameObject:
   - component: {fileID: 2633444183534917315}
   - component: {fileID: 3662539654236805760}
   - component: {fileID: 6961704954319990747}
-  - component: {fileID: 6668754782185548079}
   m_Layer: 0
   m_Name: LightSpot
   m_TagString: Untagged
@@ -11602,18 +11601,6 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
---- !u!114 &6668754782185548079
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4231675704178838065}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f137e7c0d6bd4fdc924eadc40fee0f37, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &4299833848800071057
 GameObject:
   m_ObjectHideFlags: 0

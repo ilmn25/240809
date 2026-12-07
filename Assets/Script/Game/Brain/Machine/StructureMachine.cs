@@ -33,6 +33,10 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private int _particleCursor;
     private bool _powered;
 
+    protected virtual bool GlowsAtNight => false;
+    protected virtual Color GlowColor => new Color(0.84f, 0.73f, 0.67f);
+    protected virtual float GlowRange => 6.5f;
+
     public bool Powered => _powered;
 
     public void SetPowered(bool powered)
@@ -71,12 +75,23 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         SetAttachment(null, false);
         ResetGlow();
         ResetSpritePosition();
-        SetGlow(Info is StructureInfo si && si.GlowOn);
+        if (GlowLight != null)
+        {
+            GlowLight.color = GlowColor;
+            GlowLight.range = GlowRange;
+        }
+    }
+
+    public override void LateUpdate()
+    {
+        base.LateUpdate();
+        StructureInfo info = (StructureInfo)Info;
+        SetGlow(GlowsAtNight ? Environment.IsNight(Save.Inst.weather) : info.GlowOn);
     }
 
     public void SetGlow(bool on)
     {
-        if (GlowLight != null)
+        if (GlowLight != null && GlowLight.enabled != on)
             GlowLight.enabled = on;
     }
 

@@ -111,7 +111,7 @@ public class Main : MonoBehaviour
         Inventory.Update();
         Control.Update();
         MapCull.Update();
-        Environment.UpdatePlayerLight();
+        PlayerLight.Update();
         ViewPort.Update();  
         Raid.Update();
         Lightning.Update();

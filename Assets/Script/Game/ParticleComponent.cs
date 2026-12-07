@@ -41,7 +41,6 @@ public class ParticleComponent : MonoBehaviour
                 _glowColor = _glow.color;
                 _glowIntensity = _glow.intensity;
                 _glowRange = _glow.range;
-                WorldLights.Register(_glow);
             }
         }
         if (_glow != null)
@@ -51,6 +50,7 @@ public class ParticleComponent : MonoBehaviour
             _glow.color = lightning ? LightningGlowColor : _glowColor;
             _glow.intensity = lightning ? LightningGlowIntensity : _glowIntensity;
             _glow.range = lightning ? LightningGlowRange : _glowRange;
+            WorldLights.Register(_glow);
         }
         // There is no ParticleLightning clip, so reuse the spark as the bright flash.
         uint variation = max > 0 ? (uint)UnityEngine.Random.Range(1, max + 1) : 0u;

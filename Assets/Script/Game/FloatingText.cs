@@ -25,6 +25,7 @@ public static class FloatingText
     private const float ReferenceHeight = 1080f;
     private const int LandmarkSize = 22;
     private const float LandmarkMargin = 16f;
+    private const float LandmarkHideRadius = 10f;
     private const float ArrowGap = 6f;
     private const int ArrowSize = LandmarkSize * 2;
     private const int CraftLabelSize = 20;
@@ -246,7 +247,9 @@ public static class FloatingText
         {
             ID id = landmark.Id;
             Vector3 position = landmark.Position;
-            int meters = Mathf.RoundToInt(Vector3.Distance(Main.PlayerInfo.position, position));
+            float distanceSqr = (position - Main.PlayerInfo.position).sqrMagnitude;
+            if (distanceSqr < LandmarkHideRadius * LandmarkHideRadius) continue;
+            int meters = Mathf.RoundToInt(Mathf.Sqrt(distanceSqr));
             string text = Helper.ToDisplayName(id) + " " + meters + "m";
             style.font?.RequestCharactersInTexture(text, ScaledSize(LandmarkSize), FontStyle.Bold);
             Vector2 size = style.CalcSize(new GUIContent(text));

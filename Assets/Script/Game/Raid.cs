@@ -26,12 +26,14 @@ public static class Raid
     private const int QuotaStep = 4;
     private const int BaseAliveCap = 5;
     private const int MaxAliveCap = 24;
+    private const float WaveEaseFactor = 3f;
+    private const int WaveStartAliveCap = 1;
     private const int BarCells = 12;
     private const float WaveSpawnMin = 12f;
     private const float MaxSpawnHeightDelta = 10f;
     private const float DungeonSpawnMin = 8f;
     private const float DungeonSpawnMax = 22f;
-
+    
     private const string Red = "#EF5350";
     private const string Dim = "#9AA0A6";
 
@@ -62,11 +64,11 @@ public static class Raid
 
     private static readonly Pool[] WavePools =
     {
-        PoolOf((ID.Thrall, 1f)),
-        PoolOf((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f)),
-        PoolOf((ID.Watchdog, 1f), (ID.Bear, 0.8f)),
-        PoolOf((ID.Raider, 1f), (ID.RaiderGuard, 0.3f)),
-        PoolOf((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f)),
+        PoolOf((ID.Thrall, 1f), (ID.Slime, 0.7f)),
+        PoolOf((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f), (ID.Slime, 0.5f), (ID.Spider, 0.4f)),
+        PoolOf((ID.Watchdog, 1f), (ID.Bear, 0.8f), (ID.Harpy, 0.6f), (ID.Viper, 0.4f), (ID.Spider, 0.4f)),
+        PoolOf((ID.Raider, 1f), (ID.RaiderGuard, 0.3f), (ID.Hornet, 0.5f), (ID.DemonEye, 0.4f), (ID.Slime, 0.4f)),
+        PoolOf((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f), (ID.Cultist, 0.4f), (ID.Vampire, 0.3f), (ID.DemonEye, 0.3f)),
     };
 
     private static readonly string[][] RaidNames =
@@ -157,7 +159,7 @@ public static class Raid
         _kills = 0;
         _rules = RulesForWave(_wave);
         _killsRequired = _rules.Quota;
-        _nextWaveSpawn = Time.time + _rules.Interval;
+        _nextWaveSpawn = Time.time + EasedInterval(_rules, 0);
 
         int tier = TierOf(_wave);
         if (tier != _tier)
@@ -221,12 +223,21 @@ public static class Raid
         PlayerInfo player = ready[Random.Range(0, ready.Count)];
         Vector3 playerPos = player.Machine.transform.position;
         int alive = CountEnemiesNear(playerPos, Scene.RenderDistance);
-        if (alive >= _rules.AliveCap) return;
+        if (alive >= EasedAliveCap(_rules, _kills)) return;
         if (_kills + alive >= _killsRequired) return;
 
-        _nextWaveSpawn = Time.time + _rules.Interval;
+        _nextWaveSpawn = Time.time + EasedInterval(_rules, _kills);
         SpawnWaveMob(player, playerPos);
     }
+
+    private static float WaveProgress(WaveRules rules, int kills) =>
+        Mathf.Clamp01(kills / (float)rules.Quota);
+
+    private static float EasedInterval(WaveRules rules, int kills) =>
+        rules.Interval * Mathf.Lerp(WaveEaseFactor, 1f, WaveProgress(rules, kills));
+
+    private static int EasedAliveCap(WaveRules rules, int kills) =>
+        Mathf.RoundToInt(Mathf.Lerp(WaveStartAliveCap, rules.AliveCap, WaveProgress(rules, kills)));
 
     private static bool AnyRaidEnemiesAlive()
     {

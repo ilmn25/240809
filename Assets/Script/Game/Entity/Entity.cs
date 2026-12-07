@@ -23,6 +23,8 @@ public class Entity
         
         public static Vector3 MidAir = new Vector3(0.5f, 0.3f, 0.5f);
         public static Vector3 Floor = new Vector3(0.5f, 0f, 0.5f);
+
+        private const float ToolDropChance = 0.05f;
           
         
         private static readonly Entity Block = new Entity
@@ -413,19 +415,19 @@ public class Entity
                 loot = new (ID.Chito);
                 loot.Add(0.7f, 5, ID.Bullet); 
                 loot.Add(0.4f, 2, ID.Gunpowder); 
-                loot.Add(0.1f, 1, ID.Pistol); 
+                loot.Add(ToolDropChance, 1, ID.Pistol); 
                 
                 AddMob<ScoutMachine>(ID.Yuuri);
                 loot = new (ID.Yuuri);
                 loot.Add(0.7f, 5, ID.Bullet);  
                 loot.Add(0.4f, 2, ID.Gunpowder);  
-                loot.Add(0.1f, 1, ID.Pistol);  
+                loot.Add(ToolDropChance, 1, ID.Pistol);  
 
                 AddMob<ScoutGuardMachine>(ID.ScoutGuard);
                 loot = new (ID.ScoutGuard);
                 loot.Add(0.7f, 5, ID.Arrow);
                 loot.Add(0.4f, 2, ID.Sticks);
-                loot.Add(0.1f, 1, ID.LongBow);
+                loot.Add(ToolDropChance, 1, ID.LongBow);
                 
                 AddMob<SheepMachine>(ID.Sheep);
                 loot = new (ID.Sheep);
@@ -492,13 +494,13 @@ public class Entity
                         () => new EnemyInfo { HealthMax = 16, DistRoam = 7, DistAlert = 12, DistDisengage = 18 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });
                 loot = new (ID.Raider);
-                loot.Add(0.1f, 1, ID.SteelSword, ID.DiamondAxe); 
+                loot.Add(ToolDropChance, 1, ID.SteelSword, ID.DiamondAxe); 
 
                 AddMob<HostileMeleeMachine>(ID.RaiderGuard,
                         () => new EnemyInfo { HealthMax = 16, DistAlert = 10, DistDisengage = 20, DistRoam = 2 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });
                 loot = new (ID.RaiderGuard);
-                loot.Add(0.1f, 1, ID.SteelSword, ID.DiamondAxe); 
+                loot.Add(ToolDropChance, 1, ID.SteelSword, ID.DiamondAxe); 
 
                 // Scavengers: raiders' weaker kin — half the health, crude tools and a shortbow.
                 AddMob<HostileMeleeMachine>(ID.Scavenger,
@@ -509,13 +511,13 @@ public class Entity
                         },
                         new MeleeEnemy { Weapon = ID.LeadHatchet });
                 loot = new (ID.Scavenger);
-                loot.Add(0.4f, 1, ID.LeadHatchet);
+                loot.Add(ToolDropChance, 1, ID.LeadHatchet);
                 loot.Add(0.5f, 2, ID.Sticks);
                 loot.Add(0.3f, 1, ID.Flint);
 
                 AddMob<ScavengerArcherMachine>(ID.ScavengerArcher);
                 loot = new (ID.ScavengerArcher);
-                loot.Add(0.3f, 1, ID.ShortBow);
+                loot.Add(ToolDropChance, 1, ID.ShortBow);
                 loot.Add(0.6f, 3, ID.Arrow);
                 loot.Add(0.3f, 1, ID.Sticks);
                 
@@ -592,7 +594,7 @@ public class Entity
                 loot = new (ID.Turret);
                 loot.Add(0.7f, 5, ID.Bullet);
                 loot.Add(0.4f, 2, ID.Gunpowder);
-                loot.Add(0.1f, 1, ID.Pistol);
+                loot.Add(ToolDropChance, 1, ID.Pistol);
 
                 AddMob<LichMachine>(ID.Lich,
                         () => new EnemyInfo
@@ -714,7 +716,7 @@ public class Entity
                         },
                         new MeleeEnemy { Weapon = ID.CrudeHatchet });
                 loot = new (ID.Congregant);
-                loot.Add(0.5f, 1, ID.CrudeHatchet);
+                loot.Add(ToolDropChance, 1, ID.CrudeHatchet);
                 loot.Add(0.3f, 1, ID.Foul);
 
                 AddMob<HostileMeleeMachine>(ID.Acolyte,
@@ -725,7 +727,7 @@ public class Entity
                         },
                         new MeleeEnemy { Weapon = ID.Torch });
                 loot = new (ID.Acolyte);
-                loot.Add(0.5f, 1, ID.Torch);
+                loot.Add(ToolDropChance, 1, ID.Torch);
                 loot.Add(0.3f, 1, ID.Foul);
 
                 AddMob<HostileMeleeMachine>(ID.Heretic,
@@ -736,7 +738,7 @@ public class Entity
                         },
                         new MeleeEnemy { Weapon = ID.Dagger });
                 loot = new (ID.Heretic);
-                loot.Add(0.5f, 1, ID.Dagger);
+                loot.Add(ToolDropChance, 1, ID.Dagger);
                 loot.Add(0.3f, 1, ID.Foul);
 
                 AddMob<CultistMachine>(ID.Cultist);

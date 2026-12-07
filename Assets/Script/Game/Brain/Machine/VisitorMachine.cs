@@ -1,11 +1,5 @@
-using UnityEngine;
-using Random = UnityEngine.Random;
+using System.Collections.Generic;
 
-/// <summary>A mysterious visitor that appears near the end of the night. It is
-/// passive and simply follows the player around. If the player attacks it, it
-/// becomes enraged: it locks onto the attacker, kills them (very strong and
-/// fast), then runs away and despawns. If left alone, it eventually wanders off
-/// and leaves on its own.</summary>
 public class VisitorMachine : GroundMobMachine
 {
     private static readonly ProjectileInfo ClawProjectile = new ContactDamageProjectileInfo {
@@ -22,20 +16,30 @@ public class VisitorMachine : GroundMobMachine
     private int _fleeTimer;
     private bool _enraged;
 
+    private VisitorInfo Visitor => (VisitorInfo)Info;
+
     public static Info CreateInfo()
     {
+        PlayerInfo mimic = MimicTarget();
         return new VisitorInfo()
         {
-            HealthMax = 200,     // very tanky — hard to kill
-            SpeedGround = 8,     // very fast
+            Mimic = mimic,
+            HealthMax = mimic?.HealthMax ?? 8,
+            CharSprite = mimic?.CharSprite ?? ID.Chito,
+            SpeedGround = 8,
             SpeedAir = 10,
             DistAttack = 2,
             DistFollow = 4,
             DistAlert = 12,
             DistDisengage = 40,
             DistRoam = 6,
-            IsNPC = true,
         };
+    }
+
+    private static PlayerInfo MimicTarget()
+    {
+        List<PlayerInfo> players = Save.Inst?.players;
+        return players is { Count: > 0 } ? players[0] : null;
     }
 
     public override void OnStart()
@@ -48,8 +52,15 @@ public class VisitorMachine : GroundMobMachine
         AddState(new MobRoam());
         AddState(new MobHit());
         AddState(new MobAttackSwing(ClawProjectile));
+        AddState(new MobAttackThrust());
+        AddState(new MobAttackShoot());
+        AddState(new MobAttackThrow());
         AddState(new MobEscape());
         AddState(new EquipSelectState());
+
+        PlayerInfo mimic = Visitor.Mimic;
+        ItemSlot tool = (mimic?.Equipment) is { Stack: > 0 } held ? held : mimic?.Storage?.GetSelected();
+        if (tool is { Stack: > 0 }) Info.SetEquipment(new ItemSlot(tool.ID));
     }
 
     public override void OnUpdate()
@@ -90,8 +101,6 @@ public class VisitorMachine : GroundMobMachine
     {
         if (_enraged) return;
         _enraged = true;
-        Info.MarkHostile();
-        Info.targetHitboxType = HitboxType.Player;
         Info.Target = attacker;
         Info.ActionType = IActionType.Hit;
         Info.PathingStatus = PathingStatus.Pending;
