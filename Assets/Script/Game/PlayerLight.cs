@@ -15,7 +15,7 @@ public static class PlayerLight
 
         Color target = BaseColor;
         if (IsHoldingLight() && Brightness(TorchColor) > Brightness(target)) target = TorchColor;
-        if (WorldLights.TryBrightestAt(Main.PlayerInfo.position, out Color glow) && Brightness(glow) > Brightness(target))
+        if (PointLights.TryBrightestAt(Main.PlayerInfo.position, out Color glow) && Brightness(glow) > Brightness(target))
             target = glow;
 
         Main.SpotLight.color = Color.Lerp(Main.SpotLight.color, target, Mathf.Clamp01(ColorFadeSpeed * Time.deltaTime));

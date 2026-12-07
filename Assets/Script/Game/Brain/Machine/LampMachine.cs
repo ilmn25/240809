@@ -14,8 +14,6 @@ public class LampMachine : FurnitureMachine, IActionSecondaryInteract
         structureInfo.GlowOn = !structureInfo.GlowOn;
         Audio.PlaySFX(SfxID.Item, transform.position);
 
-        // Host broadcasts the new state to clients; a remote client relays
-        // the toggle request to the host so it stays authoritative.
         LampSync.Toggle(this, structureInfo);
     }
 }

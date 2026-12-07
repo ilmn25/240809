@@ -13,11 +13,11 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
             Loot = ID.OwlStatue,
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
+            GlowOn = true,
         };
     }
 
-    protected override bool GlowsAtNight => true;
-    protected override Color GlowColor => new Color(0.33f, 0.33f, 0.38f);
+    protected override Color PointLightColor => new Color(0.66f, 0.58f, 0.5f);
 
     /// <summary>Spawns a new guide in the statue's own cell; it walks free on its own.</summary>
     protected override Info SpawnUnit(int index)

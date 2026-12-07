@@ -12,7 +12,7 @@ public abstract class CraftingMachine: StructureMachine, IActionSecondaryInterac
 
         CraftInfo info = (CraftInfo)Info;
         if (GlowsWhenCrafting)
-            SetGlow(info.IsConverting());
+            SetPointLight(info.IsConverting());
 
         StartEmitConvertParticles(info.IsConverting);
     }

@@ -1,24 +1,37 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class WorldLights
+public static class PointLights
 {
-    private static readonly List<Light> Sources = new List<Light>();
-
-    public static void Register(Light light)
+    private struct Source
     {
-        if (light == null || Sources.Contains(light)) return;
-        Sources.Add(light);
+        public Light Light;
+        public Color Color;
     }
 
-    /// <summary>Brightest light colour covering the position.</summary>
+    private static readonly List<Source> Sources = new List<Source>();
+
+    public static void Register(Light light, Color color)
+    {
+        if (light == null) return;
+        Source entry = new Source { Light = light, Color = color };
+        for (int i = 0; i < Sources.Count; i++)
+        {
+            if (Sources[i].Light != light) continue;
+            Sources[i] = entry;
+            return;
+        }
+        Sources.Add(entry);
+    }
+
+    /// <summary>Brightest registered colour covering the position.</summary>
     public static bool TryBrightestAt(Vector3 position, out Color color)
     {
         color = default;
         float brightness = 0f;
         for (int i = Sources.Count - 1; i >= 0; i--)
         {
-            Light source = Sources[i];
+            Light source = Sources[i].Light;
             if (source == null)
             {
                 Sources.RemoveAt(i);
@@ -27,10 +40,10 @@ public static class WorldLights
             if (!source.isActiveAndEnabled || source.intensity <= 0f || source.range <= 0f) continue;
             if ((source.transform.position - position).sqrMagnitude >= source.range * source.range) continue;
 
-            float value = Brightness(source.color);
+            float value = Brightness(Sources[i].Color);
             if (value <= brightness) continue;
             brightness = value;
-            color = source.color;
+            color = Sources[i].Color;
         }
         return brightness > 0f;
     }
