@@ -17,7 +17,7 @@ public enum WeatherPhenomena
 /// Drives ambient weather independently of <see cref="Environment"/>. Environment
 /// decides the lighting (time of day, special moods); this decides whether rain,
 /// snow, leaves or lightning are happening. Any lighting can share any weather and
-/// the weather can shift through the day. The host evolves it on the hour and stores
+/// the weather can shift from day to day. The host evolves it each day and stores
 /// it in the save, which EnvironmentSync mirrors to clients.
 /// </summary>
 public static class Weather
@@ -51,7 +51,7 @@ public static class Weather
     {
         if (_initialized) return;
         _initialized = true;
-        Environment.HourlyTriggered += OnHour;
+        Environment.DayTriggered += OnDay;
     }
 
     /// <summary>Applies the saved phenomena to the ambient particle emitters. Called
@@ -78,7 +78,7 @@ public static class Weather
     /// <summary>Starts an immediate thunderstorm (rain plus lightning).</summary>
     public static bool StartStorm() => Set(WeatherPhenomena.Rain | WeatherPhenomena.Lightning);
 
-    private static void OnHour(int hour, int day)
+    private static void OnDay(int day)
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
 

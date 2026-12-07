@@ -18,7 +18,6 @@ public static class Raid
     private const int FriendlyCapPerPlayer = 5;
 
     private const float BaseCooldown = 60f;
-    private const float DawnTime = 10f;
     private const float DuskTime = 15f;
     private const float BaseSpawnInterval = 1.6f;
     private const float SpawnIntervalStep = 0.04f;
@@ -175,6 +174,7 @@ public static class Raid
     {
         _active = false;
         _breakRemaining = Cooldown;
+        Environment.NextDay();
         SpawnUpgradeCache();
         BarkModule.Notify($"Wave {_wave} cleared.", BarkModule.RaidWarnColor);
     }
@@ -195,26 +195,18 @@ public static class Raid
 
     private static void ApplyIntermissionLighting()
     {
-        float cooldown = Cooldown;
-        int stage = _breakRemaining > cooldown - DawnTime ? 0
-            : _breakRemaining <= DuskTime ? 2
-            : 1;
+        int stage = _breakRemaining <= DuskTime ? 2 : 1;
         if (stage == _lightStage) return;
         _lightStage = stage;
 
-        switch (stage)
+        if (stage == 1)
         {
-            case 0:
-                Environment.SetRaidSunrise();
-                break;
-            case 1:
-                Environment.SetRaidDay();
-                break;
-            default:
-                Environment.SetRaidSunset();
-                BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
-                break;
+            Environment.SetRaidDay();
+            return;
         }
+
+        Environment.SetRaidSunset();
+        BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
     }
 
     private static void TrySpawnWaveMob()

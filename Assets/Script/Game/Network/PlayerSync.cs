@@ -501,7 +501,7 @@ public static class PlayerSync
         {
             _clientSceneInitialized = true;
             Main.SceneMode = SceneMode.Game;
-            Environment.Target = EnvironmentType.Null;
+            Environment.Release();
             ScreenFade.FadeIn(1f, 2f);
         }
     }

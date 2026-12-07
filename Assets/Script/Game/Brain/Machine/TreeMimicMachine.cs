@@ -44,8 +44,7 @@ public class TreeMimicMachine : GroundMobMachine
         if (IsCurrentState<MobFleeDespawn>())
             return;
 
-        bool night = Save.Inst.weather == EnvironmentType.Night ||
-                     Save.Inst.weather == EnvironmentType.NightBright;
+        bool night = Environment.IsNight(Save.Inst.weather);
 
         // Day breaks — run away and despawn instead of vanishing in place.
         if (!night)

@@ -3,8 +3,8 @@ using UnityEngine;
 public class HenMachine : AnimalMachine
 {
     // Random wait between eggs, in frames: half a day to a day and a half.
-    private const int MinLayInterval = Environment.Length * 12;
-    private const int MaxLayInterval = Environment.Length * 36;
+    private const int MinLayInterval = 17280;
+    private const int MaxLayInterval = 51840;
     private int _nextLayIn;
 
     protected override string DialogueText => "bawk bawk";

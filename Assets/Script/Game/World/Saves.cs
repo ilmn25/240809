@@ -67,7 +67,6 @@ public class Save
     public string Path => id + "\\";
     public string id;
     public int day = 1;
-    public int time;
     // Lighting mood (time of day). Weather phenomena are stored separately so
     // any lighting can share any weather.
     public EnvironmentType weather = EnvironmentType.Sunrise;
