@@ -1,22 +1,16 @@
 using UnityEngine;
 
-/// <summary>Base for passive NPCs (merchant, guide, questmaster, nomad). They
-/// defend themselves against nearby enemies.</summary>
-public abstract class PassiveNPCMachine : GroundMobMachine
+public abstract class NPCMachine : GroundMobMachine
 {
-    /// <summary>Blade this NPC carries to defend itself when attacked.</summary>
     protected virtual ID DefensiveWeapon => ID.SteelSword;
 
-    /// <summary>The wagon this NPC belongs to, set by CaravanMachine when it
-    /// spawns its camp. While set, the NPC clusters around the wagon and leaves
-    /// when the wagon flees or despawns.</summary>
     public CaravanMachine Caravan;
 
     public override void OnStart()
     {
         base.OnStart();
 
-        AddState(new MobIdle(600)); // lingers in place longer than the animals
+        AddState(new MobIdle(600));
         AddState(new MobChase());
         AddState(new MobHit());
         AddState(new MobAttackSwing());
@@ -25,7 +19,6 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         AddState(new DialogueState(new Dialogue()));
         AddState(new EquipSelectState());
 
-        // Carries a blade to defend itself if attacked.
         Info.SetEquipment(new ItemSlot(DefensiveWeapon));
     }
 
@@ -33,9 +26,6 @@ public abstract class PassiveNPCMachine : GroundMobMachine
     {
         if (IsInteracting || IsCurrentState<MobHit>()) return;
 
-        // A swing that is already playing must finish. Re-deciding every frame cancels
-        // it the moment knockback pushes the target out of reach, so the NPC would
-        // restart the telegraph on every hit it lands and never complete a swing.
         if (IsCurrentState<MobAttackSwing>()) return;
 
         if (UpdateThreat()) return;
@@ -46,7 +36,7 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         }
 
         if (!IsCurrentState<DefaultState>()) return;
-        SetState<MobIdle>(); // lingers in place (long idle from OnStart)
+        SetState<MobIdle>();
     }
 
     private const float AlertRadius = 6f;
@@ -69,12 +59,6 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         if (Info.Target is EnemyInfo) Info.CancelTarget();
     }
 
-    protected void SpawnCompanion(ID charSprite, float staySeconds, ID weapon = ID.CrudeHatchet)
-    {
-        DelverMachine.Spawn(transform.position, charSprite, persist: false,
-            expireAt: Time.time + staySeconds, startingWeapon: weapon);
-    }
-
     protected void ShowDialogue(Dialogue dialogue)
     {
         DialogueState state = GetState<DialogueState>();
@@ -82,17 +66,11 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         SetState<DialogueState>();
     }
 
-    /// <summary>Shows a one-line greeting, typically over a station the caller opens right
-    /// after. Shown directly rather than through DialogueState: entering the station would
-    /// exit that state, which closes the line on the spot.</summary>
     protected void ShowGreeting(string text, Sprite portrait = null)
     {
         Dialogue.ShowEvent(text, portrait);
     }
 
-    /// <summary>Opens the trader's station, or closes it when it is already open — the same
-    /// toggle a crafting station uses. Re-opening an open station would only raise a second
-    /// greeting, which hides the inventory GUI with nothing left to bring it back.</summary>
     protected void ToggleStation<T>(string greeting, Sprite portrait = null) where T : State
     {
         if (IsCurrentState<T>())
@@ -105,7 +83,6 @@ public abstract class PassiveNPCMachine : GroundMobMachine
         SetState<T>();
     }
 
-    /// <summary>Handles a nearby threat and returns true while the NPC is busy with it.</summary>
     protected bool UpdateThreat()
     {
         if (Info.Target is EnemyInfo enemy &&
@@ -114,10 +91,6 @@ public abstract class PassiveNPCMachine : GroundMobMachine
              Info.DistDisengage * Info.DistDisengage))
             Info.CancelTarget();
 
-        // Anything that is not an enemy — the player who clipped us with a swing (Retaliate
-        // takes the projectile source), a farm animal that fought back — can never be
-        // engaged here. Drop it: the scan below only runs when there is no target, so
-        // keeping such a target makes the NPC ignore every enemy and idle in place forever.
         if (Info.Target != null && Info.Target != Caravan?.Info && Info.Target is not EnemyInfo)
             Info.CancelTarget();
 

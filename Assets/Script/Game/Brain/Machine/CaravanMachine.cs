@@ -56,7 +56,7 @@ public class CaravanMachine : GroundMobMachine
 
     /// <summary>Spawns one of the camp's people next to the wagon, handing it the
     /// wagon to trail. Returns null when the spawn failed.</summary>
-    private T SpawnFollower<T>(ID id, Vector3Int here) where T : PassiveNPCMachine
+    private T SpawnFollower<T>(ID id, Vector3Int here) where T : NPCMachine
     {
         if (Entity.Spawn(id, Event.SpawnPointAround(here, FollowerSpread))?.Machine is T follower)
         {

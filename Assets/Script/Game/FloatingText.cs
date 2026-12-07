@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Screen-space labels anchored to world positions (damage, healing, pickups,
-/// rare finds, speech). Everything lives in one entry list and is drawn from OnGUI.</summary>
 public static class FloatingText
 {
     private const int SpeechSize = 26;
@@ -34,7 +32,7 @@ public static class FloatingText
     private const float CraftLabelRadius = 12f;
     private static readonly Color CraftColor = new Color(1f, 0.9f, 0.55f);
 
-    private static readonly ID[] Landmarks = { ID.OwlStatue, ID.Guide, ID.UpgradeCache };
+    private static readonly ID[] Landmarks = { ID.OwlStatue, ID.UpgradeCache };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
     private static readonly Dictionary<string, CraftLabel> CraftCache = new();
 
@@ -51,8 +49,6 @@ public static class FloatingText
     private static float _landmarkTimer;
     private static GUIStyle _style;
     private static Info _nameTarget;
-
-    // ------------------------------------------------------------------ public API
 
     public static void ShowDamage(Vector3 world, int damage, bool crit, bool onPlayer, string targetKey = null)
     {
@@ -108,8 +104,6 @@ public static class FloatingText
     public static void ShowGuard(Vector3 world, int guardHearts) =>
         Add(world, "Guard +" + guardHearts, EvadeColor, HealLife, SpeechSize);
 
-    /// <summary>Pickup label. Rapid pickups of the same item extend one label instead of
-    /// stacking new ones, and the count simply adds up ("2 Sword" → "5 Sword").</summary>
     public static void ShowItem(Vector3 world, ItemSlot slot, bool countsAsPickup = true)
     {
         if (slot is not { Stack: > 0 } || slot.Info == null) return;
@@ -121,8 +115,6 @@ public static class FloatingText
         if (countsAsPickup) ItemCombo.Begin(entry, name, slot.Stack);
     }
 
-    /// <summary>Callout for a valuable find, shown where it dropped so the player notices
-    /// it even while focused on the swing.</summary>
     public static void ShowRare(Vector3 world, ItemSlot slot)
     {
         if (slot?.Info == null) return;
@@ -139,8 +131,6 @@ public static class FloatingText
         float life = text.Length / SpeechCharsPerSecond + SpeechHoldTime + SpeechFadeTime;
         Add(Vector3.zero, text, color, life, SpeechSize, speaker.uid, false);
     }
-
-    // --------------------------------------------------------------- entry storage
 
     public static void Update()
     {
@@ -191,8 +181,6 @@ public static class FloatingText
         for (int i = Entries.Count - 1; i >= 0; i--)
             if (Entries[i].Speaker == speaker) Entries.RemoveAt(i);
     }
-
-    // ------------------------------------------------------------------ rendering
 
     public static void OnGUI()
     {
@@ -254,16 +242,20 @@ public static class FloatingText
     {
         if (Main.SceneMode != SceneMode.Game || Intermission.Active || Main.PlayerInfo == null) return;
 
-        foreach (ID id in Landmarks)
+        foreach (Landmark landmark in LandmarkCache.Values)
         {
-            if (!TryNearestLandmark(id, Main.PlayerInfo.position, out Vector3 position)) continue;
-
+            ID id = landmark.Id;
+            Vector3 position = landmark.Position;
             int meters = Mathf.RoundToInt(Vector3.Distance(Main.PlayerInfo.position, position));
             string text = Helper.ToDisplayName(id) + " " + meters + "m";
             style.font?.RequestCharactersInTexture(text, ScaledSize(LandmarkSize), FontStyle.Bold);
             Vector2 size = style.CalcSize(new GUIContent(text));
             Vector3 projected = Main.Camera.WorldToScreenPoint(position);
-            if (IsOnScreen(projected)) continue;
+            if (IsOnScreen(projected))
+            {
+                DrawHoverPointer(style, projected, text, size);
+                continue;
+            }
 
             Vector3 screen = EdgePoint(projected, new Vector2(ArrowSize, ArrowSize), out Vector2 direction);
             direction.Normalize();
@@ -271,6 +263,15 @@ public static class FloatingText
             Vector2 textPoint = (Vector2)screen - direction * (ArrowSize * 0.5f + ArrowGap + size.x * 0.5f);
             DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
         }
+    }
+
+    private static void DrawHoverPointer(GUIStyle style, Vector3 projected, string text, Vector2 size)
+    {
+        Vector3 arrow = projected + Vector3.up * (ArrowGap + ArrowSize * 0.5f);
+        DrawArrow(style, Vector2.down, arrow);
+
+        Vector3 textPoint = arrow + Vector3.up * (ArrowSize * 0.5f + ArrowGap + size.y * 0.5f);
+        DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
     }
 
     private static void DrawCrafting(GUIStyle style)
@@ -306,16 +307,14 @@ public static class FloatingText
     {
         foreach (Info info in Info.Dictionary.Values)
         {
-            if (!IsLandmark(info.id)) continue;
-            if (info.Destroyed) LandmarkCache.Remove(info.uid);
-            else LandmarkCache[info.uid] = new Landmark(info.id, info.position);
+            if (!IsLandmark(info)) continue;
+            LandmarkCache[info.uid] = new Landmark(info.id, info.position);
         }
 
         List<string> stale = null;
         foreach (KeyValuePair<string, Landmark> kv in LandmarkCache)
         {
-            bool transient = kv.Value.Id == ID.Guide || kv.Value.Id == ID.UpgradeCache;
-            if (!transient || Info.Dictionary.ContainsKey(kv.Key)) continue;
+            if (Info.Dictionary.ContainsKey(kv.Key)) continue;
             if (stale == null) stale = new List<string>();
             stale.Add(kv.Key);
         }
@@ -323,26 +322,13 @@ public static class FloatingText
         foreach (string uid in stale) LandmarkCache.Remove(uid);
     }
 
-    private static bool IsLandmark(ID id)
+    private static bool IsLandmark(Info info)
     {
+        if (info.Destroyed) return false;
+        if (info is DynamicInfo { IsNPC: true }) return true;
         foreach (ID landmark in Landmarks)
-            if (landmark == id) return true;
+            if (landmark == info.id) return true;
         return false;
-    }
-
-    private static bool TryNearestLandmark(ID id, Vector3 from, out Vector3 position)
-    {
-        position = default;
-        float best = float.MaxValue;
-        foreach (Landmark landmark in LandmarkCache.Values)
-        {
-            if (landmark.Id != id) continue;
-            float distance = (landmark.Position - from).sqrMagnitude;
-            if (distance >= best) continue;
-            best = distance;
-            position = landmark.Position;
-        }
-        return best < float.MaxValue;
     }
 
     private static bool IsOnScreen(Vector3 projected)
@@ -352,8 +338,6 @@ public static class FloatingText
                projected.y > 0f && projected.y < Screen.height;
     }
 
-    /// <summary>Clamps the label to the screen edge along the landmark's direction,
-    /// mirroring the point when the landmark is behind the camera.</summary>
     private static Vector3 EdgePoint(Vector3 projected, Vector2 size, out Vector2 direction)
     {
         Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -370,8 +354,6 @@ public static class FloatingText
         return new Vector3(center.x + clamped.x, center.y + clamped.y, projected.z);
     }
 
-    /// <summary>Draws a rotated "&gt;" at the given screen point, pointing along the
-    /// direction from the screen center to the landmark.</summary>
     private static void DrawArrow(GUIStyle style, Vector2 direction, Vector2 point)
     {
         int size = ScaledSize(ArrowSize);
@@ -459,7 +441,6 @@ public static class FloatingText
         return screen.z >= 0f;
     }
 
-    /// <summary>Speech types itself out; every other label is shown in full.</summary>
     private static string VisibleText(Entry entry)
     {
         if (!entry.IsSpeech) return entry.Text;
@@ -484,8 +465,6 @@ public static class FloatingText
     {
         return Mathf.Max(1, Mathf.RoundToInt(size * Screen.height / ReferenceHeight));
     }
-
-    // -------------------------------------------------------------------- helpers
 
     private static string ItemName(ItemSlot slot)
     {
@@ -516,8 +495,6 @@ public static class FloatingText
         public bool IsSpeech => Speaker != null;
     }
 
-    /// <summary>Rapid successive pickups of the same item keep extending one label, so
-    /// quantities read as a running total instead of a pile of separate labels.</summary>
     private static class ItemCombo
     {
         public const float Life = 1.2f;

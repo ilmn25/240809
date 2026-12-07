@@ -97,6 +97,8 @@ public static class Raid
 
     private static float Cooldown => BaseCooldown * Save.Inst.dayLength.Scale();
 
+    public static int Wave => _wave;
+
     public static void SkipCooldown(float seconds) =>
         _breakRemaining = Mathf.Max(0f, _breakRemaining - seconds);
 
