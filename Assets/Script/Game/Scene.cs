@@ -105,18 +105,13 @@ public class Scene
             Busy = false;
             Intermission.Start(playIntro);
         }
+        Session.Start();
     }
     private static IEnumerator Quit(bool includePlayers)
     {     
         // Screen is already black from caller's FadeOut — don't fade again.
         yield return new WaitForSeconds(0.4f);
-        if (includePlayers && Save.Inst != null)
-            foreach (PlayerInfo player in Save.Inst.players)
-                if (player.Machine != null)
-                {
-                    ObjectPool.ReturnObject(player.Machine.gameObject);
-                    player.Machine = null;
-                }
+        if (includePlayers) Session.ReleasePlayers();
         World.UnloadWorld();
         GUIMain.OnGameEnd();
         Main.SceneMode = SceneMode.Menu;
@@ -159,7 +154,7 @@ public class Scene
     {
         PlayerChunks.Clear();
         foreach (PlayerInfo player in Save.Inst.players)
-            if (player.Machine != null && player.controllerId != -1)
+            if (EntityDynamicLoad.IsReady(player))
                 PlayerChunks.Add(World.GetChunkCoordinate(player.Machine.transform.position));
     }
 

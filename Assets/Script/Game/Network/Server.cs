@@ -26,7 +26,7 @@ public static class Server
             NetworkManager.singleton.StopClient();
 
         if (Save.Inst == null)
-            Save.Inst = new Save(GenType.SuperFlat);
+            Save.Set(new Save(GenType.SuperFlat));
 
         ScreenFade.FadeOut(0.5f);
         yield return new WaitForSeconds(0.7f);
@@ -51,7 +51,7 @@ public static class Server
         // messages during the transfer and fire TryInitializeScene prematurely, locking the
         // client out of Game mode (no HUD / control). Matters when leaving one host and
         // joining another.
-        Save.Inst = null;
+        Save.Set(null);
 
         ScreenFade.FadeOut(0.5f);
         yield return new WaitForSeconds(0.7f);
@@ -149,12 +149,7 @@ public static class Server
         ScreenFade.FadeOut(0.5f);
         yield return new WaitForSeconds(0.7f);
 
-        SaveSync.Clear();
-        DropSync.Clear();
-        EffectSync.Clear();
-        PlayerSync.Clear();
-        StorageSync.Clear();
-        ItemSync.Clear();
+        Session.ClearSync();
         handlersRegistered = false;
         Scene.Busy = false;
         World.UnloadWorld();

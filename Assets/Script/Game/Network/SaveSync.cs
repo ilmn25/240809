@@ -133,7 +133,7 @@ public static class SaveSync
         if (save == null) return;
 
         save.id = null;
-        Save.Inst = save;
+        Save.Set(save);
         Scene.SwitchSave(save);
     }
 

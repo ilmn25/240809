@@ -203,6 +203,8 @@ public static class GUIMain
                 return "";
 
             string text = target.ToString();
+            if (target is DynamicInfo { HealthMax: > 0 } living)
+                text += " " + AsciiBar.Of(living.Health, living.HealthMax, 10);
 
             if (target is StructureInfo structureInfo &&
                 Main.PlayerInfo?.Equipment?.Info?.ProjectileInfo != null &&

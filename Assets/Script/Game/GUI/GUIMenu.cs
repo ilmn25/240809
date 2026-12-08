@@ -515,7 +515,7 @@ public partial class GUIMenu
         _ = new CoroutineTask(LoadingThen(() =>
         {
             ScreenFade.FadeOut(0.3f);
-            Save.Inst = new Save(GenType.Abyss, new NewGameOptions
+            Save.Set(new Save(GenType.Abyss, new NewGameOptions
             {
                 Seed = _seedInput.Length == 0 ? (int?)null : Gen.HashSeed(_seedInput),
                 SeedText = _seedInput,
@@ -523,7 +523,7 @@ public partial class GUIMenu
                 Difficulty = EntityOrder[_entityIndex],
                 Density = DensityOrder[_densityIndex],
                 DayLength = DayLengthOrder[_dayLengthIndex],
-            });
+            }));
             _ = new CoroutineTask(Server.StartHost());
             ResetToNeutral();
         }));
@@ -586,18 +586,7 @@ public partial class GUIMenu
     {
         GUIMain.OnGameEnd();
         Main.SceneMode = SceneMode.Menu;
-        // Return players to the pool while still hosting (they aren't tracked by
-        // EntityDynamicLoad, so UnloadWorld alone won't despawn them).
-        if (Save.Inst != null)
-            foreach (PlayerInfo player in Save.Inst.players)
-                if (player.Machine != null)
-                {
-                    ObjectPool.ReturnObject(player.Machine.gameObject);
-                    player.Machine = null;
-                }
-        // Unload the world while still hosting so mobs/entities actually despawn
-        // (EntityDynamicLoad.UnloadWorld bails if IsHost() is false).
-        World.UnloadWorld();
+        Session.End();
         Server.StopHost();
         // Reset environment to the bright menu default so the screen isn't black.
         Environment.SetStartEnvironment(EnvironmentType.DayOvercast);

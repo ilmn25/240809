@@ -43,7 +43,7 @@ public class Saves
     
     public static void LoadSave(Save save)
     {   
-        Save.Inst = save.id == null ? save : (Helper.FileLoad<Save>(save.Path + SaveDataFile) ?? save);
+        Save.Set(save.id == null ? save : (Helper.FileLoad<Save>(save.Path + SaveDataFile) ?? save));
         Main.PlayerInfo = Save.Inst.players[0];
     }
 
@@ -63,7 +63,15 @@ public class Saves
 [Serializable]
 public class Save
 {
-    public static Save Inst;
+    public static Save Inst { get; private set; }
+
+    public static event Action Changed;
+
+    public static void Set(Save save)
+    {
+        Inst = save;
+        Changed?.Invoke();
+    }
     public string Path => id + "\\";
     public string id;
     public int day = 1;

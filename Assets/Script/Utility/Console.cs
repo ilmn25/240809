@@ -662,7 +662,7 @@ public class Console : MonoBehaviour
         // No active game (e.g. main menu) — spin up a standalone editor session.
         bool bootstrap = Save.Inst == null;
         if (bootstrap)
-            Save.Inst = new Save(GenType.Edit);
+            Save.Set(new Save(GenType.Edit));
 
         World editWorld = new World(GenType.Edit);
         GenEdit.GenerateFlat(editWorld);

@@ -13,11 +13,13 @@ public static class RaidHud
         if (!Raid.Active)
         {
             string lead = Raid.Wave == 0 ? "The raid arrives in" : $"Wave {Raid.Wave} cleared. Next raid in";
-            return $"<color={Red}>RAID</color>\n<color={Dim}>{lead} {Mathf.CeilToInt(Raid.BreakLeft)}s</color>";
+            string countdown = AsciiBar.Of(Raid.BreakLeft / Raid.Cooldown, BarCells);
+            return $"<color={Red}>RAID</color>\n" +
+                   $"<color={Dim}>{lead} {Mathf.CeilToInt(Raid.BreakLeft)}s</color>\n" +
+                   $"<color={Red}>{countdown}</color>";
         }
 
-        int filled = Mathf.RoundToInt(BarCells * (float)Raid.Kills / Raid.Quota);
-        string bar = "[" + new string('=', filled) + new string('-', BarCells - filled) + "]";
+        string bar = AsciiBar.Of(Raid.Kills, Raid.Quota, BarCells);
         return $"<color={Red}>RAID: {Raid.Name}</color>  Wave {Raid.Wave}\n" +
                $"<color={Red}>{bar}</color> <color={Dim}>{Raid.Quota - Raid.Kills} left</color>";
     }

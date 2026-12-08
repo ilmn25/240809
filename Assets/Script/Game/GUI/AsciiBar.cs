@@ -1,0 +1,13 @@
+using UnityEngine;
+
+public static class AsciiBar
+{
+    public static string Of(float fill, int cells)
+    {
+        int filled = Mathf.Clamp(Mathf.RoundToInt(cells * Mathf.Clamp01(fill)), 0, cells);
+        return "[" + new string('=', filled) + new string('-', cells - filled) + "]";
+    }
+
+    public static string Of(int current, int max, int cells) =>
+        Of(max > 0 ? (float)current / max : 0f, cells);
+}

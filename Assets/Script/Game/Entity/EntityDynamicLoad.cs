@@ -35,6 +35,36 @@ public class EntityDynamicLoad
             Random.Range(DropDistanceMin, Scene.RenderDistance) + Vector3.up * DropHeight);
     }
 
+    public static bool DespawnFarthestStray(float distance)
+    {
+        float farthestSqr = distance * distance;
+        EntityMachine farthest = null;
+        foreach (EntityMachine entity in _activeEntities)
+        {
+            if (entity.Info is not EnemyInfo { Relentless: true }) continue;
+            float distanceSqr = NearestPlayerDistanceSqr(entity.transform.position);
+            if (distanceSqr <= farthestSqr) continue;
+            farthest = entity;
+            farthestSqr = distanceSqr;
+        }
+        if (farthest == null) return false;
+
+        farthest.Despawn();
+        return true;
+    }
+
+    private static float NearestPlayerDistanceSqr(Vector3 position)
+    {
+        float nearest = float.MaxValue;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (!IsReady(player)) continue;
+            float distanceSqr = (player.Machine.transform.position - position).sqrMagnitude;
+            if (distanceSqr < nearest) nearest = distanceSqr;
+        }
+        return nearest;
+    }
+
     public static void ForgetEntity(EntityMachine entity)
     {
         if (entity == null) return;
@@ -62,15 +92,14 @@ public class EntityDynamicLoad
         {
             // Placed wagons hold the party's cargo — never discard one for being far away.
             if (entityMachine is CarriageMachine) continue;
+            // Raid tracks its own raiders; culling them here would skip the kill count.
+            if (entityMachine.Info is EnemyInfo { Relentless: true }) continue;
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
             if (!Scene.AnyPlayerInChunkRange(entityChunkPosition, Scene.LogicDistance))
                 removeList.Add(entityMachine);
         }
         foreach (var entityMachine in removeList)
-        {
-            EntitySync.BroadcastEntityUnload(entityMachine.Info);
-            entityMachine.Unload();
-        }
+            entityMachine.Despawn();
     }
 
     /// <summary>Unload all mobs — no persistence (Raid handles respawns).</summary>
@@ -80,9 +109,6 @@ public class EntityDynamicLoad
 
         List<EntityMachine> removeList = new List<EntityMachine>(_activeEntities);
         foreach (var entityMachine in removeList)
-        {
-            EntitySync.BroadcastEntityUnload(entityMachine.Info);
-            entityMachine.Unload();
-        }
+            entityMachine.Despawn();
     }
 }

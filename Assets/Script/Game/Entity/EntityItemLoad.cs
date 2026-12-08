@@ -47,10 +47,7 @@ public class EntityItemLoad
             }
         }
         foreach (var entityMachine in removeList)
-        {
-            ItemSync.BroadcastUnload(entityMachine.Info);
-            entityMachine.Unload();
-        }
+            entityMachine.Despawn();
     }
 
     /// <summary>Load items from chunk DynamicEntity lists in range of any player.</summary>
@@ -59,7 +56,7 @@ public class EntityItemLoad
         HashSet<Vector3Int> loaded = new HashSet<Vector3Int>();
         foreach (var player in Save.Inst.players)
         {
-            if (player.Machine == null || player.controllerId == -1) continue;
+            if (!EntityDynamicLoad.IsReady(player)) continue;
             Vector3Int center = World.GetChunkCoordinate(player.Machine.transform.position);
             for (int x = -Scene.LogicRange; x <= Scene.LogicRange; x++)
             {
@@ -104,8 +101,7 @@ public class EntityItemLoad
             Vector3Int chunkPos = World.GetChunkCoordinate(entityMachine.transform.position);
             if (World.IsInWorldBounds(chunkPos))
                 World.Inst[chunkPos].DynamicEntity.Add(entityMachine.Info);
-            ItemSync.BroadcastUnload(entityMachine.Info);
-            entityMachine.Unload();
+            entityMachine.Despawn();
         }
     }
 }

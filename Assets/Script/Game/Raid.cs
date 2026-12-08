@@ -7,7 +7,12 @@ public enum MobDifficulty { Normal = 0, Peaceful = 1, Overwhelming = 2 }
 
 public static class Raid
 {
-    static Raid() => EnemyInfo.Killed += OnEnemyKilled;
+    static Raid()
+    {
+        EnemyInfo.Killed += OnEnemyKilled;
+        Save.Changed += Reset;
+        Reset();
+    }
 
     private const float BaseCooldown = 60f;
     private const float BaseSpawnInterval = 1.6f;
@@ -15,6 +20,7 @@ public static class Raid
     private const float MinSpawnInterval = 0.35f;
     private const int BaseQuota = 8;
     private const int QuotaStep = 4;
+    private const float StrayDistance = 128f;
 
     private static readonly (int Start, string Name, Pool Mobs)[] Tiers =
     {
@@ -25,12 +31,12 @@ public static class Raid
         (21, "Black Congregation", WeightedPool.Of((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f))),
     };
 
-    private static Save _world;
     private static string _name;
     private static bool _active;
     private static int _tier = -1;
     private static int _wave;
     private static int _kills;
+    private static int _spawned;
     private static float _nextSpawn;
     private static float _breakLeft;
     private static Info _cache;
@@ -46,15 +52,13 @@ public static class Raid
     internal static int Quota =>
         Mathf.RoundToInt((BaseQuota + QuotaStep * Mathf.Sqrt(_wave - 1)) * DifficultyScale);
 
-    private static float Cooldown => BaseCooldown * Save.Inst.dayLength.Scale();
-    private static float DifficultyScale => Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
+    internal static float Cooldown => BaseCooldown * Save.Inst.dayLength.Scale();    private static float DifficultyScale => Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
     private static float SpawnInterval =>
         Mathf.Max(MinSpawnInterval, BaseSpawnInterval - SpawnIntervalStep * (_wave - 1)) / DifficultyScale;
 
     public static void Update()
     {
         if (!Helper.IsHost() || Main.CreativeMode || Save.Inst == null) return;
-        if (Save.Inst != _world) Reset();
 
         if (Save.Inst.difficulty == MobDifficulty.Peaceful) return;
 
@@ -72,12 +76,11 @@ public static class Raid
 
     private static void Reset()
     {
-        _world = Save.Inst;
         _name = null;
         _active = false;
         _tier = -1;
-        _wave = _kills = 0;
-        _breakLeft = Cooldown;
+        _wave = _kills = _spawned = 0;
+        _breakLeft = Save.Inst != null ? Cooldown : 0f;
         _cache = null;
     }
 
@@ -87,7 +90,7 @@ public static class Raid
         _cache = null;
         _active = true;
         _wave++;
-        _kills = 0;
+        _kills = _spawned = 0;
         _nextSpawn = Time.time + SpawnInterval;
 
         int tier = TierOf(_wave);
@@ -114,10 +117,15 @@ public static class Raid
     private static void TrySpawnWaveMob()
     {
         if (Time.time < _nextSpawn) return;
+        _nextSpawn = Time.time + SpawnInterval;
+
+        if (EntityDynamicLoad.DespawnFarthestStray(StrayDistance)) _spawned--;
+        if (_spawned >= Quota) return;
+
         PlayerInfo player = EntityDynamicLoad.RandomReadyPlayer();
         if (player == null) return;
 
-        _nextSpawn = Time.time + SpawnInterval;
+        _spawned++;
         EnemyInfo enemy = (EnemyInfo)Entity.Spawn(
             WeightedPool.Pick(WavePool()), EntityDynamicLoad.DropPoint(player.Machine.transform.position));
         enemy.Relentless = true;

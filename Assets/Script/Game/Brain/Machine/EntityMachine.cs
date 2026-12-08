@@ -74,16 +74,16 @@ public abstract class EntityMachine : Machine, IInfoProvider
             OnUpdate();
             RunForMode(Module.UpdateMode.OwnerOnly);
         }
-        if (Info.Destroyed)
-        {
-            // Broadcast destruction to remote clients so they remove the entity too.
-            // Covers all destroy paths: ItemMachine merge stacking, BlockMachine, despawn, etc.
-            if (Info is ItemInfo)
-                ItemSync.BroadcastUnload(Info);
-            else
-                EntitySync.BroadcastEntityUnload(Info);
-            Unload();
-        }
+        if (Info.Destroyed) Despawn();
+    }
+
+    public void Despawn()
+    {
+        if (Info is ItemInfo)
+            ItemSync.BroadcastUnload(Info);
+        else
+            EntitySync.BroadcastEntityUnload(Info);
+        Unload();
     }
 
     public virtual void Attack() { }
