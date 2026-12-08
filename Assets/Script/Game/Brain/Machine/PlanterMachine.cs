@@ -34,15 +34,15 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
     {
         base.OnStart();
         AddState(new MessageState(_messageDialogue));
-        Environment.HourlyTriggered += OnHour;
+        Environment.DayTriggered += OnDay;
         EnsureGrowthSchedule();
-        TryGrowForTime(Save.Inst.time / 60, Save.Inst.day);
+        TryGrow(Save.Inst.day);
         RefreshSprite(force: true);
     }
 
     private void OnDestroy()
     {
-        Environment.HourlyTriggered -= OnHour;
+        Environment.DayTriggered -= OnDay;
     }
 
     public override void OnUpdate()
@@ -67,7 +67,7 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
             if (!Info.IsWatered)
                 ShowPlanterMessage("This needs water to grow");
             else
-                ShowPlanterMessage($"I should come back in {GetHoursLeftToGrow()} hours");
+                ShowPlanterMessage("It will be ready tomorrow");
             return;
         }
 
@@ -81,7 +81,6 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         Info.IsGrown = false;
         Info.IsWatered = false;
         Info.GrowAtDay = -1;
-        Info.GrowAtHour = -1;
         RefreshSprite(force: true);
     }
 
@@ -91,22 +90,14 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         return Info.IsPlanted && !Info.IsGrown && !Info.IsWatered;
     }
 
-    /// <summary>Water this planter, scheduling growth one day out. True if it was watered.</summary>
+    /// <summary>Water this planter, scheduling growth for tomorrow. True if it was watered.</summary>
     public bool Water()
     {
         if (!CanWater()) return false;
         Info.IsWatered = true;
         Info.GrowAtDay = Save.Inst.day + 1;
-        Info.GrowAtHour = Save.Inst.time / 60;
         RefreshSprite(force: true);
         return true;
-    }
-
-    private int GetHoursLeftToGrow()
-    {
-        int currentHour = Save.Inst.time / 60;
-        int remainingHours = (Info.GrowAtDay - Save.Inst.day) * 24 + (Info.GrowAtHour - currentHour);
-        return Mathf.Max(1, remainingHours);
     }
 
     private void ShowPlanterMessage(string message)
@@ -149,13 +140,12 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         Info.IsGrown = false;
         Info.IsWatered = false;
         Info.GrowAtDay = -1;
-        Info.GrowAtHour = -1;
         RefreshSprite(force: true);
     }
 
-    private void OnHour(int hour, int day)
+    private void OnDay(int day)
     {
-        TryGrowForTime(hour, day);
+        TryGrow(day);
     }
 
     private void EnsureGrowthSchedule()
@@ -163,25 +153,18 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         if (!Info.IsPlanted || Info.IsGrown || !Info.IsWatered)
             return;
 
-        if (Info.GrowAtDay > 0 && Info.GrowAtHour >= 0)
+        if (Info.GrowAtDay > 0)
             return;
 
         Info.GrowAtDay = Save.Inst.day + 1;
-        Info.GrowAtHour = Save.Inst.time / 60;
     }
 
-    private void TryGrowForTime(int hour, int day)
+    private void TryGrow(int day)
     {
         if (!Info.IsPlanted || Info.IsGrown || !Info.IsWatered)
             return;
 
-        if (Info.GrowAtDay <= 0 || Info.GrowAtHour < 0)
-            return;
-
-        if (day < Info.GrowAtDay)
-            return;
-
-        if (day == Info.GrowAtDay && hour < Info.GrowAtHour)
+        if (Info.GrowAtDay <= 0 || day < Info.GrowAtDay)
             return;
 
         Info.IsGrown = true;

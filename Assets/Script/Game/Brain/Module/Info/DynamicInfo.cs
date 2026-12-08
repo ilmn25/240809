@@ -97,6 +97,12 @@ public class DynamicInfo : Info
             }
         }
 
+        if (!IsInRenderRange)
+        {
+            KnockbackCounter = 0;
+            return;
+        }
+
         if (KnockbackCounter != KnockbackInterval)
         {
             KnockbackCounter++;

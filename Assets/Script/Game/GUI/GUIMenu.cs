@@ -541,7 +541,7 @@ public partial class GUIMenu
             if (index >= Saves.Inst.List.Count) break;
             Save save = Saves.Inst.List[index];
             string seed = string.IsNullOrEmpty(save.seedText) ? save.seed.ToString() : save.seedText;
-            sb.Append($"{i + 1} > Day {save.day}, {Helper.FormatTime(save.time)} ({save.players.Count} players) #{seed}\n");
+            sb.Append($"{i + 1} > Day {save.day} ({save.players.Count} players) #{seed}\n");
         }
         return sb.ToString();
     }
@@ -553,7 +553,7 @@ public partial class GUIMenu
         if (_confirmAction == ConfirmAction.Load)
         {
             Save save = Saves.Inst.List[_confirmIndex];
-            return $"Load Day {save.day}, {Helper.FormatTime(save.time)}?\n1 > Yes\n2 > No";
+            return $"Load Day {save.day}?\n1 > Yes\n2 > No";
         }
         if (_confirmAction == ConfirmAction.Keybind)
         {
@@ -588,8 +588,6 @@ public partial class GUIMenu
         Main.SceneMode = SceneMode.Menu;
         Session.End();
         Server.StopHost();
-        // Reset environment to the bright menu default so the screen isn't black.
-        Environment.SetStartEnvironment(EnvironmentType.DayOvercast);
-        Environment.Target = EnvironmentType.DayOvercast;
+        Environment.Snap(EnvironmentType.DayOvercast);
     }
 }

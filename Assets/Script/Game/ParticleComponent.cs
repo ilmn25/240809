@@ -9,10 +9,10 @@ public class ParticleComponent : MonoBehaviour
 
     private Animator _animator;
     private AnimatorStateInfo _stateInfo;
-    private Light _glow;
-    private Color _glowColor;
-    private float _glowIntensity;
-    private float _glowRange;
+    private Light _pointLight;
+    private Color _pointLightColor;
+    private float _pointLightIntensity;
+    private float _pointLightRange;
     private Transform _follow;
     private Vector3 _followOffset;
 
@@ -33,24 +33,24 @@ public class ParticleComponent : MonoBehaviour
         _followOffset = follow != null ? position - follow.position : Vector3.zero;
         transform.position = position;
         transform.rotation = ViewPort.CurrentRotation;
-        if (_glow == null)
+        if (_pointLight == null)
         {
-            _glow = transform.Find("Sprite/Glow")?.GetComponent<Light>();
-            if (_glow != null)
+            _pointLight = transform.Find("Sprite/Glow")?.GetComponent<Light>();
+            if (_pointLight != null)
             {
-                _glowColor = _glow.color;
-                _glowIntensity = _glow.intensity;
-                _glowRange = _glow.range;
-                WorldLights.Register(_glow);
+                _pointLightColor = _pointLight.color;
+                _pointLightIntensity = _pointLight.intensity;
+                _pointLightRange = _pointLight.range;
             }
         }
-        if (_glow != null)
+        if (_pointLight != null)
         {
             bool lightning = id == Particles.Lightning;
-            _glow.enabled = id == Particles.Fire || lightning;
-            _glow.color = lightning ? LightningGlowColor : _glowColor;
-            _glow.intensity = lightning ? LightningGlowIntensity : _glowIntensity;
-            _glow.range = lightning ? LightningGlowRange : _glowRange;
+            _pointLight.enabled = id == Particles.Fire || lightning;
+            _pointLight.color = lightning ? LightningGlowColor : _pointLightColor;
+            _pointLight.intensity = lightning ? LightningGlowIntensity : _pointLightIntensity;
+            _pointLight.range = lightning ? LightningGlowRange : _pointLightRange;
+            PointLights.Register(_pointLight, _pointLight.color);
         }
         // There is no ParticleLightning clip, so reuse the spark as the bright flash.
         uint variation = max > 0 ? (uint)UnityEngine.Random.Range(1, max + 1) : 0u;

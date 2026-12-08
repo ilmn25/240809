@@ -8,13 +8,32 @@ public class EnemyInfo : MobInfo
     private const float CoinValueMinMultiplier = 0.15f;
     private const float CoinValueMaxMultiplier = 0.5f;
     private const float HeartDropChance = 0.15f;
+    private const float StuckRecoverTime = 4f;
+    private const int StuckBlinkDistance = 6;
 
     /// <summary>Raised when an enemy dies, with the killed enemy's id.</summary>
     public static event System.Action<EnemyInfo> Killed;
 
     /// <summary>Hunts the world's party across any distance (raid waves). Such an enemy
     /// never drops its assigned target and re-scans far beyond its own alert range.</summary>
-    [NonSerialized] public bool Relentless;
+    [NonSerialized] private bool _relentless;
+    public bool Relentless
+    {
+        get => _relentless;
+        set
+        {
+            _relentless = value;
+            if (value) HostileToPlayers = true;
+        }
+    }
+
+    public void Hunt(PlayerInfo player)
+    {
+        Relentless = true;
+        Target = player;
+    }
+
+    [NonSerialized] private float _stuckTime;
 
     public override void Initialize()
     {
@@ -24,6 +43,7 @@ public class EnemyInfo : MobInfo
         targetHitboxType = HitboxType.Player; 
         ActionType = IActionType.Hit;
         Relentless = false;
+        _stuckTime = 0f;
     }
 
     protected override void OnUpdate()
@@ -44,6 +64,33 @@ public class EnemyInfo : MobInfo
             Destroy();
             Audio.PlaySFX(DeathSfx, position);
         }
+        RecoverIfStuck();
+    }
+
+    private void RecoverIfStuck()
+    {
+        if (!Relentless || !Helper.IsHost() || Health <= 0 || Target == null)
+        {
+            _stuckTime = 0f;
+            return;
+        }
+        if (PathingStatus != PathingStatus.Stuck)
+        {
+            _stuckTime = 0f;
+            return;
+        }
+
+        _stuckTime += Time.deltaTime;
+        if (_stuckTime < StuckRecoverTime) return;
+        _stuckTime = 0f;
+
+        Vector3Int cell = SpawnPlacement.Around(Vector3Int.FloorToInt(Target.position), StuckBlinkDistance);
+        if (!NavMap.TryFindSurface(ref cell)) return;
+
+        Machine.transform.position = cell;
+        position = cell;
+        if (Machine.GetState<MobChase>() != null) Machine.SetState<MobChase>();
+        else PathingStatus = PathingStatus.Pending;
     }
 
     private void DropCoins(Vector3 position)

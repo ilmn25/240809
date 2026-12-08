@@ -66,9 +66,9 @@ public class SpiderMachine : GroundMobMachine
 
     public override void OnUpdate()
     {
-        // Lay a web in the morning only (first 8 hours of the day), up to a per-spider cap.
-        bool isMorning = Save.Inst.time < 60 * 8;
-        if (Helper.IsHost() && isMorning && _websLaid < MaxWebs && ++_webTimer >= 900 && Random.value < 0.4f)
+        // Lay a web during the day only, up to a per-spider cap.
+        bool isDay = !Environment.IsNight(Save.Inst.weather);
+        if (Helper.IsHost() && isDay && _websLaid < MaxWebs && ++_webTimer >= 900 && Random.value < 0.4f)
         {
             _webTimer = 0;
             Vector3Int webPos = Vector3Int.FloorToInt(transform.position);
@@ -81,8 +81,10 @@ public class SpiderMachine : GroundMobMachine
 
         // Spiders only hunt when alerted — stepping on/breaking a web calls
         // Investigate(), or being hit sets a target (EnemyInfo.OnHit). They do
-        // NOT aggro on sight, so they stay docile until provoked.
+        // NOT aggro on sight, so they stay docile until provoked. Raid spiders are
+        // relentless and hunt the party down.
         if (!IsCurrentState<DefaultState>()) return;
+        if (Info is EnemyInfo { Relentless: true }) UpdateAggro();
 
         // Erratic: dart sideways every so often while closing in.
         if (Info.Target != null && Info.PathingStatus != PathingStatus.Stuck &&

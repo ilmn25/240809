@@ -26,7 +26,7 @@ public static class Intermission
 
         if (playIntro)
         {
-            Environment.Target = EnvironmentType.Dim;
+            Environment.Force(EnvironmentType.Dim);
             ScreenFade.FadeIn(1f, 0.3f);
             Dialogue.ShowEventChain(Save.Inst.id == null ? NewGameIntro : new[] { "The horror continues..." });
         }
@@ -60,7 +60,7 @@ public static class Intermission
             pet.Machine.transform.position = spawnPosition;
         }
 
-        Environment.Target = EnvironmentType.Null;
+        Environment.Release();
         ScreenFade.FadeOut(0.3f);
         yield return new WaitForSeconds(2.4f); 
         ScreenFade.FadeIn(1f, 0.5f);

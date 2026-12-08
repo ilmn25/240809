@@ -64,12 +64,11 @@ public static class LampSync
     {
         if (!NetworkServer.active) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info)) return;
-        if (info.Machine is not LampMachine lamp) return;
+        if (info.Machine is not LampMachine) return;
         if (info is not StructureInfo structureInfo) return;
 
         // Flip the authoritative state; the broadcast below updates every client.
         structureInfo.GlowOn = !structureInfo.GlowOn;
-        lamp.SetGlow(structureInfo.GlowOn);
         NetworkServer.SendToAll(new LampStateMessage
         {
             uid = msg.uid,
@@ -82,10 +81,9 @@ public static class LampSync
         // Host applies toggles locally already — ignore its own broadcast.
         if (Helper.IsHost()) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info)) return;
-        if (info.Machine is not LampMachine lamp) return;
+        if (info.Machine is not LampMachine) return;
         if (info is not StructureInfo structureInfo) return;
 
         structureInfo.GlowOn = msg.on;
-        lamp.SetGlow(msg.on);
     }
 }

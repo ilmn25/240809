@@ -9,11 +9,11 @@ using Mirror;
 
 public static class Helper
 {
-    private static readonly string SavePath = 
+    private static readonly string SavePath =
         System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "\\Downloads\\Save\\";
     private const string SaveFormat = ".data";
     public static readonly BinaryFormatter BinaryFormatter = new BinaryFormatter();
- 
+
     public static Vector3 AddToVector(Vector3 vector, float x, float y, float z)
     {
         return new Vector3(vector.x + x, vector.y + y, vector.z + z);
@@ -26,22 +26,22 @@ public static class Helper
 
     public static float SquaredDistance(Vector3 a, Vector3 b)
     {
-        return (a.x - b.x) * (a.x - b.x) + 
-               (a.y - b.y) * (a.y - b.y) + 
+        return (a.x - b.x) * (a.x - b.x) +
+               (a.y - b.y) * (a.y - b.y) +
                (a.z - b.z) * (a.z - b.z);
-    } 
+    }
     public static float SquaredDistance(Vector3Int a, Vector3Int b)
     {
-        return (a.x - b.x) * (a.x - b.x) + 
-               (a.y - b.y) * (a.y - b.y) + 
+        return (a.x - b.x) * (a.x - b.x) +
+               (a.y - b.y) * (a.y - b.y) +
                (a.z - b.z) * (a.z - b.z);
-    } 
+    }
     public static float SquaredDistance(Vector3 a, Vector3Int b)
     {
-        return (a.x - b.x) * (a.x - b.x) + 
-               (a.y - b.y) * (a.y - b.y) + 
+        return (a.x - b.x) * (a.x - b.x) +
+               (a.y - b.y) * (a.y - b.y) +
                (a.z - b.z) * (a.z - b.z);
-    } 
+    }
     public static void Log(params object[] parameters)
     {
         if (parameters.Length == 0)
@@ -64,31 +64,15 @@ public static class Helper
     {
         return (Time.deltaTime < Main.MaxDeltaTime) ? Time.deltaTime : Main.MaxDeltaTime;
     }
- 
+
     public static bool IsHost()
     {
         return NetworkServer.active;
     }
- 
+
     public static Color GetColor(float r, float g, float b)
     {
         return new Color(r / 255f, g / 255f, b / 255f);
-    }
-
-    public static string FormatTime(int time)
-    {
-        int minutes = (time + 300) % 1440; // 5:00 AM start, wrap at midnight
-        int hours24 = minutes / 60;
-        int hour12 = hours24 % 12;
-        if (hour12 == 0) hour12 = 12;
-        string suffix = hours24 >= 12 ? "PM" : "AM";
-        return $"{hour12}:{minutes % 60:00} {suffix}";
-    }
-
-    public static string FormatDuration(float seconds)
-    {
-        int total = Mathf.CeilToInt(Mathf.Max(0f, seconds));
-        return $"{total / 60}:{total % 60:00}";
     }
 
     public static string ToDisplayName(ID id, bool lowercase = false)
@@ -129,11 +113,10 @@ public static class Helper
         }
         catch (Exception exception)
         {
-            // A save that was cut short (empty or partial) must not stop the game from starting.
             Debug.LogWarning($"Could not read {path}: {exception.Message}");
             return default;
         }
-    } 
+    }
 
     public static byte[] SerializeObject<T>(T value)
     {
@@ -183,20 +166,20 @@ public static class Helper
     }
 
     public static void SaveScreenShot(string filePath)
-    { 
+    {
         Texture2D texture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
         texture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
         texture.Apply();
         SaveImage(texture, filePath);
     }
-    
+
     public static void SaveImage(Texture2D texture, string filePath)
     {
         string path = SavePath + filePath + ".png";
         CreateDirectory(path);
         File.WriteAllBytes(path, texture.EncodeToPNG());
     }
-    
+
     public static Sprite LoadImage(string filePath)
     {
         string path = SavePath + filePath + ".png";
@@ -207,24 +190,22 @@ public static class Helper
         return Sprite.Create(
             texture,
             new Rect(0, 0, texture.width, texture.height),
-            new Vector2(0.5f, 0.5f) // Pivot at center
+            new Vector2(0.5f, 0.5f)
         );
     }
-    
+
     public static bool IsInLayerMask(GameObject obj, LayerMask mask)
     {
         return ((1 << obj.layer) & mask) != 0;
     }
-    
 
-    
     public static object Clone(object source)
     {
         return Clone(source, new Dictionary<object, object>());
     }
 
     private static object Clone(object source, Dictionary<object, object> visited)
-    {  
+    {
         if (source == null) return null;
 
         Type type = source.GetType();
@@ -235,7 +216,6 @@ public static class Helper
         if (visited.TryGetValue(source, out var existing))
             return existing;
 
-        // Handle arrays
         if (type.IsArray)
         {
             Type elementType = type.GetElementType();
@@ -253,7 +233,6 @@ public static class Helper
             return clonedArray;
         }
 
-        // Handle normal objects
         object clone = Activator.CreateInstance(type);
         visited[source] = clone;
 
@@ -268,6 +247,4 @@ public static class Helper
 
         return clone;
     }
-
-
 }

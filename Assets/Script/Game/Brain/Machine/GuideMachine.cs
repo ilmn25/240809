@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
+public class GuideMachine : ContractableNPCMachine
 {
     public const int FlowerCost = 2;
-    public const float CompanionDuration = 45f;
 
-    /// <summary>Every meadow flower the Guide asks for, two of each.</summary>
     private static readonly ID[] FlowerTypes = { ID.Orchids, ID.Tulips, ID.Daisies };
 
     private static readonly (ID[] AnyOf, string Tip)[] GearTips =
@@ -23,29 +21,18 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
             "\"Take a torch. Night in the Abyss is dark, and worse things wake in it.\""),
     };
 
-    public static Info CreateInfo() => PassiveInfo.CreateNpc();
+    public override string Announce => "The Guide waits by the owl statue...";
+    protected override string Greeting => "\"Need a hand?\"";
+    protected override string Backstory => "\"I have walked this abyss longer than most.\"";
+    protected override string RecruitText => "\"I'll walk with you a while.\"";
 
+    protected override bool IsTraveller => false;
+    protected override int ContractWaves => 15;
     protected override ID DefensiveWeapon => ID.CrudeHatchet;
 
-    public void OnActionSecondary(Info info)
-    {
-        BeginInteraction();
+    public static Info CreateInfo() => PassiveInfo.CreateNpc();
 
-        ShowMenu(info as PlayerInfo ?? Main.PlayerInfo);
-    }
-
-    /// <summary>The flower types the payer is short of, FlowerCost being the mark.</summary>
-    private static List<ID> MissingFlowers(List<Storage> sources)
-    {
-        List<ID> missing = new List<ID>();
-        foreach (ID flower in FlowerTypes)
-            if (ItemRecipe.AmountIn(sources, flower) < FlowerCost)
-                missing.Add(flower);
-        return missing;
-    }
-
-    /// <summary>Offers to hire the Guide like the mercenary, or to hear his tips.</summary>
-    private void ShowMenu(PlayerInfo payer)
+    protected override void ShowMenu(PlayerInfo payer)
     {
         Sprite portrait = Cache.LoadSprite("Sprite/Guide");
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
@@ -56,7 +43,7 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
         {
             options[$"Recruit for {FlowerCost} of each flower"] = new Dialogue
             {
-                Text = $"\"I'll walk with you a while.\" The Guide takes the flowers and joins you for {CompanionDuration:0} seconds.",
+                Text = $"\"I'll walk with you a while.\" The Guide takes the flowers and joins you for {ContractWaves} waves.",
                 Sprite = portrait,
                 OnOpen = CompleteRecruit,
             };
@@ -81,7 +68,6 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
         });
     }
 
-    /// <summary>Pays the flowers and spawns a temporary Guide companion, like a hired mercenary.</summary>
     private void CompleteRecruit()
     {
         List<Storage> sources = ItemRecipe.Sources();
@@ -90,14 +76,19 @@ public class GuideMachine : PassiveNPCMachine, IActionSecondaryInteract
         foreach (ID flower in FlowerTypes)
             ItemRecipe.RemoveFrom(sources, flower, FlowerCost);
 
-        SpawnCompanion(ID.Guide, CompanionDuration);
-
-        Info.Destroy();
-        Unload();
+        HireCompanion();
+        Depart();
     }
 
-    // Steps the player through the early-game progression. Pressing the interact
-    // key again advances to the next tip.
+    private static List<ID> MissingFlowers(List<Storage> sources)
+    {
+        List<ID> missing = new List<ID>();
+        foreach (ID flower in FlowerTypes)
+            if (ItemRecipe.AmountIn(sources, flower) < FlowerCost)
+                missing.Add(flower);
+        return missing;
+    }
+
     private static Dialogue CreateGuideDialogue(List<Storage> sources)
     {
         Dialogue tip(string text, Dialogue next = null)

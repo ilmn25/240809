@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>The Maw's daily coin quota. The company demands a quota of coin value
 /// every day; players feed coins into the pit (<see cref="MawPitMachine"/>) to
-/// fill it. Each new day (hooked into <see cref="Environment.MoveTime"/>) the
+/// fill it. Each new day (advanced when a raid wave is cleared) the
 /// previous day's quota is judged: meet it and the Maw rewards you (+max health)
 /// and raises the next quota; fail and it devours a piece of your strength
 /// (-max health) and the quota resets.</summary>

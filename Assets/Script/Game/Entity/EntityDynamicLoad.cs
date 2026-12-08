@@ -13,7 +13,7 @@ public class EntityDynamicLoad
     private const float DropHeight = 12f;
 
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
-
+    private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
     public static List<EntityMachine> ActiveEntities => _activeEntities;
 
     public static PlayerInfo RandomReadyPlayer()
@@ -87,7 +87,8 @@ public class EntityDynamicLoad
     /// <summary>Discard mobs far from all players (Raid will respawn them).</summary>
     private static void ScanAndUnload()
     {
-        List<EntityMachine> removeList = new List<EntityMachine>();
+        List<EntityMachine> removeList = _removeList;
+        removeList.Clear();
         foreach (var entityMachine in _activeEntities)
         {
             // Placed wagons hold the party's cargo — never discard one for being far away.
@@ -107,7 +108,9 @@ public class EntityDynamicLoad
     {
         if (!Helper.IsHost()) return;
 
-        List<EntityMachine> removeList = new List<EntityMachine>(_activeEntities);
+        List<EntityMachine> removeList = _removeList;
+        removeList.Clear();
+        removeList.AddRange(_activeEntities);
         foreach (var entityMachine in removeList)
             entityMachine.Despawn();
     }

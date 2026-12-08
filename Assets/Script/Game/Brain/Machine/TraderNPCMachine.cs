@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public abstract class TraderNPCMachine : PassiveNPCMachine, IActionSecondaryInteract, ITrader
+public abstract class TraderNPCMachine : NPCMachine, IActionSecondaryInteract, ITrader
 {
     public CraftInfo Menu { get; private set; }
 

@@ -11,7 +11,7 @@ public abstract class ConverterMachine : ChestMachine
 
         ConverterInfo info = (ConverterInfo)Info;
         if (GlowsWhenConverting)
-            SetGlow(info.IsConverting());
+            SetPointLight(info.IsConverting());
 
         StartEmitConvertParticles(info.IsConverting);
     }

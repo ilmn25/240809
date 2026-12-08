@@ -8,13 +8,13 @@ public interface IEncounterAnnounce
     string Announce { get; }
 }
 
-/// <summary>Scheduled world encounters, each an hourly roll: lone survivors and
+/// <summary>Scheduled world encounters, each a daily roll: lone survivors and
 /// travellers asking for goods during the day (Death Road to Canada style), the
-/// mysterious visitor at the end of the night, and the nomad caravan every third
-/// morning. Every entry owns its trigger rule, spawn distance and arrival message,
-/// and at most one of each may be alive at a time. Survivors, petitioners and the
-/// visitor call back into <see cref="MarkLeft"/> when they leave so the next roll can
-/// happen.</summary>
+/// mysterious visitor after the night's raid, and the nomad caravan every third
+/// day. Every entry owns its trigger rule and arrival message, and at most one of
+/// each may be alive at a time. All encounters drop in just off screen via
+/// <see cref="SpawnPlacement"/>. Survivors, petitioners and the visitor call back
+/// into <see cref="MarkLeft"/> when they leave so the next roll can happen.</summary>
 public static class EncounterDirector
 {
     public enum Kind { Survivor, Visitor, Caravan, Petitioner }
@@ -22,18 +22,16 @@ public static class EncounterDirector
     private sealed class Encounter
     {
         public readonly Kind Type;
-        private readonly float _spawnDistance;
-        private readonly Func<int, int, bool> _isDue; // (hour, day)
+        private readonly Func<int, bool> _isDue; // (day)
         private readonly Func<ID> _roll;              // which entity to spawn
         private readonly string _message;             // shown on arrival; null = none
 
         private Info _active;
 
-        public Encounter(Kind kind, float spawnDistance, Func<int, int, bool> isDue,
+        public Encounter(Kind kind, Func<int, bool> isDue,
                          Func<ID> roll, string message = null)
         {
             Type = kind;
-            _spawnDistance = spawnDistance;
             _isDue = isDue;
             _roll = roll;
             _message = message;
@@ -42,11 +40,11 @@ public static class EncounterDirector
         /// <summary>A survivor whose world was unloaded (or who died) no longer blocks the roll.</summary>
         public bool IsActive => _active != null && !_active.Destroyed && _active.Machine != null;
 
-        public bool IsDue(int hour, int day) => _isDue(hour, day);
+        public bool IsDue(int day) => _isDue(day);
 
         public void Spawn()
         {
-            _active = Entity.Spawn(_roll(), Event.SpawnPointAroundPlayer(_spawnDistance));
+            _active = Entity.Spawn(_roll(), SpawnPlacement.OffScreenFromPlayer());
 
             if (_active?.Machine is IEncounterAnnounce announcer)
                 BarkModule.Notify(announcer.Announce, BarkModule.NpcWarnColor);
@@ -64,19 +62,19 @@ public static class EncounterDirector
     };
 
     private static readonly Encounter Visitor = new(
-        Kind.Visitor, 12f,
-        isDue: (hour, _) => hour == 22,
+        Kind.Visitor,
+        isDue: _ => true,
         roll: () => ID.Visitor);
 
     private static readonly Encounter Caravan = new(
-        Kind.Caravan, 10f,
-        isDue: (hour, day) => hour == 8 && day % 3 == 0,
+        Kind.Caravan,
+        isDue: day => day % 3 == 0,
         roll: () => ID.Caravan,
         message: "A band of nomads sets up camp nearby...");
 
     private static readonly Encounter Survivor = new(
-        Kind.Survivor, 10f,
-        isDue: (hour, _) => hour is >= 7 and <= 20 && Random.Range(0, 100) < 9,
+        Kind.Survivor,
+        isDue: _ => Random.Range(0, 100) < 70,
         roll: () => Survivors[Random.Range(0, Survivors.Length)]);
 
     /// <summary>Daytime travellers who ask for goods and pay for them.</summary>
@@ -86,24 +84,24 @@ public static class EncounterDirector
     };
 
     private static readonly Encounter Petitioner = new(
-        Kind.Petitioner, 10f,
-        isDue: (hour, _) => hour is >= 9 and <= 18 && Random.Range(0, 100) < 7,
+        Kind.Petitioner,
+        isDue: _ => Random.Range(0, 100) < 50,
         roll: () => Petitioners[Random.Range(0, Petitioners.Length)]);
 
     // Order matters: keeping the old subscriber order (visitor, caravan, survivor)
     // preserves the random stream; petitioners roll last so they don't shift it.
     private static readonly Encounter[] All = { Visitor, Caravan, Survivor, Petitioner };
 
-    public static void Subscribe() => Environment.HourlyTriggered += OnHour;
+    public static void Subscribe() => Environment.DayTriggered += OnDay;
 
-    private static void OnHour(int hour, int day)
+    private static void OnDay(int day)
     {
         if (Main.PlayerInfo == null || Main.PlayerInfo.Destroyed) return;
 
         foreach (Encounter encounter in All)
         {
             if (encounter.IsActive) continue;
-            if (encounter.IsDue(hour, day)) encounter.Spawn();
+            if (encounter.IsDue(day)) encounter.Spawn();
         }
     }
 

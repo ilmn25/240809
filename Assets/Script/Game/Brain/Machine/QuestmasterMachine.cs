@@ -1,6 +1,6 @@
 /// <summary>A quest-giver NPC. Interact to hear the current quest; when the task
 /// is done it accepts the hand-in, drops the reward, and offers the next quest.</summary>
-public class QuestmasterMachine : PassiveNPCMachine, IActionSecondaryInteract
+public class QuestmasterMachine : NPCMachine, IActionSecondaryInteract
 {
     public static Info CreateInfo()
     {

@@ -30,7 +30,9 @@ public class PlayerInfo : MobInfo
     public float StaminaRegenBonus;
     public float UpgradeSpeedBonus;
     public float UpgradeSpeedMultiplier => 1f + UpgradeSpeedBonus;
-    public float StaminaCap => StaminaMax + StaminaMaxBonus;
+    public float StaminaCap => StaminaMax + StaminaMaxBonus + Guard.Stamina(Storage);
+    public float SwingSpeedMultiplier => 1f + Guard.SwingSpeed(Storage);
+    public float ColdSpeedMultiplier => Weather.Snow ? 1f - ColdSpeedPenalty * (1f - Guard.Warmth(Storage)) : 1f;
     [NonSerialized] public int GuardCurrent;
     [NonSerialized] public int GuardMax;
     [NonSerialized] public float GuardRechargeAt;
@@ -40,6 +42,7 @@ public class PlayerInfo : MobInfo
     private const float StaminaRegenPerSecond = 14f;
     private const float StarvingStaminaRegenScale = 0.25f;
     private const float SwingStaminaCost = 20f;
+    private const float ColdSpeedPenalty = 0.35f;
     private const float SwingRegenDelay = 0.75f;
     private const float TiredRecoverStamina = 25f;
     private const float TiredWarningStamina = 30f;
@@ -291,7 +294,7 @@ public class PlayerInfo : MobInfo
             // AI-controlled party members move 1.5x faster 
             SpeedTarget = (IsGrounded ? SpeedGround : SpeedAir) * 1.7f;
         }
-        SpeedTarget *= EffectiveSpeedModifier * UpgradeSpeedMultiplier;
+        SpeedTarget *= EffectiveSpeedModifier * UpgradeSpeedMultiplier * ColdSpeedMultiplier;
  
         
         //fall damage

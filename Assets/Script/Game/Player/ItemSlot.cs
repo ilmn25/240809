@@ -143,9 +143,16 @@ public class ItemSlot
 
     private IEnumerable<string> ArmorStats()
     {
-        yield return Info.GuardHearts + " guard hearts";
+        if (Info.GuardHearts > 0)
+            yield return Info.GuardHearts + " guard hearts";
+        if (Info.StaminaBonus > 0)
+            yield return "+" + Info.StaminaBonus + " max stamina";
+        if (Info.SwingSpeedBonus > 0)
+            yield return "+" + Mathf.RoundToInt(Info.SwingSpeedBonus * 100f) + "% swing speed";
         if (Info.EvadeChance > 0)
             yield return Mathf.RoundToInt(Info.EvadeChance * 100f) + "% evade";
+        if (Info.Warmth > 0)
+            yield return Mathf.RoundToInt(Info.Warmth * 100f) + "% warmth";
         yield return Durability + " hits";
     }
 

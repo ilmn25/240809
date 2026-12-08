@@ -10,6 +10,7 @@ using UnityEngine;
 public class EntityItemLoad 
 {
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
+    private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
     public static List<EntityMachine> ActiveEntities => _activeEntities;
 
     public static void ForgetEntity(EntityMachine entity)
@@ -35,7 +36,8 @@ public class EntityItemLoad
     /// <summary>Unload items far from all players, saving them to their current chunk.</summary>
     private static void ScanAndUnload()
     {
-        List<EntityMachine> removeList = new List<EntityMachine>();
+        List<EntityMachine> removeList = _removeList;
+        removeList.Clear();
         foreach (var entityMachine in _activeEntities)
         { 
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
@@ -95,7 +97,9 @@ public class EntityItemLoad
     {
         if (!Helper.IsHost()) return;
 
-        List<EntityMachine> removeList = new List<EntityMachine>(_activeEntities);
+        List<EntityMachine> removeList = _removeList;
+        removeList.Clear();
+        removeList.AddRange(_activeEntities);
         foreach (EntityMachine entityMachine in removeList)
         {
             Vector3Int chunkPos = World.GetChunkCoordinate(entityMachine.transform.position);

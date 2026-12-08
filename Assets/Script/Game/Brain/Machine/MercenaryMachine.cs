@@ -1,13 +1,19 @@
 using UnityEngine;
 
-public class MercenaryMachine : PassiveNPCMachine, IActionSecondaryInteract
+public class MercenaryMachine : ContractableNPCMachine
 {
-    /// <summary>Hire price in copper (5 silver).</summary>
     public const int HireCost = 5 * Trade.CopperPerSilver;
-    public const float CompanionDuration = 45f;
 
     public MercenaryTentMachine Tent;
 
+    public override string Announce => "A mercenary waits by the tent...";
+    protected override string Greeting => "\"Looking for a blade?\"";
+    protected override string Backstory => "\"I fight for coin. Simple as that.\"";
+    protected override string RecruitText => "\"I'm yours for a while. Point me at something.\"";
+
+    protected override bool IsTraveller => false;
+    protected override int ContractWaves => WavesForCost(HireCost);
+    protected override int CostCoins => HireCost;
     protected override ID DefensiveWeapon => ID.CrudeHatchet;
 
     public static Info CreateInfo()
@@ -17,39 +23,9 @@ public class MercenaryMachine : PassiveNPCMachine, IActionSecondaryInteract
         return info;
     }
 
-    public void OnActionSecondary(Info info)
+    protected override void OnRecruited()
     {
-        BeginInteraction();
-
-        int carried = Trade.Count(ItemRecipe.Sources());
-        if (carried < HireCost)
-        {
-            Dialogue.ShowEvent($"\"I need {Trade.Format(HireCost)}. You only have {Trade.Format(carried)}.\"");
-            return;
-        }
-        ShowMenu();
-    }
-
-    /// <summary>Offers a short contract and hires on the spot.</summary>
-    private void ShowMenu()
-    {
-        ShowDialogue(new Dialogue
-        {
-            Text = $"\"Need a hand? {Trade.Format(HireCost)} for a short contract.\"",
-            OnOpen = CompleteHire,
-        });
-    }
-
-    private void CompleteHire()
-    {
-        if (Save.Inst == null) return;
-        if (!Trade.TryPay(HireCost)) return;
-
-        SpawnCompanion(ID.Raider, CompanionDuration);
-
+        base.OnRecruited();
         Tent?.Consume();
-
-        Info.Destroy();
-        Unload();
     }
 }

@@ -102,12 +102,14 @@ class MobAttackSwing : MobState {
             Info.KnockBack(Info.position - direction, _equipment.ProjectileInfo.Lunge, true);
     }
 
+    private float Haste => Info is PlayerInfo player ? player.SwingSpeedMultiplier : 1f;
+
     public override void OnEnterState()
     {
         _task?.Stop();
         _task = null;
         bool isPlayer = Info is PlayerInfo;
-        Info.Animator.speed = isPlayer ? 0.7f : 0.3f;
+        Info.Animator.speed = (isPlayer ? 0.7f : 0.3f) * Haste;
         _equipment = Info.Equipment?.Info;
         if (Info is PlayerInfo player && SpendsSwingStamina && !UsesNaturalWeapon)
             player.SpendSwingStamina();
@@ -122,10 +124,10 @@ class MobAttackSwing : MobState {
     private IEnumerator AttackRoutine()
     {
         yield return Phase(TelegraphAnim);
-        Info.Animator.speed = 1f;
+        Info.Animator.speed = Haste;
         yield return Phase(Anim, Attack);
         Audio.PlaySFX(_equipment?.Sfx ?? SfxID.HitMob, Info.position);
-        Info.Animator.speed = (Main.CreativeMode ? 70f : (_equipment?.Speed ?? 1f) * ItemAffixes.SpeedOf(Info.Equipment?.Modifier)) / Info.AttackCooldownMultiplier;
+        Info.Animator.speed = (Main.CreativeMode ? 70f : (_equipment?.Speed ?? 1f) * ItemAffixes.SpeedOf(Info.Equipment?.Modifier)) * Haste / Info.AttackCooldownMultiplier;
         Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.8f;
         yield return Phase(CooldownAnim);
         Info.Animator.speed = 1f;

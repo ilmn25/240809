@@ -1,15 +1,11 @@
-
 using UnityEngine;
- 
+
 public class PlayerMachine : MobMachine, IActionSecondaryInteract
 {
     protected new PlayerInfo Info => GetModule<PlayerInfo>();
 
-    // Party leader the allies follow; null when there is nobody left to follow.
     private static PlayerInfo Leader => Main.PlayerInfo is PlayerInfo { Destroyed: false } leader ? leader : null;
 
-    // Equip the tool Info.Target needs. False (with the target dropped) when the bag has no
-    // such tool left — the human path stops the swing, an ally stops the job.
     private bool EnsureToolForTarget()
     {
         if (Info.Target is not StructureInfo target) return true;
@@ -20,9 +16,9 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     }
 
     public static Info CreateInfo()
-    { 
+    {
         PlayerInfo player = new PlayerInfo()
-        {  
+        {
             HitboxType = HitboxType.Friendly,
             targetHitboxType = HitboxType.Passive,
             Storage = new Storage(9),
@@ -33,7 +29,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             SpeedLogic = 5,
             SpeedGround = 6,
             SpeedAir = 6,
-            Iframes = 100, 
+            Iframes = 100,
             PathAmount = 6000,
             MaxStuckCount = 8,
             AccelerationTime = 0.3f,
@@ -42,18 +38,18 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             Gravity = -40f,
             JumpVelocity = 12f,
             DeathSfx = SfxID.DeathPlayer,
-            HitSfx = SfxID.HitPlayer, 
-            CharSprite = ID.Chito 
+            HitSfx = SfxID.HitPlayer,
+            CharSprite = ID.Chito
         };
         return player;
     }
     public override void OnStart()
-    {    
-        AddModule(new SpriteOrbitModule(transform)); 
-        AddModule(new GroundAnimationModule()); 
-        AddModule(new GroundMovementModule()); 
-        AddModule(new GroundPathingModule()); 
-        
+    {
+        AddModule(new SpriteOrbitModule(transform));
+        AddModule(new GroundAnimationModule());
+        AddModule(new GroundMovementModule());
+        AddModule(new GroundPathingModule());
+
         AddState(new IncapacitatedState());
         AddState(new MobAttackSwing());
         AddState(new MobAttackThrust());
@@ -63,43 +59,39 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         AddState(new MobChaseAction());
         AddState(new MobHit());
         AddState(new MobEscape());
-        AddState(new EquipSelectState());   
+        AddState(new EquipSelectState());
         AddState(new MobCraftState());
 
-        // Allies need this on start-up; the controlled player gets it via Inventory.RefreshInventory.
         Inventory.RefreshHeldItem(Info);
     }
 
     public void OnActionSecondary(Info info)
     {
-        // A bag is UI, not a state of its owner: opening it here would stall the ally's
-        // brain (which only runs in Default/MobChaseAction) for as long as it is looked at.
+        if (this is DelverMachine { IsContract: true }) return;
         ContainerWindow.Toggle(Info);
     }
-    
+
     private void HandleInput()
     {
         if (transform.position.y < -50)
         {
-            MapCull.ForceRevertMesh(); 
+            MapCull.ForceRevertMesh();
             transform.position = new Vector3(Main.Player.transform.position.x , World.Inst.Bounds.y + 40, Main.Player.transform.position.z);
         }
-         
+
         if (Info.Target != null && Info.ActionType.IsPickUpOrInteract() && AnyMoveKeyDown())
         {
             Info.CancelTarget();
         }
     }
 
-    // Moving cancels a pending pickup/interaction. Uses the bound Control keys instead of
-    // hard-coded KeyCodes so rebinds keep working.
     private static bool AnyMoveKeyDown()
     {
         Control control = Control.Inst;
         return control.Up.KeyDown() || control.Down.KeyDown() || control.Left.KeyDown() ||
                control.Right.KeyDown() || control.Jump.KeyDown();
     }
-    
+
     public override void OnUpdate()
     {
         Info.position = transform.position;
@@ -126,12 +118,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
         UpdateAllyBrain();
     }
-     
-    // ---- Ally AI (Death Road to Canada style) ----
 
-    /// <summary>Recall all allies: cancel their current target/action (and any remembered
-    /// structure job), so the brain falls back to following the leader. Runs on the host
-    /// (authority over ally AI).</summary>
     public static void RecallAllies()
     {
         if (Save.Inst?.players == null) return;
@@ -159,17 +146,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
     }
 
-    // Drives non-controlled party members. Priority order:
-    //   1. finish a fight already under way (an ally only starts one when idle),
-    //   2. finish the structure job this ally was ordered to do, unless a threat closes on
-    //      the ally — then it drops the job (kept in WorkOrder) and fights,
-    //   3. roaming/targetless: pick a new fight or sweep up loot,
-    //   4. otherwise trail the leader.
-    // Allies never adopt the leader's target — the only way they get a structure job is by
-    // the player controlling them and hitting it, which leaves the target on the ally when
-    // control moves on. SetState is a no-op when already in MobChaseAction, so calling it
-    // unconditionally just retargets via Info.Target while following. Protected so
-    // DelverMachine can drive itself with the same brain.
     protected void UpdateAllyBrain()
     {
         if (Info.PlayerStatus == PlayerStatus.Incapacitated) return;
@@ -184,8 +160,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             Info.ActionType = IActionType.Follow;
         }
 
-        // Harvestables (grass, flowers, mud piles, fallen logs) are pickup-scale decor;
-        // an ally shouldn't stay locked onto one instead of following the leader.
         if (Info.Target is HarvestableInfo)
             Info.CancelTarget();
 
@@ -239,8 +213,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         SetState<MobChaseAction>();
     }
 
-    /// <summary>The enemy this ally is already trading blows with (its target, when that
-    /// target is a threat), or null.</summary>
     private MobInfo EngagedEnemy
     {
         get
@@ -250,9 +222,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
     }
 
-    // Keeps the ally fighting. It stays on the enemy it already engaged (passed in) until the
-    // party moves out of range, and otherwise engages the nearest threat around the leader.
-    // Either way it needs something it can actually swing.
     private bool TryEngageEnemy(MobInfo engaged = null)
     {
         MobInfo enemy = engaged;
@@ -311,10 +280,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return true;
     }
 
-    // A threat is anything the party must defend against: an enemy, a mob that has already
-    // damaged a player (tree mimics and enraged visitors are hostile despite a passive
-    // hitbox), or a passive animal that is fighting back. Docile animals use their target as
-    // a flee anchor, so PassiveInfo's default ActionType can't be used as the signal.
     private bool IsThreat(MobInfo mob)
     {
         if (mob == null || mob.Destroyed) return false;
@@ -322,7 +287,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return mob is SheepInfo sheep && sheep.Retaliating;
     }
 
-    // Nearest threat in the ally's alert radius.
     private MobInfo FindNearestThreat()
     {
         return EntityScan.FindNearest(transform.position, Info.DistAlert, i => i is MobInfo m && IsThreat(m)) as MobInfo;
@@ -340,8 +304,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         CanFight && (FindNearbyThreat() != null || Leader is { Target: MobInfo mob } && IsThreat(mob));
 
     private bool CanSweepLoot() => !IsBeyondPartyRange(transform.position) && !InCombat;
-
-    // ---- Loot pickup ----
 
     private const float LootRadius = 3f;
 
@@ -399,8 +361,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         bool carryingCoins = Info.Storage.List.Exists(IsCarriedCoin);
         if (!carryingLoot && !carryingCoins) return false;
 
-        // The party wagon takes everything, loot and coin alike; without one, money is
-        // stashed in a lockbox and loose loot goes on a shelf.
         var deposit = FindDepositTarget(ID.Carriage, CanDepositAnythingTo, CarriageRange);
         deposit ??= carryingCoins ? FindDepositTarget(ID.Lockbox, CanDepositCoinsTo, ShelfRange) : null;
         if (deposit == null && carryingLoot) deposit = FindDepositTarget(ID.Shelf, CanDepositTo, ShelfRange);
@@ -419,8 +379,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
                  i.Container is Storage storage && canDeposit(storage));
     }
 
-    /// <summary>Whether a container sits inside the party bubble, so hauling to it never
-    /// pulls the ally out of range and back — that made them pace back and forth.</summary>
     private bool InStoreReach(Vector3 point) =>
         Leader is PlayerInfo leader && Vector3.Distance(leader.position, point) <= PartyRange - 2f;
 
@@ -458,7 +416,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (!moved) return;
 
         Info.Storage.NotifyChanged();
-        // A little dust puff where the items land, so the deposit reads visually.
+
         if (Helper.IsHost())
         {
             Vector3 at = shelf.info != null ? shelf.info.position : transform.position;
@@ -474,13 +432,10 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private float _nextOrganize;
 
-    /// <summary>Merge split stacks across the party: walk to a member and hand them a
-    /// stackable stack so the same item ends up in one place, or free a slot when full.</summary>
     private bool TryHandOffSurplus()
     {
         if (!Helper.IsHost() || !CanSweepLoot()) return false;
 
-        // Already hauling a stack to somebody: keep walking until the Store action fires.
         if (Info.ActionType == IActionType.Store && Info.Target is PlayerInfo { Destroyed: false })
             return true;
 
@@ -525,8 +480,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             if (player.Storage == null || !player.Storage.CanFit(gift)) continue;
 
             bool merges = player.Storage.Count(gift.ID) > 0;
-            // A stack only moves to a new owner to free a slot, and only into a bag with
-            // room to spare — two full bags would otherwise keep handing it back and forth.
+
             if (!merges && (!allowNewStack || EmptySlots(player.Storage) < 2)) continue;
 
             float score = (merges ? 0f : 1000f) + Vector3.Distance(transform.position, player.position);
@@ -557,8 +511,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         Info.Storage.NotifyChanged();
     }
 
-    /// <summary>Hand a stack over once the walk to the recipient is done, preferring an
-    /// item that recipient already carries so the stacks merge.</summary>
     public void HandOver(PlayerInfo recipient)
     {
         if (recipient?.Storage == null) return;
@@ -684,4 +636,4 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
         GetModule<GroundPathingModule>().DrawGizmos();
     }
-} 
+}

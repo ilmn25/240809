@@ -9,6 +9,7 @@ public class MeteorMachine : StructureMachine
             SfxHit = SfxID.HitMetal,
             SfxDestroy = SfxID.HitMetal,
             operationType = OperationType.Mining,
+            threshold = 3,
             SpawnsRubble = false,
         }; 
     }

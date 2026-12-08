@@ -31,7 +31,7 @@ public abstract class GroundMobMachine : MobMachine
 
     /// <summary>Cluster around the given caravan wagon as it travels, and leave the
     /// world once the wagon is gone. Call from OnUpdate while a wagon is assigned
-    /// (see PassiveNPCMachine and CowMachine).</summary>
+    /// (see NPCMachine and CowMachine).</summary>
     protected void UpdateCaravanFollow(CaravanMachine caravan)
     {
         if (caravan == null || caravan.Info == null || caravan.Info.Destroyed)

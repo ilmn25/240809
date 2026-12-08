@@ -13,14 +13,11 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
             Loot = ID.OwlStatue,
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
+            GlowOn = true,
         };
     }
 
-    public override void OnStart()
-    {
-        base.OnStart(); // restores the Guide
-        AddModule(new NightGlowModule());
-    }
+    protected override Color PointLightColor => new Color(0.66f, 0.58f, 0.5f);
 
     /// <summary>Spawns a new guide in the statue's own cell; it walks free on its own.</summary>
     protected override Info SpawnUnit(int index)
@@ -36,19 +33,5 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
     private static Dialogue BuildControlsDialogue()
     {
         return new Dialogue { Text = "this is the center of the map" };
-    }
-
-    // Glows at night and turns off during the day. Runs in Everyone mode so it
-    // updates on every client too (Save.Inst.weather is synced via EnvironmentSync).
-    private class NightGlowModule : Module
-    {
-        public NightGlowModule() { updateMode = UpdateMode.Everyone; }
-
-        public override void Update()
-        {
-            bool night = Save.Inst.weather == EnvironmentType.Night ||
-                         Save.Inst.weather == EnvironmentType.NightBright;
-            ((StructureMachine)Machine).SetGlow(night);
-        }
     }
 }

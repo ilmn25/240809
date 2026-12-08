@@ -101,7 +101,7 @@ public class Scene
         if (Helper.IsHost())
         {
             Main.SceneMode = SceneMode.Game;
-            Environment.Target = EnvironmentType.Null;
+            Environment.Release();
             Busy = false;
             Intermission.Start(playIntro);
         }

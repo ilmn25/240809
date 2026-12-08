@@ -66,7 +66,7 @@ public class Main : MonoBehaviour
     {
         Cursor.visible = false;
         ScreenFade.FadeInFromBlack(1f, 1f);
-        Environment.SetStartEnvironment(EnvironmentType.DayOvercast);
+        Environment.Snap(EnvironmentType.DayOvercast);
         
         Settings.Initialize();
         ViewPort.Initialize(); 
@@ -111,7 +111,7 @@ public class Main : MonoBehaviour
         Inventory.Update();
         Control.Update();
         MapCull.Update();
-        Environment.UpdatePlayerLight();
+        PlayerLight.Update();
         ViewPort.Update();  
         Wildlife.Update();
         Raid.Update();

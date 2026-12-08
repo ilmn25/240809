@@ -4,6 +4,7 @@ using UnityEngine;
 public class EntityStaticLoad
 {
     public static readonly Dictionary<Vector3Int, (List<Info>, List<EntityMachine>)> ActiveEntities = new Dictionary<Vector3Int, (List<Info>, List<EntityMachine>)>();
+    private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
 
     public static void ForgetEntity(EntityMachine entityMachine, Entity entity)
     {
@@ -20,13 +21,13 @@ public class EntityStaticLoad
       
     public static void UnloadEntitiesInChunk(Vector3Int key)
     {
-        List<EntityMachine> removeList = new List<EntityMachine>();
+        _removeList.Clear();
         foreach (EntityMachine entityMachine in ActiveEntities[key].Item2)
         { 
             AddStatic(ActiveEntities[key].Item1, entityMachine.Info);
-            removeList.Add(entityMachine);
+            _removeList.Add(entityMachine);
         }
-        foreach (var entityMachine in removeList) entityMachine.Unload();
+        foreach (var entityMachine in _removeList) entityMachine.Unload();
     }
 
     public static void LoadEntitiesInChunk(Vector3Int chunkCoordinate)
@@ -54,7 +55,9 @@ public class EntityStaticLoad
     {
         foreach (var kv in ActiveEntities)
         {
-            foreach (var entityMachine in new List<EntityMachine>(kv.Value.Item2))
+            _removeList.Clear();
+            _removeList.AddRange(kv.Value.Item2);
+            foreach (var entityMachine in _removeList)
             {
                 AddStatic(kv.Value.Item1, entityMachine.Info);
                 entityMachine.Unload();

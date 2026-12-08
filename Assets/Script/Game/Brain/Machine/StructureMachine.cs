@@ -26,12 +26,16 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private static readonly Particles[] DefaultConvertParticles = { Particles.Smoke };
 
     protected SpriteRenderer SpriteRenderer;
-    protected Light GlowLight;
+    protected Light PointLight;
     protected SpriteRenderer AttachmentRenderer;
     private Vector3 _spritePosition;
-    private float _glowIntensity;
+    private float _pointLightIntensity;
     private int _particleCursor;
     private bool _powered;
+
+    protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
+    protected virtual float PointLightRange => 6.5f;
+    protected virtual Color SpotLightColor => PointLightColor;
 
     public bool Powered => _powered;
 
@@ -53,13 +57,12 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         SpriteRenderer = transform.Find("Sprite").GetComponent<SpriteRenderer>();
         SpriteRenderer.sprite = Cache.LoadSprite("Sprite/" + Info.id);
-        GlowLight = transform.Find("Sprite/Glow")?.GetComponent<Light>();
-        if (GlowLight != null)
-            _glowIntensity = GlowLight.intensity;
+        PointLight = transform.Find("Sprite/Glow")?.GetComponent<Light>();
+        if (PointLight != null)
+            _pointLightIntensity = PointLight.intensity;
         _spritePosition = SpriteRenderer.transform.localPosition;
-        WorldLights.Register(GlowLight);
         AttachmentRenderer = transform.Find("Sprite/Attachment")?.GetComponent<SpriteRenderer>();
-        SetGlow(false);
+        SetPointLight(false);
     }
 
     public override void OnStart()
@@ -67,29 +70,41 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         AddModule(new SpriteOrbitModule()); 
         AddModule(new StructureSpriteCullModule());   
         // Pooled GameObjects are reused: reset glow/attachment left by the previous occupant.
-        SetGlow(false);
+        SetPointLight(false);
         SetAttachment(null, false);
-        ResetGlow();
+        ResetPointLight();
         ResetSpritePosition();
-        SetGlow(Info is StructureInfo si && si.GlowOn);
+        if (PointLight != null)
+        {
+            PointLight.color = PointLightColor;
+            PointLight.range = PointLightRange;
+            PointLights.Register(PointLight, SpotLightColor);
+        }
     }
 
-    public void SetGlow(bool on)
+    public override void LateUpdate()
     {
-        if (GlowLight != null)
-            GlowLight.enabled = on;
+        base.LateUpdate();
+        if (Info is not StructureInfo info) return;
+        SetPointLight(info.GlowOn);
     }
 
-    protected void PulseGlow()
+    public void SetPointLight(bool on)
     {
-        if (GlowLight != null)
-            GlowLight.intensity = _glowIntensity * (0.8f + 0.2f * Mathf.Sin(Time.time * 8f));
+        if (PointLight != null && PointLight.enabled != on)
+            PointLight.enabled = on;
     }
 
-    protected void ResetGlow()
+    protected void PulsePointLight()
     {
-        if (GlowLight != null)
-            GlowLight.intensity = _glowIntensity;
+        if (PointLight != null)
+            PointLight.intensity = _pointLightIntensity * (0.8f + 0.2f * Mathf.Sin(Time.time * 8f));
+    }
+
+    protected void ResetPointLight()
+    {
+        if (PointLight != null)
+            PointLight.intensity = _pointLightIntensity;
     }
 
     private void ResetSpritePosition()
@@ -102,11 +117,11 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         if (SpriteRenderer != null)
             SpriteRenderer.transform.localPosition = converting ? WorkOffset() : _spritePosition;
-        if (!glow || GlowLight == null) return;
+        if (!glow || PointLight == null) return;
 
-        SetGlow(converting);
-        if (converting) PulseGlow();
-        else ResetGlow();
+        SetPointLight(converting);
+        if (converting) PulsePointLight();
+        else ResetPointLight();
     }
 
     private Vector3 WorkOffset()
