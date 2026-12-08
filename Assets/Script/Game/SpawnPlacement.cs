@@ -13,9 +13,13 @@ public static class SpawnPlacement
         return center + Vector3Int.FloorToInt(offset);
     }
 
-    public static Vector3Int OffScreen(Vector3 origin)
+    public static Vector3Int OffScreen(Vector3 origin) =>
+        OffScreen(origin, Random.Range(0f, Mathf.PI * 2f));
+
+    public static Vector3Int OffScreen(Vector3 origin, float angle)
     {
-        Vector3Int cell = Around(Vector3Int.FloorToInt(origin), Scene.RenderDistance + OffScreenMargin);
+        Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (Scene.RenderDistance + OffScreenMargin);
+        Vector3Int cell = Vector3Int.FloorToInt(origin) + Vector3Int.FloorToInt(offset);
 
         if (!NavMap.TryFindSurface(ref cell))
             cell.y = Mathf.FloorToInt(origin.y);

@@ -89,7 +89,7 @@ public static class Environment
         _ => "day",
     };
 
-    public static void BeginRaidNight()
+    public static void BeginNight()
     {
         if (Random.value < NewMoonChance)
         {
@@ -100,9 +100,9 @@ public static class Environment
         Save.Inst.weather = EnvironmentType.Night;
     }
 
-    public static void SetRaidDay() => Save.Inst.weather = _dayMood;
+    public static void SetDayMood() => Save.Inst.weather = _dayMood;
 
-    public static void SetRaidSunset() => Save.Inst.weather = EnvironmentType.Sunset;
+    public static void SetSunset() => Save.Inst.weather = EnvironmentType.Sunset;
 
     public static void NextDay()
     {
