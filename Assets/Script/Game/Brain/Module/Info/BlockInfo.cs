@@ -8,6 +8,7 @@ public class BlockInfo : StructureInfo
 
     public override void Initialize()
     {
+        base.Initialize();
         Terraform.PendingBlocks.Add(Coordinate);
         bool miningBox = id == ID.MiningBox;
         Block block = miningBox ? Block.GetBlock(World.GetBlock(Coordinate)) : Block.GetBlock(id);

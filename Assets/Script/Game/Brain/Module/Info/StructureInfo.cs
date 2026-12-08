@@ -6,10 +6,6 @@ public enum OperationType { Mining, Dismantling, Cutting, None, Chopping }
 [System.Serializable]
 public class SpriteStructureInfo : StructureInfo
 {
-    public override void Initialize()
-    {
-        SpriteRenderer = Machine.transform.Find("Sprite").GetComponent<SpriteRenderer>();
-    }
 }
 [System.Serializable]
 public class StructureInfo : Info
@@ -28,6 +24,11 @@ public class StructureInfo : Info
     public bool GlowOn;
     public ID KeyId = ID.Null;
     [NonSerialized] public SpriteRenderer SpriteRenderer; 
+
+    public override void Initialize()
+    {
+        SpriteRenderer = Machine.transform.Find("Sprite").GetComponent<SpriteRenderer>();
+    }
 
     public static Vector3 DropOffset()
     {
@@ -163,9 +164,7 @@ public class StructureInfo : Info
             if (SpawnsRubble)
                 Entity.Spawn(ID.Rubble, Vector3Int.FloorToInt(position));
             OnDestroy(info);
-            SpriteDebris.Spawn(SpriteRenderer != null
-                ? SpriteRenderer
-                : Machine.transform.Find("Sprite").GetComponent<SpriteRenderer>());
+            SpriteDebris.Spawn(SpriteRenderer);
             if (info != null && info.Target == this)
                 info.CancelTarget();
             Destroy();

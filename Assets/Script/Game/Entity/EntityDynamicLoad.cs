@@ -8,6 +8,7 @@ using UnityEngine;
 public class EntityDynamicLoad 
 {
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
+    private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
     public static List<EntityMachine> ActiveEntities => _activeEntities;
 
     public static void ForgetEntity(EntityMachine entity)
@@ -32,16 +33,16 @@ public class EntityDynamicLoad
     /// <summary>Discard mobs far from all players (Raid will respawn them).</summary>
     private static void ScanAndUnload()
     {
-        List<EntityMachine> removeList = new List<EntityMachine>();
+        _removeList.Clear();
         foreach (var entityMachine in _activeEntities)
         {
             // Placed wagons hold the party's cargo — never discard one for being far away.
             if (entityMachine is CarriageMachine) continue;
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
             if (!Scene.AnyPlayerInChunkRange(entityChunkPosition, Scene.LogicDistance))
-                removeList.Add(entityMachine);
+                _removeList.Add(entityMachine);
         }
-        foreach (var entityMachine in removeList)
+        foreach (var entityMachine in _removeList)
         {
             EntitySync.BroadcastEntityUnload(entityMachine.Info);
             entityMachine.Unload();
@@ -53,8 +54,9 @@ public class EntityDynamicLoad
     {
         if (!Helper.IsHost()) return;
 
-        List<EntityMachine> removeList = new List<EntityMachine>(_activeEntities);
-        foreach (var entityMachine in removeList)
+        _removeList.Clear();
+        _removeList.AddRange(_activeEntities);
+        foreach (EntityMachine entityMachine in _removeList)
         {
             EntitySync.BroadcastEntityUnload(entityMachine.Info);
             entityMachine.Unload();

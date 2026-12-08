@@ -29,10 +29,6 @@ public static class Raid
     private const float WaveEaseFactor = 3f;
     private const int WaveStartAliveCap = 1;
     private const int BarCells = 12;
-    private const float WaveSpawnMin = 12f;
-    private const float MaxSpawnHeightDelta = 10f;
-    private const float DungeonSpawnMin = 8f;
-    private const float DungeonSpawnMax = 22f;
     
     private const string Red = "#EF5350";
     private const string Dim = "#9AA0A6";
@@ -79,8 +75,6 @@ public static class Raid
         new[] { "Raider Host", "Iron Column" },
         new[] { "Black Congregation", "Cult of the Deep" },
     };
-
-    private static readonly float WaveSpawnMax = Scene.RenderDistance;
 
     private static Save _world;
     private static WaveRules _rules;
@@ -256,23 +250,9 @@ public static class Raid
 
     private static void SpawnWaveMob(PlayerInfo player, Vector3 playerPos)
     {
-        if (!TryWaveSpawnPoint(playerPos, out Vector3Int position)) return;
-
-        EnemyInfo enemy = (EnemyInfo)Entity.Spawn(PickWeighted(_rules.Mobs), position);
+        EnemyInfo enemy = (EnemyInfo)Entity.Spawn(PickWeighted(_rules.Mobs), SpawnPlacement.OffScreen(playerPos));
         enemy.Relentless = true;
         enemy.Target = player;
-    }
-
-    private static bool TryWaveSpawnPoint(Vector3 playerPos, out Vector3Int position)
-    {
-        if (Save.Inst.current != GenType.Dungeon)
-            return TryFindSpawnPoint(playerPos, out position);
-
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        float distance = Random.Range(DungeonSpawnMin, DungeonSpawnMax);
-        Vector3Int near = Vector3Int.FloorToInt(
-            playerPos + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance);
-        return NavMap.TryFindOpenSpot(near, 6, out position);
     }
 
     private static WaveRules RulesForWave(int wave)
@@ -378,7 +358,7 @@ public static class Raid
             Mathf.RoundToInt(playerPos.x), Mathf.RoundToInt(playerPos.z));
 
         Pool pool = BiomeRoamers.TryGetValue(biome, out Pool byBiome) ? byBiome : Roamers;
-        if (!TryFindSpawnPoint(playerPos, out Vector3Int position)) return;
+        Vector3Int position = SpawnPlacement.OffScreen(playerPos);
 
         ID id = PickWeighted(pool);
         for (int i = GroupSize(id); i > 0; i--)
@@ -398,34 +378,18 @@ public static class Raid
 
     private static bool FriendlyBudgetSpent(Vector3 playerPos)
     {
-        if (CountHarmless(playerPos, Scene.LogicDistance) >= FriendlyCapPerPlayer) return true;
-        int cap = Mathf.Min(FriendlyCap, Mathf.Max(1, Save.Inst.players.Count) * FriendlyCapPerPlayer);
-        return CountHarmless() >= cap;
-    }
-
-    private static int CountHarmless(Vector3 near = default, float radius = 0f)
-    {
-        float radiusSqr = radius * radius;
+        float radiusSqr = (float)Scene.LogicDistance * Scene.LogicDistance;
         List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
-        int count = 0;
+        int near = 0, total = 0;
         for (int i = 0; i < active.Count; i++)
         {
             if (active[i].Info is not MobInfo mob || !IsHarmless(mob.id)) continue;
-            if (radius > 0f && (active[i].transform.position - near).sqrMagnitude > radiusSqr) continue;
-            count++;
+            total++;
+            if ((active[i].transform.position - playerPos).sqrMagnitude <= radiusSqr) near++;
         }
-        return count;
-    }
 
-    private static bool TryFindSpawnPoint(Vector3 origin, out Vector3Int position)
-    {
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        position = Vector3Int.FloorToInt(origin +
-            new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) *
-            Random.Range(WaveSpawnMin, WaveSpawnMax));
-        if (!NavMap.TryFindSurface(ref position)) return false;
-
-        return Mathf.Abs(position.y - origin.y) <= MaxSpawnHeightDelta;
+        int cap = Mathf.Min(FriendlyCap, Mathf.Max(1, Save.Inst.players.Count) * FriendlyCapPerPlayer);
+        return near >= FriendlyCapPerPlayer || total >= cap;
     }
 
     private static int GroupSize(ID id) => id switch

@@ -10,6 +10,7 @@ using UnityEngine;
 public class EntityItemLoad 
 {
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
+    private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
     public static List<EntityMachine> ActiveEntities => _activeEntities;
 
     public static void ForgetEntity(EntityMachine entity)
@@ -35,7 +36,7 @@ public class EntityItemLoad
     /// <summary>Unload items far from all players, saving them to their current chunk.</summary>
     private static void ScanAndUnload()
     {
-        List<EntityMachine> removeList = new List<EntityMachine>();
+        _removeList.Clear();
         foreach (var entityMachine in _activeEntities)
         { 
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
@@ -43,10 +44,10 @@ public class EntityItemLoad
             {
                 if (World.IsInWorldBounds(entityChunkPosition))
                     World.Inst[entityChunkPosition].DynamicEntity.Add(entityMachine.Info);
-                removeList.Add(entityMachine);
+                _removeList.Add(entityMachine);
             }
         }
-        foreach (var entityMachine in removeList)
+        foreach (var entityMachine in _removeList)
         {
             ItemSync.BroadcastUnload(entityMachine.Info);
             entityMachine.Unload();
@@ -98,8 +99,9 @@ public class EntityItemLoad
     {
         if (!Helper.IsHost()) return;
 
-        List<EntityMachine> removeList = new List<EntityMachine>(_activeEntities);
-        foreach (EntityMachine entityMachine in removeList)
+        _removeList.Clear();
+        _removeList.AddRange(_activeEntities);
+        foreach (EntityMachine entityMachine in _removeList)
         {
             Vector3Int chunkPos = World.GetChunkCoordinate(entityMachine.transform.position);
             if (World.IsInWorldBounds(chunkPos))
