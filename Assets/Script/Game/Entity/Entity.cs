@@ -121,6 +121,12 @@ public class Entity
                 loot.Add(0.3f, 1, ID.Flint);
                 loot.Add(0.1f, 1, ID.Geode);
 
+                AddStructure<CoalBoulderMachine>(ID.CoalBoulder, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
+                loot = new (ID.CoalBoulder);
+                loot.Add(1, 3, ID.Charcoal);
+                loot.Add(0.7f, 2, ID.Charcoal);
+                loot.Add(0.5f, 1, ID.Gravel);
+
                 AddStructure<LeadBoulderMachine>(ID.LeadBoulder, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 loot = new (ID.LeadBoulder);
                 loot.Add(1, 3, ID.LeadChunks);

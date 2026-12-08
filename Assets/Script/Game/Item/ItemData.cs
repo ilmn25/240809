@@ -51,8 +51,6 @@ public partial class Item
         AddBlockDefinition(ID.StoneBlock, 6, 1, SfxID.HitStone, description: "Common stone block, the foundation of many builds.", worth: 2);
         loot = new (ID.StoneBlock);
         loot.Add(1, 3, ID.Gravel);
-        loot.Add(0.5f, 1, ID.IronChunks);
-        loot.Add(0.5f, 1, ID.IronChunks);
         loot.Add(0.5f, 1, ID.LeadChunks);
         loot.Add(0.5f, 1, ID.LeadChunks);
         loot.Add(0.5f, 1, ID.LeadChunks);
@@ -217,43 +215,37 @@ public partial class Item
         AddStructureDefinition(ID.Pulverizer, new Dictionary<ID, int> { { ID.StoneBlock, 10 }, { ID.Steel, 4 } }, 200, description: "Crushes geodes into ores and fossils.");
         AddStructureDefinition(ID.Refinery, new Dictionary<ID, int> { { ID.StoneBlock, 12 }, { ID.Steel, 6 }, { ID.Glass, 2 } }, 200, description: "Melts valuable items down into coin.");
 
-        // Armor grants guard hearts and evade just by being carried; each blocked hit wears it down.
-        AddArmorDefinition(ID.WoodenHelmet, 1, 0.02f, 10,
-            "A crude wooden helmet. Grants a guard heart and a little evasion.",
-            materials: new Dictionary<ID, int> { { ID.Log, 2 } }, time: 600);
-        AddArmorDefinition(ID.WoodenVest, 1, 0.02f, 12,
-            "Slats of wood lashed over the chest. Grants a guard heart and a little evasion.",
-            materials: new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Sticks, 2 } }, time: 900);
-        AddArmorDefinition(ID.WoodenGreaves, 1, 0.03f, 10,
-            "Wooden leg guards that keep the feet light. Grants a guard heart and evasion.",
-            materials: new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 2 } }, time: 700);
-        AddArmorDefinition(ID.PaddedHood, 1, 0.04f, 15,
-            "A padded cloth hood. Grants a guard heart and a little evasion.",
-            materials: new Dictionary<ID, int> { { ID.Fabric, 1 } }, time: 800);
-        AddArmorDefinition(ID.PaddedVest, 2, 0.03f, 15,
-            "A stitched vest of layered cloth. Grants guard hearts and a little evasion.",
-            materials: new Dictionary<ID, int> { { ID.Fabric, 2 }, { ID.Wool, 2 } }, time: 1200);
-        AddArmorDefinition(ID.PaddedGreaves, 1, 0.05f, 15,
-            "Padded leg wraps that keep the feet light. Grants a guard heart and evasion.",
-            materials: new Dictionary<ID, int> { { ID.Fabric, 1 }, { ID.Wool, 1 } }, time: 1000);
-        AddArmorDefinition(ID.WoodenShield, 2, 0.06f, 15,
-            "A slatted wooden shield. Blocks hits with its guard hearts and helps dodge.",
-            materials: new Dictionary<ID, int> { { ID.Log, 4 }, { ID.Sticks, 2 } }, time: 1500);
-        AddArmorDefinition(ID.SteelHelmet, 2, 0.06f, 30,
-            "A forged steel helmet. Two guard hearts and a steady eye for dodging.",
-            materials: new Dictionary<ID, int> { { ID.Steel, 2 } }, time: 2000, rarity: ItemRarity.Rare);
-        AddArmorDefinition(ID.SteelVest, 2, 0.05f, 30,  
-            "A riveted steel vest. Guard hearts over the chest with a little footwork.",
+        // Armor grants its stats just by being carried; each blocked hit wears it down.
+        AddArmorDefinition(ID.Beanie, 0, 0f, 8,
+            "A knitted cotton beanie. Keeps the cold off in snow.",
+            materials: new Dictionary<ID, int> { { ID.Cotton, 3 } }, time: 600,
+            warmth: 0.5f);
+        AddArmorDefinition(ID.WoodenBracers, 0, 0f, 10,
+            "Wooden arm guards. Their light weight quickens the swing.",
+            materials: new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 2 } }, time: 700,
+            swingSpeedBonus: 0.1f);
+        AddArmorDefinition(ID.WoodenBoots, 0, 0.04f, 10,
+            "Wooden-soled boots. Keep the feet light enough to slip a blow.",
+            materials: new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 1 } }, time: 700);
+        AddArmorDefinition(ID.WoodenShield, 1, 0f, 15,
+            "A slatted wooden shield. Blocks hits with its guard heart and steadies the arm.",
+            materials: new Dictionary<ID, int> { { ID.Log, 4 }, { ID.Sticks, 2 } }, time: 1500,
+            staminaBonus: 20);
+        AddArmorDefinition(ID.FurHat, 0, 0f, 20,
+            "A thick fur hat of layered wool. Full protection against the cold.",
+            materials: new Dictionary<ID, int> { { ID.Wool, 3 }, { ID.Fabric, 1 } }, time: 2000, rarity: ItemRarity.Rare,
+            warmth: 1f);
+        AddArmorDefinition(ID.SteelBracers, 0, 0f, 25,
+            "Articulated steel bracers. Their balance makes every swing faster.",
+            materials: new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Fabric, 1 } }, time: 2000, rarity: ItemRarity.Rare,
+            swingSpeedBonus: 0.2f);
+        AddArmorDefinition(ID.SteelBoots, 0, 0.08f, 25,
+            "Articulated steel boots. Heavy, but they turn a blow aside.",
             materials: new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Fabric, 1 } }, time: 2000, rarity: ItemRarity.Rare);
-        AddArmorDefinition(ID.GuardPlate, 3, 0.05f, 30,
-            "A fitted steel plate that raises guard hearts. Each hit it blocks wears it down.",
-            materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Fabric, 2 } }, time: 2000, rarity: ItemRarity.Rare);
-        AddArmorDefinition(ID.SteelGreaves, 2, 0.07f, 30,
-            "Articulated steel greaves. Guard hearts for the legs and quicker footwork.",
-            materials: new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Fabric, 1 } }, time: 2000, rarity: ItemRarity.Rare);
-        AddArmorDefinition(ID.SteelShield, 3, 0.09f, 30,
-            "A broad steel shield. Heavy guard hearts and the best chance to turn a blow.",
-            materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Plank, 2 } }, time: 2500, rarity: ItemRarity.Rare);
+        AddArmorDefinition(ID.SteelShield, 2, 0f, 30,
+            "A broad steel shield. Two guard hearts and a deep reserve of stamina.",
+            materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Plank, 2 } }, time: 2500, rarity: ItemRarity.Rare,
+            staminaBonus: 40);
 
         // Tools with bespoke projectile behaviour are written out by hand below the table.
         foreach (ToolSpec spec in ToolSpecs)

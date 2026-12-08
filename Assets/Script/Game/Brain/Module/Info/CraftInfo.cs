@@ -31,9 +31,9 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.WoodenCrate, ID.Lockbox) },
 
         // Tier 2 — machines, bows and general building.
-        { ID.Workbench, new PoolDef(0, true, ID.WoodenVest, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },
+        { ID.Workbench, new PoolDef(0, true, ID.WoodenBracers, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },
         { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow, ID.Carriage) },
-        { ID.MasonryWorkbench, new PoolDef(0, true, ID.Stonecutter, ID.OwlStatue, ID.GuardPlate, ID.SteelHelmet, ID.SteelVest, ID.SteelGreaves, ID.SteelShield) },
+        { ID.MasonryWorkbench, new PoolDef(0, true, ID.Stonecutter, ID.OwlStatue, ID.SteelBracers, ID.SteelBoots, ID.SteelShield) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
 
         // Processing stations.
@@ -41,9 +41,9 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
         { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead, ID.Sulphur, ID.Gunpowder) },
         { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
-        { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap, ID.WoodenHelmet, ID.WoodenVest, ID.WoodenGreaves) },
+        { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap, ID.WoodenBracers, ID.WoodenBoots) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
-        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.PaddedHood, ID.PaddedVest, ID.PaddedGreaves) },
+        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.Beanie, ID.FurHat) },
         { ID.SteelPickaxe, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },
 
         { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.LeadPickaxe, ID.LeadHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.SteelAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },

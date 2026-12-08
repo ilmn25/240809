@@ -20,6 +20,7 @@ public class GenTaskEntity : IGenTask
     private const double SurfaceRockPileChance = 0.006;
     private const double SurfaceIronBoulderChance = 0.0015;
     private const double SurfaceLeadBoulderChance = 0.004;
+    private const double SurfaceCoalBoulderChance = 0.003;
     private const double SurfaceSandStructureChance = 0.0098;
     private const double SurfaceMeteorChance = 0.0004;
     /// <summary>Chance per surface block to spawn a ground item.</summary>
@@ -253,6 +254,10 @@ public class GenTaskEntity : IGenTask
                                 else if (isRock && WorldSettings.DensityRoll(rng) < SurfaceIronBoulderChance)
                                 {
                                     owner.PlaceEntity(ID.IronBoulder, position);
+                                }
+                                else if (isRock && WorldSettings.DensityRoll(rng) < SurfaceCoalBoulderChance)
+                                {
+                                    owner.PlaceEntity(ID.CoalBoulder, position);
                                 }
                                 else if (isRock && WorldSettings.DensityRoll(rng) < SurfaceLeadBoulderChance)
                                 {

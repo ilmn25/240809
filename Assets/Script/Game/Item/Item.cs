@@ -31,6 +31,9 @@ public partial class Item
     public int MaxHungerBonus; // permanent max-hunger increase when consumed (0 = none)
     public int GuardHearts; // guard hearts this armor grants while carried (0 = none)
     public float EvadeChance; // chance to dodge a hit while this armor is carried (0 = none)
+    public int StaminaBonus; // extra max stamina this armor grants while carried
+    public float SwingSpeedBonus; // fractional swing speed this armor grants while carried
+    public float Warmth; // 0..1 cold protection while this armor is carried
     public bool HealOnPickup;
     public bool Glow; // lights up the held tool's Glow light (torch, ...)
 
@@ -224,11 +227,17 @@ public partial class Item
         string description = "",
         Dictionary<ID, int> materials = null,
         int time = 0,
-        ItemRarity rarity = ItemRarity.Common)
+        ItemRarity rarity = ItemRarity.Common,
+        int staminaBonus = 0,
+        float swingSpeedBonus = 0f,
+        float warmth = 0f)
     {
         Item itemData = Make(id, ItemType.Armor, description, 1, rarity, scale: 1);
         itemData.GuardHearts = guardHearts;
         itemData.EvadeChance = evadeChance;
+        itemData.StaminaBonus = staminaBonus;
+        itemData.SwingSpeedBonus = swingSpeedBonus;
+        itemData.Warmth = warmth;
         itemData.Durability = durability;
         Register(itemData, materials, 1, time);
     }

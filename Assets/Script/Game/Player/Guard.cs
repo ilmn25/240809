@@ -48,11 +48,38 @@ public static class Guard
     private static bool IsArmor(ItemSlot slot) =>
         slot is { Stack: > 0 } && slot.Info?.Type == ItemType.Armor && slot.Durability > 0;
 
+    public static int Stamina(Storage storage)
+    {
+        if (storage?.List == null) return 0;
+        int total = 0;
+        foreach (ItemSlot slot in storage.List)
+            if (IsArmor(slot)) total += slot.Info.StaminaBonus;
+        return total;
+    }
+
+    public static float SwingSpeed(Storage storage)
+    {
+        if (storage?.List == null) return 0f;
+        float total = 0f;
+        foreach (ItemSlot slot in storage.List)
+            if (IsArmor(slot)) total += slot.Info.SwingSpeedBonus;
+        return total;
+    }
+
+    public static float Warmth(Storage storage)
+    {
+        if (storage?.List == null) return 0f;
+        float total = 0f;
+        foreach (ItemSlot slot in storage.List)
+            if (IsArmor(slot)) total += slot.Info.Warmth;
+        return Mathf.Min(1f, total);
+    }
+
     private static ItemSlot Wearable(Storage storage)
     {
         if (storage?.List == null) return null;
         foreach (ItemSlot slot in storage.List)
-            if (IsArmor(slot)) return slot;
+            if (IsArmor(slot) && slot.Info.GuardHearts > 0) return slot;
         return null;
     }
 }

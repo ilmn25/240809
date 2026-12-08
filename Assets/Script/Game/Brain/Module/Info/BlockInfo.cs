@@ -20,13 +20,24 @@ public class BlockInfo : StructureInfo
         SfxDestroy = SfxID.HitMetal;
     }
 
+    private const float BoulderRevealChance = 0.03f;
+
     public override void OnDestroy(MobInfo info)
     {
-        World.SetBlock(Coordinate, id == ID.MiningBox ? 0 : Block.ConvertID(id));
+        bool mining = id == ID.MiningBox;
+        bool revealBoulder = mining
+            && Helper.IsHost()
+            && World.GetBlock(Coordinate) == Block.ConvertID(ID.StoneBlock)
+            && UnityEngine.Random.value < BoulderRevealChance;
+        World.SetBlock(Coordinate, mining ? 0 : Block.ConvertID(id));
         Terraform.PendingBlocks.Remove(Coordinate);
         // This entity's cell belongs to the terrain now, so drop it from its chunk;
         // otherwise it is re-spawned every time the chunk reloads.
         RemoveFromChunk();
+        if (!revealBoulder) return;
+        Entity.Spawn(ID.IronBoulder, Coordinate);
+        if (info == Main.PlayerInfo)
+            BarkModule.Notify("There's a boulder buried here.", BarkModule.WarnColor);
     }
 
     public override string ToString()
