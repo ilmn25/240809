@@ -65,9 +65,9 @@ public class KillQuest : Quest
 
     public override void OnBecameActive() => EnemyInfo.Killed += OnKilled;
 
-    private void OnKilled(ID id)
+    private void OnKilled(EnemyInfo enemy)
     {
-        if (id == TargetMob) Kills++;
+        if (enemy.id == TargetMob) Kills++;
     }
 
     public override bool IsComplete() => Kills >= Required;

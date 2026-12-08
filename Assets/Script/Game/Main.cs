@@ -113,6 +113,7 @@ public class Main : MonoBehaviour
         MapCull.Update();
         Environment.UpdatePlayerLight();
         ViewPort.Update();  
+        Wildlife.Update();
         Raid.Update();
         Lightning.Update();
     } 

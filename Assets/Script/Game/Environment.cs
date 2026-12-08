@@ -14,6 +14,7 @@ public class Environment
 {
     public const float SpawnLightRadius = 10f;
     private const float NewMoonChance = 0.1f;
+    private const float DuskTime = 15f;
     private const float RestingSpotLightIntensity = 4000f;
     private const float SpotLightFadeSpeed = 4000f;
 
@@ -121,6 +122,7 @@ public class Environment
         BaseSecondsPerGameMinute * (Save.Inst != null ? Save.Inst.dayLength.Scale() : 1f);
     private const float TransitionDuration = 2f;
     private static float _currentTransitionTime;
+    private static int _lightStage = -1;
     private static EnvironmentType _previous = EnvironmentType.Black;
     private static EnvironmentType _current = EnvironmentType.Black; 
     public static EnvironmentType Target = EnvironmentType.Null;
@@ -172,18 +174,27 @@ public class Environment
             ? EnvironmentType.Backrooms
             : EnvironmentType.Null;
 
-    public static void BeginRaidNight()
+    public static void BeginNight()
     {
+        _lightStage = -1;
         bool newMoon = Random.value < NewMoonChance;
         Lighting = newMoon ? EnvironmentType.Night : EnvironmentType.NightBright;
         if (newMoon) Dialogue.ShowEvent("A new moon rises. The dark is absolute.");
     }
 
-    public static void SetRaidDay() => Lighting = _dayMood;
+    public static void SetIntermission(float breakRemaining)
+    {
+        int stage = breakRemaining <= DuskTime ? 2 : 1;
+        if (stage == _lightStage) return;
+        _lightStage = stage;
 
-    public static void SetRaidSunset() => Lighting = EnvironmentType.Sunset;
-
-    public static void SetRaidSunrise() => Lighting = EnvironmentType.Sunrise;
+        if (stage == 1) Lighting = _dayMood;
+        else
+        {
+            Lighting = EnvironmentType.Sunset;
+            BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
+        }
+    }
 
     public static IEnumerator Clock()
     {

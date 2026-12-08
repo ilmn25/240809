@@ -10,7 +10,7 @@ public class EnemyInfo : MobInfo
     private const float HeartDropChance = 0.15f;
 
     /// <summary>Raised when an enemy dies, with the killed enemy's id.</summary>
-    public static event System.Action<ID> Killed;
+    public static event System.Action<EnemyInfo> Killed;
 
     /// <summary>Hunts the world's party across any distance (raid waves). Such an enemy
     /// never drops its assigned target and re-scans far beyond its own alert range.</summary>
@@ -36,7 +36,7 @@ public class EnemyInfo : MobInfo
         { 
             ID id = ((EntityMachine)Machine).Info.id;
             Vector3 position = Machine.transform.position;
-            Killed?.Invoke(id);
+            Killed?.Invoke(this);
             Loot.Gettable(id).Spawn(position, lucky: true);
             DropCoins(position);
             DropHeart(position);

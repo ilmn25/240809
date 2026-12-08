@@ -1,14 +1,39 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+using Random = UnityEngine.Random;
+
 /// <summary>
 /// Manages active mob entities. Mobs are never persisted to chunks — Raid handles
 /// spawning/respawning. Entities out of player logic range are simply discarded.
 /// </summary>
 public class EntityDynamicLoad 
 {
+    private const float DropDistanceMin = 12f;
+    private const float DropHeight = 12f;
+
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
+
     public static List<EntityMachine> ActiveEntities => _activeEntities;
+
+    public static PlayerInfo RandomReadyPlayer()
+    {
+        int ready = 0;
+        PlayerInfo pick = null;
+        foreach (PlayerInfo player in Save.Inst.players)
+            if (IsReady(player) && Random.Range(0, ++ready) == 0) pick = player;
+        return pick;
+    }
+
+    public static bool IsReady(PlayerInfo player) =>
+        !player.Destroyed && player.Machine != null && player.controllerId != -1;
+
+    public static Vector3Int DropPoint(Vector3 origin)
+    {
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        return Vector3Int.FloorToInt(origin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) *
+            Random.Range(DropDistanceMin, Scene.RenderDistance) + Vector3.up * DropHeight);
+    }
 
     public static void ForgetEntity(EntityMachine entity)
     {
@@ -61,4 +86,3 @@ public class EntityDynamicLoad
         }
     }
 }
- 

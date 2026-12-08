@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+using Random = UnityEngine.Random;
+using Pool = System.Collections.Generic.List<(ID id, float weight)>;
+
+public static class Wildlife
+{
+    private const float Interval = 2.5f;
+    private const float PassiveRarity = 0.1f;
+    private const int Attempts = 3;
+    private const int Cap = 36;
+    private const int CapPerPlayer = 5;
+
+    private static readonly Pool DefaultPool =
+        WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f));
+
+    private static readonly Dictionary<BiomeType, Pool> BiomePools = new()
+    {
+        [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f)),
+        [BiomeType.Forest] = WeightedPool.Of((ID.Hen, 1f), (ID.Rooster, 1f), (ID.Chick, 1f), (ID.Crow, 0.5f)),
+    };
+
+    private static float _nextPulse;
+
+    public static void Update()
+    {
+        if (!Helper.IsHost() || Main.CreativeMode || Save.Inst == null) return;
+        if (Time.time < _nextPulse) return;
+        _nextPulse = Time.time + Interval;
+
+        int cap = Mathf.Min(Cap, Mathf.Max(1, Save.Inst.players.Count) * CapPerPlayer);
+        float nearSqr = Scene.LogicDistance * Scene.LogicDistance;
+
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (!EntityDynamicLoad.IsReady(player)) continue;
+
+            Vector3 origin = player.Machine.transform.position;
+            int total = 0;
+            int near = 0;
+            foreach (EntityMachine entity in EntityDynamicLoad.ActiveEntities)
+            {
+                if (entity.Info is not MobInfo mob || !IsHarmless(mob.id)) continue;
+                total++;
+                if ((entity.transform.position - origin).sqrMagnitude <= nearSqr) near++;
+            }
+
+            for (int i = 0; i < Attempts && total < cap && near < CapPerPlayer; i++)
+            {
+                int spawned = Spawn(origin);
+                total += spawned;
+                near += spawned;
+            }
+        }
+    }
+
+    private static int Spawn(Vector3 origin)
+    {
+        if (Random.value < PassiveRarity) return 0;
+
+        BiomeType biome = GenHelpBiome.GetBiomeType(Mathf.RoundToInt(origin.x), Mathf.RoundToInt(origin.z));
+        Pool pool = BiomePools.TryGetValue(biome, out Pool byBiome) ? byBiome : DefaultPool;
+        ID id = WeightedPool.Pick(pool);
+        Vector3Int position = EntityDynamicLoad.DropPoint(origin);
+
+        int group = GroupSize(id);
+        for (int i = 0; i < group; i++) Entity.Spawn(id, position);
+        return group;
+    }
+
+    private static int GroupSize(ID id) => id switch
+    {
+        ID.Sheep => Random.Range(2, 5),
+        ID.Crow => Random.Range(3, 6),
+        _ => 1,
+    };
+
+    private static bool IsHarmless(ID id) =>
+        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon;
+}

@@ -156,7 +156,7 @@ public static class GUIMain
 
         static void UpdateRaidText()
         {
-            string raid = GUIMenu.Showing ? "" : Raid.GetHudText();
+            string raid = GUIMenu.Showing ? "" : RaidHud.Text();
             Main.GUIRaid.gameObject.SetActive(raid.Length > 0);
             Main.GUIRaid.text = raid;
         }

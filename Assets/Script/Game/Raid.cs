@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 using Random = UnityEngine.Random;
@@ -11,454 +9,161 @@ public static class Raid
 {
     static Raid() => EnemyInfo.Killed += OnEnemyKilled;
 
-    private const float RoamerInterval = 2.5f;
-    private const int RoamerAttempts = 3;
-    private const float PassiveRarity = 0.1f;
-    private const int FriendlyCap = 36;
-    private const int FriendlyCapPerPlayer = 5;
-
     private const float BaseCooldown = 60f;
-    private const float DawnTime = 10f;
-    private const float DuskTime = 15f;
     private const float BaseSpawnInterval = 1.6f;
     private const float SpawnIntervalStep = 0.04f;
     private const float MinSpawnInterval = 0.35f;
     private const int BaseQuota = 8;
     private const int QuotaStep = 4;
-    private const int BaseAliveCap = 5;
-    private const int MaxAliveCap = 24;
-    private const int BarCells = 12;
-    private const float WaveSpawnMin = 12f;
-    private const float MaxSpawnHeightDelta = 10f;
-    private const float DungeonSpawnMin = 8f;
-    private const float DungeonSpawnMax = 22f;
 
-    private const string Red = "#EF5350";
-    private const string Dim = "#9AA0A6";
-
-    private readonly struct WaveRules
+    private static readonly (int Start, string Name, Pool Mobs)[] Tiers =
     {
-        public readonly int Quota;
-        public readonly float Interval;
-        public readonly int AliveCap;
-        public readonly Pool Mobs;
-
-        public WaveRules(int quota, float interval, int aliveCap, Pool mobs)
-        {
-            Quota = quota;
-            Interval = interval;
-            AliveCap = aliveCap;
-            Mobs = mobs;
-        }
-    }
-
-    private static readonly Pool Roamers = PoolOf(
-        (ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f));
-
-    private static readonly Dictionary<BiomeType, Pool> BiomeRoamers = new()
-    {
-        [BiomeType.Grass] = PoolOf((ID.Sheep, 1f), (ID.Crow, 0.25f)),
-        [BiomeType.Forest] = PoolOf((ID.Hen, 1f), (ID.Rooster, 1f), (ID.Chick, 1f), (ID.Crow, 0.5f)),
+        (1, "Thrall Horde", WeightedPool.Of((ID.Thrall, 1f))),
+        (3, "Scavenger Pack", WeightedPool.Of((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f))),
+        (7, "Wild Hunt", WeightedPool.Of((ID.Watchdog, 1f), (ID.Bear, 0.8f))),
+        (13, "Raider Host", WeightedPool.Of((ID.Raider, 1f), (ID.RaiderGuard, 0.3f))),
+        (21, "Black Congregation", WeightedPool.Of((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f))),
     };
-
-    private static readonly Pool[] WavePools =
-    {
-        PoolOf((ID.Thrall, 1f)),
-        PoolOf((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f)),
-        PoolOf((ID.Watchdog, 1f), (ID.Bear, 0.8f)),
-        PoolOf((ID.Raider, 1f), (ID.RaiderGuard, 0.3f)),
-        PoolOf((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f)),
-    };
-
-    private static readonly string[][] RaidNames =
-    {
-        new[] { "Thrall Horde", "Shambling Tide" },
-        new[] { "Scavenger Pack", "Ragged Hunt" },
-        new[] { "Wild Hunt", "Beast Pack" },
-        new[] { "Raider Host", "Iron Column" },
-        new[] { "Black Congregation", "Cult of the Deep" },
-    };
-
-    private static readonly float WaveSpawnMax = Scene.RenderDistance;
 
     private static Save _world;
-    private static WaveRules _rules;
     private static string _name;
-    private static bool _started;
     private static bool _active;
     private static int _tier = -1;
     private static int _wave;
     private static int _kills;
-    private static int _killsRequired;
-    private static float _nextAmbientPulse;
-    private static float _nextWaveSpawn;
-    private static float _breakRemaining;
-    private static int _lightStage;
-    private static readonly List<Info> _caches = new();
+    private static float _nextSpawn;
+    private static float _breakLeft;
+    private static Info _cache;
+
+    internal static bool Active => _active;
+    internal static string Name => _name;
+    internal static int Wave => _wave;
+    internal static int Kills => _kills;
+    internal static float BreakLeft => _breakLeft;
+    internal static bool Visible =>
+        (_active || _breakLeft > 0f) && Save.Inst != null && Save.Inst.difficulty != MobDifficulty.Peaceful;
+
+    internal static int Quota =>
+        Mathf.RoundToInt((BaseQuota + QuotaStep * Mathf.Sqrt(_wave - 1)) * DifficultyScale);
 
     private static float Cooldown => BaseCooldown * Save.Inst.dayLength.Scale();
-
-    public static void SkipCooldown(float seconds) =>
-        _breakRemaining = Mathf.Max(0f, _breakRemaining - seconds);
+    private static float DifficultyScale => Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
+    private static float SpawnInterval =>
+        Mathf.Max(MinSpawnInterval, BaseSpawnInterval - SpawnIntervalStep * (_wave - 1)) / DifficultyScale;
 
     public static void Update()
     {
         if (!Helper.IsHost() || Main.CreativeMode || Save.Inst == null) return;
-        TrackWorld();
-
-        if (Time.time >= _nextAmbientPulse)
-        {
-            _nextAmbientPulse = Time.time + RoamerInterval;
-            SpawnRoamers();
-        }
+        if (Save.Inst != _world) Reset();
 
         if (Save.Inst.difficulty == MobDifficulty.Peaceful) return;
-        if (!_started)
+
+        if (_active)
         {
-            _started = true;
-            _breakRemaining = Cooldown;
-            BarkModule.Notify("A raid gathers...", BarkModule.RaidWarnColor);
-            Audio.PlaySFX(SfxID.Notification);
+            if (_kills < Quota) TrySpawnWaveMob();
+            else EndWave();
+            return;
         }
 
-        UpdateCycle();
+        _breakLeft -= Time.deltaTime;
+        Environment.SetIntermission(_breakLeft);
+        if (_breakLeft <= 0f) BeginWave();
     }
 
-    public static string GetHudText()
+    private static void Reset()
     {
-        if (!_started) return "";
-        if (Save.Inst.difficulty == MobDifficulty.Peaceful) return "";
-        return ActiveText();
-    }
-
-    private static void TrackWorld()
-    {
-        if (Save.Inst == _world) return;
         _world = Save.Inst;
-        _started = false;
-        _active = false;
-        _wave = 0;
-        _kills = 0;
-        _killsRequired = 0;
-        _tier = -1;
         _name = null;
-        _breakRemaining = 0f;
-        _lightStage = -1;
-        _caches.Clear();
+        _active = false;
+        _tier = -1;
+        _wave = _kills = 0;
+        _breakLeft = Cooldown;
+        _cache = null;
     }
 
-    private static void BeginRaid()
+    private static void BeginWave()
     {
-        ClearUpgradeCaches();
+        if (_cache != null && _cache.Machine != null && !_cache.Destroyed) _cache.Destroy();
+        _cache = null;
         _active = true;
-        _lightStage = 3;
         _wave++;
         _kills = 0;
-        _rules = RulesForWave(_wave);
-        _killsRequired = _rules.Quota;
-        _nextWaveSpawn = Time.time + _rules.Interval;
+        _nextSpawn = Time.time + SpawnInterval;
 
         int tier = TierOf(_wave);
         if (tier != _tier)
         {
             _tier = tier;
-            _name = RaidNames[tier][Random.Range(0, RaidNames[tier].Length)];
+            _name = Tiers[tier].Name;
             BarkModule.Notify($"The {_name} rises...", BarkModule.RaidWarnColor);
         }
 
-        Environment.BeginRaidNight();
+        Environment.BeginNight();
         BarkModule.Notify($"Wave {_wave} begins.", BarkModule.RaidWarnColor);
         Audio.PlaySFX(SfxID.Notification);
     }
 
-    private static void EndRaid()
+    private static void EndWave()
     {
         _active = false;
-        _breakRemaining = Cooldown;
-        SpawnUpgradeCache();
+        _breakLeft = Cooldown;
+        SpawnCache();
         BarkModule.Notify($"Wave {_wave} cleared.", BarkModule.RaidWarnColor);
-    }
-
-    private static void UpdateCycle()
-    {
-        if (_active)
-        {
-            if (_kills < _killsRequired) TrySpawnWaveMob();
-            else if (!AnyRaidEnemiesAlive()) EndRaid();
-            return;
-        }
-
-        _breakRemaining -= Time.deltaTime;
-        ApplyIntermissionLighting();
-        if (_breakRemaining <= 0f) BeginRaid();
-    }
-
-    private static void ApplyIntermissionLighting()
-    {
-        float cooldown = Cooldown;
-        int stage = _breakRemaining > cooldown - DawnTime ? 0
-            : _breakRemaining <= DuskTime ? 2
-            : 1;
-        if (stage == _lightStage) return;
-        _lightStage = stage;
-
-        switch (stage)
-        {
-            case 0:
-                Environment.SetRaidSunrise();
-                break;
-            case 1:
-                Environment.SetRaidDay();
-                break;
-            default:
-                Environment.SetRaidSunset();
-                BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
-                break;
-        }
     }
 
     private static void TrySpawnWaveMob()
     {
-        if (Time.time < _nextWaveSpawn) return;
+        if (Time.time < _nextSpawn) return;
+        PlayerInfo player = EntityDynamicLoad.RandomReadyPlayer();
+        if (player == null) return;
 
-        List<PlayerInfo> ready = ReadyPlayers();
-        if (ready.Count == 0) return;
-
-        PlayerInfo player = ready[Random.Range(0, ready.Count)];
-        Vector3 playerPos = player.Machine.transform.position;
-        int alive = CountEnemiesNear(playerPos, Scene.RenderDistance);
-        if (alive >= _rules.AliveCap) return;
-        if (_kills + alive >= _killsRequired) return;
-
-        _nextWaveSpawn = Time.time + _rules.Interval;
-        SpawnWaveMob(player, playerPos);
-    }
-
-    private static bool AnyRaidEnemiesAlive()
-    {
-        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
-        for (int i = 0; i < active.Count; i++)
-            if (active[i].Info is EnemyInfo { Relentless: true })
-                return true;
-        return false;
-    }
-
-    private static void OnEnemyKilled(ID id)
-    {
-        if (!_active || _kills >= _killsRequired) return;
-        if (_rules.Mobs.Any(mob => mob.id == id)) _kills++;
-    }
-
-    private static void SpawnWaveMob(PlayerInfo player, Vector3 playerPos)
-    {
-        if (!TryWaveSpawnPoint(playerPos, out Vector3Int position)) return;
-
-        EnemyInfo enemy = (EnemyInfo)Entity.Spawn(PickWeighted(_rules.Mobs), position);
+        _nextSpawn = Time.time + SpawnInterval;
+        EnemyInfo enemy = (EnemyInfo)Entity.Spawn(
+            WeightedPool.Pick(WavePool()), EntityDynamicLoad.DropPoint(player.Machine.transform.position));
         enemy.Relentless = true;
         enemy.Target = player;
     }
 
-    private static bool TryWaveSpawnPoint(Vector3 playerPos, out Vector3Int position)
+    private static void OnEnemyKilled(EnemyInfo enemy)
     {
-        if (Save.Inst.current != GenType.Dungeon)
-            return TryFindSpawnPoint(playerPos, out position);
-
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        float distance = Random.Range(DungeonSpawnMin, DungeonSpawnMax);
-        Vector3Int near = Vector3Int.FloorToInt(
-            playerPos + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * distance);
-        return NavMap.TryFindOpenSpot(near, 6, out position);
+        if (_active && enemy.Relentless && _kills < Quota) _kills++;
     }
 
-    private static WaveRules RulesForWave(int wave)
+    private static Pool WavePool()
     {
-        float scale = Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
-        int quota = Mathf.RoundToInt((BaseQuota + QuotaStep * Mathf.Sqrt(wave - 1)) * scale);
-        float interval = Mathf.Max(MinSpawnInterval, BaseSpawnInterval - SpawnIntervalStep * (wave - 1)) / scale;
-        int aliveCap = Mathf.Min(MaxAliveCap, BaseAliveCap + wave / 3);
-        return new WaveRules(quota, interval, aliveCap, CompositionFor(wave));
-    }
+        int tier = TierOf(_wave);
+        if (tier == 0) return Tiers[0].Mobs;
 
-    private static Pool CompositionFor(int wave)
-    {
-        int tier = TierOf(wave);
-        if (tier == 0) return WavePools[0];
-
-        float progress = TierProgress(wave, tier);
-        float newWeight = Mathf.Lerp(0.15f, 0.85f, progress);
-        return Blend(WavePools[tier - 1], 1f - newWeight, WavePools[tier], newWeight);
-    }
-
-    private static float TierProgress(int wave, int tier)
-    {
-        int start = TierStartWave(tier);
-        int end = tier < WavePools.Length - 1 ? TierStartWave(tier + 1) : start + 16;
-        return Mathf.Clamp01((wave - start) / (float)(end - start));
-    }
-
-    private static int TierStartWave(int tier) => tier switch
-    {
-        0 => 1,
-        1 => 3,
-        2 => 7,
-        3 => 13,
-        _ => 21,
-    };
-
-    private static Pool Blend(Pool from, float fromWeight, Pool to, float toWeight)
-    {
-        Pool pool = PoolOf();
-        foreach (var (id, weight) in from) pool.Add((id, weight * fromWeight));
-        foreach (var (id, weight) in to) pool.Add((id, weight * toWeight));
-        return pool;
+        int start = Tiers[tier].Start;
+        int end = tier < Tiers.Length - 1 ? Tiers[tier + 1].Start : start + 16;
+        float progress = Mathf.Clamp01((_wave - start) / (float)(end - start));
+        return Random.value < Mathf.Lerp(0.15f, 0.85f, progress) ? Tiers[tier].Mobs : Tiers[tier - 1].Mobs;
     }
 
     private static int TierOf(int wave)
     {
-        if (wave <= 2) return 0;
-        if (wave <= 6) return 1;
-        if (wave <= 12) return 2;
-        if (wave <= 20) return 3;
-        return 4;
+        int tier = 0;
+        for (int i = 1; i < Tiers.Length; i++)
+            if (wave >= Tiers[i].Start) tier = i;
+        return tier;
     }
 
-    private static void SpawnUpgradeCache()
+    private static void SpawnCache()
     {
-        if (!Helper.IsHost()) return;
-        List<PlayerInfo> ready = ReadyPlayers();
-        if (ready.Count == 0) return;
-        Vector3 origin = ready[Random.Range(0, ready.Count)].Machine.transform.position;
+        PlayerInfo player = EntityDynamicLoad.RandomReadyPlayer();
+        if (player == null) return;
 
+        Vector3 origin = player.Machine.transform.position;
         for (int attempt = 0; attempt < 12; attempt++)
         {
             float angle = Random.Range(0f, Mathf.PI * 2f);
-            Vector3 point = origin + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * Random.Range(4f, 9f);
+            Vector3 point = origin +
+                new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Random.Range(4f, 9f);
             Vector3Int cell = Vector3Int.FloorToInt(point);
-            if (!NavMap.TryFindSurface(ref cell)) continue;
-            if (Mathf.Abs(cell.y - origin.y) > 3) continue;
+            if (!NavMap.TryFindSurface(ref cell) || Mathf.Abs(cell.y - origin.y) > 3) continue;
 
-            Info cache = Entity.Spawn(ID.UpgradeCache, cell);
-            if (cache == null) continue;
-            _caches.Add(cache);
-            return;
+            _cache = Entity.Spawn(ID.UpgradeCache, cell);
+            if (_cache != null) return;
         }
-    }
-
-    private static void ClearUpgradeCaches()
-    {
-        if (!Helper.IsHost()) return;
-        foreach (Info cache in _caches)
-            if (cache.Machine != null && !cache.Destroyed) cache.Destroy();
-        _caches.Clear();
-    }
-
-    private static List<PlayerInfo> ReadyPlayers() =>
-        Save.Inst.players.FindAll(p => !p.Destroyed && p.Machine != null && p.controllerId != -1);
-
-    private static void SpawnRoamers()
-    {
-        foreach (PlayerInfo player in ReadyPlayers())
-        {
-            Vector3 playerPos = player.Machine.transform.position;
-            for (int i = 0; i < RoamerAttempts; i++) TrySpawnRoamer(playerPos);
-        }
-    }
-
-    private static void TrySpawnRoamer(Vector3 playerPos)
-    {
-        if (Random.value < PassiveRarity) return;
-        if (FriendlyBudgetSpent(playerPos)) return;
-
-        BiomeType biome = GenHelpBiome.GetBiomeType(
-            Mathf.RoundToInt(playerPos.x), Mathf.RoundToInt(playerPos.z));
-
-        Pool pool = BiomeRoamers.TryGetValue(biome, out Pool byBiome) ? byBiome : Roamers;
-        if (!TryFindSpawnPoint(playerPos, out Vector3Int position)) return;
-
-        ID id = PickWeighted(pool);
-        for (int i = GroupSize(id); i > 0; i--)
-            Entity.Spawn(id, position);
-    }
-
-    private static int CountEnemiesNear(Vector3 near, float radius)
-    {
-        float radiusSqr = radius * radius;
-        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
-        int count = 0;
-        for (int i = 0; i < active.Count; i++)
-            if (active[i].Info is EnemyInfo && (active[i].transform.position - near).sqrMagnitude <= radiusSqr)
-                count++;
-        return count;
-    }
-
-    private static bool FriendlyBudgetSpent(Vector3 playerPos)
-    {
-        if (CountHarmless(playerPos, Scene.LogicDistance) >= FriendlyCapPerPlayer) return true;
-        int cap = Mathf.Min(FriendlyCap, Mathf.Max(1, Save.Inst.players.Count) * FriendlyCapPerPlayer);
-        return CountHarmless() >= cap;
-    }
-
-    private static int CountHarmless(Vector3 near = default, float radius = 0f)
-    {
-        float radiusSqr = radius * radius;
-        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
-        int count = 0;
-        for (int i = 0; i < active.Count; i++)
-        {
-            if (active[i].Info is not MobInfo mob || !IsHarmless(mob.id)) continue;
-            if (radius > 0f && (active[i].transform.position - near).sqrMagnitude > radiusSqr) continue;
-            count++;
-        }
-        return count;
-    }
-
-    private static bool TryFindSpawnPoint(Vector3 origin, out Vector3Int position)
-    {
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        position = Vector3Int.FloorToInt(origin +
-            new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) *
-            Random.Range(WaveSpawnMin, WaveSpawnMax));
-        if (!NavMap.TryFindSurface(ref position)) return false;
-
-        return Mathf.Abs(position.y - origin.y) <= MaxSpawnHeightDelta;
-    }
-
-    private static int GroupSize(ID id) => id switch
-    {
-        ID.Sheep => Random.Range(2, 5),
-        ID.Crow => Random.Range(3, 6),
-        _ => 1,
-    };
-
-    private static bool IsHarmless(ID id) =>
-        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon;
-
-    private static string ActiveText()
-    {
-        if (!_active)
-            return _wave == 0
-                ? $"<color={Red}>RAID</color>\n" +
-                  $"<color={Dim}>The raid arrives in {Mathf.CeilToInt(_breakRemaining)}s</color>"
-                : $"<color={Red}>RAID</color>\n" +
-                  $"<color={Dim}>Wave {_wave} cleared. Next raid in {Mathf.CeilToInt(_breakRemaining)}s</color>";
-
-        return $"<color={Red}>RAID: {_name}</color>  Wave {_wave}\n" +
-               $"<color={Red}>{Bar()}</color> <color={Dim}>{_killsRequired - _kills} left</color>";
-    }
-
-    private static string Bar()
-    {
-        int filled = Mathf.RoundToInt(BarCells * (float)_kills / _killsRequired);
-        return "[" + new string('=', filled) + new string('-', BarCells - filled) + "]";
-    }
-
-    private static Pool PoolOf(params (ID id, float weight)[] entries) => entries.ToList();
-
-    private static ID PickWeighted(Pool pool)
-    {
-        float roll = Random.value * pool.Sum(e => e.weight);
-        foreach (var (id, weight) in pool)
-            if ((roll -= weight) <= 0f) return id;
-        return pool[^1].id;
     }
 }
