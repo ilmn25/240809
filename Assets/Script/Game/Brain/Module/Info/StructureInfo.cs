@@ -22,6 +22,7 @@ public class StructureInfo : Info
     protected virtual string DismantleBlockedMessage => "I should empty it first.";
     public bool SpawnsRubble = true;
     public bool GlowOn;
+    public bool Spent;
     public ID KeyId = ID.Null;
     [NonSerialized] public SpriteRenderer SpriteRenderer; 
 

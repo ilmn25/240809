@@ -4,14 +4,15 @@ using Object = UnityEngine.Object;
 
 /// <summary>A simple player list. Builds an empty parent in code and keeps a
 /// pool of GUIPlayerSlot entries (one per player). Hovering a slot pops up that
-/// player's info in the same tooltip items use. Clicking a free player takes
-/// control of them; right-click releases their work order.</summary>
+/// player's info in the same tooltip items use. Clicking a slot opens that
+/// player's inventory; clicking the status icon cancels their task.</summary>
 public class GUIPlayerList : GUI
 {
     private const int PoolSize = 8;
     private const int SlotSize = 30;
     private const int Spacing = 16;
     private readonly List<GUIPlayerSlot> _slots = new List<GUIPlayerSlot>();
+    private readonly List<PlayerInfo> _party = new List<PlayerInfo>();
 
     /// <summary>The player whose slot the cursor is over, or null — drives the info tooltip
     /// the same way <see cref="GUIStorage.Hovered"/> drives item tooltips.</summary>
@@ -26,7 +27,7 @@ public class GUIPlayerList : GUI
         Rect = GameObject.GetComponent<RectTransform>();
         Rect.localScale = Vector3.one * 0.9f;
         Rect.localRotation = Quaternion.Euler(-15, 0, 0);
-        Position = new Vector2(-445, 185);
+        Position = new Vector2(-445, 160);
         base.Initialize();
 
         for (int i = 0; i < PoolSize; i++)
@@ -55,43 +56,31 @@ public class GUIPlayerList : GUI
             return;
         }
 
-        int count = Save.Inst.players.Count;
+        FillParty();
         for (int i = 0; i < _slots.Count; i++)
         {
-            _slots[i].Set(i < count ? Save.Inst.players[i] : null);
+            _slots[i].Set(i < _party.Count ? _party[i] : null);
         }
     }
 
-    /// <summary>Whether the local player currently controls the given player.</summary>
-    public static bool IsControlling(PlayerInfo player)
+    private void FillParty()
     {
-        if (player == null) return false;
-        return Helper.IsHost()
-            ? player.controllerId == 0
-            : player.controllerId == PlayerSync.MyConnectionId;
+        _party.Clear();
+        _party.AddRange(Save.Inst.players);
+
+        foreach (Info info in Info.Dictionary.Values)
+        {
+            if (info is not PlayerInfo player || !player.IsDelver || player.Destroyed) continue;
+            if (_party.Contains(player)) continue;
+            _party.Add(player);
+        }
     }
 
-    /// <summary>Take control of the given player if it's free (or already ours).
-    /// Returns true if control was taken.</summary>
-    public bool TryControl(PlayerInfo player)
+    /// <summary>Cancel the task the status icon advertises, syncing it to the host.</summary>
+    public void CancelTask(PlayerInfo player)
     {
-        if (player == null || IsControlling(player)) return false;
-        if (player.IsDelver) return false; // AI-only — cannot be selected
-        if (player.controllerId != -1) return false; // controlled by someone else
-
-        int index = Save.Inst.players.IndexOf(player);
-        if (index < 0) return false;
-        Control.SwitchToPlayer(index);
-        Audio.PlaySFX(SfxID.Text);
-        return true;
-    }
-
-    /// <summary>Right-click on a slot: release the tree/rock job the player is working on
-    /// (so an ally stops mining/cutting and goes back to following).</summary>
-    public void HandleRightClick(PlayerInfo player)
-    {
-        if (!player.ReleaseWork()) return;
-        PlayerSync.SendReleaseWork(player.uid);
+        if (player == null || !player.CancelTask()) return;
+        PlayerSync.SendCancelTask(player.uid);
         Audio.PlaySFX(SfxID.Text);
     }
 
@@ -106,9 +95,8 @@ public class GUIPlayerList : GUI
     /// actually do to that player — the player-list counterpart of the item-slot hint.</summary>
     public static string HoveredShortcuts(PlayerInfo player)
     {
-        string rightClick = player.IsWorking ? "RMB: abandon task" : "";
-        bool canTakeControl = !player.IsDelver && player.controllerId == -1;
-        if (canTakeControl) return rightClick.Length > 0 ? "LMB: take control | " + rightClick : "LMB: take control";
-        return rightClick;
+        string cancel = "status: cancel task";
+        if (player == Main.PlayerInfo) return cancel;
+        return "LMB/RMB: open bag | " + cancel;
     }
 }

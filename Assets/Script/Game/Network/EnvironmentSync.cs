@@ -9,7 +9,7 @@ public class EnvironmentSync : NetworkBehaviour
     // can happen at any time of day.
     [SyncVar(hook = nameof(OnPhenomenaChanged))] public WeatherPhenomena phenomena;
     // The Maw's daily quota state, so clients' Save.Inst stays consistent with the
-    // host (the host owns the quota logic in Environment.NextDay / MawQuota).
+    // host (the host owns the quota logic in Environment's day cycle / MawQuota).
     [SyncVar(hook = nameof(OnMawQuotaChanged))] public int mawQuota;
     [SyncVar(hook = nameof(OnMawPaidChanged))] public int mawPaid;
 

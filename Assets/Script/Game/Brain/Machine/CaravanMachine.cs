@@ -1,10 +1,9 @@
-using System.Collections;
 using UnityEngine;
 
 /// <summary>The travelling bandwagon's wagon. On arrival it spawns a small camp
 /// of followers — nomads, a collector and a money changer — that cluster around it
-/// (see GroundMobMachine.UpdateCaravanFollow). After a set time the wagon
-/// despawns; the followers leave with it.</summary>
+/// (see GroundMobMachine.UpdateCaravanFollow). At sunset the wagon despawns;
+/// the followers leave with it.</summary>
 public class CaravanMachine : GroundMobMachine
 {
     private const float FleeDistance = 30f;
@@ -12,7 +11,6 @@ public class CaravanMachine : GroundMobMachine
     private const float FollowerSpread = 2f;
     private const int FollowerCount = 2;
     private const int CowCount = 2;        // cattle that trail the wagon
-    private const float VisitDuration = 300f; // seconds before the wagon leaves
     private bool _fleeing;
 
     public static Info CreateInfo()
@@ -50,8 +48,6 @@ public class CaravanMachine : GroundMobMachine
             if (cowInfo?.Machine is CowMachine cow)
                 cow.Caravan = this;
         }
-
-        _ = new CoroutineTask(VisitTimer());
     }
 
     /// <summary>Spawns one of the camp's people next to the wagon, handing it the
@@ -69,6 +65,7 @@ public class CaravanMachine : GroundMobMachine
 
     public override void OnUpdate()
     {
+        if (Environment.IsDusk) StartFlee();
     }
 
     private void StartFlee()
@@ -81,11 +78,4 @@ public class CaravanMachine : GroundMobMachine
         Info.PathingStatus = PathingStatus.Pending;
         SetState<MobFleeDespawn>();
     }
-
-    private IEnumerator VisitTimer()
-    {
-        yield return new WaitForSeconds(VisitDuration);
-        StartFlee();
-    }
-
 }

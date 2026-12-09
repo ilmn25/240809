@@ -115,6 +115,7 @@ public class Main : MonoBehaviour
         ViewPort.Update();  
         Wildlife.Update();
         Raid.Update();
+        EntityDynamicLoad.Update();
         Lightning.Update();
     } 
     

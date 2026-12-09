@@ -4,19 +4,23 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>A single player entry in the player list. Shows the player's
-/// sprite and current HP, pops up the info panel on hover, and takes control
-/// of the player on click. Right-click releases their tree/rock job.</summary>
+/// sprite and current HP, pops up the info panel on hover, and opens their
+/// inventory on click. The status icon cancels whatever task they are on.</summary>
 public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     private Image _image;
+    private Image _status;
     private TextMeshProUGUI _text;
+    private string _statusIcon;
     public PlayerInfo Player;
     public GUIPlayerList GUIPlayerList;
 
     private void Start()
     {
         _image = transform.Find("Image").GetComponent<Image>();
+        _status = transform.Find("Status").GetComponent<Image>();
         _text = transform.Find("Text").GetComponent<TextMeshProUGUI>();
+        _status.gameObject.SetActive(false);
     }
 
     public void Set(PlayerInfo player)
@@ -31,6 +35,15 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         _image.sprite = Cache.LoadSprite("Sprite/" + player.CharSprite);
         _image.color = Color.white;
         _text.text = player.Health.ToString();
+        SetStatus(player.GuiStatusIcon);
+    }
+
+    private void SetStatus(string icon)
+    {
+        if (icon == _statusIcon) return;
+        _statusIcon = icon;
+        _status.gameObject.SetActive(icon != null);
+        if (icon != null) _status.sprite = Cache.LoadSprite(icon);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -55,13 +68,14 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerClick(PointerEventData eventData)
     {
         if (!GUIMain.Showing || !GUIPlayerList.Showing) return;
-        if (Player == null) return;
-        if (eventData.button == PointerEventData.InputButton.Right)
+        if (Player == null || Player.Destroyed) return;
+        if (eventData.pointerCurrentRaycast.gameObject == _status.gameObject)
         {
-            GUIPlayerList.HandleRightClick(Player);
+            GUIPlayerList.CancelTask(Player);
             return;
         }
-        GUIPlayerList.TryControl(Player);
+        if (Player == Main.PlayerInfo) return;
+        ContainerWindow.Toggle(Player, false);
     }
 
     private void ScaleSlot(float scale)

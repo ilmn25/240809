@@ -5,6 +5,8 @@ public class GuideMachine : ContractableNPCMachine
 {
     public const int FlowerCost = 2;
 
+    public StructureInfo Home;
+
     private static readonly ID[] FlowerTypes = { ID.Orchids, ID.Tulips, ID.Daisies };
 
     private static readonly (ID[] AnyOf, string Tip)[] GearTips =
@@ -77,6 +79,7 @@ public class GuideMachine : ContractableNPCMachine
             ItemRecipe.RemoveFrom(sources, flower, FlowerCost);
 
         HireCompanion();
+        if (Home != null) Home.Spent = true;
         Depart();
     }
 

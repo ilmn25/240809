@@ -35,6 +35,8 @@ public class MerchantHouse
         if (++_timer < CheckInterval) return;
         _timer = 0;
 
+        if (Environment.IsNightTime) return;
+
         if (MerchantAlive()) return;
 
         // Only hosts a merchant while its requirements are met.

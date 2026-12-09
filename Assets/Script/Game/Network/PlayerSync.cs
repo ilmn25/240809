@@ -74,8 +74,8 @@ public struct ClientToServerPlayerMessage : NetworkMessage
     public int selectedSlot;         // inventory slot index (-1 = none) the client has selected
 }
 
-/// <summary>Client asks the host to drop a player's structure job (tree/rock).</summary>
-public struct PlayerReleaseWorkMessage : NetworkMessage
+/// <summary>Client asks the host to cancel a player's current task.</summary>
+public struct PlayerCancelTaskMessage : NetworkMessage
 {
     public string uid;
 }
@@ -183,7 +183,7 @@ public static class PlayerSync
     {
         NetworkClient.ReplaceHandler<PlayerSyncMessage>(OnPlayerSyncMessageReceived, false);
         NetworkServer.ReplaceHandler<ClientToServerPlayerMessage>(OnClientToServerPlayerMessageReceived, false);
-        NetworkServer.ReplaceHandler<PlayerReleaseWorkMessage>(OnPlayerReleaseWorkMessageReceived, false);
+        NetworkServer.ReplaceHandler<PlayerCancelTaskMessage>(OnPlayerCancelTaskMessageReceived, false);
         NetworkClient.ReplaceHandler<YourConnectionIdMessage>(OnYourConnectionIdReceived, false);
         if (Application.isPlaying)
         {
@@ -337,11 +337,11 @@ public static class PlayerSync
 
     #region Client Send
 
-    /// <summary>Client asks the host to drop a player's structure job (tree/rock).</summary>
-    public static void SendReleaseWork(string uid)
+    /// <summary>Client asks the host to cancel a player's current task.</summary>
+    public static void SendCancelTask(string uid)
     {
         if (Helper.IsHost() || !NetworkClient.isConnected || string.IsNullOrEmpty(uid)) return;
-        NetworkClient.Send(new PlayerReleaseWorkMessage { uid = uid });
+        NetworkClient.Send(new PlayerCancelTaskMessage { uid = uid });
     }
 
     public static void SendClientPlayerBatch()
@@ -552,11 +552,11 @@ public static class PlayerSync
         TryHostClaimCurrentPlayer();
     }
 
-    private static void OnPlayerReleaseWorkMessageReceived(NetworkConnectionToClient _, PlayerReleaseWorkMessage msg)
+    private static void OnPlayerCancelTaskMessageReceived(NetworkConnectionToClient _, PlayerCancelTaskMessage msg)
     {
         if (!NetworkServer.active || Save.Inst == null) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info) || info is not PlayerInfo pi) return;
-        pi.ReleaseWork();
+        pi.CancelTask();
     }
 
     /// <summary>If the host's current player is unclaimed, claim it so clients don't think it's free.</summary>

@@ -56,8 +56,6 @@ public class DynamicInfo : Info
     [NonSerialized] public Animator Animator;
     [NonSerialized] public Transform SpriteChar;
     [NonSerialized] public SpriteRenderer SpriteCharRenderer;
-    [NonSerialized] public Transform SpriteStatus;
-    [NonSerialized] public SpriteRenderer SpriteStatusRenderer;
     [NonSerialized] public bool HasTalked;
     [NonSerialized] public Transform SpriteToolTrack;
     [NonSerialized] public Transform SpriteToolEffect;
@@ -134,9 +132,6 @@ public class DynamicInfo : Info
         Animator = Sprite.GetComponent<Animator>();
         SpriteChar = Sprite.Find("Char");
         SpriteCharRenderer = SpriteChar.GetComponent<SpriteRenderer>();
-        SpriteStatus = Sprite.Find("Status");
-        SpriteStatusRenderer = SpriteStatus.GetComponent<SpriteRenderer>();
-        SpriteStatus.gameObject.SetActive(false);
         SpriteToolTrack = Sprite.transform.Find("ToolTrack");
         SpriteToolEffect = SpriteToolTrack.Find("ToolEffect");
         SpriteTool = SpriteToolTrack.Find("Tool").Find("ToolOffset");
@@ -162,22 +157,6 @@ public class DynamicInfo : Info
             yield return null;
         }
         SpriteCharRenderer.color = Color.white;
-    }
-
-    public void SetStatusIcon(string icon)
-    {
-        if (SpriteStatus == null || SpriteStatusRenderer == null) return;
-
-        if (string.IsNullOrEmpty(icon))
-        {
-            if (SpriteStatus.gameObject.activeSelf) SpriteStatus.gameObject.SetActive(false);
-            return;
-        }
-
-        Sprite sprite = Cache.LoadSprite(icon);
-        if (sprite != null && SpriteStatusRenderer.sprite != sprite)
-            SpriteStatusRenderer.sprite = sprite;
-        if (!SpriteStatus.gameObject.activeSelf) SpriteStatus.gameObject.SetActive(true);
     }
 
     public override void Update()

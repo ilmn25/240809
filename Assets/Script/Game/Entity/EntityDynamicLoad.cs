@@ -14,6 +14,7 @@ public class EntityDynamicLoad
 
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
     private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
+    private static float _nextStragglerCheck;
     public static List<EntityMachine> ActiveEntities => _activeEntities;
 
     public static PlayerInfo RandomReadyPlayer()
@@ -35,34 +36,11 @@ public class EntityDynamicLoad
             Random.Range(DropDistanceMin, Scene.RenderDistance) + Vector3.up * DropHeight);
     }
 
-    public static bool DespawnFarthestStray(float distance)
+    public static void DespawnRaiders()
     {
-        float farthestSqr = distance * distance;
-        EntityMachine farthest = null;
-        foreach (EntityMachine entity in _activeEntities)
-        {
-            if (entity.Info is not EnemyInfo { Relentless: true }) continue;
-            float distanceSqr = NearestPlayerDistanceSqr(entity.transform.position);
-            if (distanceSqr <= farthestSqr) continue;
-            farthest = entity;
-            farthestSqr = distanceSqr;
-        }
-        if (farthest == null) return false;
-
-        farthest.Despawn();
-        return true;
-    }
-
-    private static float NearestPlayerDistanceSqr(Vector3 position)
-    {
-        float nearest = float.MaxValue;
-        foreach (PlayerInfo player in Save.Inst.players)
-        {
-            if (!IsReady(player)) continue;
-            float distanceSqr = (player.Machine.transform.position - position).sqrMagnitude;
-            if (distanceSqr < nearest) nearest = distanceSqr;
-        }
-        return nearest;
+        for (int i = _activeEntities.Count - 1; i >= 0; i--)
+            if (_activeEntities[i].Info is EnemyInfo { Relentless: true })
+                _activeEntities[i].Despawn();
     }
 
     public static void ForgetEntity(EntityMachine entity)
@@ -84,6 +62,26 @@ public class EntityDynamicLoad
         ScanAndUnload();
     }
 
+    public static void Update()
+    {
+        if (!Helper.IsHost() || Time.time < _nextStragglerCheck) return;
+        _nextStragglerCheck = Time.time + 4f;
+
+        EntityMachine farthest = null;
+        float farthestSqr = 0f;
+        foreach (EntityMachine entityMachine in _activeEntities)
+        {
+            if (entityMachine.Info is not EnemyInfo { Relentless: true }) continue;
+            Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
+            if (Scene.AnyPlayerInChunkRange(entityChunkPosition, 1)) continue;
+            float sqr = (entityMachine.transform.position - Main.PlayerInfo.position).sqrMagnitude;
+            if (sqr <= farthestSqr) continue;
+            farthestSqr = sqr;
+            farthest = entityMachine;
+        }
+        farthest?.Despawn();
+    }
+
     /// <summary>Discard mobs far from all players (Raid will respawn them).</summary>
     private static void ScanAndUnload()
     {
@@ -93,8 +91,6 @@ public class EntityDynamicLoad
         {
             // Placed wagons hold the party's cargo — never discard one for being far away.
             if (entityMachine is CarriageMachine) continue;
-            // Raid tracks its own raiders; culling them here would skip the kill count.
-            if (entityMachine.Info is EnemyInfo { Relentless: true }) continue;
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
             if (!Scene.AnyPlayerInChunkRange(entityChunkPosition, Scene.LogicDistance))
                 removeList.Add(entityMachine);

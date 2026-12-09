@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>The window that shows a party member's inventory. Looking at a bag is UI, so it
 /// is driven from the viewer's screen instead of from the owner's machine: the owner keeps
-/// following, fighting and working while its bag is open, and the window closes itself once
-/// the viewer stops standing beside them.
+/// following, fighting and working while its bag is open. A bag opened in the world closes
+/// once the viewer walks away; one opened from the player list stays open.
 /// </summary>
 public static class ContainerWindow
 {
@@ -14,20 +14,21 @@ public static class ContainerWindow
     public static PlayerInfo Owner { get; private set; }
 
     private static int _viewerIndex;
+    private static bool _requireProximity;
 
     public static bool IsShowing(PlayerInfo owner) =>
         owner != null && Owner == owner && GUIMain.Storage.Showing &&
         GUIMain.Storage.TargetStorage == owner.Storage;
 
-    public static void Toggle(PlayerInfo owner)
+    public static void Toggle(PlayerInfo owner, bool requireProximity = true)
     {
         if (IsShowing(owner))
             Close();
         else
-            Open(owner);
+            Open(owner, requireProximity);
     }
 
-    public static void Open(PlayerInfo owner)
+    public static void Open(PlayerInfo owner, bool requireProximity = true)
     {
         if (owner == null || Main.PlayerInfo == null) return;
 
@@ -39,6 +40,7 @@ public static class ContainerWindow
 
         Owner = owner;
         _viewerIndex = Control.CurrentPlayerIndex;
+        _requireProximity = requireProximity;
     }
 
     public static void Close()
@@ -48,7 +50,7 @@ public static class ContainerWindow
         Owner = null;
     }
 
-    /// <summary>Drops the bag once the viewer is no longer standing next to the owner.</summary>
+    /// <summary>Drops a world-opened bag once the viewer is no longer standing next to the owner.</summary>
     public static void Update()
     {
         if (Owner == null) return;
@@ -69,9 +71,10 @@ public static class ContainerWindow
             return;
         }
 
-        if (Control.GetMovementAxis() != Vector2Int.zero ||
-            Helper.SquaredDistance(Owner.Machine.transform.position, Main.Player.transform.position) >
-            ProximityRange * ProximityRange)
+        if (_requireProximity &&
+            (Control.GetMovementAxis() != Vector2Int.zero ||
+             Helper.SquaredDistance(Owner.Machine.transform.position, Main.Player.transform.position) >
+             ProximityRange * ProximityRange))
             Close();
     }
 }

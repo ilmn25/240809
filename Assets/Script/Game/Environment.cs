@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -23,23 +24,23 @@ public static class Environment
             Spot = spot;
             Directional = directional;
         }
-
-        public static Mood Lerp(Mood from, Mood to, float t) => new(
-            Color.Lerp(from.Ambient, to.Ambient, t),
-            Color.Lerp(from.Fog, to.Fog, t),
-            Color.Lerp(from.Spot, to.Spot, t),
-            Color.Lerp(from.Directional, to.Directional, t));
     }
 
     private const float TransitionDuration = 2f;
     private const float NewMoonChance = 0.1f;
+    private const float BaseCycle = 100f;
+    private const float DuskLength = 15f;
 
     public static event Action<int> DayTriggered;
 
     public static EnvironmentType? Forced { get; private set; }
 
+    internal static float NightCountdown { get; private set; }
+    internal static float CycleLength => BaseCycle * Save.Inst.dayLength.Scale();
+
+    private static CoroutineTask _cycle;
     private static EnvironmentType _target = EnvironmentType.None;
-    private static EnvironmentType _dayMood = EnvironmentType.Day;
+    private static EnvironmentType _dayType = EnvironmentType.Day;
     private static Mood _shown;
     private static Mood _from;
     private static Mood _to;
@@ -63,7 +64,12 @@ public static class Environment
         if (Save.Inst == null) return;
         Weather.Update();
 
-        EnvironmentType target = Desired();
+        if (Helper.IsHost() && Main.SceneMode == SceneMode.Game && (_cycle == null || !_cycle.Running))
+            _cycle = new CoroutineTask(Cycle(Save.Inst));
+
+        EnvironmentType target = Forced ?? (Save.Inst.current == GenType.Backrooms
+            ? EnvironmentType.Backrooms
+            : Save.Inst.weather);
         if (target != _target)
         {
             _from = _shown;
@@ -74,12 +80,21 @@ public static class Environment
 
         if (_blend >= 1f) return;
         _blend = Mathf.Min(1f, _blend + Time.deltaTime / TransitionDuration);
-        _shown = Mood.Lerp(_from, _to, _blend);
+        _shown = new Mood(
+            Color.Lerp(_from.Ambient, _to.Ambient, _blend),
+            Color.Lerp(_from.Fog, _to.Fog, _blend),
+            Color.Lerp(_from.Spot, _to.Spot, _blend),
+            Color.Lerp(_from.Directional, _to.Directional, _blend));
         Apply(_shown);
     }
 
     public static bool IsNight(EnvironmentType type) =>
         type is EnvironmentType.NewMoon or EnvironmentType.Night;
+
+    public static bool IsDusk => Save.Inst != null && Save.Inst.weather == EnvironmentType.Sunset;
+
+    public static bool IsNightTime => Save.Inst != null &&
+        (Save.Inst.weather == EnvironmentType.Sunset || IsNight(Save.Inst.weather));
 
     public static string PhaseName(EnvironmentType type) => type switch
     {
@@ -89,33 +104,72 @@ public static class Environment
         _ => "day",
     };
 
-    public static void BeginNight()
+    private static IEnumerator Cycle(Save world)
     {
-        if (Random.value < NewMoonChance)
+        while (Save.Inst == world && Helper.IsHost() && Main.SceneMode == SceneMode.Game)
         {
-            Save.Inst.weather = EnvironmentType.NewMoon;
-            Dialogue.ShowEvent("A new moon rises. The dark is absolute.");
-            return;
+            if (Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful)
+            {
+                NightCountdown = 0f;
+                Save.Inst.weather = _dayType;
+                yield return null;
+                continue;
+            }
+
+            while (Raid.Active) yield return null;
+            Save.Inst.weather = _dayType;
+            NightCountdown = CycleLength;
+            while (NightCountdown > DuskLength)
+            {
+                NightCountdown -= Time.deltaTime;
+                yield return null;
+            }
+
+            if (Save.Inst != world || !Helper.IsHost()) yield break;
+            Save.Inst.weather = EnvironmentType.Sunset;
+            BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
+            while (NightCountdown > 0f)
+            {
+                NightCountdown -= Time.deltaTime;
+                yield return null;
+            }
+
+            if (Save.Inst != world || !Helper.IsHost()) yield break;
+            NightCountdown = 0f;
+            if (Random.value < NewMoonChance)
+            {
+                Save.Inst.weather = EnvironmentType.NewMoon;
+                Dialogue.ShowEvent("A new moon rises. The dark is absolute.");
+            }
+            else Save.Inst.weather = EnvironmentType.Night;
+
+            bool raided = Raid.Active;
+            while (!raided)
+            {
+                if (Save.Inst != world || !Helper.IsHost() || Main.CreativeMode ||
+                    Save.Inst.difficulty == MobDifficulty.Peaceful) break;
+                raided = Raid.Active;
+                yield return null;
+            }
+            while (Raid.Active) yield return null;
+
+            if (Save.Inst != world || !Helper.IsHost()) yield break;
+            if (!raided) continue;
+
+            Save.Inst.day++;
+            if (Save.Inst.day >= 10 && Random.value < 0.15f)
+            {
+                Dialogue.ShowEvent("The sky is red...");
+                _dayType = EnvironmentType.Rapture;
+            }
+            else if (Random.value < 0.25f) _dayType = EnvironmentType.DayWarm;
+            else if (Save.Inst.day >= 15) _dayType = EnvironmentType.DayOvercast;
+            else _dayType = EnvironmentType.Day;
+            MawQuota.OnDayPassed();
+            if (Settings.Inst != null && Settings.Inst.AutoSaveIndex == 1) Saves.SaveGame();
+            DayTriggered?.Invoke(Save.Inst.day);
         }
-        Save.Inst.weather = EnvironmentType.Night;
     }
-
-    public static void SetDayMood() => Save.Inst.weather = _dayMood;
-
-    public static void SetSunset() => Save.Inst.weather = EnvironmentType.Sunset;
-
-    public static void NextDay()
-    {
-        Save.Inst.day++;
-        _dayMood = RollDayMood();
-        MawQuota.OnDayPassed();
-        if (Settings.Inst != null && Settings.Inst.AutoSaveIndex == 1)
-            Saves.SaveGame();
-        DayTriggered?.Invoke(Save.Inst.day);
-    }
-
-    private static EnvironmentType Desired() =>
-        Forced ?? (Save.Inst.current == GenType.Backrooms ? EnvironmentType.Backrooms : Save.Inst.weather);
 
     private static Mood MoodOf(EnvironmentType type) => type switch
     {
@@ -159,17 +213,5 @@ public static class Environment
         Main.DirectionalLight.color = mood.Directional;
         Main.Camera.backgroundColor = mood.Fog;
         PlayerLight.BaseColor = _target == EnvironmentType.NewMoon ? Color.black : mood.Spot;
-    }
-
-    private static EnvironmentType RollDayMood()
-    {
-        if (Save.Inst.day >= 10 && Random.value < 0.15f)
-        {
-            Dialogue.ShowEvent("The sky is red...");
-            return EnvironmentType.Rapture;
-        }
-        if (Random.value < 0.25f) return EnvironmentType.DayWarm;
-        if (Save.Inst.day >= 15) return EnvironmentType.DayOvercast;
-        return EnvironmentType.Day;
     }
 }

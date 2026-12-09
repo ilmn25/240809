@@ -9,7 +9,8 @@ using UnityEngine;
 ///
 /// There's no per-frame respawn timer to tune: the population is only topped up on
 /// (re)load and once per day, so a unit that dies mid-day comes back the next day
-/// (or the next time the structure is loaded).
+/// (or the next time the structure is loaded). A spawner whose unit leaves for good
+/// (the Guide hired onto the party) is consumed and never refills.
 /// </summary>
 public abstract class SpawnerStructureMachine : StructureMachine
 {
@@ -36,6 +37,8 @@ public abstract class SpawnerStructureMachine : StructureMachine
 
     private readonly List<Info> _units = new List<Info>();
     private int _seenDay = int.MinValue;
+
+    protected bool Spent => Info is StructureInfo { Spent: true };
 
     /// <summary>True while a unit tracked here is still alive in the world.</summary>
     protected bool IsAlive(Info unit)
@@ -69,6 +72,8 @@ public abstract class SpawnerStructureMachine : StructureMachine
     private void RestorePopulation()
     {
         _units.RemoveAll(u => !IsAlive(u));
+        if (Spent) return;
+        if (!SpawnsHostiles && Environment.IsNightTime) return;
         if (SpawnsHostiles && Save.Inst?.difficulty == MobDifficulty.Peaceful) return;
         for (int i = _units.Count; i < MaxUnits; i++)
         {

@@ -4,6 +4,8 @@ public abstract class TraderNPCMachine : NPCMachine, IActionSecondaryInteract, I
 {
     public CraftInfo Menu { get; private set; }
 
+    protected override bool LeavesAtDusk => true;
+
     public abstract TradeMode Mode { get; }
 
     protected abstract ID MenuId { get; }

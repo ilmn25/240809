@@ -4,6 +4,8 @@ public abstract class NPCMachine : GroundMobMachine
 {
     protected virtual ID DefensiveWeapon => ID.SteelSword;
 
+    protected virtual bool LeavesAtDusk => false;
+
     public CaravanMachine Caravan;
 
     public override void OnStart()
@@ -29,6 +31,13 @@ public abstract class NPCMachine : GroundMobMachine
         if (IsCurrentState<MobAttackSwing>()) return;
 
         if (UpdateThreat()) return;
+
+        if (LeavesAtDusk && Environment.IsDusk)
+        {
+            Depart();
+            return;
+        }
+
         if (Caravan != null)
         {
             UpdateCaravanFollow(Caravan);
@@ -57,6 +66,12 @@ public abstract class NPCMachine : GroundMobMachine
     protected void BeginInteraction()
     {
         if (Info.Target is EnemyInfo) Info.CancelTarget();
+    }
+
+    protected virtual void Depart()
+    {
+        Info.Destroy();
+        Unload();
     }
 
     protected void ShowDialogue(Dialogue dialogue)

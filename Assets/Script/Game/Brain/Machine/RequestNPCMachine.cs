@@ -2,8 +2,8 @@ using System.Collections.Generic;
 
 /// <summary>A traveller who asks for something and pays for it — the reverse of a
 /// survivor: nobody joins the party, but handing over the requested goods earns a
-/// reward. They wait where they appear, ask on interact, and move on once served or
-/// ignored. Each subclass only fills in what they want, what they give and what they
+/// reward. They wait where they appear, ask on interact, and move on once served
+/// or when dusk falls. Each subclass only fills in what they want, what they give and what they
 /// say.</summary>
 public abstract class RequestNPCMachine : TravellerNPCMachine
 {

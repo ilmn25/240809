@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>A placeable owl statue that acts as the Guide's home, like a pig house.
 /// NPCs aren't saved, so the statue brings the Guide back each new day (or the next
-/// time the statue loads) whenever it dies. Right-clicking it shows the controls.</summary>
+/// time the statue loads) whenever it dies — but once the Guide leaves with the
+/// party the statue is spent. Right-clicking it shows the controls.</summary>
 public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInteract
 {
     public static Info CreateInfo()
@@ -21,7 +22,11 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
 
     /// <summary>Spawns a new guide in the statue's own cell; it walks free on its own.</summary>
     protected override Info SpawnUnit(int index)
-        => Entity.Spawn(ID.Guide, Vector3Int.FloorToInt(transform.position));
+    {
+        Info guideInfo = Entity.Spawn(ID.Guide, Vector3Int.FloorToInt(transform.position));
+        if (guideInfo?.Machine is GuideMachine guide) guide.Home = (StructureInfo)Info;
+        return guideInfo;
+    }
 
     public void OnActionSecondary(Info info)
     {

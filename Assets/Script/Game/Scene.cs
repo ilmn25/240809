@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,9 +9,8 @@ public class Scene
     private static Vector3Int _playerChunkPositionPrevious;
     private static readonly List<Vector3Int> PlayerChunks = new List<Vector3Int>();
 
-    public static readonly int RenderRange = 2;
-    public static readonly int LogicRange = 3; 
-    public static readonly int GenRange = 4; 
+    public static readonly int RenderRange = 1;
+    public static readonly int LogicRange = 2; 
     public static readonly int RenderDistance = RenderRange * World.ChunkSize; 
     public static readonly int LogicDistance = LogicRange * World.ChunkSize;
     /// <summary>Radius (in blocks) revealed on the map around the player each frame.</summary>
@@ -87,15 +85,7 @@ public class Scene
             World.LoadWorld();
             Busy = false;
 
-            // Build NavMap for chunks received from server in starting range.
-            Vector3Int center = World.GetChunkCoordinate(Save.Inst.players[0].position);
-            for (int x = -GenRange; x <= GenRange; x++)
-                for (int y = -GenRange; y <= GenRange; y++)
-                    for (int z = -GenRange; z <= GenRange; z++)
-                        NavMap.SetChunk(new Vector3Int(
-                            center.x + x * World.ChunkSize,
-                            center.y + y * World.ChunkSize,
-                            center.z + z * World.ChunkSize));
+            World.Inst.PopulateNavMap();
         }
         Control.SetPlayer(0);
         if (Helper.IsHost())

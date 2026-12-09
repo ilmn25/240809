@@ -19,8 +19,7 @@ public partial class GUIMenu
             "1 > Fullscreen: " + (s.Fullscreen ? "On" : "Off") + "\n" +
             "2 > Resolution: " + res.x + "x" + res.y + "\n" +
             "3 > Render Scale: " + Settings.RenderScaleLabels[s.RenderScaleIndex] + "\n" +
-            "4 > Max FPS: " + Settings.FpsLimits[s.FpsIndex] + "\n" +
-            "5 > Max FOV: " + Settings.MaxFOVs[s.MaxFOVIndex];
+            "4 > Max FPS: " + Settings.FpsLimits[s.FpsIndex];
     }
 
     private string RenderAudio()
@@ -56,9 +55,6 @@ public partial class GUIMenu
                 break;
             case 3:
                 s.FpsIndex = (s.FpsIndex + 1) % Settings.FpsLimits.Length;
-                break;
-            case 4:
-                s.MaxFOVIndex = (s.MaxFOVIndex + 1) % Settings.MaxFOVs.Length;
                 break;
         }
         ApplySettings();

@@ -217,6 +217,18 @@ public class PlayerInfo : MobInfo
     /// <summary>True while the player's current target is a structure it is working on.</summary>
     public bool IsWorking => Target is StructureInfo && ActionType != IActionType.Store;
 
+    /// <summary>GUI status icon shown while the player has a mining/cutting task.</summary>
+    public string GuiStatusIcon => IsWorking ? "GUI/StatusWorking" : null;
+
+    /// <summary>Stop working and drop the current target.</summary>
+    public bool CancelTask()
+    {
+        bool cancelled = ReleaseWork();
+        if (Target == null) return cancelled;
+        CancelTarget();
+        return true;
+    }
+
     /// <summary>Stop working: forget the remembered structure job and, when the player is
     /// currently on a structure, drop that target too. Returns true if a structure target
     /// was released — false when the player wasn't working on one.</summary>
@@ -476,18 +488,14 @@ public class PlayerInfo : MobInfo
         else _tiredBlinkPhase = 0f;
         SpriteCharRenderer.color = Color.Lerp(Color.white, Color.Lerp(TiredTint, ExhaustedTint, ramp), ramp * pulse * TiredBlinkStrength);
 
-        string icon = null;
         string line = null;
         if (active)
         {
-            // Hurt and storing are surfaced as floating barks instead of status icons.
-            icon = IsWorking && !IsLowHealth ? "GUI/StatusWorking" : null;
             line = IsLowHealth ? "I'm hurt!"
                 : IsStoring ? StorageStatusLine()
                 : IsWorking ? "Back to work."
                 : null;
         }
-        SetStatusIcon(icon);
         AnnounceStatus(line);
     }
 

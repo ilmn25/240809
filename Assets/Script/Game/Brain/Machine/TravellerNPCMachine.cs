@@ -3,7 +3,6 @@ using UnityEngine;
 
 public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract, IEncounterAnnounce
 {
-    private const float LeaveAfter = 90f;
     private const float LeaveDistance = 30f;
     private const float FleeFallback = 12f;
 
@@ -11,6 +10,8 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
     protected abstract string Greeting { get; }
     protected abstract EncounterDirector.Kind EncounterKind { get; }
     protected virtual bool IsTraveller => true;
+
+    protected override bool LeavesAtDusk => true;
 
     private float _leaveAt;
 
@@ -21,7 +22,6 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
         base.OnStart();
         if (!IsTraveller) return;
 
-        _leaveAt = Time.time + LeaveAfter;
         AddState(new MobFleeDespawn(LeaveDistance));
     }
 
@@ -33,11 +33,7 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
             return;
         }
 
-        if (IsInteracting)
-        {
-            _leaveAt = Time.time + LeaveAfter;
-            return;
-        }
+        if (IsInteracting) return;
 
         if (IsCurrentState<MobHit>() || IsCurrentState<MobAttackSwing>()) return;
 
@@ -58,7 +54,7 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
 
         bool playerGone = Helper.SquaredDistance(player.position, transform.position) >
                           LeaveDistance * LeaveDistance;
-        if (playerGone || Time.time >= _leaveAt)
+        if (playerGone || Environment.IsDusk)
         {
             WalkAway(player);
             return;
@@ -92,10 +88,9 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
         SetState<MobFleeDespawn>();
     }
 
-    protected virtual void Depart()
+    protected override void Depart()
     {
         if (IsTraveller) EncounterDirector.MarkLeft(EncounterKind);
-        Info.Destroy();
-        Unload();
+        base.Depart();
     }
 }

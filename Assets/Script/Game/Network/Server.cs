@@ -84,7 +84,7 @@ public static class Server
         DropSync.UnregisterHandlers();
         NetworkClient.UnregisterHandler<YourConnectionIdMessage>();
         NetworkServer.UnregisterHandler<ClientToServerPlayerMessage>();
-        NetworkServer.UnregisterHandler<PlayerReleaseWorkMessage>();
+        NetworkServer.UnregisterHandler<PlayerCancelTaskMessage>();
         LampSync.UnregisterHandlers();
         BarrelSync.UnregisterHandlers();
         UpgradeSync.UnregisterHandlers();

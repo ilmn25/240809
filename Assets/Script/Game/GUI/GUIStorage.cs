@@ -32,8 +32,7 @@ public abstract class GUIStorage : GUI
     {  
         GameObject = Object.Instantiate(Resources.Load<GameObject>($"Prefab/GUIStorage"),
             Main.GUIInv.transform);
-        GameObject.transform.Find("Panel").GetComponent<Image>().sprite =
-            Cache.LoadSprite(PanelSprite);
+        RefreshPanel();
         GameObject.GetComponent<HoverModule>().GUI = this;
         Rect = GameObject.GetComponent<RectTransform>();
         base.Initialize();
@@ -68,8 +67,15 @@ public abstract class GUIStorage : GUI
 
     private void ApplyStorageLayout()
     {
+        RefreshPanel();
         LayoutSlots(VisibleSlotCount(Storage), SlotColumns(Storage));
         OnStorageChanged();
+    }
+
+    private void RefreshPanel()
+    {
+        GameObject.transform.Find("Panel").GetComponent<Image>().sprite =
+            Cache.LoadSprite(PanelSprite);
     }
 
     private void LayoutSlots(int count, int columns)

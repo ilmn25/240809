@@ -1,6 +1,6 @@
 public class GUICraft : GUIStorage
 {
-    protected override string PanelSprite => "GUI/Crafting";
+    protected override string PanelSprite => Mode == TradeMode.Shop ? "GUI/Shop" : "GUI/Crafting";
 
     public Storage DefaultStorage;
     public CraftInfo ActiveCraftInfo { get; private set; }

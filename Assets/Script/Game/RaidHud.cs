@@ -13,9 +13,9 @@ public static class RaidHud
         if (!Raid.Active)
         {
             string lead = Raid.Wave == 0 ? "The raid arrives in" : $"Wave {Raid.Wave} cleared. Next raid in";
-            string countdown = AsciiBar.Of(Raid.BreakLeft / Raid.Cooldown, BarCells);
+            string countdown = AsciiBar.Of(Environment.NightCountdown / Environment.CycleLength, BarCells);
             return $"<color={Red}>RAID</color>\n" +
-                   $"<color={Dim}>{lead} {Mathf.CeilToInt(Raid.BreakLeft)}s</color>\n" +
+                   $"<color={Dim}>{lead} {Mathf.CeilToInt(Environment.NightCountdown)}s</color>\n" +
                    $"<color={Red}>{countdown}</color>";
         }
 
