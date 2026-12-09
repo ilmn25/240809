@@ -22,6 +22,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             HitboxType = HitboxType.Friendly,
             targetHitboxType = HitboxType.Passive,
             Storage = new Storage(9),
+            Backpack = new Storage(18) { Limited = true },
             HealthMax = 8,
             Mana = 100,
             Sanity = 100,

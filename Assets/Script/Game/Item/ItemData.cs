@@ -247,6 +247,13 @@ public partial class Item
             materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Plank, 2 } }, time: 2500, rarity: ItemRarity.Rare,
             staminaBonus: 40);
 
+        AddBackpackDefinition(ID.Backpack, 9,
+            "A cotton pack worn on the back. Carries nine extra stacks.",
+            materials: new Dictionary<ID, int> { { ID.Cotton, 4 } }, time: 800);
+        AddBackpackDefinition(ID.LargeBackpack, 18,
+            "A reinforced wool pack. Carries eighteen extra stacks.",
+            materials: new Dictionary<ID, int> { { ID.Wool, 3 }, { ID.Fabric, 3 } }, time: 1800, rarity: ItemRarity.Rare);
+
         // Tools with bespoke projectile behaviour are written out by hand below the table.
         foreach (ToolSpec spec in ToolSpecs)
             AddToolDefinition(spec);

@@ -305,5 +305,7 @@ public enum ID
     Horse,
     UpgradeCache,
     WoodenCrate,
-    CoalBoulder
+    CoalBoulder,
+    Backpack,
+    LargeBackpack
 }

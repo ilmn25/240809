@@ -245,8 +245,16 @@ public static class PlayerSync
             {
                 conn.Send(new StorageSyncMessage
                 {
-                    entityUid = player.uid,
+                    entityUid = player.Storage.SyncKey,
                     storageData = Helper.SerializeObject(player.Storage.List)
+                });
+            }
+            if (player.Backpack?.List != null)
+            {
+                conn.Send(new StorageSyncMessage
+                {
+                    entityUid = player.Backpack.SyncKey,
+                    storageData = Helper.SerializeObject(player.Backpack.List)
                 });
             }
         }

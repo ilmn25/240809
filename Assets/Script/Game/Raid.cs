@@ -251,7 +251,7 @@ public static class Raid
 
     private static void OnEnemyKilled(EnemyInfo enemy)
     {
-        if (_active && enemy.Relentrant && _kills < _waveRules.Quota) _kills++;
+        if (_active && enemy.Relentless && _kills < _waveRules.Quota) _kills++;
     }
 
     private static void SpawnPack(PlayerInfo player, Vector3 playerPos, int count)

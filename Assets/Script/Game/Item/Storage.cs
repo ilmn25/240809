@@ -5,12 +5,18 @@ using UnityEngine;
 [System.Serializable]
 public class Storage
 {
+        public const string BackpackSuffix = ":backpack";
+
         public static readonly Dictionary<int, List<ItemSlot>> Dictionary = new Dictionary<int, List<ItemSlot>>();
 
         public List<ItemSlot> List;
         public int ID;
         public int Key;
         public Info info;
+
+        // When Limited, only the first Capacity slots accept new items (a bag's granted size).
+        public bool Limited;
+        public int Capacity;
 
         // when true, AddItem/RemoveItem won't trigger Inventory.RefreshInventory
         [NonSerialized] public bool SuppressRefresh;
@@ -20,6 +26,15 @@ public class Storage
         /// <summary>Fires when the storage contents change.  StorageSync subscribes to this
         /// to immediately sync inventory changes to the host.</summary>
         public static event Action<Storage> OnChanged;
+
+        /// <summary>Network key this storage syncs under. The player's backpack shares the
+        /// owner's uid, so it needs a distinct suffix.</summary>
+        public string SyncKey =>
+            info is PlayerInfo player && ReferenceEquals(player.Backpack, this)
+                ? player.uid + BackpackSuffix
+                : info?.uid;
+
+        private int Limit => Limited ? Mathf.Min(Capacity, List.Count) : List.Count;
 
         public Storage()
         {
@@ -57,8 +72,10 @@ public class Storage
         public bool CanFit(ItemSlot slot)
         {
                 if (List == null) return false;
-                foreach (ItemSlot owned in List)
+                int limit = Limit;
+                for (int i = 0; i < limit; i++)
                 {
+                        ItemSlot owned = List[i];
                         if (owned == null) continue;
                         if (owned.isEmpty() || owned.isSame(slot) && !owned.isFull()) return true;
                 }
@@ -311,15 +328,11 @@ public class Storage
 
         private int GetEmptySlot()
         {
-                int slotID = 0;
-                while (List[slotID].Stack != 0)
-                {
-                        slotID++;
-                        if (slotID == List.Count)
-                                return -1;
-                }
+                int limit = Limit;
+                for (int slotID = 0; slotID < limit; slotID++)
+                        if (List[slotID].Stack == 0) return slotID;
 
-                return slotID;
+                return -1;
         }
 }
 

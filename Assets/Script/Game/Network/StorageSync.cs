@@ -100,8 +100,9 @@ public static class StorageSync
     /// <summary>Subscribed to Storage.OnChanged — auto-syncs any storage modification.</summary>
     private static void OnStorageChanged(Storage storage)
     {
-        if (storage?.info == null) return;
-        Send(storage.info.uid, storage);
+        string key = storage?.SyncKey;
+        if (string.IsNullOrEmpty(key)) return;
+        Send(key, storage);
     }
 
     /// <summary>Client-authoritative: just relay to all clients — no server-side apply.</summary>
@@ -151,17 +152,27 @@ public static class StorageSync
     {
         if (string.IsNullOrEmpty(entityUid) || storageData == null) return;
 
-        var info = ResolveInfo(entityUid);
-        if (info == null) return;
-
-        Storage storage = info.Container;
-        if (storage == null && info is PlayerInfo pi) storage = pi.Storage;
-        else if (storage == null && info is CraftInfo craft) storage = craft.GetStoragePool();
-
+        Storage storage = ResolveStorage(entityUid);
         if (storage == null) return;
 
         var list = Helper.DeserializeObject<List<ItemSlot>>(storageData);
         if (list != null) storage.List = list;
+    }
+
+    private static Storage ResolveStorage(string key)
+    {
+        if (key.EndsWith(Storage.BackpackSuffix, StringComparison.Ordinal))
+        {
+            string ownerUid = key.Substring(0, key.Length - Storage.BackpackSuffix.Length);
+            return ResolveInfo(ownerUid) is PlayerInfo owner ? owner.Backpack : null;
+        }
+
+        Info info = ResolveInfo(key);
+        if (info == null) return null;
+        if (info.Container != null) return info.Container;
+        if (info is PlayerInfo player) return player.Storage;
+        if (info is CraftInfo craft) return craft.GetStoragePool();
+        return null;
     }
 
 

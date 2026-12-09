@@ -72,6 +72,11 @@ public abstract class GUIStorage : GUI
         OnStorageChanged();
     }
 
+    public void RefreshSlots()
+    {
+        if (Storage != null) ApplyStorageLayout();
+    }
+
     private void LayoutSlots(int count, int columns)
     {
         int visible = Mathf.Clamp(count, 0, _slots.Count);

@@ -19,6 +19,19 @@ public class GUIChest : GUIStorage
         GameObject.transform.Find("Panel").GetComponent<Image>().sprite = Cache.LoadSprite(panel);
     }
 
+    /// <summary>Where a shift-click moves the stack. The player inventory moves to the open
+    /// container, or to the backpack when no container is open; any other window moves into
+    /// the player inventory. Null means the stack is dropped.</summary>
+    public GUIStorage TransferTarget
+    {
+        get
+        {
+            if (!ReferenceEquals(this, GUIMain.StorageInv)) return GUIMain.StorageInv;
+            if (GUIMain.Storage.Showing) return GUIMain.Storage;
+            return GUIMain.BackpackInv.Storage is { Capacity: > 0 } ? GUIMain.BackpackInv : null;
+        }
+    }
+
     protected override void ActionPrimaryDown()
     {
         if (Storage.List[CurrentSlotKey].isEmpty() && GUICursor.Data.isEmpty())
@@ -33,41 +46,21 @@ public class GUIChest : GUIStorage
                 return;
             }
 
-            if (GUIMain.StorageInv == this)
+            GUIStorage target = TransferTarget;
+            if (target?.Storage != null)
             {
-                if (GUIMain.Storage.Showing)
-                {
-                    // Suppress the auto-sync hook during bulk transfer
-                    Storage.SuppressSync = true;
-                    GUIMain.Storage.Storage.SuppressSync = true;
-                    GUIMain.Storage.Storage.AddItem(Storage.List[CurrentSlotKey]);
-                    Storage.SuppressSync = false;
-                    GUIMain.Storage.Storage.SuppressSync = false;
-                    // Atomic two‑way transfer via StorageSync
-                    StorageSync.SendTransfer(
-                        Storage.info.uid, Storage,
-                        GUIMain.Storage.Storage.info.uid, GUIMain.Storage.Storage);
-                }
-                else
-                {
-                    Inventory.DropToWorld(Storage.List[CurrentSlotKey], Storage.List[CurrentSlotKey].Stack, Storage, Main.PlayerInfo.position);
-                }
-                //doesnt account for full inventory
+                Storage to = target.Storage;
+                Storage.SuppressSync = true;
+                to.SuppressSync = true;
+                to.AddItem(Storage.List[CurrentSlotKey]);
+                Storage.SuppressSync = false;
+                to.SuppressSync = false;
+                StorageSync.SendTransfer(Storage.SyncKey, Storage, to.SyncKey, to);
             }
             else
             {
-                // Suppress the auto-sync hook during bulk transfer
-                Storage.SuppressSync = true;
-                GUIMain.StorageInv.Storage.SuppressSync = true;
-                GUIMain.StorageInv.Storage.AddItem(Storage.List[CurrentSlotKey]);
-                Storage.SuppressSync = false;
-                GUIMain.StorageInv.Storage.SuppressSync = false;
-                // Atomic two‑way transfer via StorageSync
-                StorageSync.SendTransfer(
-                    Storage.info.uid, Storage,
-                    GUIMain.StorageInv.Storage.info.uid, GUIMain.StorageInv.Storage);
-                //doesnt account for full inventory
-            } 
+                Inventory.DropToWorld(Storage.List[CurrentSlotKey], Storage.List[CurrentSlotKey].Stack, Storage, Main.PlayerInfo.position);
+            }
         }
         else
         { 

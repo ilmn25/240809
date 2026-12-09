@@ -34,6 +34,7 @@ public partial class Item
     public int StaminaBonus; // extra max stamina this armor grants while carried
     public float SwingSpeedBonus; // fractional swing speed this armor grants while carried
     public float Warmth; // 0..1 cold protection while this armor is carried
+    public int BackpackSlots; // storage slots this backpack grants while carried (0 = none)
     public bool HealOnPickup;
     public bool Glow; // lights up the held tool's Glow light (torch, ...)
 
@@ -239,6 +240,19 @@ public partial class Item
         itemData.SwingSpeedBonus = swingSpeedBonus;
         itemData.Warmth = warmth;
         itemData.Durability = durability;
+        Register(itemData, materials, 1, time);
+    }
+
+    private static void AddBackpackDefinition(
+        ID id,
+        int slots,
+        string description = "",
+        Dictionary<ID, int> materials = null,
+        int time = 0,
+        ItemRarity rarity = ItemRarity.Common)
+    {
+        Item itemData = Make(id, ItemType.Accessory, description, 1, rarity, scale: 1);
+        itemData.BackpackSlots = slots;
         Register(itemData, materials, 1, time);
     }
 
