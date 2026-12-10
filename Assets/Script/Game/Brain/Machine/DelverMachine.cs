@@ -30,16 +30,23 @@ public class DelverMachine : PlayerMachine
 
     public override void OnUpdate()
     {
-        Info.position = transform.position;
-
         if (IsContract && Raid.Wave >= ExpireWave)
         {
+            bool controlled = Main.PlayerInfo == Info;
             if (Save.Inst != null) Save.Inst.RemovePlayer(Info);
             Info.Destroy();
             Unload();
+            if (controlled) Control.SetNextPlayer();
             return;
         }
 
+        if (Main.PlayerInfo == Info || PlayerSync.IsClaimedByRemoteClient(Info.uid))
+        {
+            base.OnUpdate();
+            return;
+        }
+
+        Info.position = transform.position;
         UpdateAllyBrain();
     }
 }

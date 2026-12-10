@@ -233,14 +233,15 @@ public class DynamicInfo : Info
         ApplyDamage(damage, crit);
         FlashHit();
         Shove(projectile);
-        if (damage > 0 && crit)
+        if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
         {
-            Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);
-            if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
+            if (crit && damage > 0)
             {
+                Particle.Create(Machine.transform.position + new Vector3(0, 0.6f, 0), Particles.Spark, true);
                 ScreenShake.Crit();
                 HitStop.Crit();
             }
+            else ScreenShake.Hit();
         }
         if (Health <= 0 && Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)
         {

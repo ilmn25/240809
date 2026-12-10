@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class GUI
 { 
+    protected const float ShownScale = 0.9f;
     protected float ShowSpeed = 0.5f;
     protected float HideSpeed = 0.2f;
     
@@ -57,26 +58,15 @@ public class GUI
     }  
     public virtual void Show(bool isShow, bool instant = false)
     {
-        if (isShow)
-        { 
-            if (!Showing)
-            {
-                ScaleTask?.Stop();
-                if (instant)
-                    GameObject.transform.localScale = Vector3.one * 0.9f;
-                else
-                    ScaleTask = new CoroutineTask(GUIMain.Scale(true, ShowSpeed, GameObject, 0.9f)); 
-                    Showing = true;
-            }  
-        }
+        if (Showing == isShow && !instant) return;
+        Showing = isShow;
+        ScaleTask?.Stop();
+
+        float target = isShow ? ShownScale : 0f;
+        if (instant)
+            GameObject.transform.localScale = Vector3.one * target;
         else
-        {
-            if (Showing)
-            {
-                ScaleTask?.Stop();
-                ScaleTask = new CoroutineTask(GUIMain.Scale(false, HideSpeed, GameObject, 0));
-                Showing = false;
-            }
-        } 
+            ScaleTask = new CoroutineTask(GUIMain.Scale(isShow, isShow ? ShowSpeed : HideSpeed,
+                GameObject, target));
     }
 }

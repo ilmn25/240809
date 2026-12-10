@@ -29,9 +29,15 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     protected Light PointLight;
     protected SpriteRenderer AttachmentRenderer;
     private Vector3 _spritePosition;
+    private float _spritePivotY;
     private float _pointLightIntensity;
     private int _particleCursor;
     private bool _powered;
+    private const float HitSwayTime = 0.3f;
+    private const float HitSwayAngle = 5f;
+    private const float HitSwaySpeed = 34f;
+    private float _swayTime = HitSwayTime;
+    private bool _swayApplied;
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
     protected virtual float PointLightRange => 6.5f;
@@ -61,6 +67,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         if (PointLight != null)
             _pointLightIntensity = PointLight.intensity;
         _spritePosition = SpriteRenderer.transform.localPosition;
+        _spritePivotY = SpriteRenderer.sprite != null ? SpriteRenderer.sprite.bounds.min.y : 0f;
         AttachmentRenderer = transform.Find("Sprite/Attachment")?.GetComponent<SpriteRenderer>();
         SetPointLight(false);
     }
@@ -74,6 +81,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         SetAttachment(null, false);
         ResetPointLight();
         ResetSpritePosition();
+        _swayTime = HitSwayTime;
         if (PointLight != null)
         {
             PointLight.color = PointLightColor;
@@ -87,6 +95,16 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         base.LateUpdate();
         if (Info is not StructureInfo info) return;
         SetPointLight(info.GlowOn);
+        UpdateHitSway();
+    }
+
+    public void ShakeOnHit() => _swayTime = 0f;
+
+    private void UpdateHitSway()
+    {
+        if (_swayTime >= HitSwayTime) return;
+        _swayTime = Mathf.Min(HitSwayTime, _swayTime + Time.deltaTime);
+        ApplySpriteTransform(_spritePosition);
     }
 
     public void SetPointLight(bool on)
@@ -109,14 +127,16 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
 
     private void ResetSpritePosition()
     {
-        if (SpriteRenderer != null)
-            SpriteRenderer.transform.localPosition = _spritePosition;
+        if (SpriteRenderer == null) return;
+        SpriteRenderer.transform.localPosition = _spritePosition;
+        SpriteRenderer.transform.rotation = ViewPort.CurrentRotation;
+        _swayApplied = false;
     }
 
     protected void UpdateConvertVisuals(bool converting, bool glow)
     {
         if (SpriteRenderer != null)
-            SpriteRenderer.transform.localPosition = converting ? WorkOffset() : _spritePosition;
+            ApplySpriteTransform(converting ? WorkOffset() : _spritePosition);
         if (!glow || PointLight == null) return;
 
         SetPointLight(converting);
@@ -124,10 +144,34 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         else ResetPointLight();
     }
 
-    private Vector3 WorkOffset()
+    private Vector3 WorkOffset() => _spritePosition + WorkJitter(1f);
+
+    private void ApplySpriteTransform(Vector3 position)
+    {
+        Transform sprite = SpriteRenderer.transform;
+        Quaternion orbit = ViewPort.CurrentRotation;
+        if (_swayTime >= HitSwayTime)
+        {
+            sprite.localPosition = position;
+            if (!_swayApplied) return;
+            sprite.rotation = orbit;
+            _swayApplied = false;
+            return;
+        }
+
+        float angle = HitSwayAngle * Mathf.Sin(HitSwaySpeed * _swayTime) * (1f - _swayTime / HitSwayTime);
+        Quaternion rotation = Quaternion.Euler(0f, 0f, angle) * orbit;
+        Vector3 pivot = new Vector3(0f, _spritePivotY, 0f);
+        Vector3 anchor = sprite.parent.TransformPoint(position) + orbit * pivot;
+        sprite.rotation = rotation;
+        sprite.position = anchor - rotation * pivot;
+        _swayApplied = true;
+    }
+
+    private static Vector3 WorkJitter(float amplitude)
     {
         float t = Time.time * 20f;
-        return _spritePosition + new Vector3(Mathf.Sin(t) * 0.03f, Mathf.Abs(Mathf.Sin(t * 0.5f)) * 0.05f, 0f);
+        return new Vector3(Mathf.Sin(t) * 0.03f, Mathf.Abs(Mathf.Sin(t * 0.5f)) * 0.05f, 0f) * amplitude;
     }
 
     protected void SetAttachment(Sprite sprite, bool shown = true)

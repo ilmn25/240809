@@ -26,6 +26,8 @@ public static class ScreenShake
 
     public static void Kill() => Shake(80f, 0.15f, 0.15f);
 
+    public static void Hit() => Shake(80f, 0.06f, 0.1f);
+
     public static void Shake(float speed, float strength, float duration)
     {
         if (duration <= 0f || strength <= 0f) return;

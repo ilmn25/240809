@@ -138,24 +138,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         {
             if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
             if (player.Machine is not PlayerMachine ally || !ally.AcceptsOrder) continue;
-            if (IsJobClaimed(job, player)) continue;
             if (!player.Storage.SetTool(job.operationType)) continue;
             ally.Info.WorkOrder = job;
+            ally.Info.DeclinedWork = null;
             ally.Info.Target = job;
             ally.Info.ActionType = IActionType.Hit;
             ally.SetState<MobChaseAction>();
         }
-    }
-
-    private static bool IsJobClaimed(StructureInfo job, PlayerInfo worker)
-    {
-        if (Save.Inst?.players == null) return false;
-        foreach (PlayerInfo player in Save.Inst.players)
-        {
-            if (player == null || player == worker || player.Destroyed || player.controllerId != -1) continue;
-            if (ReferenceEquals(player.WorkOrder, job) || ReferenceEquals(player.Target, job)) return true;
-        }
-        return false;
     }
 
     private bool AcceptsOrder =>
@@ -167,11 +156,33 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Info.PlayerStatus == PlayerStatus.Incapacitated) return;
         if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChaseAction>()) return;
 
+        if (TryKeepAction())
+        {
+            SetState<MobChaseAction>();
+            return;
+        }
+
+        if (EngagedEnemy is { } enemy)
+        {
+            Fight(enemy);
+            return;
+        }
+
+        bool acted =
+            TryDefendWork() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
+            TryAssistLeaderWork() || (!Info.IsTired && TryAcquireLootTarget()) ||
+            TryStoreLootInContainer() || TryHandOffSurplus() || FollowLeader();
+
+        if (acted) SetState<MobChaseAction>();
+    }
+
+    private bool TryKeepAction()
+    {
         if (Info.ActionType.IsPickUpOrInteract())
         {
             bool keep = Info.Target != null &&
                         (Info.ActionType == IActionType.Interact || CanSweepLoot());
-            if (keep) return;
+            if (keep) return true;
             Info.CancelTarget();
             Info.ActionType = IActionType.Follow;
         }
@@ -179,55 +190,45 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Info.Target is HarvestableInfo harvestable && !ReferenceEquals(harvestable, Info.WorkOrder))
             Info.CancelTarget();
 
-        if (EngagedEnemy is { } enemy)
-        {
-            if (IsBeyondPartyRange(transform.position) || IsBeyondPartyRange(enemy.position))
-            {
-                Info.CancelTarget();
-                FollowLeader();
-                return;
-            }
-
-            if (Info.IsTired)
-            {
-                if (Info.Storage.SetRangedWeapon())
-                {
-                    Info.ActionType = IActionType.Hit;
-                    SetState<MobChaseAction>();
-                }
-                else SetState<MobEscape>();
-                return;
-            }
-
-            if (TryEngageEnemy(enemy) || TryContinueWork()) SetState<MobChaseAction>();
-            return;
-        }
-
-        if (Info.WorkOrder != null && !IsBeyondPartyRange(transform.position) &&
-            FindNearbyThreat() is { } assailant && TryDefendSelf(assailant))
-        {
-            SetState<MobChaseAction>();
-            return;
-        }
-
-        if (TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
-            TryAssistLeaderWork() || (!Info.IsTired && TryAcquireLootTarget()) ||
-            TryStoreLootInContainer() || TryHandOffSurplus())
-        {
-            SetState<MobChaseAction>();
-            return;
-        }
-
-        FollowLeader();
+        return false;
     }
 
-    private void FollowLeader()
+    private void Fight(MobInfo enemy)
     {
-        if (!IsCurrentState<DefaultState>()) return;
-        if (Leader is not PlayerInfo leader) return;
+        if (IsBeyondPartyRange(transform.position) || IsBeyondPartyRange(enemy.position))
+        {
+            Info.CancelTarget();
+            if (FollowLeader()) SetState<MobChaseAction>();
+            return;
+        }
+
+        if (Info.IsTired)
+        {
+            if (Info.Storage.SetRangedWeapon())
+            {
+                Info.ActionType = IActionType.Hit;
+                SetState<MobChaseAction>();
+            }
+            else SetState<MobEscape>();
+            return;
+        }
+
+        if (TryEngageEnemy(enemy) || TryContinueWork()) SetState<MobChaseAction>();
+    }
+
+    private bool TryDefendWork()
+    {
+        if (Info.WorkOrder == null || IsBeyondPartyRange(transform.position)) return false;
+        return FindNearbyThreat() is { } assailant && TryDefendSelf(assailant);
+    }
+
+    private bool FollowLeader()
+    {
+        if (!IsCurrentState<DefaultState>()) return false;
+        if (Leader is not PlayerInfo leader) return false;
         Info.Target = leader;
         Info.ActionType = IActionType.Follow;
-        SetState<MobChaseAction>();
+        return true;
     }
 
     private MobInfo EngagedEnemy
@@ -301,10 +302,11 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (Leader is not { } leader || !leader.IsWorking) return false;
         if (leader.Target is not StructureInfo job || job.Destroyed) return false;
+        if (ReferenceEquals(job, Info.DeclinedWork)) return false;
         if (IsBeyondPartyRange(job.position)) return false;
         if (!Info.Storage.SetTool(job.operationType)) return false;
-        if (IsJobClaimed(job, Info)) return false;
         Info.WorkOrder = job;
+        Info.DeclinedWork = null;
         Info.Target = job;
         Info.ActionType = IActionType.Hit;
         return true;
@@ -531,13 +533,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private void Give(PlayerInfo recipient, ItemSlot gift)
     {
-        ItemSlot moved = new ItemSlot(gift.ID, gift.Stack)
-        {
-            Modifier = gift.Modifier,
-            Durability = gift.Durability
-        };
-        gift.clear();
-        recipient.Storage.AddItem(moved);
+        if (!recipient.Storage.TryStore(gift)) return;
         Info.Storage.NotifyChanged();
     }
 

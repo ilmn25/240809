@@ -75,6 +75,7 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             return;
         }
         if (Player == Main.PlayerInfo) return;
+        if (Player.IsDelver) return;
         ContainerWindow.Toggle(Player, false);
     }
 

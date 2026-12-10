@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class GroundPathingModule : PathingModule
 {  
+    private const float MaxLandingWait = 1f;
 
     public override void OnStuck()
     {
@@ -32,16 +33,19 @@ public class GroundPathingModule : PathingModule
     {
         if (PathingTarget == PathingTarget.Target)
         {   
-            // Wait for the target to land: only pause when the cell below is fully
-            // empty air (a door counts as solid ground, so it doesn't block landing).
+            // Wait for the target to land, but never longer than a drop takes to fall: a
+            // target resting on something unpathable (leaves, a ledge) would block forever.
             if (!Info.CanFly)
             {
-                while (NavMap.IsAir(Vector3Int.FloorToInt(Info.Target.position) + Vector3Int.down) ||
-                       (!Info.IsGrounded && NavMap.IsAir(Vector3Int.FloorToInt(Info.position) + Vector3Int.down)))
+                float deadline = Time.time + MaxLandingWait;
+                while (Info.Target != null && Time.time < deadline &&
+                       (NavMap.IsAir(Vector3Int.FloorToInt(Info.Target.position) + Vector3Int.down) ||
+                        (!Info.IsGrounded && NavMap.IsAir(Vector3Int.FloorToInt(Info.position) + Vector3Int.down))))
                 {
                     await Task.Delay(100); 
                 } 
             } 
+            if (Info.Target == null) return null;
 
             return await PathFind.FindPath(this, Info.PathAmount);
         }

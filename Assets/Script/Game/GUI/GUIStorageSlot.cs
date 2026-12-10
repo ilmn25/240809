@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,19 +11,19 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private TextMeshProUGUI _text;
     public int slotNumber;
     public GUIStorage GUIStorage;
-    
-    private void Start()
+
+    public void Initialize()
     {
-        GUIStorage.OnRefreshSlot += OnRefreshSlot;
         _image = transform.Find("Image").GetComponent<Image>();
         _text = transform.Find("Text").GetComponent<TextMeshProUGUI>();
         _panel = transform.Find("Panel").GetComponent<Image>();
         _defaultPanel = _panel.sprite;
     }
 
-    private void OnRefreshSlot(object sender, EventArgs e)
+    private void OnEnable() => Refresh();
+
+    public void Refresh()
     {
-        if (_image == null) return;
         if (GUIStorage.Storage?.List == null || slotNumber >= GUIStorage.Storage.List.Count)
         {
             // A storage with no slots has nothing to draw here.

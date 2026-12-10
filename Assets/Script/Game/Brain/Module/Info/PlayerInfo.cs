@@ -79,6 +79,10 @@ public class PlayerInfo : MobInfo
     /// fight-driven target doesn't erase the job; the ally picks it back up afterwards.</summary>
     [NonSerialized] public StructureInfo WorkOrder;
 
+    /// <summary>The job the player cancelled, so the ally brain doesn't immediately pick the
+    /// same job back up from the player we follow.</summary>
+    [NonSerialized] public StructureInfo DeclinedWork;
+
     private const float WellFedThreshold = 0.85f;
     private const float MoveHungerInterval = 45f;
     private const float TorchBurnInterval = 1f; // seconds of carrying per point of durability
@@ -212,6 +216,7 @@ public class PlayerInfo : MobInfo
         if (target is StructureInfo job)
         {
             WorkOrder = job;
+            DeclinedWork = null;
             PlayerMachine.OrderIdleAllies(job);
         }
         base.AcquireTarget(target);
@@ -226,6 +231,8 @@ public class PlayerInfo : MobInfo
     /// <summary>Stop working and drop the current target.</summary>
     public bool CancelTask()
     {
+        if (WorkOrder != null) DeclinedWork = WorkOrder;
+        else if (Target is StructureInfo job) DeclinedWork = job;
         bool cancelled = ReleaseWork();
         if (Target == null) return cancelled;
         CancelTarget();
@@ -339,9 +346,11 @@ public class PlayerInfo : MobInfo
         EntityMachine?.Unload();
         Save.Inst.RemovePlayer(this);
 
-        // Delvers are AI-only — their death never triggers party control handoff
-        // or the game-over screen (nobody was controlling them).
-        if (IsDelver) return;
+        if (IsDelver)
+        {
+            if (wasControlled) Control.SetNextPlayer();
+            return;
+        }
 
         // Hand control to the next surviving party member. Covers both the normal
         // case (this was the controlled player) and a dangling Main.PlayerInfo that

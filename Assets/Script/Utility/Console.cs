@@ -35,28 +35,14 @@ public class Console : MonoBehaviour
     }
     void Start()
     {
-        for (int i = 0; i < _lines.Length; i++)
-        {
-            GameObject edgeObj = new GameObject("WireEdge" + i);
-            LineRenderer lr = edgeObj.AddComponent<LineRenderer>();
-            lr.material = new Material(Shader.Find("Sprites/Default"));
-            lr.startColor = Helper.GetColor(101, 103, 155);
-            lr.endColor = Helper.GetColor(101, 103, 155);
-            lr.startWidth = 0.05f;
-            lr.endWidth = 0.05f;
-            lr.positionCount = 2;
-            _lines[i] = lr;
-        }
+        WireframeBox.CreateLines(_lines, null, "WireEdge", WireframeBox.CreateMaterial(),
+            Helper.GetColor(101, 103, 155), 0.05f, true);
 
         HideLines();
     }
     private static void HideLines()
     {
-        foreach (LineRenderer line in _lines)
-        {
-            line.SetPosition(0, Vector3.zero);
-            line.SetPosition(1, Vector3.zero);
-        }
+        WireframeBox.Hide(_lines);
     }
     void Update()
     { 
@@ -183,21 +169,7 @@ public class Console : MonoBehaviour
         
         Vector3 min = Vector3.Min(SetPiece.Pos1, SetPiece.Pos2);
         Vector3 max = Vector3.Max(SetPiece.Pos1, SetPiece.Pos2) + Vector3Int.one;
-        Vector3[] corners = new Vector3[8];
-        corners[0] = new Vector3(min.x, min.y, min.z);
-        corners[1] = new Vector3(max.x, min.y, min.z);
-        corners[2] = new Vector3(max.x, min.y, max.z);
-        corners[3] = new Vector3(min.x, min.y, max.z);  
-        corners[4] = new Vector3(min.x, max.y, min.z);
-        corners[5] = new Vector3(max.x, max.y, min.z);
-        corners[6] = new Vector3(max.x, max.y, max.z);
-        corners[7] = new Vector3(min.x, max.y, max.z);
-        int[][] edgeIndices = new[] { new int[] {0,1}, new int[] {1,2}, new int[] {2,3}, new int[] {3,0}, new int[] {4,5}, new int[] {5,6}, new int[] {6,7}, new int[] {7,4}, new int[] {0,4}, new int[] {1,5}, new int[] {2,6}, new int[] {3,7} };
-        for (int i = 0; i < _lines.Length - 1; i++)
-        {
-            _lines[i].SetPosition(0, corners[edgeIndices[i][0]]);
-            _lines[i].SetPosition(1, corners[edgeIndices[i][1]]);
-        }
+        WireframeBox.SetBounds(_lines, min, max);
     }
  
     private static void ProcessInput()

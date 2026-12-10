@@ -296,8 +296,13 @@ public abstract class PathingModule : MobModule
             // one — discard it and let the queued repath run instead.
             if (generation == _pathGeneration && Machine.transform)
             {
-                _pathQueued = path;
-                _nextPointQueued = GetNeartestPoint();
+                if (path == null || path.Count == 0)
+                    Info.PathingStatus = PathingStatus.Stuck;
+                else
+                {
+                    _pathQueued = path;
+                    _nextPointQueued = GetNeartestPoint();
+                }
             }
         }
         catch (Exception ex)

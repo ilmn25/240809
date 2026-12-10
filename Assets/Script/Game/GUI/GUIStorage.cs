@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,7 +6,6 @@ using Object = UnityEngine.Object;
 
 public abstract class GUIStorage : GUI
 {  
-    public EventHandler OnRefreshSlot;
     private const int SlotSize = 30;
     private readonly Vector2 _margin = new Vector2(10, 10);
     private int _cooldown;
@@ -15,7 +13,7 @@ public abstract class GUIStorage : GUI
     private int _reopenToken;
     private CoroutineTask _reopenTask;
     private Storage _pendingStorage;
-    private readonly List<GameObject> _slots = new List<GameObject>();
+    private readonly List<GUIStorageSlot> _slots = new List<GUIStorageSlot>();
     
     public Storage Storage; 
     public int RowAmount = 1;
@@ -40,6 +38,7 @@ public abstract class GUIStorage : GUI
         {
             GameObject slot = Object.Instantiate(Resources.Load<GameObject>($"Prefab/GUIItemSlot"),
                 GameObject.transform, false);
+            slot.SetActive(false);
 
             int row = i / SlotAmount;
             int column = i % SlotAmount;
@@ -53,10 +52,17 @@ public abstract class GUIStorage : GUI
             GUIStorageSlot guiStorageSlot = slot.AddComponent<GUIStorageSlot>();
             guiStorageSlot.slotNumber = row * SlotAmount + column;
             guiStorageSlot.GUIStorage = this;
-            _slots.Add(slot);
+            guiStorageSlot.Initialize();
+            _slots.Add(guiStorageSlot);
         }
 
         LayoutSlots(SlotAmount * RowAmount, SlotAmount);
+    }
+
+    public void Refresh()
+    {
+        foreach (GUIStorageSlot slot in _slots)
+            slot.Refresh();
     }
 
     protected virtual int VisibleSlotCount(Storage storage) => SlotAmount * RowAmount;
@@ -69,6 +75,7 @@ public abstract class GUIStorage : GUI
     {
         RefreshPanel();
         LayoutSlots(VisibleSlotCount(Storage), SlotColumns(Storage));
+        Refresh();
         OnStorageChanged();
     }
 
@@ -91,9 +98,9 @@ public abstract class GUIStorage : GUI
         float half = (cols - 1) * spacing * 0.5f;
         for (int i = 0; i < _slots.Count; i++)
         {
-            GameObject slot = _slots[i];
+            GUIStorageSlot slot = _slots[i];
             bool shown = i < visible;
-            slot.SetActive(shown);
+            slot.gameObject.SetActive(shown);
             if (!shown) continue;
 
             int row = i / cols;

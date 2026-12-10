@@ -3,36 +3,48 @@ using UnityEngine;
 
 public static class Terraform
 {
-    private const int PreviewSpeed = 17;
+    private const int PreviewSpeed = 40;
     private const int MaxSnapRadius = 8;
     private const float SnapWeight = 0.5f;
     private const int Reach = 4;
+    private static readonly Color InvalidPreviewColor = new(1f, 0.15f, 0.15f);
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
-    private static GameObject _blockObj;
+    private static GameObject _previewObject;
+    private static LineRenderer[] _previewLines;
+    private static bool _hasPreviewPosition;
     private static bool _overlayEnabled;
-    private static (ID blockID, float scale, bool valid) _preview;
     private static ID Target; 
 
     public static void Initialize()
     {
-        _blockObj = ObjectPool.GetObject(ID.BlockPrefab);
-        _blockObj.SetActive(false);
-        _preview = (ID.Null, 0f, false);
+        if (_previewObject == null)
+        {
+            _previewObject = new GameObject("TerraformPreview");
+            _previewLines = new LineRenderer[WireframeBox.EdgeCount];
+            WireframeBox.CreateLines(_previewLines, _previewObject.transform, "PreviewEdge",
+                WireframeBox.CreateMaterial(), Color.white, 0.05f, false);
+        }
+
+        _previewObject.SetActive(false);
+        _hasPreviewPosition = false;
     }
     
     public static void Update()
     {
         if (GUIStorage.HoveringSlot)
         {
-            _blockObj.SetActive(false);
+            _previewObject.SetActive(false);
+            _hasPreviewPosition = false;
             return;
         }
+
+        Item held = Inventory.CurrentItemData;
+        Control.UpdateMouseTarget(true);
 
         if (Control.Inst.terraform.KeyDown())
             _overlayEnabled = !_overlayEnabled;
 
-        Item held = Inventory.CurrentItemData;
         Target = Aim.IsMiningTool() ? ID.MiningBox
             : held != null && held.Type is ItemType.Block or ItemType.Structure ? held.ID
             : ID.Null;
@@ -42,45 +54,30 @@ public static class Terraform
         bool aimVisible = Target != ID.MiningBox || _overlayEnabled;
         bool cellValid = Target != ID.Null && Control.MouseLayer != -1 &&
                          TryFindCell(aim, ref cell);
-        bool valid = cellValid && IsWithinReach(cell);
+        bool valid = cellValid && IsWithinReach(cell) && !IsStructureOccupied(cell, held);
 
-        RefreshPreview(held, aimVisible && cellValid, valid);
+        RefreshPreview(aimVisible && cellValid, valid);
         if (!aimVisible || !cellValid)
             return;
 
-        Position(_blockObj, cell);
+        Position(cell);
 
-        bool overMap = Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
-                       Main.PlayerInfo.Machine.IsCurrentState<DefaultState>();
-        if (valid && overMap && !PendingBlocks.Contains(cell) &&
-            Control.Inst.ActionPrimary.Key())
-            Place(held, cell);
+        bool canPlace = valid && Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
+                        Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() &&
+                        !PendingBlocks.Contains(cell);
+        if (!canPlace || !Control.Inst.ActionPrimary.KeyDown())
+            return;
+
+        Place(held, cell);
     }
 
-    /// <summary>Shows/hides the shared preview object and re-tints it only when the block,
-    /// scale or reachability changes. Out-of-reach cells render red.</summary>
-    private static void RefreshPreview(Item held, bool visible, bool valid)
+    private static void RefreshPreview(bool visible, bool valid)
     {
-        _blockObj.SetActive(visible);
-        if (!visible || !TryGetPreview(held, out ID blockID, out float scale)) return;
+        _previewObject.SetActive(visible);
+        if (!visible) return;
 
-        var state = (blockID, scale, valid);
-        if (state == _preview) return;
-        _preview = state;
-        BlockPreview.Apply(_blockObj, blockID, scale, valid);
-    }
-
-    /// <summary>Resolves how the current target should be drawn. Mining and structures use
-    /// the overlay block; a held block uses its own id.</summary>
-    private static bool TryGetPreview(Item held, out ID blockID, out float scale)
-    {
-        scale = 1f;
-        if (Target == ID.MiningBox) { blockID = ID.OverlayBlock; scale = 1.04f; return true; }
-        if (held == null) { blockID = ID.Null; return false; }
-        if (held.Type == ItemType.Structure) { blockID = ID.OverlayBlock; return true; }
-        if (held.Type == ItemType.Block) { blockID = Target; return true; }
-        blockID = ID.Null;
-        return false;
+        Color color = valid ? Color.white : InvalidPreviewColor;
+        WireframeBox.SetColor(_previewLines, color);
     }
 
     private static void Place(Item held, Vector3Int cell)
@@ -92,7 +89,6 @@ public static class Terraform
             return;
         }
 
-        Main.PlayerInfo.Machine.SetState<MobAttackSwing>();
         Audio.PlaySFX(held.Sfx, Main.PlayerInfo.position);
 
         if (held.Type == ItemType.Structure)
@@ -114,10 +110,21 @@ public static class Terraform
         RemoveHeldItem();
     }
 
-    private static void Position(GameObject obj, Vector3Int cell)
+    private static void Position(Vector3Int cell)
     {
-        obj.transform.position = Vector3.Lerp(obj.transform.position,
-            cell + new Vector3(0.5f, 0, 0.5f), Time.deltaTime * PreviewSpeed);
+        Vector3 position = new(cell.x, cell.y, cell.z);
+        if (!_hasPreviewPosition)
+        {
+            _previewObject.transform.position = position;
+            _hasPreviewPosition = true;
+        }
+        else
+        {
+            _previewObject.transform.position = Vector3.Lerp(_previewObject.transform.position,
+                position, Time.deltaTime * PreviewSpeed);
+        }
+
+        WireframeBox.SetBounds(_previewLines, Vector3.zero, Vector3.one);
     }
   
     private static void RemoveHeldItem()
@@ -185,5 +192,19 @@ public static class Terraform
         return Target == ID.MiningBox
             ? Block.GetBlock(World.GetBlock(cell)) != null
             : World.GetBlock(cell) == 0;
+    }
+
+    private static bool IsStructureOccupied(Vector3Int cell, Item held)
+    {
+        if (held == null || held.Type != ItemType.Structure) return false;
+
+        foreach (Info info in Info.Dictionary.Values)
+        {
+            if (info is StructureInfo && !info.Destroyed &&
+                Vector3Int.FloorToInt(info.position) == cell)
+                return true;
+        }
+
+        return false;
     }
 }

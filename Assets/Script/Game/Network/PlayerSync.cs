@@ -143,8 +143,6 @@ public static class PlayerSync
     public static void HostClaimPlayer(string uid)
     {
         if (!NetworkServer.active || string.IsNullOrEmpty(uid)) return;
-        // Delvers are AI-only — never claimable by any client (host included).
-        if (Info.Dictionary.TryGetValue(uid, out Info claimInfo) && claimInfo is PlayerInfo { IsDelver: true }) return;
         int ctrl = PlayerControllers.GetValueOrDefault(uid, -1);
         if (ctrl == -1 || ctrl == 0)
         {
@@ -522,15 +520,13 @@ public static class PlayerSync
 
     #region Host Receive
 
-    private static void OnClientToServerPlayerMessageReceived(NetworkConnectionToClient _, ClientToServerPlayerMessage msg)
+    private static void OnClientToServerPlayerMessageReceived(NetworkConnectionToClient conn, ClientToServerPlayerMessage msg)
     {
         if (!NetworkServer.active || Save.Inst == null) return;
-        if (msg.playerIndex < 0 || msg.playerIndex >= Save.Inst.players.Count) return;
-
-        PlayerInfo targetPlayer = Save.Inst.players[msg.playerIndex];
+        if (!Info.Dictionary.TryGetValue(msg.uid, out Info info) || info is not PlayerInfo targetPlayer) return;
         if (targetPlayer.Machine == null) return;
 
-        if (!TryClaimPlayer(_, targetPlayer)) return;
+        if (!TryClaimPlayer(conn, targetPlayer)) return;
 
         ApplyClientState(targetPlayer, msg);
         QueueForwardAnim(targetPlayer, msg);
@@ -582,7 +578,6 @@ public static class PlayerSync
     /// Releases any previous claim from this connection (client tab-switched).</summary>
     private static bool TryClaimPlayer(NetworkConnectionToClient conn, PlayerInfo targetPlayer)
     {
-        if (targetPlayer.IsDelver) return false; // delvers are AI-only, never claimable
         int currentCtrl = PlayerControllers.GetValueOrDefault(targetPlayer.uid, -1);
         if (currentCtrl != -1 && currentCtrl != conn.connectionId)
             return false;

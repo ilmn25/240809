@@ -97,6 +97,7 @@ public class GUIPlayerList : GUI
     {
         string cancel = "status: cancel task";
         if (player == Main.PlayerInfo) return cancel;
+        if (player.IsDelver) return "Tab: control | " + cancel;
         return "LMB/RMB: open bag | " + cancel;
     }
 }

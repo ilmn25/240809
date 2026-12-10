@@ -29,10 +29,16 @@ public class Storage
 
         /// <summary>Network key this storage syncs under. The player's backpack shares the
         /// owner's uid, so it needs a distinct suffix.</summary>
-        public string SyncKey =>
-            info is PlayerInfo player && ReferenceEquals(player.Backpack, this)
-                ? player.uid + BackpackSuffix
-                : info?.uid;
+        /// <summary>The player's backpack storage itself.</summary>
+        public bool IsBackpack =>
+            info is PlayerInfo player && ReferenceEquals(player.Backpack, this);
+
+        public string SyncKey => IsBackpack ? info.uid + BackpackSuffix : info?.uid;
+
+        /// <summary>Whether this storage may hold the slot's item: a backpack can't hold another
+        /// backpack, since the carried bag would then grow without bound.</summary>
+        public bool Accepts(ItemSlot slot) =>
+            slot.isEmpty() || !IsBackpack || !(slot.Info?.BackpackSlots > 0);
 
         private int Limit => Limited ? Mathf.Min(Capacity, List.Count) : List.Count;
 
@@ -72,6 +78,7 @@ public class Storage
         public bool CanFit(ItemSlot slot)
         {
                 if (List == null) return false;
+                if (!Accepts(slot)) return false;
                 int limit = Limit;
                 for (int i = 0; i < limit; i++)
                 {
@@ -229,6 +236,8 @@ public class Storage
 
         public virtual void AddItem(ItemSlot newItemSlot, int priority = 0)
         {
+                if (!Accepts(newItemSlot)) return;
+
                 // A storage with no slots (a pet's bag) can't hold anything: the item falls
                 // to the ground where its owner stands instead of vanishing.
                 if (List == null || List.Count == 0)
@@ -289,6 +298,7 @@ public class Storage
         public bool TryStore(ItemSlot slot)
         {
                 if (List == null || List.Count == 0 || slot == null || slot.isEmpty()) return false;
+                if (!Accepts(slot)) return false;
 
                 bool moved = false;
                 foreach (ItemSlot owned in List)

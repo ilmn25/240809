@@ -38,6 +38,10 @@ public class GUIChest : GUIStorage
         {
             return;
         }
+        if (!Storage.Accepts(GUICursor.Data))
+        {
+            return;
+        }
         if (Input.GetKey(KeyCode.LeftShift))
         {
             if (TrySell(Storage.List[CurrentSlotKey]))
@@ -47,7 +51,7 @@ public class GUIChest : GUIStorage
             }
 
             GUIStorage target = TransferTarget;
-            if (target?.Storage != null)
+            if (target?.Storage != null && target.Storage.Accepts(Storage.List[CurrentSlotKey]))
             {
                 Storage to = target.Storage;
                 Storage.SuppressSync = true;

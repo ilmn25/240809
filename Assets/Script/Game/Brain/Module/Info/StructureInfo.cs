@@ -143,13 +143,15 @@ public class StructureInfo : Info
         {
             FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false, uid);
             if (crit)
-            {
                 Particle.Create(position + Vector3.up * 0.6f, Particles.Spark, true);
-                if (info == Main.PlayerInfo)
+            if (info == Main.PlayerInfo)
+            {
+                if (crit)
                 {
                     ScreenShake.Crit();
                     HitStop.Crit();
                 }
+                else ScreenShake.Hit();
             }
         }
         if (Health <= 0)
@@ -174,7 +176,8 @@ public class StructureInfo : Info
         {
             Audio.PlaySFX(SfxHit, position);
             Particle.Create(position, Particles.HitDust, false);
-            
+            ((StructureMachine)Machine).ShakeOnHit();
+
             if (Loot != ID.Null && Health < 25 && UnityEngine.Random.Range(0, 14) == 0)
             {
                 if (global::Loot.TryGet(Loot, out global::Loot table))

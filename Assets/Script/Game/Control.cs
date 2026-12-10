@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
  
@@ -78,17 +79,19 @@ public class Control
     public static void SetPlayer(int i)
     {
         if (i < 0 || i >= global::Save.Inst.players.Count) return;
-        PlayerInfo player = global::Save.Inst.players[i];
-        if (player.IsDelver) return;
+        BindPlayer(global::Save.Inst.players[i]);
+    }
 
+    private static void BindPlayer(PlayerInfo player)
+    {
         Main.PlayerInfo = player;
         player.PathingStatus = PathingStatus.Stuck;
         GUIMain.StorageInv.Storage = player.Storage;
-        GUIMain.StorageInv.SetVisible(true);
+        GUIMain.StorageInv.SetVisible(!player.IsDelver);
         Inventory.RefreshInventory();
         GUIBar.Update();
         GUIMain.SyncHudVisibility();
-        CurrentPlayerIndex = i;
+        CurrentPlayerIndex = global::Save.Inst.players.IndexOf(player);
     }
 
     public static void SetNextPlayer()
@@ -96,43 +99,36 @@ public class Control
         if (global::Save.Inst == null || global::Save.Inst.players.Count == 0) return;
         if (Main.PlayerInfo != null && Main.PlayerInfo.Machine != null) return;
 
-        for (int i = 0; i < global::Save.Inst.players.Count; i++)
+        foreach (PlayerInfo player in global::Save.Inst.players)
         {
-            PlayerInfo p = global::Save.Inst.players[i];
-            if (p == null || p.Machine == null || p.Destroyed || p.IsDelver) continue;
-
-            SetPlayer(i);
-            if (Helper.IsHost()) PlayerSync.HostClaimPlayer(p.uid);
+            if (player == null || player.Machine == null || player.Destroyed || player.IsDelver) continue;
+            BindPlayer(player);
+            if (Helper.IsHost()) PlayerSync.HostClaimPlayer(player.uid);
             return;
         }
     }
 
-    public static void SwitchToPlayer(int i)
+    public static void SwitchToPlayer(PlayerInfo next)
     {
-        if (i < 0 || i >= global::Save.Inst.players.Count) return;
-        if (i == CurrentPlayerIndex) return;
+        if (next == null || next == Main.PlayerInfo) return;
 
-        PlayerInfo nextPlayer = global::Save.Inst.players[i];
-        if (nextPlayer.IsDelver) return;
-
-        int prevIndex = CurrentPlayerIndex;
-        PlayerInfo prev = global::Save.Inst.players[prevIndex];
-        if (prev != null)
+        PlayerInfo previous = Main.PlayerInfo;
+        if (previous != null)
         {
-            prev.Direction = Vector3.zero;
-            prev.Velocity = new Vector3(0f, prev.Velocity.y, 0f);
-            if (prev.ActionType.IsPickUpOrInteract())
+            previous.Direction = Vector3.zero;
+            previous.Velocity = new Vector3(0f, previous.Velocity.y, 0f);
+            if (previous.ActionType.IsPickUpOrInteract())
             {
-                prev.CancelTarget();
-                prev.ActionType = IActionType.Follow;
+                previous.CancelTarget();
+                previous.ActionType = IActionType.Follow;
             }
         }
-        if (!GUICursor.Data.isEmpty() && prev?.Storage != null)
+        if (!GUICursor.Data.isEmpty() && previous?.Storage != null)
         {
-            prev.Storage.AddItem(GUICursor.Data);
+            previous.Storage.AddItem(GUICursor.Data);
             GUICursor.UpdateCursorSlot();
         }
-        SetPlayer(i);
+        BindPlayer(next);
 
         if (GUIMain.GUICraft != null && GUIMain.GUICraft.ActiveCraftInfo != null)
         {
@@ -146,8 +142,8 @@ public class Control
             return;
         }
 
-        PlayerSync.HostReleasePlayer(prev.uid);
-        PlayerSync.HostClaimPlayer(nextPlayer.uid);
+        if (previous != null) PlayerSync.HostReleasePlayer(previous.uid);
+        PlayerSync.HostClaimPlayer(next.uid);
     }
     
     public static void Update()
@@ -183,21 +179,28 @@ public class Control
         if (!Inst.SwapChar.KeyDown()) return;
 
         Audio.PlaySFX(SfxID.Text);
-        int prevIndex = CurrentPlayerIndex;
-        int next = CurrentPlayerIndex;
-        int count = global::Save.Inst.players.Count;
-        if (count == 0) return;
+        List<PlayerInfo> players = ControllablePlayers();
+        if (players.Count < 2) return;
 
-        for (int i = 0; i < count; i++)
-        {
-            next = (next + 1) % count;
-            if (next == prevIndex) break;
-            var p = global::Save.Inst.players[next];
-            if (p.Machine != null && !p.IsDelver) break;
-        }
-        if (next == prevIndex) return;
+        int current = players.IndexOf(Main.PlayerInfo);
+        SwitchToPlayer(players[(current + 1) % players.Count]);
+    }
 
-        SwitchToPlayer(next);
+    private static List<PlayerInfo> ControllablePlayers()
+    {
+        List<PlayerInfo> players = new List<PlayerInfo>();
+        if (global::Save.Inst == null) return players;
+
+        foreach (PlayerInfo player in global::Save.Inst.players)
+            if (player != null && player.Machine != null && !player.Destroyed)
+                players.Add(player);
+
+        foreach (Info info in Info.Dictionary.Values)
+            if (info is PlayerInfo { IsDelver: true } delver && delver.Machine != null && !delver.Destroyed &&
+                !players.Contains(delver))
+                players.Add(delver);
+
+        return players;
     }
 
     private static void ToggleFullScreen()
@@ -371,6 +374,8 @@ public class Control
         return !IsCursorOnInteractable();
     }
 
+    public static void UpdateMouseTarget(bool ignoreEntities = false) => HandleRaycast(ignoreEntities);
+
     private static bool IsCursorOnInteractable() =>
         MouseTarget != null && IsHoverInteractable(MouseTarget);
 
@@ -394,7 +399,7 @@ public class Control
         return machine.Info is MobInfo;
     }
 
-    private static void HandleRaycast()
+    private static void HandleRaycast(bool ignoreEntities = false)
     {
         Ray ray = Main.Camera.ScreenPointToRay(Input.mousePosition);
 
@@ -414,7 +419,10 @@ public class Control
             ray = new Ray(thresholdPoint, ray.direction);
         }
 
-        if (!Physics.Raycast(ray, out _mouseRaycastInfo))
+        bool hit = ignoreEntities
+            ? Physics.Raycast(ray, out _mouseRaycastInfo, Mathf.Infinity, Main.MaskMap)
+            : Physics.Raycast(ray, out _mouseRaycastInfo);
+        if (!hit)
         {
             MouseLayer = -1;
             MouseTarget = null;

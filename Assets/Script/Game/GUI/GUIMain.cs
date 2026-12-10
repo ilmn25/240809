@@ -11,6 +11,7 @@ public static class GUIMain
     private static string _hoveredDetails;
     private static bool _menuWasShowing;
     private static int _backpackSlots;
+    private static bool _backpackVisible;
     public static GUIStorage StorageInv;
     public static GUIStorage Storage; 
     public static GUIBackpack BackpackInv;
@@ -20,13 +21,13 @@ public static class GUIMain
     public static GUIMenu GUIMenu;
 
     public static bool Showing = true;
+    public static bool HudHidden;
     public static bool IsHover;
     /// <summary>True while the inventory is open and an item is held on the cursor;
     /// cursor quick-actions take over from world input.</summary>
     public static bool CursorActive => Showing && !GUICursor.Data.isEmpty();
     public static void Initialize()
     {
-        Inventory.SlotUpdate += RefreshStorage;
         GUIMenu = new GUIMenu();
         GUIMenu.ShowMain();
         
@@ -40,6 +41,7 @@ public static class GUIMain
             Position = new Vector2(297, 110), 
         };
         StorageInv.Initialize();
+        StorageInv.Show(true, true);
         
         Storage = new GUIChest()
         {
@@ -48,7 +50,7 @@ public static class GUIMain
             Position = new Vector2(295, 18), 
         };
         Storage.Initialize();
-        Storage.Show(false);
+        Storage.Show(false, true);
 
         BackpackInv = new GUIBackpack()
         {
@@ -57,7 +59,7 @@ public static class GUIMain
             Position = new Vector2(297, -74),
         };
         BackpackInv.Initialize();
-        BackpackInv.SetVisible(false);
+        BackpackInv.Show(false, true);
 
         Storage storage = CraftInfo.GetPlayerPool();
         GUICraft = new GUICraft()
@@ -69,12 +71,18 @@ public static class GUIMain
             Position = new Vector2(300, 205), 
         };
         GUICraft.Initialize();
+        GUICraft.Show(true, true);
         
         PlayerList = new GUIPlayerList();
         PlayerList.Initialize();
         
         Dialogue.Show(false);
-        Show(false);
+        Main.GUIInv.transform.localScale = Vector3.zero;
+        Showing = false;
+
+        // Subscribe only once the windows exist: item changes during construction have
+        // nothing to refresh yet, and the first Show brings the slots up to date.
+        Inventory.SlotUpdate += RefreshStorage;
     }
 
     public static void UpdateMenu()
@@ -118,7 +126,8 @@ public static class GUIMain
         if (Control.Inst.Inv.KeyDown())
         { 
             Audio.PlaySFX(SfxID.Text);
-            Show(false);
+            HudHidden = !HudHidden;
+            SyncHudVisibility();
         }
     }
 
@@ -310,6 +319,7 @@ public static class GUIMain
         if (isShow)
         {
             if (Intermission.Active) return;
+            if (Main.PlayerInfo?.IsDelver == true) return;
             if (!Showing)
             {
                 Showing = true;
@@ -339,10 +349,10 @@ public static class GUIMain
 
     public static void RefreshStorage()
     {
-        StorageInv.OnRefreshSlot?.Invoke(StorageInv, null);
-        Storage.OnRefreshSlot?.Invoke(Storage, null);
-        BackpackInv.OnRefreshSlot?.Invoke(BackpackInv, null);
-        GUICraft.OnRefreshSlot?.Invoke(GUICraft, null);
+        StorageInv.Refresh();
+        Storage.Refresh();
+        BackpackInv.Refresh();
+        GUICraft.Refresh();
         GUICursor.UpdateCursorSlot();
     }
 
@@ -352,8 +362,12 @@ public static class GUIMain
     private static void SyncBackpack()
     {
         Storage backpack = Main.PlayerInfo?.Backpack;
-        bool visible = backpack != null && backpack.Capacity > 0;
-        BackpackInv.SetVisible(visible);
+        bool visible = backpack != null && backpack.Capacity > 0 && !Main.PlayerInfo.IsDelver;
+        if (_backpackVisible != visible)
+        {
+            _backpackVisible = visible;
+            BackpackInv.Show(visible);
+        }
         if (!visible) return;
 
         if (!ReferenceEquals(BackpackInv.TargetStorage, backpack))
@@ -375,9 +389,10 @@ public static class GUIMain
     /// alive/dead characters from one place.</summary>
     public static void SyncHudVisibility()
     {
-        bool alive = Main.PlayerInfo != null &&
-                     Main.PlayerInfo.PlayerStatus != PlayerStatus.Incapacitated;
-        Show(alive);
+        bool alive = Main.PlayerInfo != null && !Main.PlayerInfo.Destroyed &&
+                     Main.PlayerInfo.PlayerStatus != PlayerStatus.Incapacitated &&
+                     !Main.PlayerInfo.IsDelver;
+        Show(alive && !HudHidden);
     }
     public static IEnumerator Scale(bool show, float duration, GameObject target, float scale, float easeSpeed = 0.5f)
     { 
