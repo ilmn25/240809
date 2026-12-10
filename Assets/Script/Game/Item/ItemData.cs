@@ -77,10 +77,9 @@ public partial class Item
         AddConsumableDefinition(ID.Meat, 4, "Raw meat, can be cooked for better healing.", worth: 3);
         AddConsumableDefinition(ID.CookedMeat, 8, "Cooked meat, restores more health than raw.", materials: new Dictionary<ID, int> { { ID.Meat, 1 } }, time:2000);
         AddConsumableDefinition(ID.CookedChicken, 8, "Cooked chicken, restores more health than raw.", materials: new Dictionary<ID, int> { { ID.Foul, 1 } }, time:2000);
-        AddConsumableDefinition(ID.Egg, 3, "A fresh egg laid by a hen.", worth: 3);
         AddConsumableDefinition(ID.Corn, 4, "A fresh ear of corn, hearty and filling.", stackSize: 40, worth: 3);
         AddConsumableDefinition(ID.Pumpkin, 5, "A plump pumpkin, substantial and filling.", stackSize: 20, worth: 3);
-        AddConsumableDefinition(ID.CookedEgg, 5, "A cooked egg, warm and filling.", stackSize: 40);
+        AddConsumableDefinition(ID.CookedEgg, 5, "A cooked egg, warm and filling.", materials: new Dictionary<ID, int> { { ID.Egg, 1 } }, time: 2000, stackSize: 40);
         AddConsumableDefinition(ID.CookedBerries, 4, "Warm cooked berries, sweet and filling.", stackSize: 40);
         AddConsumableDefinition(ID.CookedCorn, 7, "A roasted ear of corn, hearty and filling.", stackSize: 40);
         AddConsumableDefinition(ID.CookedPumpkin, 8, "A baked pumpkin, warm and filling.", stackSize: 20);
@@ -195,7 +194,7 @@ public partial class Item
         AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Log, 2 } }, 100, description: "A small wooden shelf that holds four stacks of items.");
         AddStructureDefinition(ID.WoodenCrate, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Sticks, 4 } }, 100, description: "A wooden crate that holds a stack of stored items.");
         AddStructureDefinition(ID.Carriage, new Dictionary<ID, int> { { ID.Plank, 12 }, { ID.Lead, 2 }, { ID.Stake, 2 } }, 200, description: "A sturdy wagon the party stores loot in. Hitch pets to it to haul it along.");
-        AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
+        AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Log, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
         AddStructureDefinition(ID.MawDoor, new Dictionary<ID, int> { { ID.StoneBlock, 8 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
@@ -257,6 +256,31 @@ public partial class Item
         // Tools with bespoke projectile behaviour are written out by hand below the table.
         foreach (ToolSpec spec in ToolSpecs)
             AddToolDefinition(spec);
+
+        AddToolDefinition(
+            id: ID.Egg,
+            gesture: ItemGesture.Shoot,
+            speed: 1f,
+            range: 1,
+            projectileInfo: new RangedProjectileInfo {
+                Sprite = ID.Egg,
+                Damage = 1,
+                Knockback = 6,
+                CritChance = 5,
+                Spread = 1.5f,
+                LifeSpan = 10000,
+                Speed = 20,
+                Gravity = -22f,
+                Radius = 0.2f,
+                Ammo = ID.Egg,
+            },
+            stackSize: 40,
+            durability: -1,
+            projectileOffset: 1f,
+            description: "A fresh egg laid by a hen. Throw it at something and it splats for a little damage.",
+            worth: 3,
+            holdoutOffset: new Vector2(0.65f, 0)
+        );
 
         AddToolDefinition(
             id: ID.Torch,

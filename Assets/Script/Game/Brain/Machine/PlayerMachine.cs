@@ -68,7 +68,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     public void OnActionSecondary(Info info)
     {
-        if (this is DelverMachine { IsContract: true }) return;
         ContainerWindow.Toggle(Info);
     }
 
@@ -109,7 +108,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
                 return;
             }
 
-            if (GUIStorage.HoveringSlot || GUIMain.Map is { IsOpen: true }) return;
+            if (GUIStorage.HoveringSlot) return;
             if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                 Attack();
             else if (Info.Equipment?.Info.Type == ItemType.Consumable && Control.Inst.ActionPrimary.KeyDown())
@@ -138,7 +137,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
-            if (player.Machine is not PlayerMachine ally || player.Target != null) continue;
+            if (player.Machine is not PlayerMachine ally || !ally.AcceptsOrder) continue;
+            if (IsJobClaimed(job, player)) continue;
             if (!player.Storage.SetTool(job.operationType)) continue;
             ally.Info.WorkOrder = job;
             ally.Info.Target = job;
@@ -146,6 +146,21 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             ally.SetState<MobChaseAction>();
         }
     }
+
+    private static bool IsJobClaimed(StructureInfo job, PlayerInfo worker)
+    {
+        if (Save.Inst?.players == null) return false;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player == worker || player.Destroyed || player.controllerId != -1) continue;
+            if (ReferenceEquals(player.WorkOrder, job) || ReferenceEquals(player.Target, job)) return true;
+        }
+        return false;
+    }
+
+    private bool AcceptsOrder =>
+        Info.WorkOrder is not { Destroyed: false } && !Info.IsWorking && !Info.ActionType.IsPickUpOrInteract() &&
+        (Info.Target == null || Info.ActionType == IActionType.Follow);
 
     protected void UpdateAllyBrain()
     {
@@ -161,7 +176,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             Info.ActionType = IActionType.Follow;
         }
 
-        if (Info.Target is HarvestableInfo)
+        if (Info.Target is HarvestableInfo harvestable && !ReferenceEquals(harvestable, Info.WorkOrder))
             Info.CancelTarget();
 
         if (EngagedEnemy is { } enemy)
@@ -195,7 +210,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             return;
         }
 
-        if (TryContinueWork() || (!Info.IsTired && (TryEngageEnemy() || TryAcquireLootTarget())) ||
+        if (TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
+            TryAssistLeaderWork() || (!Info.IsTired && TryAcquireLootTarget()) ||
             TryStoreLootInContainer() || TryHandOffSurplus())
         {
             SetState<MobChaseAction>();
@@ -277,6 +293,19 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             return false;
         }
 
+        Info.ActionType = IActionType.Hit;
+        return true;
+    }
+
+    private bool TryAssistLeaderWork()
+    {
+        if (Leader is not { } leader || !leader.IsWorking) return false;
+        if (leader.Target is not StructureInfo job || job.Destroyed) return false;
+        if (IsBeyondPartyRange(job.position)) return false;
+        if (!Info.Storage.SetTool(job.operationType)) return false;
+        if (IsJobClaimed(job, Info)) return false;
+        Info.WorkOrder = job;
+        Info.Target = job;
         Info.ActionType = IActionType.Hit;
         return true;
     }

@@ -2,11 +2,18 @@ using UnityEngine;
 
 public abstract class NPCMachine : GroundMobMachine
 {
+    private const float FleeSpeed = 6f;
+    private const float FleeFallback = 12f;
+
     protected virtual ID DefensiveWeapon => ID.SteelSword;
 
     protected virtual bool LeavesAtDusk => false;
 
+    protected virtual float LeaveDistance => 30f;
+
     public CaravanMachine Caravan;
+
+    private float _leaveAt;
 
     public override void OnStart()
     {
@@ -20,6 +27,7 @@ public abstract class NPCMachine : GroundMobMachine
         AddState(new MobAttackThrow());
         AddState(new DialogueState(new Dialogue()));
         AddState(new EquipSelectState());
+        AddState(new MobFleeDespawn(LeaveDistance));
 
         Info.SetEquipment(new ItemSlot(DefensiveWeapon));
     }
@@ -30,11 +38,17 @@ public abstract class NPCMachine : GroundMobMachine
 
         if (IsCurrentState<MobAttackSwing>()) return;
 
+        if (IsCurrentState<MobFleeDespawn>())
+        {
+            if (Time.time >= _leaveAt) Depart();
+            return;
+        }
+
         if (UpdateThreat()) return;
 
-        if (LeavesAtDusk && Environment.IsDusk)
+        if (ShouldLeave())
         {
-            Depart();
+            WalkAway();
             return;
         }
 
@@ -66,6 +80,24 @@ public abstract class NPCMachine : GroundMobMachine
     protected void BeginInteraction()
     {
         if (Info.Target is EnemyInfo) Info.CancelTarget();
+    }
+
+    protected virtual bool ShouldLeave() => LeavesAtDusk && Environment.IsDusk;
+
+    protected void WalkAway()
+    {
+        PlayerInfo player = Main.PlayerInfo;
+        if (player == null || player.Destroyed)
+        {
+            Depart();
+            return;
+        }
+
+        _leaveAt = Time.time + FleeFallback;
+        Info.SpeedGround = FleeSpeed;
+        Info.Target = player;
+        Info.PathingStatus = PathingStatus.Pending;
+        SetState<MobFleeDespawn>();
     }
 
     protected virtual void Depart()

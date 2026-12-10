@@ -74,6 +74,9 @@ public class ItemInfo : Info
     /// slot (blood pools) can't be picked up.</summary>
     public bool CanPickUp => item != null && !item.isEmpty() && item.Info.Pickupable;
 
+    /// <summary>Whether this drop is worth writing to a chunk: collectible and not timed debris.</summary>
+    public bool Persists => CanPickUp && item.Info.DespawnTime <= 0f;
+
     public void OnActionSecondary(Info info)
     {        
         if (!CanPickUp) return;

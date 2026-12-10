@@ -134,8 +134,9 @@ public class Main : MonoBehaviour
     private void OnApplicationQuit()
     {
         Block.Dispose();
-        Control.Save();  
-        Saves.Quit();  
+        Control.Save();
+        if (SceneMode == SceneMode.Game && Settings.Inst.AutoSaveIndex == 1 && Save.Inst != null) Saves.SaveGameNow();
+        Saves.SaveList();  
         MapLoad.CancellationTokenSourceKillGame.Cancel();
     }
 

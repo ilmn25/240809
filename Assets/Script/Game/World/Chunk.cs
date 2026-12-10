@@ -29,13 +29,17 @@ public class Chunk
         set => Map[position.x + size * (position.y + size * position.z)] = value;
     } 
 
+    /// <summary>Drop stored gore/temporary debris from this chunk.</summary>
+    public void RemoveTransientItems() => DynamicEntity.RemoveAll(info => info is ItemInfo { Persists: false });
+
     /// <summary>Record a generated entity in this chunk: registered ids persist as static
-    /// entities, loose items (unregistered ids) as dynamic ones. Returns null when the id
-    /// has no info.</summary>
+    /// entities, loose items (unregistered ids) as dynamic ones. Transient drops (gore,
+    /// timed debris) are discarded. Returns null when the id has no info.</summary>
     public Info PlaceEntity(ID id, Vector3Int cell)
     {
         Info info = Entity.CreateInfo(id, cell);
         if (info == null) return null;
+        if (info is ItemInfo itemInfo && !itemInfo.Persists) return null;
         (Entity.Dictionary.ContainsKey(id) ? StaticEntity : DynamicEntity).Add(info);
         return info;
     }

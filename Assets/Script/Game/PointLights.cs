@@ -24,7 +24,8 @@ public static class PointLights
         Sources.Add(entry);
     }
 
-    /// <summary>Brightest registered colour covering the position.</summary>
+    /// <summary>Colour of the strongest registered glow, dimmed by distance so its pull on the
+    /// player spotlight fades to nothing at the light's range edge.</summary>
     public static bool TryBrightestAt(Vector3 position, out Color color)
     {
         color = default;
@@ -38,12 +39,15 @@ public static class PointLights
                 continue;
             }
             if (!source.isActiveAndEnabled || source.intensity <= 0f || source.range <= 0f) continue;
-            if ((source.transform.position - position).sqrMagnitude >= source.range * source.range) continue;
 
-            float value = Brightness(Sources[i].Color);
+            float distance = Mathf.Sqrt((source.transform.position - position).sqrMagnitude);
+            if (distance >= source.range) continue;
+
+            float falloff = 1f - distance / source.range;
+            float value = Brightness(Sources[i].Color) * falloff;
             if (value <= brightness) continue;
             brightness = value;
-            color = Sources[i].Color;
+            color = Sources[i].Color * falloff;
         }
         return brightness > 0f;
     }

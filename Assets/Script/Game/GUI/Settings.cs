@@ -15,9 +15,10 @@ public class Settings
     public int ScrollSpeedIndex = 1;
     public bool TutorialEnabled = true;
     public int FpsIndex = 2;
-    public int AutoSaveIndex = 1; // 0 = off, 1 = every day (default)
+    public int AutoSaveIndex = 1; // 0 = off, 1 = on quit (default), 2 = every day
     public int RenderScaleIndex = 1;
 
+    public static readonly string[] AutoSaveLabels = { "Off", "On Quit", "Every Day" };
     public static readonly float[] ScrollSpeeds = { 0.5f, 1f, 2f, 4f };
     public static readonly float[] RenderScales = { 0.6f, 1f, 2f };
     public static readonly string[] RenderScaleLabels = { "Pixelated", "Normal", "High" };

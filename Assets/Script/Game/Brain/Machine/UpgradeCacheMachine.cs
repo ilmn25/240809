@@ -17,11 +17,6 @@ public class UpgradeCacheInfo : HarvestableInfo
     public override void Destroy()
     {
         World.Inst[World.GetChunkCoordinate(position)].StaticEntity.Remove(this);
-        if (World.Inst.Map != null)
-        {
-            World.Inst.Map.Dirty = true;
-            World.Inst.Map.ResetMarkers();
-        }
         base.Destroy();
     }
 }

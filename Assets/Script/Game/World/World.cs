@@ -63,6 +63,13 @@ public class World
         EntityItemLoad.OnChunkTraverse();
         MapLoad.OnChunkTraverse();
     }
+
+    /// <summary>Drop gore and other non-pickupable debris left in chunk lists by older saves.</summary>
+    public void PurgeTransientItems()
+    {
+        foreach (Chunk chunk in _chunks)
+            chunk?.RemoveTransientItems();
+    }
  
     private int GetIndex(int chunkX, int chunkY, int chunkZ)
     {
@@ -176,7 +183,6 @@ public class World
         NavMapSync.BroadcastBlockUpdate(coordinate, navValue);
         
         MapUpdated?.Invoke(coordinate);
-        if (Inst.Map != null) Inst.Map.Dirty = true;
         
         MapLoad.RefreshExistingChunk(chunkCoordinate); // Refresh on screen
         if (blockCoordinate.x != 0 && blockCoordinate.x != ChunkSize - 1 &&

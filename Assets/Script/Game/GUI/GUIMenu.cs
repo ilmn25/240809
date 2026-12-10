@@ -277,7 +277,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Gameplay:
-                if (n >= 1 && n <= 2) { Audio.PlaySFX(SfxID.Text); CycleGameplay(n - 1); }
+                if (n >= 1 && n <= 3) { Audio.PlaySFX(SfxID.Text); CycleGameplay(n - 1); }
                 break;
 
             case MenuScreen.Keybinds:
@@ -573,6 +573,7 @@ public partial class GUIMenu
 
     private IEnumerator QuitToMenu()
     {
+        if (Settings.Inst.AutoSaveIndex == 1 && Save.Inst != null) Saves.SaveGameNow();
         ScreenFade.FadeOut(0.5f);
         yield return new WaitForSeconds(0.6f);
         TearDownWorld();

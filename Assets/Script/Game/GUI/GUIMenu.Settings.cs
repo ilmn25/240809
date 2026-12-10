@@ -36,7 +36,8 @@ public partial class GUIMenu
         Settings s = Settings.Inst;
         return
             "1 > Text Speed: " + (Settings.ScrollSpeeds[s.ScrollSpeedIndex] * 100) + "%\n" +
-            "2 > Tutorial: " + (s.TutorialEnabled ? "On" : "Off");
+            "2 > Tutorial: " + (s.TutorialEnabled ? "On" : "Off") + "\n" +
+            "3 > Autosave: " + Settings.AutoSaveLabels[s.AutoSaveIndex];
     }
 
     private void CycleDisplay(int index)
@@ -88,6 +89,9 @@ public partial class GUIMenu
                 break;
             case 1:
                 s.TutorialEnabled = !s.TutorialEnabled;
+                break;
+            case 2:
+                s.AutoSaveIndex = (s.AutoSaveIndex + 1) % Settings.AutoSaveLabels.Length;
                 break;
         }
         ApplySettings();

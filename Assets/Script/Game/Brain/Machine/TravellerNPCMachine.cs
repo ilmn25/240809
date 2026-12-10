@@ -3,65 +3,21 @@ using UnityEngine;
 
 public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract, IEncounterAnnounce
 {
-    private const float LeaveDistance = 30f;
-    private const float FleeFallback = 12f;
-
     public abstract string Announce { get; }
     protected abstract string Greeting { get; }
     protected abstract EncounterDirector.Kind EncounterKind { get; }
     protected virtual bool IsTraveller => true;
 
-    protected override bool LeavesAtDusk => true;
-
-    private float _leaveAt;
-
     protected Sprite Portrait => Cache.LoadSprite("Sprite/" + Info.CharSprite);
 
-    public override void OnStart()
+    protected override bool ShouldLeave()
     {
-        base.OnStart();
-        if (!IsTraveller) return;
-
-        AddState(new MobFleeDespawn(LeaveDistance));
-    }
-
-    public override void OnUpdate()
-    {
-        if (!IsTraveller)
-        {
-            base.OnUpdate();
-            return;
-        }
-
-        if (IsInteracting) return;
-
-        if (IsCurrentState<MobHit>() || IsCurrentState<MobAttackSwing>()) return;
-
-        if (IsCurrentState<MobFleeDespawn>())
-        {
-            if (Time.time >= _leaveAt) Depart();
-            return;
-        }
-
-        if (UpdateThreat()) return;
-
+        if (!IsTraveller) return false;
         PlayerInfo player = Main.PlayerInfo;
-        if (player == null || player.Destroyed)
-        {
-            Depart();
-            return;
-        }
-
-        bool playerGone = Helper.SquaredDistance(player.position, transform.position) >
-                          LeaveDistance * LeaveDistance;
-        if (playerGone || Environment.IsDusk)
-        {
-            WalkAway(player);
-            return;
-        }
-
-        if (!IsCurrentState<DefaultState>()) return;
-        SetState<MobIdle>();
+        return player == null || player.Destroyed ||
+               Helper.SquaredDistance(player.position, transform.position) >
+               LeaveDistance * LeaveDistance ||
+               Environment.IsDusk;
     }
 
     public virtual void OnActionSecondary(Info info)
@@ -78,15 +34,6 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
     }
 
     protected Dialogue Line(string text) => new Dialogue { Text = text, Sprite = Portrait };
-
-    private void WalkAway(PlayerInfo player)
-    {
-        _leaveAt = Time.time + FleeFallback;
-        Info.SpeedGround = 6f;
-        Info.Target = player;
-        Info.PathingStatus = PathingStatus.Pending;
-        SetState<MobFleeDespawn>();
-    }
 
     protected override void Depart()
     {

@@ -20,12 +20,10 @@ public class Control
     private static Transform _pendingInteract;
     
     public readonly ControlKey Inv = new (KeyCode.F3);
-    public readonly ControlKey Map = new (KeyCode.M);
     public readonly ControlKey SwapChar = new (KeyCode.Tab);
     public readonly ControlKey Recall = new (KeyCode.H);
     public readonly ControlKey Pause = new (KeyCode.Escape);
     public readonly ControlKey FullScreen = new (KeyCode.F11);
-    public readonly ControlKey RevealMap = new (KeyCode.F7);
     public readonly ControlKey ActionPrimary = new (KeyCode.Mouse0);
     public readonly ControlKey ActionSecondary = new (KeyCode.Mouse1);
     public readonly ControlKey ActionPrimaryNear = new (KeyCode.G);
@@ -161,22 +159,10 @@ public class Control
 
         if (Inst.FullScreen.KeyDown()) ToggleFullScreen();
 
-        if (Inst.RevealMap.KeyDown() && World.Inst?.Map != null)
-        {
-            Audio.PlaySFX(SfxID.Text);
-            World.Inst.Map.ToggleFullReveal();
-        }
-
         if (Inst.Recall.KeyDown())
         {
             Audio.PlaySFX(SfxID.Text);
             PlayerMachine.RecallAllies();
-        }
-
-        if (GUIMain.Map is { IsOpen: true })
-        {
-            FloatingText.SetName(null);
-            return;
         }
 
         IActionSecondary near = GetNearestInteractable<IActionSecondary>(NotPlayer);

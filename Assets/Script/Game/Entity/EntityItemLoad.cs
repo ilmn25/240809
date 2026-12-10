@@ -3,7 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Manages active item entities with chunk-based persistence.
-/// Items out of player logic range are saved to their current chunk's DynamicEntity list.
+/// Items out of player logic range are saved to their current chunk's DynamicEntity list —
+/// except non-pickupable debris (gore), which is simply discarded.
 /// Items in player logic range are loaded from chunk DynamicEntity lists.
 /// Worldgen ground items are placed in chunk DynamicEntity lists during generation.
 /// </summary>
@@ -18,6 +19,9 @@ public class EntityItemLoad
         if (entity == null) return;
         while (_activeEntities.Remove(entity)) { }
     }
+
+    /// <summary>Only collectible drops persist; gore and other temporary debris is transient.</summary>
+    public static bool IsPersistable(Info info) => info is not ItemInfo item || item.Persists;
 
     public static void InviteEntity(EntityMachine entity)
     {
@@ -43,7 +47,7 @@ public class EntityItemLoad
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
             if (!Scene.AnyPlayerInChunkRange(entityChunkPosition, Scene.LogicDistance))
             {
-                if (World.IsInWorldBounds(entityChunkPosition))
+                if (World.IsInWorldBounds(entityChunkPosition) && IsPersistable(entityMachine.Info))
                     World.Inst[entityChunkPosition].DynamicEntity.Add(entityMachine.Info);
                 removeList.Add(entityMachine);
             }
@@ -86,13 +90,13 @@ public class EntityItemLoad
         if (chunk == null || chunk == Chunk.Zero) return;
         foreach (Info info in chunk.DynamicEntity)
         {
-            if (info is ItemInfo)
+            if (info is ItemInfo itemInfo && itemInfo.Persists)
                 Entity.SpawnFromInfo(info, true);
         }
         chunk.DynamicEntity.Clear();
     }
 
-    /// <summary>Save all active items to their chunk's DynamicEntity, then unload everything.</summary>
+    /// <summary>Save all collectible active items to their chunk's DynamicEntity, then unload everything.</summary>
     public static void UnloadWorld()
     {
         if (!Helper.IsHost()) return;
@@ -103,7 +107,7 @@ public class EntityItemLoad
         foreach (EntityMachine entityMachine in removeList)
         {
             Vector3Int chunkPos = World.GetChunkCoordinate(entityMachine.transform.position);
-            if (World.IsInWorldBounds(chunkPos))
+            if (World.IsInWorldBounds(chunkPos) && IsPersistable(entityMachine.Info))
                 World.Inst[chunkPos].DynamicEntity.Add(entityMachine.Info);
             entityMachine.Despawn();
         }

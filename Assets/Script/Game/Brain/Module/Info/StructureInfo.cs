@@ -200,13 +200,7 @@ public class StructureInfo : Info
 
     protected void RemoveFromChunk()
     {
-        Vector3Int chunkCoord = World.GetChunkCoordinate(Machine.transform.position);
-        World.Inst[chunkCoord].StaticEntity.Remove(this);
-        if (World.Inst.Map != null)
-        {
-            World.Inst.Map.Dirty = true;
-            World.Inst.Map.ResetMarkers();
-        }
+        World.Inst[World.GetChunkCoordinate(Machine.transform.position)].StaticEntity.Remove(this);
     }
 
     public override string ToString()

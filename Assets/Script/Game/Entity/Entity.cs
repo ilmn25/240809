@@ -865,14 +865,7 @@ public class Entity
                 if (entity.StaticLoad)
                 {
                         EntityStaticLoad.InviteEntity(machine, entity);
-                        // Persist the placed structure into its chunk so it survives
-                        // reloads and shows up on the map (markers read chunk.StaticEntity).
                         World.Inst[World.GetChunkCoordinate(worldPosition)].StaticEntity.Add(info);
-                        if (World.Inst.Map != null)
-                        {
-                                World.Inst.Map.Dirty = true;
-                                World.Inst.Map.ResetMarkers();
-                        }
                 }
                 else
                         EntityDynamicLoad.InviteEntity(machine);

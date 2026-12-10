@@ -12,12 +12,10 @@ public partial class GUIMenu
     private static (string Label, Func<ControlKey> GetKey)[] BuildKeybindList() => new (string, Func<ControlKey>)[]
     {
         ("Inventory", () => Control.Inst.Inv),
-        ("Map", () => Control.Inst.Map),
         ("Pause", () => Control.Inst.Pause),
         ("Swap Character", () => Control.Inst.SwapChar),
         ("Recall Allies", () => Control.Inst.Recall),
         ("Fullscreen", () => Control.Inst.FullScreen),
-        ("Reveal Map", () => Control.Inst.RevealMap),
         ("Use Near", () => Control.Inst.ActionPrimaryNear),
         ("Pick Up", () => Control.Inst.ActionSecondaryNear),
         ("Toggle Terraform", () => Control.Inst.terraform),

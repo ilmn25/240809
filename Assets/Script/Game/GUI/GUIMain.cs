@@ -18,7 +18,6 @@ public static class GUIMain
     public static GUICursor Cursor;
     public static GUIPlayerList PlayerList;
     public static GUIMenu GUIMenu;
-    public static GUIMap Map;
 
     public static bool Showing = true;
     public static bool IsHover;
@@ -73,9 +72,6 @@ public static class GUIMain
         
         PlayerList = new GUIPlayerList();
         PlayerList.Initialize();
-
-        Map = new GUIMap();
-        Map.Initialize();
         
         Dialogue.Show(false);
         Show(false);
@@ -116,7 +112,6 @@ public static class GUIMain
         BackpackInv.Update();
         GUICraft.Update();
         PlayerList.Update();
-        Map.Update();
         UpdateHudText();
         CheckAllDowned();
 
@@ -124,15 +119,6 @@ public static class GUIMain
         { 
             Audio.PlaySFX(SfxID.Text);
             Show(false);
-        }
-
-        if (Control.Inst.Map.KeyDown())
-        {
-            Audio.PlaySFX(SfxID.Text);
-            bool wasOpen = Map.Showing;
-            Map.Show(!wasOpen);
-            // Refocus the map onto the player when opening it.
-            if (!wasOpen) Map.FocusOnPlayer();
         }
     }
 

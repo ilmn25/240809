@@ -18,7 +18,7 @@ public class Saves
             Inst = new(); 
         }  
     }
-    public static void Quit()
+    public static void SaveList()
     {
         Helper.FileSave(Inst, "SaveList");
     }
@@ -29,16 +29,23 @@ public class Saves
         IEnumerator SaveGameCoroutine()
         { 
             yield return new WaitForEndOfFrame();  
-            Questmaster.Reset();
-            EntityStaticLoad.SnapshotActiveToChunks();
-            EntityItemLoad.UnloadWorld();
-            Save data = Save.Inst;
-            data.id = DateTime.Now.ToString("yyMMddHHmmssfff");
-            Inst.List.Add(data);
-            Helper.FileSave(data, data.Path + SaveDataFile);
-            Helper.SaveScreenShot(data.Path + "Preview");
-            EntityItemLoad.OnChunkTraverse();
+            SaveGameNow();
         }
+    }
+
+    public static void SaveGameNow()
+    {
+        Questmaster.Reset();
+        EntityStaticLoad.SnapshotActiveToChunks();
+        EntityItemLoad.UnloadWorld();
+        Save data = Save.Inst;
+        foreach (World world in data.worlds.Values) world.PurgeTransientItems();
+        data.id = DateTime.Now.ToString("yyMMddHHmmssfff");
+        Inst.List.Add(data);
+        Helper.FileSave(data, data.Path + SaveDataFile);
+        SaveList();
+        Helper.SaveScreenShot(data.Path + "Preview");
+        EntityItemLoad.OnChunkTraverse();
     }
     
     public static void LoadSave(Save save)

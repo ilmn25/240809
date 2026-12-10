@@ -3,6 +3,8 @@
 /// (the craft UI with a fixed inventory of goods).</summary>
 public class MerchantMachine : TraderNPCMachine
 {
+    protected override bool LeavesAtDusk => false;
+
     public override TradeMode Mode => TradeMode.Shop;
     protected override ID MenuId => ID.Merchant;
     protected override string Greeting => "I've been tracking this signal for ages...";

@@ -72,7 +72,6 @@ public static class Intermission
         foreach (var kv in Save.Inst.worlds)
         {
             Gen.GenerateAllFor(kv.Value);
-            kv.Value.Map?.BuildMarkers(kv.Value);
         }
     }
 }

@@ -67,14 +67,18 @@ public class EntityDynamicLoad
         if (!Helper.IsHost() || Time.time < _nextStragglerCheck) return;
         _nextStragglerCheck = Time.time + 4f;
 
+        float farthestSqr = Scene.LogicDistance * Scene.LogicDistance;
         EntityMachine farthest = null;
-        float farthestSqr = 0f;
         foreach (EntityMachine entityMachine in _activeEntities)
         {
             if (entityMachine.Info is not EnemyInfo { Relentless: true }) continue;
-            Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
-            if (Scene.AnyPlayerInChunkRange(entityChunkPosition, 1)) continue;
-            float sqr = (entityMachine.transform.position - Main.PlayerInfo.position).sqrMagnitude;
+            float sqr = float.MaxValue;
+            foreach (PlayerInfo player in Save.Inst.players)
+            {
+                if (!IsReady(player)) continue;
+                float playerSqr = (player.Machine.transform.position - entityMachine.transform.position).sqrMagnitude;
+                if (playerSqr < sqr) sqr = playerSqr;
+            }
             if (sqr <= farthestSqr) continue;
             farthestSqr = sqr;
             farthest = entityMachine;
