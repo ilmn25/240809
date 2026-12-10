@@ -43,7 +43,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
         { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap, ID.WoodenBracers, ID.WoodenBoots) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
-        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.Beanie, ID.FurHat) },
+        { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.Beanie, ID.FurHat, ID.Backpack, ID.LargeBackpack) },
         { ID.SteelPickaxe, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },
 
         { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.LeadPickaxe, ID.LeadHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.SteelAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },

@@ -34,10 +34,10 @@ public partial class ItemRecipe
     public static List<Storage> Sources()
     {
         List<Storage> sources = new List<Storage>();
-        AddSource(sources, Main.PlayerInfo?.Storage);
+        AddPlayer(sources, Main.PlayerInfo);
 
         foreach (PlayerInfo player in Party(true))
-            AddSource(sources, player.Storage);
+            AddPlayer(sources, player);
 
         if (GUIMain.Storage is { Showing: true })
             AddSource(sources, GUIMain.Storage.Storage);
@@ -45,6 +45,14 @@ public partial class ItemRecipe
         AddShelves(sources);
 
         return sources;
+    }
+
+    /// <summary>The player's inventory, plus their backpack when they carry one.</summary>
+    private static void AddPlayer(List<Storage> sources, PlayerInfo player)
+    {
+        if (player == null) return;
+        AddSource(sources, player.Storage);
+        if (player.Backpack is { Capacity: > 0 } backpack) AddSource(sources, backpack);
     }
 
     private static void AddShelves(List<Storage> sources)
@@ -66,7 +74,7 @@ public partial class ItemRecipe
     {
         List<Storage> sources = new List<Storage>();
         foreach (PlayerInfo player in Party(false))
-            AddSource(sources, player.Storage);
+            AddPlayer(sources, player);
         return sources;
     }
 

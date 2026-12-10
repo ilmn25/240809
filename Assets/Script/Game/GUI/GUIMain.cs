@@ -10,8 +10,10 @@ public static class GUIMain
     private static string _hoveredText;
     private static string _hoveredDetails;
     private static bool _menuWasShowing;
+    private static int _backpackSlots;
     public static GUIStorage StorageInv;
     public static GUIStorage Storage; 
+    public static GUIBackpack BackpackInv;
     public static GUICraft GUICraft;
     public static GUICursor Cursor;
     public static GUIPlayerList PlayerList;
@@ -48,6 +50,15 @@ public static class GUIMain
         };
         Storage.Initialize();
         Storage.Show(false);
+
+        BackpackInv = new GUIBackpack()
+        {
+            RowAmount = 2,
+            SlotAmount = Inventory.InventorySlotAmount,
+            Position = new Vector2(297, -74),
+        };
+        BackpackInv.Initialize();
+        BackpackInv.SetVisible(false);
 
         Storage storage = CraftInfo.GetPlayerPool();
         GUICraft = new GUICraft()
@@ -101,6 +112,8 @@ public static class GUIMain
         if (Showing) Cursor.HandleInteraction();
         StorageInv.Update();
         Storage.Update();
+        SyncBackpack();
+        BackpackInv.Update();
         GUICraft.Update();
         PlayerList.Update();
         Map.Update();
@@ -226,11 +239,10 @@ public static class GUIMain
                 if (GUIStorage.Hovered == GUIMain.GUICraft)
                     return $"LMB/hold RMB: {GUIMain.GUICraft.ActionLabel}";
 
-                // Shift+LMB moves to the chest when hovering the player inventory with
-                // the chest open; otherwise it drops the stack.
-                string shiftLmb = GUIStorage.Hovered == GUIMain.StorageInv && GUIMain.Storage.Showing
-                    ? "move"
-                    : "drop";
+                // Shift+LMB moves to the open container, the backpack, or the player
+                // inventory, whichever the hovered window transfers to; otherwise it drops.
+                bool moves = GUIStorage.Hovered is GUIChest chest && chest.TransferTarget?.Storage != null;
+                string shiftLmb = moves ? "move" : "drop";
                 return $"Shift+LMB: {shiftLmb} | RMB: take one | Shift+RMB: split";
             }
             // Hovering a party member slot: what the clicks do to that player.
@@ -343,8 +355,33 @@ public static class GUIMain
     {
         StorageInv.OnRefreshSlot?.Invoke(StorageInv, null);
         Storage.OnRefreshSlot?.Invoke(Storage, null);
+        BackpackInv.OnRefreshSlot?.Invoke(BackpackInv, null);
         GUICraft.OnRefreshSlot?.Invoke(GUICraft, null);
         GUICursor.UpdateCursorSlot();
+    }
+
+    /// <summary>Keep the backpack window bound to the controlled player, sized to the
+    /// backpack they carry. It is always available with the inventory; a player with no
+    /// backpack has no window.</summary>
+    private static void SyncBackpack()
+    {
+        Storage backpack = Main.PlayerInfo?.Backpack;
+        bool visible = backpack != null && backpack.Capacity > 0;
+        BackpackInv.SetVisible(visible);
+        if (!visible) return;
+
+        if (!ReferenceEquals(BackpackInv.TargetStorage, backpack))
+        {
+            BackpackInv.ShowStorage(backpack);
+            _backpackSlots = backpack.Capacity;
+            return;
+        }
+
+        if (ReferenceEquals(BackpackInv.Storage, backpack) && backpack.Capacity != _backpackSlots)
+        {
+            _backpackSlots = backpack.Capacity;
+            BackpackInv.RefreshSlots();
+        }
     }
 
     /// <summary>Keeps the HUD visible only while the controlled player is alive.

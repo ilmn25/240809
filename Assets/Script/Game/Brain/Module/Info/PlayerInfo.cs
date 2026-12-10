@@ -21,6 +21,7 @@ public class PlayerInfo : MobInfo
     /// and fight, but never pick up loot — the party's share stays with the party.</summary>
     [NonSerialized] public bool CantLoot;
     public Storage Storage;
+    public Storage Backpack;
     public float Mana;
     public float Sanity;
     public int Hunger;
@@ -141,7 +142,9 @@ public class PlayerInfo : MobInfo
     { 
         base.Initialize(); 
         IframesCurrent = 150;
-        Storage.info = this;  
+        Storage.info = this;
+        if (Backpack == null) Backpack = new Storage(18) { Limited = true };
+        Backpack.info = this;
         if (BaseHealthMax <= 0) BaseHealthMax = HealthMax;
 
         IEnumerator HungerClock()
@@ -281,6 +284,7 @@ public class PlayerInfo : MobInfo
 
         UpdateStatusEffects();
         UpdateGuard();
+        UpdateBackpack();
         UpdateHungerStage();
         UpdateBleedVisuals();
 
@@ -329,6 +333,7 @@ public class PlayerInfo : MobInfo
         bool wasControlled = Main.PlayerInfo == this;
 
         SkeletonMachine.SpawnRemains(position, Storage);
+        Backpack?.DropAll(position);
 
         PlayerSync.BroadcastPlayerUnload(this);
         EntityMachine?.Unload();
@@ -415,6 +420,15 @@ public class PlayerInfo : MobInfo
         _guardAccumulator = 0f;
         GuardCurrent++;
         GUIBar.Update();
+    }
+
+    private void UpdateBackpack()
+    {
+        if (Backpack == null) return;
+        int slots = Guard.BackpackSlots(Storage);
+        if (Backpack.Capacity == slots) return;
+        Backpack.Capacity = slots;
+        Backpack.NotifyChanged();
     }
 
     private void UpdateStatusEffects()

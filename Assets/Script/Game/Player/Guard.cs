@@ -75,6 +75,20 @@ public static class Guard
         return Mathf.Min(1f, total);
     }
 
+    /// <summary>Slots granted by the best backpack carried. Backpacks don't stack; the
+    /// largest one wins.</summary>
+    public static int BackpackSlots(Storage storage)
+    {
+        if (storage?.List == null) return 0;
+        int slots = 0;
+        foreach (ItemSlot slot in storage.List)
+        {
+            if (slot is not { Stack: > 0 } || slot.Info?.Type != ItemType.Accessory) continue;
+            slots = Mathf.Max(slots, slot.Info.BackpackSlots);
+        }
+        return slots;
+    }
+
     private static ItemSlot Wearable(Storage storage)
     {
         if (storage?.List == null) return null;

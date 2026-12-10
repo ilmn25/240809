@@ -95,6 +95,11 @@ public class ItemSlot
                     yield return line;
                 break;
 
+            case ItemType.Accessory:
+                foreach (string line in BackpackStats())
+                    yield return line;
+                break;
+
             case ItemType.Consumable:
                 foreach (string line in ConsumableStats())
                     yield return line;
@@ -139,6 +144,12 @@ public class ItemSlot
             yield return Info.MaxHpBonus + " max health permanently";
         if (Info.MaxHungerBonus > 0)
             yield return Info.MaxHungerBonus + " max hunger permanently";
+    }
+
+    private IEnumerable<string> BackpackStats()
+    {
+        if (Info.BackpackSlots > 0)
+            yield return Info.BackpackSlots + " storage slots";
     }
 
     private IEnumerable<string> ArmorStats()
