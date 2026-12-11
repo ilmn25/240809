@@ -27,6 +27,10 @@ public class EnemyInfo : MobInfo
         }
     }
 
+    /// <summary>Bosses never flinch: hits don't stagger them into MobHit, they keep
+    /// their attack pattern running so a fast weapon can't lock them down.</summary>
+    public bool Boss;
+
     public void Hunt(PlayerInfo player)
     {
         Relentless = true;
@@ -109,6 +113,11 @@ public class EnemyInfo : MobInfo
 
     protected override void OnHit(Projectile projectile)
     {
+        if (Boss)
+        {
+            if (Target == null || Target.Destroyed) Target = projectile.SourceInfo;
+            return;
+        }
         Retaliate(projectile);
     }
  

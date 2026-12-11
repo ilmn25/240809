@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -13,6 +14,7 @@ public class ItemMachine : EntityMachine, IActionSecondaryPickUp
     private static readonly Collider[] CollisionArray = new Collider[40];
     private static int _collisionCount; 
     private float _deltaTime;
+    private Light _glow;
     private const float Gravity = 35;
     private const float BounceFactor = 0.3f;
     private const float HorizontalDrag = 4f;
@@ -48,11 +50,52 @@ public class ItemMachine : EntityMachine, IActionSecondaryPickUp
         ItemInfo.SpriteRenderer.shadowCastingMode = ItemInfo.CanPickUp
             ? UnityEngine.Rendering.ShadowCastingMode.On
             : UnityEngine.Rendering.ShadowCastingMode.Off;
+        SetGlow(ItemInfo.item.Info.Glow);
         AddModule(new ItemSpriteCullModule()); 
         transform.rotation = Quaternion.Euler(90, Random.Range(0, 360), 0); 
         transform.localScale = Vector3.one * ItemInfo.item.Info.Scale;
         if (ItemInfo.Velocity == default) 
             ItemInfo.Velocity = new Vector3(Random.Range(-3, 3), 0, Random.Range(-3, 3));  
+        if (Helper.IsHost()) StartCoroutine(Lifespan());
+    }
+
+    private IEnumerator Lifespan()
+    {
+        float despawn = ItemInfo.item.Info.DespawnTime;
+        if (ItemInfo.despawn > 0) despawn = ItemInfo.despawn / 60f;
+        if (despawn > 0f)
+        {
+            yield return new WaitForSeconds(despawn);
+            ItemInfo.Destroy();
+            yield break;
+        }
+
+        while (true)
+        {
+            yield return new WaitForSeconds(1f);
+            if (!Torch.IsLit(ItemInfo.item)) continue;
+            if (--ItemInfo.item.Durability <= 0)
+            {
+                ItemInfo.Destroy();
+                yield break;
+            }
+        }
+    }
+
+    private void SetGlow(bool on)
+    {
+        if (!on)
+        {
+            if (_glow) _glow.enabled = false;
+            return;
+        }
+
+        if (!_glow) _glow = transform.Find("Glow")?.GetComponent<Light>();
+        if (!_glow) return;
+        _glow.color = Torch.Color;
+        _glow.range = Torch.LightRange;
+        _glow.enabled = true;
+        PointLights.Register(_glow, Torch.Color);
     }
 
     public override void OnUpdate()

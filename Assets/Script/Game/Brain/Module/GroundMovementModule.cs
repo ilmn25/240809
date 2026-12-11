@@ -36,6 +36,14 @@ public class GroundMovementModule : MovementModule
     { 
         if (Info.Health <= 0) return;
 
+        if (Info.Burrowing)
+        {
+            Info.Direction = Vector3.zero;
+            Info.Velocity = Vector3.zero;
+            Info.position = Machine.transform.position;
+            return;
+        }
+
         // Host runs physics for all entities; client only for owned entities
         if (!Helper.IsHost() && !Info.IsOwner()) return;
 

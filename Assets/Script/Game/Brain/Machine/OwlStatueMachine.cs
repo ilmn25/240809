@@ -19,6 +19,7 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
     }
 
     protected override Color PointLightColor => new Color(0.66f, 0.58f, 0.5f);
+    protected override Color SpotLightColor => Helper.GetColor(134, 134, 156);
 
     /// <summary>Spawns a new guide in the statue's own cell; it walks free on its own.</summary>
     protected override Info SpawnUnit(int index)

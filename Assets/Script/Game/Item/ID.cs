@@ -307,5 +307,12 @@ public enum ID
     WoodenCrate,
     CoalBoulder,
     Backpack,
-    LargeBackpack
+    LargeBackpack,
+    Risen,
+    Bloater,
+    GraveWorm,
+    MaggotEgg,
+    Maggot,
+    Mole,
+    Silk
 }

@@ -133,7 +133,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     public static void OrderIdleAllies(StructureInfo job)
     {
-        if (job.Destroyed || Save.Inst?.players == null) return;
+        if (job.Destroyed || !job.IsWorkJob || Save.Inst?.players == null) return;
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
@@ -301,7 +301,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private bool TryAssistLeaderWork()
     {
         if (Leader is not { } leader || !leader.IsWorking) return false;
-        if (leader.Target is not StructureInfo job || job.Destroyed) return false;
+        if (leader.Target is not StructureInfo job || job.Destroyed || !job.IsWorkJob) return false;
         if (ReferenceEquals(job, Info.DeclinedWork)) return false;
         if (IsBeyondPartyRange(job.position)) return false;
         if (!Info.Storage.SetTool(job.operationType)) return false;

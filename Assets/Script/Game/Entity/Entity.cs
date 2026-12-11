@@ -532,6 +532,7 @@ public class Entity
 
                 AddMob<BabySlimeMachine>(ID.BabySlime);
                 loot = new (ID.BabySlime);
+                loot.Add(0.9f, 1, ID.Cytoplasm);
                 loot.Add(0.3f, 1, ID.Cytoplasm);
                 
                 AddMob<HarpyMachine>(ID.Harpy);
@@ -605,15 +606,16 @@ public class Entity
                 AddMob<LichMachine>(ID.Lich,
                         () => new EnemyInfo
                         {
-                                HealthMax = 200, DistAttack = 2, DistAlert = 30, DistDisengage = 30,
+                                Boss = true, KnockBackResistance = 0.2f,
+                                HealthMax = 180, DistAttack = 2, DistAlert = 30, DistDisengage = 30,
                                 DistRoam = 5, SpeedGround = 0.8f, SpeedAir = 1.0f, SpeedLogic = 0.8f,
-                                PathJump = 1, PathAir = 3,
+                                PathJump = 1, PathAir = 3, Defense = 1,
                         },
                         new MeleeEnemy
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 10, Knockback = 30, CritChance = 10, Radius = 1.2f,
+                                        Damage = 6, Knockback = 12, CritChance = 10, Radius = 1.1f,
                                 },
                         });
                 loot = new (ID.Lich);
@@ -624,7 +626,8 @@ public class Entity
                 AddMob<HostileMeleeMachine>(ID.Cyclops,
                         () => new EnemyInfo
                         {
-                                HealthMax = 400, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
+                                Boss = true, KnockBackResistance = 0.15f,
+                                HealthMax = 320, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
                                 DistRoam = 4, SpeedGround = 2.5f, SpeedAir = 3f, SpeedLogic = 2.6f,
                                 PathJump = 1, PathAir = 3,
                         },
@@ -632,7 +635,7 @@ public class Entity
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 12, Knockback = 40, CritChance = 10, Radius = 1.4f,
+                                        Damage = 8, Knockback = 14, CritChance = 10, Radius = 1.4f,
                                 },
                         });
                 loot = new (ID.Cyclops);
@@ -766,7 +769,48 @@ public class Entity
                                 },
                         });
                 loot = new (ID.Thrall); // the thrall drops nothing
-                  
+
+                AddMob<RisenMachine>(ID.Risen,
+                        () => new EnemyInfo
+                        {
+                                HealthMax = 22, DistAttack = 2, DistAlert = 64, DistDisengage = 96,
+                                DistRoam = 5, SpeedGround = 4, SpeedAir = 5, PathJump = 1, PathAir = 3,
+                                CharSprite = ID.Skeleton,
+                        },
+                        new MeleeEnemy
+                        {
+                                Projectile = new ContactDamageProjectileInfo
+                                {
+                                        Damage = 2, Knockback = 8, CritChance = 5, Radius = 0.7f,
+                                },
+                        });
+                loot = new (ID.Risen);
+                loot.Add(0.4f, 1, ID.Foul);
+                loot.Add(0.2f, 1, ID.OrganBone);
+
+                AddMob<BloaterMachine>(ID.Bloater);
+                loot = new (ID.Bloater);
+                loot.Add(0.7f, 1, ID.Gunpowder);
+                loot.Add(0.4f, 1, ID.Foul);
+
+                AddMob<GraveWormMachine>(ID.GraveWorm);
+                loot = new (ID.GraveWorm);
+                loot.Add(0.6f, 1, ID.Meat);
+                loot.Add(0.3f, 1, ID.Foul);
+
+                AddMob<MaggotEggMachine>(ID.MaggotEgg);
+                loot = new (ID.MaggotEgg);
+                loot.Add(0.6f, 1, ID.Egg);
+                loot.Add(0.3f, 1, ID.Foul);
+
+                AddMob<MaggotMachine>(ID.Maggot);
+                loot = new (ID.Maggot);
+
+                AddMob<MoleMachine>(ID.Mole);
+                loot = new (ID.Mole);
+                loot.Add(0.4f, 1, ID.Meat);
+                loot.Add(0.3f, 1, ID.Foul);
+
                 AddMob<BaelMachine>(ID.Bael);
                 loot = new (ID.Bael);
                 loot.Add(1, 2, ID.Gold);

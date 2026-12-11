@@ -33,7 +33,7 @@ public static class Trade
         { ID.Wood, 4 }, { ID.MourningWood, 6 }, { ID.Sticks, 2 }, { ID.Sand, 2 }, { ID.Gravel, 2 },
         { ID.Mud, 2 }, { ID.Flint, 3 }, { ID.Ash, 2 }, { ID.Shell, 3 }, { ID.Wool, 5 },
         { ID.IronChunks, 6 }, { ID.LeadChunks, 5 }, { ID.Meteorite, 8 }, { ID.Acorn, 2 },
-        { ID.Cytoplasm, 4 }, { ID.SpiderWeb, 2 }, { ID.BirdShit, 2 }, { ID.Geode, 15 },
+        { ID.Cytoplasm, 4 }, { ID.SpiderWeb, 2 }, { ID.Silk, 3 }, { ID.BirdShit, 2 }, { ID.Geode, 15 },
         { ID.Fossil, 20 }, { ID.Orchids, 2 }, { ID.Tulips, 2 }, { ID.Daisies, 2 },
         { ID.Deathcap, 4 }, { ID.OysterShrooms, 4 }, { ID.Toadstool, 4 }, { ID.Berries, 2 },
         { ID.Cotton, 3 },

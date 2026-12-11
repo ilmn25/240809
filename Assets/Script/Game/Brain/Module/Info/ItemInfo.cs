@@ -13,24 +13,15 @@ public class ItemInfo : Info
     /// item-batch broadcast. Cleared by MarkPositionSynced(). Never set on clients.</summary>
     [NonSerialized] public bool PositionDirty = false;
     [NonSerialized] private Vector3 _lastSyncedPosition;
-    [NonSerialized] private float _despawnTimer;
 
     public override void Initialize()
     { 
         SpriteRenderer = Machine.transform.GetComponent<SpriteRenderer>();
         _lastSyncedPosition = position;
-        // Seed the timed-despawn timer from the item's definition.
-        _despawnTimer = item.Info.DespawnTime;
     }
 
     public override void Update()
     {
-        if (despawn > 0)
-        {
-            despawn--;
-            if (despawn == 0) Destroy();
-        }
-        
         if (Machine)
         {
             Vector3 newPosition = Machine.transform.position;
@@ -48,17 +39,6 @@ public class ItemInfo : Info
             {
                 IsInRenderRange = SpriteRenderer.isVisible &&
                                   MapLoad.ActiveChunks.ContainsKey(World.GetChunkCoordinate(position));
-            }
-        }
-
-        // Timed despawn (ash, etc.) — host-authoritative.
-        if (Helper.IsHost() && _despawnTimer > 0f)
-        {
-            _despawnTimer -= Helper.GetDeltaTime();
-            if (_despawnTimer <= 0f)
-            {
-                Destroy();
-                return;
             }
         }
     }

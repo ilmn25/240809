@@ -139,5 +139,14 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         if (Random.value > 0.5f) SetState<MobRoam>();
         else SetState<MobIdle>();
     }
+
+    protected void SnapToSurface()
+    {
+        Vector3Int cell = Vector3Int.FloorToInt(transform.position);
+        if (!NavMap.TryFindSurface(ref cell)) return;
+        Vector3 ground = new Vector3(cell.x + 0.5f, cell.y, cell.z + 0.5f);
+        transform.position = ground;
+        Info.position = ground;
+    }
      
 }

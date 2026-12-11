@@ -1,12 +1,8 @@
 using UnityEngine;
 
-public class RoosterMachine : AnimalMachine
+public class RoosterMachine : NestGuardMachine
 {
-    // A rooster tolerates the player getting close for a little while, then pecks them.
-    private const int AggroDelay = 180;   // frames the player must linger (~3s at 60 fps)
-    private const int PounceCount = 2;    // peck hops per attack
-
-    private int _nearTimer;
+    protected override int PounceCount => 2;
 
     protected override string DialogueText => "cock-a-doodle-doo!";
 
@@ -19,70 +15,30 @@ public class RoosterMachine : AnimalMachine
             SpeedAir = 8,
             PathAir = 3,
             DistAttack = 3,
-            DistAlert = 4,
+            DistAlert = 14,
+            DistDisengage = 20,
             DistRoam = 3
         };
     }
 
-    public override void OnStart()
-    {
-        base.OnStart();
-
-        AddState(new MobChase());
-        AddState(new MobAttackPounce(PounceCount));
-    }
-
     public override void OnUpdate()
     {
-        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert);
+        if (!CanSenseThreat) return;
 
-        if (player != null)
-        {
-            // Attack immediately if the player attacked us (target already set by OnHit),
-            // otherwise attack if the player lingers too close for too long.
-            if (Info.Target is PlayerInfo ||
-                (++_nearTimer >= AggroDelay && Info.Target is not PlayerInfo))
-            {
-                Chase(player);
-                return;
-            }
-        }
-        else
-        {
-            _nearTimer = 0;
-            // Player stepped away — calm down once they're well out of reach.
-            if (Info.Target is PlayerInfo target &&
-                Vector3.Distance(target.position, transform.position) > Info.DistDisengage)
-            {
-                Info.CancelTarget();
-            }
-        }
-
+        PlayerInfo player = FindNestIntruder();
+        if (UpdateNestGuard(player)) return;
         if (!IsCurrentState<DefaultState>()) return;
 
         if (Info.Target != null)
         {
-            if (Vector3.Distance(Info.Target.position, transform.position) < Info.DistAttack)
-            {
-                if (Random.value < 0.8f)
-                {
-                    Info.AimPosition = Info.Target.position;
-                    SetState<MobAttackPounce>();
-                }
-                else
-                    SetState<MobRoam>();
-            }
-            else if (Info.PathingStatus == PathingStatus.Stuck)
-                SetState<MobRoam>();
-            else
-                SetState<MobChase>();
+            AttackOrChase();
+            return;
         }
+
+        if (ReturnToNest()) return;
+        if (Random.value > 0.5f)
+            SetState<MobRoam>();
         else
-        {
-            if (Random.value > 0.5f)
-                SetState<MobRoam>();
-            else
-                SetState<MobIdle>();
-        }
+            SetState<MobIdle>();
     }
 }

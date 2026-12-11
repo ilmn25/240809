@@ -102,6 +102,7 @@ public partial class Item
         AddMaterialDefinition(ID.Sticks, "A small bundle of sticks for tools and torches.", burnResult: ID.Charcoal, worth: 2);
         AddMaterialDefinition(ID.Cytoplasm, "Strange viscous substance from creatures.", worth: 4);
         AddMaterialDefinition(ID.SpiderWeb, "Sticky silk woven by spiders.", worth: 2);
+        AddMaterialDefinition(ID.Silk, "Fine spider silk, spun into thread.", worth: 3);
         AddMaterialDefinition(ID.BloodRed, "A pool of blood left behind by a wounded creature.", pickupable: false);
         AddMaterialDefinition(ID.BloodBlack, "A pool of black blood left behind by a creature of the dark.", pickupable: false);
         AddMaterialDefinition(ID.Sweat, "A damp bead of sweat.", pickupable: false, despawnTime: 10f);

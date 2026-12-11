@@ -14,8 +14,8 @@ public partial class ViewPort
     private const float TiltSpeed = 1f;
     private const float FollowSpeed = 10f;  
     private const int FOVChangeSpeed = 32; 
-    private const float MinFOV = 10;
-    private const float MaxFOV = 22;
+    private const float MinFOV = 14;
+    private const float MaxFOV = 27;
     private const float AspectApplyInterval = 0.1f;
     
     public static int OrbitRotation = 0;
@@ -27,7 +27,7 @@ public partial class ViewPort
     private static int _lastWindowWidth;
     private static int _lastWindowHeight;
     private static float _lastAspectApplyTime = float.NegativeInfinity;
-    private static float _targetFOV = 17;
+    private static float _targetFOV = 22;
     private static float _sinAngle = 0;
     private static float _cosAngle = 0;
     private static bool _isOrbiting = false;

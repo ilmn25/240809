@@ -52,5 +52,5 @@ public static class PointLights
         return brightness > 0f;
     }
 
-    private static float Brightness(Color color) => (color.r + color.g + color.b) / 3f;
+    public static float Brightness(Color color) => (color.r + color.g + color.b) / 3f;
 }

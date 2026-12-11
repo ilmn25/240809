@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class HenMachine : AnimalMachine
+public class HenMachine : NestGuardMachine
 {
     // Random wait between eggs, in frames: half a day to a day and a half.
     private const int MinLayInterval = 17280;
@@ -18,54 +18,47 @@ public class HenMachine : AnimalMachine
             SpeedAir = 8,
             PathAir = 3,
             DistAttack = 7,
+            DistAlert = 16,
+            DistDisengage = 24,
             DistRoam = 3
         };
     }
 
     public override void OnStart()
     {
-        _nextLayIn = Random.Range(MinLayInterval, MaxLayInterval); // first egg after a random wait
+        _nextLayIn = Random.Range(MinLayInterval, MaxLayInterval);
         base.OnStart();
 
         AddState(new MobEscapeFight<MobAttackPounce>());
-        AddState(new MobChase());
-        AddState(new MobAttackPounce(1));
     }
 
     public override void OnUpdate()
     {
-        // Lay an egg, then wait a random amount of time before the next (host only).
+        EnsureNest();
         if (_nextLayIn <= 0)
         {
-            Entity.SpawnItem(ID.Egg, transform.position);
+            Entity.SpawnItem(ID.Egg, NestPosition);
             _nextLayIn = Random.Range(MinLayInterval, MaxLayInterval);
         }
         else
             _nextLayIn--;
 
+        if (!CanSenseThreat) return;
+
+        PlayerInfo player = FindNestIntruder();
+        if (UpdateNestGuard(player)) return;
         if (!IsCurrentState<DefaultState>()) return;
 
         if (Info.Target != null)
         {
-            // Retaliate against the player if they attacked us.
-            if (Info.Target is PlayerInfo)
-                AttackOrChase();
-            else if (Vector3.Distance(Info.Target.position, transform.position) < Info.DistAttack)
-            {
-                if (Random.value < 0.8f)
-                    SetState<MobEscapeFight<MobAttackPounce>>();
-                else
-                    SetState<MobRoam>();
-            }
-            else
-                SetState<MobRoam>();
+            AttackOrChase();
+            return;
         }
+
+        if (ReturnToNest()) return;
+        if (Random.value > 0.5f)
+            SetState<MobRoam>();
         else
-        {
-            if (Random.value > 0.5f)
-                SetState<MobRoam>();
-            else
-                SetState<MobIdle>();
-        }
+            SetState<MobIdle>();
     }
 }

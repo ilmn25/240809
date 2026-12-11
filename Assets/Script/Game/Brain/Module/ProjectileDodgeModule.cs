@@ -19,6 +19,7 @@ public class ProjectileDodgeModule : MobModule
     public override void Update()
     {
         if (!Helper.IsHost()) return;
+        if (Info.Burrowing) return;
 
         if (_cooldown > 0)
         {

@@ -85,9 +85,7 @@ public class PlayerInfo : MobInfo
 
     private const float WellFedThreshold = 0.85f;
     private const float MoveHungerInterval = 45f;
-    private const float TorchBurnInterval = 1f; // seconds of carrying per point of durability
     private float _moveHungerAccumulator;
-    private float _torchBurnAccumulator;
     private static readonly StatusEffect WellFed = new StatusEffect(
         ID.WellFed, EffectType.Heal, duration: 120f, tickInterval: 10f, amountPerTick: 1, name: "Well Fed");
 
@@ -166,6 +164,24 @@ public class PlayerInfo : MobInfo
             } 
         }
         _ = new CoroutineTask(HungerClock());
+
+        IEnumerator TorchClock()
+        {
+            while (!Destroyed)
+            {
+                yield return new WaitForSeconds(1);
+                ItemSlot held = Equipment;
+                if (PlayerStatus != PlayerStatus.Active || !IsOwner() || !Torch.IsLit(held)) continue;
+                held.Durability--;
+                if (held.Durability <= 0)
+                {
+                    held.clear();
+                    SetEquipment(null);
+                }
+                Storage?.NotifyChanged();
+            }
+        }
+        _ = new CoroutineTask(TorchClock());
     }
 
     protected override void OnHit(Projectile projectile)
@@ -213,7 +229,7 @@ public class PlayerInfo : MobInfo
     {
         if (controllerId == -1) return;
         // Hitting a structure is an order to work on it, kept after control moves on.
-        if (target is StructureInfo job)
+        if (target is StructureInfo { IsWorkJob: true } job)
         {
             WorkOrder = job;
             DeclinedWork = null;
@@ -267,7 +283,6 @@ public class PlayerInfo : MobInfo
         base.OnUpdate();
         UpdateStatusVisuals();
         UpdateMovementHunger();
-
         switch (PlayerStatus)
         {
             case PlayerStatus.Respawn: // spawn protection until Iframes run out
@@ -286,8 +301,6 @@ public class PlayerInfo : MobInfo
                 }
                 break;
         }
-
-        UpdateHeldBurn();
 
         UpdateStatusEffects();
         UpdateGuard();
@@ -570,32 +583,6 @@ public class PlayerInfo : MobInfo
         _moveHungerAccumulator = 0;
         if (Hunger > 0) Hunger--;
         GUIBar.Update();
-    }
-
-    /// <summary>A burning torch consumes itself while carried: the held item spends a
-    /// point of durability every <see cref="TorchBurnInterval"/> seconds and is used up
-    /// like any other worn-out tool. Only the side that owns this player's inventory
-    /// burns it, so a shared slot can never drain twice.</summary>
-    private void UpdateHeldBurn()
-    {
-        ItemSlot held = Equipment;
-        if (!IsOwner() || held == null || held.Durability <= 0 || held.Info is not { Glow: true })
-        {
-            _torchBurnAccumulator = 0f;
-            return;
-        }
-
-        _torchBurnAccumulator += Helper.GetDeltaTime();
-        if (_torchBurnAccumulator < TorchBurnInterval) return;
-        _torchBurnAccumulator -= TorchBurnInterval;
-
-        held.Durability--;
-        if (held.Durability <= 0)
-        {
-            held.clear();
-            SetEquipment(null);
-        }
-        Storage?.NotifyChanged();
     }
 
     private void HandleMovement()

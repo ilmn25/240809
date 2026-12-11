@@ -18,6 +18,7 @@ public class StructureInfo : Info
     public OperationType operationType;
     protected virtual bool IsDismantlable =>
         Item.GetItem(id) is { Type: ItemType.Structure } && ItemRecipe.GetRecipe(id) != null;
+    public virtual bool IsWorkJob => true;
     protected virtual bool CanDismantleNow => true;
     protected virtual string DismantleBlockedMessage => "I should empty it first.";
     public bool SpawnsRubble = true;

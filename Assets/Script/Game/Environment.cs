@@ -182,7 +182,7 @@ public static class Environment
             Helper.GetColor(238, 113, 113), Helper.GetColor(230, 70, 50)),
         EnvironmentType.DayWarm => new Mood(
             Helper.GetColor(225, 225, 225), Helper.GetColor(52, 51, 47),
-            Helper.GetColor(246, 178, 110), Helper.GetColor(135, 124, 121)),
+            Helper.GetColor(246, 196, 146), Helper.GetColor(135, 124, 121)),
         EnvironmentType.DayOvercast => new Mood(
             Helper.GetColor(178, 178, 184), Helper.GetColor(50, 50, 53),
             Helper.GetColor(188, 188, 198), Helper.GetColor(118, 114, 150)),
@@ -193,8 +193,8 @@ public static class Environment
             Helper.GetColor(22, 22, 30), Helper.GetColor(3, 3, 5),
             Helper.GetColor(70, 70, 82), Helper.GetColor(56, 44, 132)),
         EnvironmentType.Night => new Mood(
-            Helper.GetColor(42, 42, 56), Helper.GetColor(9, 9, 14),
-            Helper.GetColor(134, 134, 156), Helper.GetColor(82, 70, 156)),
+            Helper.GetColor(32, 32, 42), Helper.GetColor(7, 7, 11),
+            Helper.GetColor(101, 101, 117), Helper.GetColor(62, 53, 117)),
         EnvironmentType.Sunrise => new Mood(
             Helper.GetColor(120, 86, 66), Helper.GetColor(30, 20, 16),
             Helper.GetColor(131, 101, 79), Helper.GetColor(200, 130, 80)),
@@ -203,7 +203,7 @@ public static class Environment
             Helper.GetColor(238, 215, 150), Helper.GetColor(128, 124, 108)),
         _ => new Mood(
             Helper.GetColor(255, 222, 206), Helper.GetColor(72, 48, 37),
-            Helper.GetColor(157, 136, 134), Helper.GetColor(196, 138, 104)),
+            Helper.GetColor(157, 140, 136), Helper.GetColor(196, 150, 124)),
     };
 
     private static void Apply(Mood mood)

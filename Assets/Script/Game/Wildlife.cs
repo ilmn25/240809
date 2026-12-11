@@ -13,12 +13,15 @@ public static class Wildlife
     private const int CapPerPlayer = 5;
 
     private static readonly Pool DefaultPool =
-        WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f));
+        WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f),
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f));
 
     private static readonly Dictionary<BiomeType, Pool> BiomePools = new()
     {
-        [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f)),
-        [BiomeType.Forest] = WeightedPool.Of((ID.Hen, 1f), (ID.Rooster, 1f), (ID.Chick, 1f), (ID.Crow, 0.5f)),
+        [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f),
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
+        [BiomeType.Forest] = WeightedPool.Of((ID.Hen, 1f), (ID.Rooster, 1f), (ID.Chick, 1f), (ID.Crow, 0.5f),
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
     };
 
     private static float _nextPulse;
@@ -41,7 +44,7 @@ public static class Wildlife
             int near = 0;
             foreach (EntityMachine entity in EntityDynamicLoad.ActiveEntities)
             {
-                if (entity.Info is not MobInfo mob || !IsHarmless(mob.id)) continue;
+                if (entity.Info is not MobInfo mob || !IsWildlife(mob.id)) continue;
                 total++;
                 if ((entity.transform.position - origin).sqrMagnitude <= nearSqr) near++;
             }
@@ -76,6 +79,7 @@ public static class Wildlife
         _ => 1,
     };
 
-    private static bool IsHarmless(ID id) =>
-        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon;
+    private static bool IsWildlife(ID id) =>
+        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon
+            or ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
 }

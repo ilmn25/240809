@@ -6,6 +6,8 @@ public class FurnitureInfo : StructureInfo
     // Furniture can always be lifted, even when its item has no craft recipe.
     protected override bool IsDismantlable => true;
 
+    public override bool IsWorkJob => false;
+
     public override bool OnHitInternal(Projectile projectile)
     {
         // Enemies can't touch furniture; only a mallet lifts it.

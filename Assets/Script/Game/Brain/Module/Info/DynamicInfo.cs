@@ -67,6 +67,7 @@ public class DynamicInfo : Info
  
     [NonSerialized] public Vector3 Velocity = Vector3.zero;
     [NonSerialized] public bool IsGrounded = false;
+    [NonSerialized] public bool Burrowing = false;
     [NonSerialized] public Vector3 Direction = Vector3.zero;
     [NonSerialized] public Vector3 TargetPointPosition; 
     [NonSerialized] public Vector3 TargetScreenDir;
@@ -136,6 +137,7 @@ public class DynamicInfo : Info
         SpriteToolEffect = SpriteToolTrack.Find("ToolEffect");
         SpriteTool = SpriteToolTrack.Find("Tool").Find("ToolOffset");
         SpriteToolRenderer = SpriteTool.GetComponent<SpriteRenderer>(); 
+        Burrowing = false;
     }
 
     private void FlashHit()
