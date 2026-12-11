@@ -53,21 +53,22 @@ public class BloaterMachine : GroundMobMachine
 
         UpdateAggro();
 
-        if (Info.Target != null)
+        if (_armed)
         {
-            if (!_armed)
-            {
-                _armed = true;
-                _fuse = FuseSeconds;
-                Audio.PlaySFX(SfxID.Notification, transform.position);
-            }
-
             _fuse -= Time.deltaTime;
-            if (_fuse <= 0f || Vector3.Distance(Info.Target.position, transform.position) <= TriggerRange)
+            bool reached = Info.Target != null &&
+                Vector3.Distance(Info.Target.position, transform.position) <= TriggerRange;
+            if (reached || _fuse <= 0f)
             {
                 Detonate();
                 return;
             }
+        }
+        else if (Info.Target != null)
+        {
+            _armed = true;
+            _fuse = FuseSeconds;
+            Audio.PlaySFX(SfxID.Notification, transform.position);
         }
 
         if (!IsCurrentState<DefaultState>()) return;

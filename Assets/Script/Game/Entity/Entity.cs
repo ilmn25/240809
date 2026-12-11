@@ -496,13 +496,13 @@ public class Entity
                 loot = new (ID.SnareFlea);
                 loot.Add(0.5f, 6, ID.Sticks); 
                 
-                AddMob<HostileMeleeMachine>(ID.Raider,
+                AddMob<ChargerMachine>(ID.Raider,
                         () => new EnemyInfo { HealthMax = 16, DistRoam = 7, DistAlert = 12, DistDisengage = 18 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });
                 loot = new (ID.Raider);
                 loot.Add(ToolDropChance, 1, ID.SteelSword, ID.DiamondAxe); 
 
-                AddMob<HostileMeleeMachine>(ID.RaiderGuard,
+                AddMob<ShielderMachine>(ID.RaiderGuard,
                         () => new EnemyInfo { HealthMax = 16, DistAlert = 10, DistDisengage = 20, DistRoam = 2 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });
                 loot = new (ID.RaiderGuard);
@@ -717,8 +717,8 @@ public class Entity
                 AddMob<RatMachine>(ID.Rat);
                 loot = new (ID.Rat); // the rat drops nothing
 
-                AddMob<HostileMeleeMachine>(ID.Congregant,
-                        () => new EnemyInfo
+                AddMob<BerserkerMachine>(ID.Congregant,
+                        () => new BerserkerInfo
                         {
                                 HealthMax = 18, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
                                 SpeedGround = 4, SpeedAir = 5,
@@ -728,7 +728,7 @@ public class Entity
                 loot.Add(ToolDropChance, 1, ID.CrudeHatchet);
                 loot.Add(0.3f, 1, ID.Foul);
 
-                AddMob<HostileMeleeMachine>(ID.Acolyte,
+                AddMob<ArtilleryMachine>(ID.Acolyte,
                         () => new EnemyInfo
                         {
                                 HealthMax = 18, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
@@ -739,7 +739,7 @@ public class Entity
                 loot.Add(ToolDropChance, 1, ID.Torch);
                 loot.Add(0.3f, 1, ID.Foul);
 
-                AddMob<HostileMeleeMachine>(ID.Heretic,
+                AddMob<AmbusherMachine>(ID.Heretic,
                         () => new EnemyInfo
                         {
                                 HealthMax = 16, DistAlert = 12, DistDisengage = 18, DistRoam = 6,

@@ -14,6 +14,7 @@ public class ScoutMachine : GroundMobMachine
     }
     private int _ammo;
     private const int AmmoMax = 5; 
+    private const float KeepAwayRange = 6f;
 
     /// <summary>The ranged weapon this scout carries. Guards draw a heavier bow.</summary>
     protected virtual ID RangedWeapon => ID.Pistol;
@@ -30,6 +31,7 @@ public class ScoutMachine : GroundMobMachine
         AddState(new MobAttackReload());
         AddState(new MobAttackShoot());
         AddState(new EquipSelectState()); 
+        if (GetState<MobEvade>() == null) AddState(new MobEvade());
         Info.SetEquipment(new ItemSlot(RangedWeapon));
     }
 
@@ -39,6 +41,14 @@ public class ScoutMachine : GroundMobMachine
 
         if (IsCurrentState<DefaultState>())
         {
+            // Spitter: back off when the target closes in, then resume shooting.
+            if (Info.Target != null &&
+                Vector3.Distance(Info.Target.position, transform.position) < KeepAwayRange)
+            {
+                SetState<MobEvade>();
+                return;
+            }
+
             if (Info.Target != null)
             {
                 if (InRangeAndVisible())

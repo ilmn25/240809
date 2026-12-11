@@ -34,6 +34,7 @@ public class MaggotMachine : GroundMobMachine
     {
         base.OnStart();
         AddMobStates(new MobAttackSwing(BiteProjectile), equip: false);
+        SnapToSurface();
         _life = Lifetime;
     }
 

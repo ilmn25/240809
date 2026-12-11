@@ -65,11 +65,20 @@ public static class Wildlife
         BiomeType biome = GenHelpBiome.GetBiomeType(Mathf.RoundToInt(origin.x), Mathf.RoundToInt(origin.z));
         Pool pool = BiomePools.TryGetValue(biome, out Pool byBiome) ? byBiome : DefaultPool;
         ID id = WeightedPool.Pick(pool);
+        if (!CanSpawn(id)) return 0;
+
         Vector3Int position = EntityDynamicLoad.DropPoint(origin);
 
         int group = GroupSize(id);
         for (int i = 0; i < group; i++) Entity.Spawn(id, position);
         return group;
+    }
+
+    private static bool CanSpawn(ID id)
+    {
+        if (!IsWorldEnemy(id)) return true;
+        if (Save.Inst.difficulty == MobDifficulty.Peaceful || Raid.Active) return false;
+        return id == ID.MaggotEgg || Environment.IsNight(Save.Inst.weather);
     }
 
     private static int GroupSize(ID id) => id switch
@@ -80,6 +89,8 @@ public static class Wildlife
     };
 
     private static bool IsWildlife(ID id) =>
-        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon
-            or ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
+        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
+
+    private static bool IsWorldEnemy(ID id) =>
+        id is ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
 }

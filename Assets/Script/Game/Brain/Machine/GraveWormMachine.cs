@@ -191,6 +191,7 @@ public class GraveWormMachine : GroundMobMachine
         _surfaceTimer = Time.time + SurfaceDuration;
         Info.Target = _prey != null && !_prey.Destroyed ? _prey : null;
         Info.PathingStatus = PathingStatus.Pending;
+        SetState<DefaultState>();
         if (Info.Target != null) SetState<MobChase>();
     }
 }

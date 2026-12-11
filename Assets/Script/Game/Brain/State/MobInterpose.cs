@@ -7,6 +7,7 @@ class MobInterpose : MobState
     private const float GoalMoveThreshold = 1.5f;
 
     private readonly Func<Vector3> _anchor;
+    private PathingModule _pathing;
     private float _timer;
     private Vector3 _goal;
 
@@ -15,7 +16,11 @@ class MobInterpose : MobState
         _anchor = anchor;
     }
 
-    public override void OnEnterState() => UpdateGoal(true);
+    public override void OnEnterState()
+    {
+        _pathing = Module<PathingModule>();
+        UpdateGoal(true);
+    }
 
     public override void OnUpdateState()
     {
@@ -42,9 +47,8 @@ class MobInterpose : MobState
             return;
         }
 
-        PathingModule pathing = Module<PathingModule>();
-        pathing.HomePosition = goal;
-        pathing.SetTarget(PathingTarget.Home);
+        _pathing.HomePosition = goal;
+        _pathing.SetTarget(PathingTarget.Home);
         _goal = goal;
         _timer = GoalInterval;
     }
