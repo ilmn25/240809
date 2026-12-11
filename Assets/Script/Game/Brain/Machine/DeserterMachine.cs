@@ -10,7 +10,7 @@ public class DeserterMachine : RecruitableNPCMachine
         return info;
     }
 
-    public override string Announce => "A deserter steps out of the brush, hands raised...";
+    public override string Announce => "A deserter is stepping out of the brush, hands raised...";
     protected override string Greeting => "\"Easy. I'm done with the raiders. Looking for a way out of here.\"";
     protected override string Backstory => "\"They made me do things. I'd rather starve than go back.\"";
     protected override string RecruitText => "\"Take me along and I'll keep the wolves off your back.\"";

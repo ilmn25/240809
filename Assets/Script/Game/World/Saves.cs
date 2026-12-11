@@ -86,6 +86,7 @@ public class Save
     // any lighting can share any weather.
     public EnvironmentType weather = EnvironmentType.Sunrise;
     public WeatherPhenomena phenomena;
+    public float windDirection;
     public GenType current;
     public int seed;
     /// <summary>The phrase the player typed for the seed, if any (letters only).</summary>

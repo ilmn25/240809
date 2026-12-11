@@ -37,6 +37,9 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private const float HitSwayAngle = 5f;
     private const float HitSwaySpeed = 34f;
     private float _swayTime = HitSwayTime;
+    private float _swayDuration = HitSwayTime;
+    private float _swayAmplitude = HitSwayAngle;
+    private float _swaySpeed = HitSwaySpeed;
     private bool _swayApplied;
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
@@ -81,7 +84,9 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         SetAttachment(null, false);
         ResetPointLight();
         ResetSpritePosition();
-        _swayTime = HitSwayTime;
+        _swayTime = _swayDuration = HitSwayTime;
+        _swayAmplitude = HitSwayAngle;
+        _swaySpeed = HitSwaySpeed;
         if (PointLight != null)
         {
             PointLight.color = PointLightColor;
@@ -95,15 +100,24 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         base.LateUpdate();
         if (Info is not StructureInfo info) return;
         SetPointLight(info.GlowOn);
-        UpdateHitSway();
+        UpdateSway();
     }
 
-    public void ShakeOnHit() => _swayTime = 0f;
+    public void ShakeOnHit() => Sway(HitSwayAngle, HitSwayTime, HitSwaySpeed);
 
-    private void UpdateHitSway()
+    public void Sway(float amplitude, float duration, float speed)
     {
-        if (_swayTime >= HitSwayTime) return;
-        _swayTime = Mathf.Min(HitSwayTime, _swayTime + Time.deltaTime);
+        _swayTime = 0f;
+        _swayDuration = Mathf.Max(0.01f, duration);
+        _swayAmplitude = amplitude;
+        _swaySpeed = speed;
+    }
+
+    private void UpdateSway()
+    {
+        if (_swayTime < _swayDuration)
+            _swayTime = Mathf.Min(_swayDuration, _swayTime + Time.deltaTime);
+        if (_swayTime >= _swayDuration && !Wind.Active && !_swayApplied) return;
         ApplySpriteTransform(_spritePosition);
     }
 
@@ -150,7 +164,11 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         Transform sprite = SpriteRenderer.transform;
         Quaternion orbit = ViewPort.CurrentRotation;
-        if (_swayTime >= HitSwayTime)
+        float angle = Wind.LeanAt(transform.position);
+        if (_swayTime < _swayDuration)
+            angle += _swayAmplitude * Mathf.Sin(_swaySpeed * _swayTime) * (1f - _swayTime / _swayDuration);
+
+        if (Mathf.Abs(angle) < 0.001f)
         {
             sprite.localPosition = position;
             if (!_swayApplied) return;
@@ -159,7 +177,6 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
             return;
         }
 
-        float angle = HitSwayAngle * Mathf.Sin(HitSwaySpeed * _swayTime) * (1f - _swayTime / HitSwayTime);
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle) * orbit;
         Vector3 pivot = new Vector3(0f, _spritePivotY, 0f);
         Vector3 anchor = sprite.parent.TransformPoint(position) + orbit * pivot;

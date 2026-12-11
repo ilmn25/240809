@@ -263,7 +263,7 @@ public static class Questmaster
         });
     }
 
-    private static readonly ID[] CollectPool = { ID.Gravel, ID.Log, ID.StoneBlock, ID.Plank, ID.Steel };
+    private static readonly ID[] CollectPool = { ID.Gravel, ID.Wood, ID.StoneBlock, ID.Plank, ID.Steel };
 
     private static Quest CreateCollectQuest()
     {

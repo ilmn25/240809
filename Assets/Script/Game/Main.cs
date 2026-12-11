@@ -117,6 +117,7 @@ public class Main : MonoBehaviour
         Raid.Update();
         EntityDynamicLoad.Update();
         Lightning.Update();
+        Wind.Update();
     } 
     
     private void FixedUpdate()

@@ -30,7 +30,7 @@ public static class Trade
     private static readonly Dictionary<ID, int> FixedWorth = new Dictionary<ID, int>
     {
         { ID.StoneBlock, 2 }, { ID.GrassBlock, 2 }, { ID.WoodBlock, 4 }, { ID.ForestBlock, 4 },
-        { ID.Log, 4 }, { ID.MourningWood, 6 }, { ID.Sticks, 2 }, { ID.Sand, 2 }, { ID.Gravel, 2 },
+        { ID.Wood, 4 }, { ID.MourningWood, 6 }, { ID.Sticks, 2 }, { ID.Sand, 2 }, { ID.Gravel, 2 },
         { ID.Mud, 2 }, { ID.Flint, 3 }, { ID.Ash, 2 }, { ID.Shell, 3 }, { ID.Wool, 5 },
         { ID.IronChunks, 6 }, { ID.LeadChunks, 5 }, { ID.Meteorite, 8 }, { ID.Acorn, 2 },
         { ID.Cytoplasm, 4 }, { ID.SpiderWeb, 2 }, { ID.BirdShit, 2 }, { ID.Geode, 15 },

@@ -53,8 +53,8 @@ public class Entity
 
                 AddStructure<PineTreeMachine>(ID.PineTree, new Vector3Int(1, 3, 1), Main.IndexCollide);
                 loot = new (ID.PineTree);
-                loot.Add(1, 4, ID.Log);
-                loot.Add(0.5f, 1, ID.Log);
+                loot.Add(1, 4, ID.Wood);
+                loot.Add(0.5f, 1, ID.Wood);
                 loot.Add(0.5f, 1, ID.Acorn);
                 loot.Add(1, 2, ID.Sticks);
                 loot.Add(0.7f, 2, ID.Sticks);
@@ -62,8 +62,8 @@ public class Entity
 
                 AddStructure<BirchTreeMachine>(ID.BirchTree, new Vector3Int(1, 3, 1), Main.IndexCollide);
                 loot = new (ID.BirchTree);
-                loot.Add(1, 6, ID.Log);
-                loot.Add(0.8f, 2, ID.Log);
+                loot.Add(1, 6, ID.Wood);
+                loot.Add(0.8f, 2, ID.Wood);
                 loot.Add(0.6f, 1, ID.Acorn);
                 loot.Add(1, 2, ID.Sticks);
                 loot.Add(0.7f, 2, ID.Sticks);
@@ -71,8 +71,8 @@ public class Entity
                 
                 AddStructure<OakTreeMachine>(ID.OakTree, new Vector3Int(1, 3, 1), Main.IndexCollide);
                 loot = new (ID.OakTree);
-                loot.Add(1, 8, ID.Log);
-                loot.Add(0.8f, 3, ID.Log);
+                loot.Add(1, 8, ID.Wood);
+                loot.Add(0.8f, 3, ID.Wood);
                 loot.Add(0.6f, 1, ID.Acorn);
                 loot.Add(1, 2, ID.Sticks);
                 loot.Add(0.7f, 3, ID.Sticks);
@@ -187,17 +187,17 @@ public class Entity
                 loot.Add(0.5f, 1, ID.Gunpowder);
 
                 loot = new (ID.Desk);
-                loot.Add(1, 3, ID.Log);
-                loot.Add(0.5f, 4, ID.Log);
+                loot.Add(1, 3, ID.Wood);
+                loot.Add(0.5f, 4, ID.Wood);
                 loot.Add(1, 1, ID.Flint);
                 loot.Add(0.5f, 1, ID.Flint);
 
                 loot = new (ID.Workbench);
-                loot.Add(1, 3, ID.Log);
-                loot.Add(0.5f, 4, ID.Log);
+                loot.Add(1, 3, ID.Wood);
+                loot.Add(0.5f, 4, ID.Wood);
 
                 loot = new (ID.CarpenterWorkbench);
-                loot.Add(1, 3, ID.Log);
+                loot.Add(1, 3, ID.Wood);
                 loot.Add(0.5f, 2, ID.Plank);
 
                 loot = new (ID.Loom);
@@ -216,18 +216,18 @@ public class Entity
                 loot = new (ID.Sawmill);
                 loot.Add(1, 1, ID.Slag);
                 loot.Add(0.5f, 2, ID.Slag);
-                loot.Add(1, 1, ID.Log);
-                loot.Add(0.5f, 1, ID.Log);
+                loot.Add(1, 1, ID.Wood);
+                loot.Add(0.5f, 1, ID.Wood);
 
                 loot = new (ID.Campfire);
                 loot.Add(1, 1, ID.Gravel);
                 loot.Add(0.5f, 1, ID.Gravel);
-                loot.Add(1, 3, ID.Log);
-                loot.Add(0.5f, 4, ID.Log);
+                loot.Add(1, 3, ID.Wood);
+                loot.Add(0.5f, 4, ID.Wood);
 
                 loot = new (ID.Furnace);
-                loot.Add(1, 1, ID.Log);
-                loot.Add(0.5f, 1, ID.Log);
+                loot.Add(1, 1, ID.Wood);
+                loot.Add(0.5f, 1, ID.Wood);
                 loot.Add(1, 3, ID.Gravel);
                 loot.Add(0.5f, 4, ID.Gravel);
 
@@ -236,7 +236,7 @@ public class Entity
                 loot.Add(0.5f, 2, ID.Steel);
 
                 loot = new (ID.ImprovisedPlanter);
-                loot.Add(1, 2, ID.Log);
+                loot.Add(1, 2, ID.Wood);
                 loot.Add(0.5f, 1, ID.Acorn);
                 loot.Add(0.25f, 1, ID.CornSeed);
                 loot.Add(0.25f, 1, ID.PumpkinSeed);
@@ -246,7 +246,7 @@ public class Entity
                 loot.Add(1, 3, ID.StoneBlock);
 
                 loot = new (ID.FieldStation);
-                loot.Add(1, 2, ID.Log);
+                loot.Add(1, 2, ID.Wood);
                 loot.Add(0.5f, 2, ID.Sticks);
 
                 loot = new (ID.Pulverizer);
@@ -643,8 +643,8 @@ public class Entity
 
                 AddMob<TreeMimicMachine>(ID.TreeMimic);
                 loot = new (ID.TreeMimic);
-                loot.Add(1, 2, ID.Log);
-                loot.Add(0.5f, 1, ID.Log);
+                loot.Add(1, 2, ID.Wood);
+                loot.Add(0.5f, 1, ID.Wood);
                 loot.Add(0.4f, 1, ID.Acorn);
                 loot.Add(0.3f, 1, ID.Sticks);
                 loot.Add(0.5f, 1, ID.MourningWood);

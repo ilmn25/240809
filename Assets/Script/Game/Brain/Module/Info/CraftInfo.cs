@@ -12,7 +12,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
 
     private static readonly ID[] MaterialWants =
     {
-        ID.LeadChunks, ID.IronChunks, ID.Meteorite, ID.Log, ID.Plank, ID.Sticks, ID.Wool,
+        ID.LeadChunks, ID.IronChunks, ID.Meteorite, ID.Wood, ID.Plank, ID.Sticks, ID.Wool,
         ID.Flint, ID.Gravel, ID.Sand, ID.Slag, ID.Charcoal, ID.Steel, ID.Lead, ID.Sulphur, ID.Casing,
         ID.Gunpowder, ID.Geode, ID.Fossil,
     };

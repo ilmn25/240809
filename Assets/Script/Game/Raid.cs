@@ -88,7 +88,7 @@ public static class Raid
 
         if (!RaidsDisabled)
         {
-            BarkModule.Notify("A raid gathers...", BarkModule.RaidWarnColor);
+            BarkModule.Notify("They'll be back tonight. I'd best be ready.", BarkModule.RaidWarnColor);
             Audio.PlaySFX(SfxID.Notification);
         }
 
@@ -155,12 +155,12 @@ public static class Raid
         if (_wave == 1 || tier != TierOf(_wave - 1))
         {
             _name = RaidNames[tier][Random.Range(0, RaidNames[tier].Length)];
-            BarkModule.Notify($"The {_name} rises...", BarkModule.RaidWarnColor);
+            BarkModule.Notify($"It's the {_name}!", BarkModule.RaidWarnColor);
         }
 
-        BarkModule.Notify($"Wave {_wave} begins.", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"They're coming - wave {_wave}!", BarkModule.RaidWarnColor);
         if (IsBossWave(_wave))
-            BarkModule.Notify("A champion leads the raid...", BarkModule.RaidWarnColor);
+            BarkModule.Notify("Something big is leading them...", BarkModule.RaidWarnColor);
         Audio.PlaySFX(SfxID.Notification);
     }
 
@@ -169,7 +169,7 @@ public static class Raid
         _active = false;
         int caches = IsBossWave(_wave) ? BossCacheCount : 1;
         for (int i = 0; i < caches; i++) SpawnUpgradeCache();
-        BarkModule.Notify($"Wave {_wave} cleared.", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"Wave {_wave} down. We held.", BarkModule.RaidWarnColor);
     }
 
     private static bool TrySpawnPack(float elapsed)

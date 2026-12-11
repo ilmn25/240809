@@ -23,7 +23,7 @@ public class GuideMachine : ContractableNPCMachine
             "\"Take a torch. Night in the Abyss is dark, and worse things wake in it.\""),
     };
 
-    public override string Announce => "The Guide waits by the owl statue...";
+    public override string Announce => "The Guide is waiting by the owl statue...";
     protected override string Greeting => "\"Need a hand?\"";
     protected override string Backstory => "\"I have walked this abyss longer than most.\"";
     protected override string RecruitText => "\"I'll walk with you a while.\"";

@@ -3,7 +3,7 @@ using System;
 [Serializable]
 public class PlanterInfo : SpriteStructureInfo
 {
-    public ID HarvestID = ID.Log;
+    public ID HarvestID = ID.Wood;
     public int HarvestMin = 1;
     public int HarvestMax = 1;
     public int GrowAtDay = -1;

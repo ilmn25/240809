@@ -6,7 +6,7 @@ public class MercenaryMachine : ContractableNPCMachine
 
     public MercenaryTentMachine Tent;
 
-    public override string Announce => "A mercenary waits by the tent...";
+    public override string Announce => "A mercenary is waiting by the tent...";
     protected override string Greeting => "\"Looking for a blade?\"";
     protected override string Backstory => "\"I fight for coin. Simple as that.\"";
     protected override string RecruitText => "\"I'm yours for a while. Point me at something.\"";

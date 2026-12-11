@@ -12,10 +12,10 @@ public class BarkModule : DynamicModule
 
     private static readonly string[] PlayerChatter =
     {
-        "Rain's coming. I can smell it.", "Every road out here ends in mud.",
-        "Keep moving. Just keep moving.", "Quiet... too quiet.",
-        "My boots weren't made for this.", "The dark feels closer than it should.",
-        "Nothing but mud and misery.", "Something's watching us. I know it.",
+        "Chores won't walk themselves.", "Soon as the sun sets, I'm inside.",
+        "Long road, but the wagon holds.", "Weather's fair. Better use it.",
+        "Need to stock up before dark.", "Every road out here ends in mud.",
+        "My boots weren't made for this.", "Not a soul for miles.",
     };
 
     private static readonly string[] PlayerHungry =

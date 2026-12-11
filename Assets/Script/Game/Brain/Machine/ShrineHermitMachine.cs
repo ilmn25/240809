@@ -11,7 +11,7 @@ public class ShrineHermitMachine : RequestNPCMachine
         return info;
     }
 
-    public override string Announce => "A hooded hermit waits by a pile of stones...";
+    public override string Announce => "A hooded hermit is waiting by a pile of stones...";
     protected override string Greeting => "\"You carry deathcaps? I could use them.\"";
     protected override string Thanks => "\"These will serve you better than they serve me.\"";
     protected override ID RequestItem => ID.Deathcap;

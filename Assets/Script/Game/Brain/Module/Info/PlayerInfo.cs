@@ -516,7 +516,7 @@ public class PlayerInfo : MobInfo
         {
             line = IsLowHealth ? "I'm hurt!"
                 : IsStoring ? StorageStatusLine()
-                : IsWorking ? "Back to work."
+                : IsWorking ? "Right, back to it."
                 : null;
         }
         AnnounceStatus(line);
@@ -544,7 +544,7 @@ public class PlayerInfo : MobInfo
             if (used >= 7) return "Storage's full!";
             if (used >= 4) return "Storage's getting full.";
         }
-        return "On it!";
+        return "Putting this away.";
     }
 
     private void UpdateHungerStage()

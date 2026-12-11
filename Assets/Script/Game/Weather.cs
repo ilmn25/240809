@@ -11,14 +11,15 @@ public enum WeatherPhenomena
     Snow = 1 << 1,
     Leaf = 1 << 2,
     Lightning = 1 << 3,
+    Wind = 1 << 4,
 }
 
 /// <summary>
 /// Drives ambient weather independently of <see cref="Environment"/>. Environment
 /// decides the lighting (time of day, special moods); this decides whether rain,
-/// snow, leaves or lightning are happening. Any lighting can share any weather and
-/// the weather can shift from day to day. The host evolves it each day and stores
-/// it in the save, which EnvironmentSync mirrors to clients.
+/// snow, leaves, lightning or a gale are happening. Any lighting can share any
+/// weather and the weather can shift from day to day. The host evolves it each day
+/// and stores it in the save, which EnvironmentSync mirrors to clients.
 /// </summary>
 public static class Weather
 {
@@ -34,6 +35,9 @@ public static class Weather
     // Leaves drift when the weather is otherwise clear.
     private const float LeafStartChance = 0.15f;
     private const float LeafKeepChance = 0.60f;
+    // A gale can rise on its own, and every storm brings one.
+    private const float WindStartChance = 0.20f;
+    private const float WindKeepChance = 0.50f;
 
     private static bool _initialized;
     private static WeatherPhenomena _applied = (WeatherPhenomena)(-1);
@@ -43,6 +47,7 @@ public static class Weather
     public static bool Snow => Has(WeatherPhenomena.Snow);
     public static bool Leaf => Has(WeatherPhenomena.Leaf);
     public static bool Lightning => Has(WeatherPhenomena.Lightning);
+    public static bool Wind => Has(WeatherPhenomena.Wind);
     public static bool Any => Current != WeatherPhenomena.None;
 
     private static bool Has(WeatherPhenomena phenomenon) => (Current & phenomenon) != 0;
@@ -62,7 +67,7 @@ public static class Weather
         _applied = Save.Inst.phenomena;
         EnvParticle.SetActive(EnvParticles.Rain, Rain);
         EnvParticle.SetActive(EnvParticles.Snow, Snow);
-        EnvParticle.SetActive(EnvParticles.Leaf, Leaf);
+        EnvParticle.SetActive(EnvParticles.Leaf, Leaf || (Wind && !Snow));
     }
 
     /// <summary>Overrides the current phenomena. Host only — the host owns the
@@ -70,13 +75,16 @@ public static class Weather
     public static bool Set(WeatherPhenomena phenomena)
     {
         if (!Helper.IsHost() || Save.Inst == null) return false;
+        if ((phenomena & WeatherPhenomena.Wind) != 0 && !Wind)
+            Save.Inst.windDirection = Random.Range(0f, 360f);
         Save.Inst.phenomena = phenomena;
         Update();
         return true;
     }
 
-    /// <summary>Starts an immediate thunderstorm (rain plus lightning).</summary>
-    public static bool StartStorm() => Set(WeatherPhenomena.Rain | WeatherPhenomena.Lightning);
+    /// <summary>Starts an immediate storm (rain, lightning and the gale that drives it).</summary>
+    public static bool StartStorm() =>
+        Set(WeatherPhenomena.Rain | WeatherPhenomena.Lightning | WeatherPhenomena.Wind);
 
     private static void OnDay(int day)
     {
@@ -86,6 +94,7 @@ public static class Weather
         bool snowing = Snow;
         bool lightning = Lightning;
         bool leaf = Leaf;
+        bool windy = Wind;
 
         if (raining || snowing)
         {
@@ -106,6 +115,12 @@ public static class Weather
         else
             lightning = lightning ? Random.value < StormKeepChance : Random.value < StormStartChance;
 
+        // A storm always carries a gale; otherwise wind rises and falls on its own.
+        if (lightning)
+            windy = true;
+        else
+            windy = windy ? Random.value < WindKeepChance : Random.value < WindStartChance;
+
         // Leaves only blow when the weather is otherwise clear.
         if (raining || snowing)
             leaf = false;
@@ -116,6 +131,7 @@ public static class Weather
         if (raining) next |= WeatherPhenomena.Rain;
         if (snowing) next |= WeatherPhenomena.Snow;
         if (lightning) next |= WeatherPhenomena.Lightning;
+        if (windy) next |= WeatherPhenomena.Wind;
         if (leaf) next |= WeatherPhenomena.Leaf;
 
         if (next != Current)

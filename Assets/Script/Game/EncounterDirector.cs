@@ -70,7 +70,7 @@ public static class EncounterDirector
         Kind.Caravan,
         isDue: day => day % 3 == 0,
         roll: () => ID.Caravan,
-        message: "A band of nomads sets up camp nearby...");
+        message: "A band of nomads is setting up camp nearby...");
 
     private static readonly Encounter Survivor = new(
         Kind.Survivor,

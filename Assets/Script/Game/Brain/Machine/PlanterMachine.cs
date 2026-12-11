@@ -22,7 +22,7 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
 
     private static readonly Dictionary<ID, Crop> Crops = new()
     {
-        { ID.Acorn, new Crop(ID.Log, 1, 1) },
+        { ID.Acorn, new Crop(ID.Wood, 1, 1) },
         { ID.CornSeed, new Crop(ID.Corn, 2, 4) },
         { ID.PumpkinSeed, new Crop(ID.Pumpkin, 1, 1) },
     };

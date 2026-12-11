@@ -11,7 +11,7 @@ public class WoundedDelverMachine : RecruitableNPCMachine
         return info;
     }
 
-    public override string Announce => "A wounded delver waves you down from the roadside...";
+    public override string Announce => "A wounded delver is waving me down from the roadside...";
     protected override string Greeting => "\"Don't worry, I'm not one of them. Just banged up.\"";
     protected override string Backstory => "\"Fell into a ravine three days back. Climbed out on a dead man's rope.\"";
     protected override string RecruitText => "\"I owe you one. Point me at something and I'll swing.\"";

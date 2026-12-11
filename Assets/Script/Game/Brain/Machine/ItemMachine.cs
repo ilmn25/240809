@@ -15,6 +15,7 @@ public class ItemMachine : EntityMachine, IActionSecondaryPickUp
     private float _deltaTime;
     private const float Gravity = 35;
     private const float BounceFactor = 0.3f;
+    private const float HorizontalDrag = 4f;
     public override void OnStart()
     {
         if (ItemInfo.StackOnSpawn)
@@ -67,7 +68,9 @@ public class ItemMachine : EntityMachine, IActionSecondaryPickUp
             return;
         }
         ItemInfo.Velocity += Gravity * _deltaTime * Vector3.down;
-        ItemInfo.Velocity.y = Mathf.Max(ItemInfo.Velocity.y, -Gravity); 
+        ItemInfo.Velocity.y = Mathf.Max(ItemInfo.Velocity.y, -Gravity);
+        ItemInfo.Velocity.x = Mathf.MoveTowards(ItemInfo.Velocity.x, 0f, HorizontalDrag * _deltaTime);
+        ItemInfo.Velocity.z = Mathf.MoveTowards(ItemInfo.Velocity.z, 0f, HorizontalDrag * _deltaTime);
         Vector3 newPosition = transform.position + ItemInfo.Velocity * _deltaTime;
         
         if (IsMovable(newPosition))

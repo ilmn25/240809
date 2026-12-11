@@ -77,7 +77,7 @@ public class StructureInfo : Info
         if (tool.OperationType != operationType || tool.Breaking >= threshold) return;
         if (Time.time - _lastToolWarnTime < 2f) return;
         _lastToolWarnTime = Time.time;
-        BarkModule.Notify("I need a better tool...", BarkModule.WarnColor);
+        BarkModule.Notify("Not with this tool. I need something sharper.", BarkModule.WarnColor);
     }
 
     public override bool OnHitInternal(Projectile projectile)

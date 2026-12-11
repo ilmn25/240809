@@ -88,6 +88,7 @@ public static class Server
         LampSync.UnregisterHandlers();
         BarrelSync.UnregisterHandlers();
         UpgradeSync.UnregisterHandlers();
+        Lightning.UnregisterHandlers();
     }
 
     private static void RegisterHandlers()
@@ -112,6 +113,7 @@ public static class Server
         LampSync.RegisterHandlers();
         BarrelSync.RegisterHandlers();
         UpgradeSync.RegisterHandlers();
+        Lightning.RegisterHandlers();
         NetworkServer.OnConnectedEvent += serverConnectedHandler;
         NetworkServer.OnDisconnectedEvent += PlayerSync.OnServerDisconnected;
         handlersRegistered = true;

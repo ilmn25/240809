@@ -126,14 +126,14 @@ public partial class Item
         AddMaterialDefinition(ID.LeadChunks, "Chunks of lead ore for smelting.", worth: 5);
         AddMaterialDefinition(ID.Lead, "Strong forged lead for crafting and building.", materials: new Dictionary<ID, int> { { ID.LeadChunks, 3 }, { ID.Charcoal, 1 } }, time:2000);
         AddMaterialDefinition(ID.Copper, "A minted copper coin, the smallest denomination.", stackSize: CoinsPerTier, worth: CopperWorth);
-        AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Log, 1 } }, time:1000);
+        AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Wood, 1 } }, time:1000);
         AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
         AddMaterialDefinition(ID.Brick, "Refined brick piece for sturdy construction.", materials: new Dictionary<ID, int> { { ID.Slag, 3 } }, time:1500);
-        AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Log, 2 } }, burnResult: ID.Charcoal, time:1000);
+        AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Wood, 2 } }, burnResult: ID.Charcoal, time:1000);
         AddMaterialDefinition(ID.Slag, "Molten industrial residue used in crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 2 }, {ID.Charcoal, 1} }, time:1500);
-        AddMaterialDefinition(ID.Log, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 4);
+        AddMaterialDefinition(ID.Wood, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 4);
         AddMaterialDefinition(ID.MourningWood, "Eerie wood harvested from a tree mimic.", burnResult: ID.Charcoal, worth: 6);
-        AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Log, 3 } }, time:1000, burnResult: ID.Charcoal);
+        AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Wood, 3 } }, time:1000, burnResult: ID.Charcoal);
         AddConsumableDefinition(ID.Deathcap, 2, "A rare poisonous mushroom. Eating it raw hurts.", damageValue: 2, worth: 4);
         AddConsumableDefinition(ID.OysterShrooms, 3, "A cluster of oyster mushrooms, tender and savoury.", worth: 4);
         AddConsumableDefinition(ID.Toadstool, 2, "A spotted toadstool. Eating it raw hurts.", damageValue: 2, worth: 4);
@@ -157,12 +157,12 @@ public partial class Item
         AddConsumableDefinition(ID.HornOfPlenty, 0, "An ever-brimming horn of abundance. Consuming it permanently increases your max hunger.", stackSize: 10, maxHungerBonus: 4, worth: 5 * GoldWorth);
 
         // Structures
-        AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Log, 10 } }, 100, description: "A storage chest for keeping loot safe.");
-        AddStructureDefinition(ID.Desk, new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 }, { ID.Log, 5 } }, 100, description: "A workbench to build other machines.");
-        AddStructureDefinition(ID.Smelter, new Dictionary<ID, int> { { ID.Log, 8 }, { ID.StoneBlock, 6 } }, 100, description: "A dedicated smelter used to turn sand into glass.");
-        AddStructureDefinition(ID.MasonryWorkbench, new Dictionary<ID, int> { { ID.Log, 10 }, { ID.StoneBlock, 8 } }, 100, description: "A masonry bench for building advanced stonework and powering anvils.");
+        AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Wood, 10 } }, 100, description: "A storage chest for keeping loot safe.");
+        AddStructureDefinition(ID.Desk, new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 }, { ID.Wood, 5 } }, 100, description: "A workbench to build other machines.");
+        AddStructureDefinition(ID.Smelter, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.StoneBlock, 6 } }, 100, description: "A dedicated smelter used to turn sand into glass.");
+        AddStructureDefinition(ID.MasonryWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.StoneBlock, 8 } }, 100, description: "A masonry bench for building advanced stonework and powering anvils.");
         AddStructureDefinition(ID.Workbench, new Dictionary<ID, int> { { ID.Lead, 5 }, { ID.Slag, 3 } , { ID.Stake, 3 } }, 100, description: "Crafts basic tools like spear, pickaxe and sledgehammer.");
-        AddStructureDefinition(ID.CarpenterWorkbench, new Dictionary<ID, int> { { ID.Log, 10 }, { ID.Plank, 5 } }, 100, description: "Crafts beds, looms and signs.");
+        AddStructureDefinition(ID.CarpenterWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.Plank, 5 } }, 100, description: "Crafts beds, looms and signs.");
         AddStructureDefinition(ID.Loom, new Dictionary<ID, int> { { ID.Plank, 6 }, { ID.Sticks, 2 } }, 100, description: "Weaves wool into fabric.");
         AddStructureDefinition(ID.Bed, new Dictionary<ID, int> { { ID.Fabric, 3 }, { ID.Plank, 3 } }, 100, description: "A place to sleep through the night.", burnResult: ID.Charcoal);
         AddStructureDefinition(ID.Sign, new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 2 } }, 100, description: "A wooden sign for labels and notes.", burnResult: ID.Charcoal);
@@ -173,13 +173,13 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.5f, 1, ID.Sticks);
         AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Slag, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into refined brick parts quickly.");
-        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Slag, 3 }, { ID.Log, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
-        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Log, 5 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
-        AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Log, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts metal materials into slag and steel.");
+        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Slag, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
+        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
+        AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts metal materials into slag and steel.");
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
         AddStructureDefinition(ID.BlueprintStation, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Flint, 2 } }, 100, description: "Unlocks blueprint-based crafting options.");
-        AddStructureDefinition(ID.FieldStation, new Dictionary<ID, int> { { ID.Log, 8 }, { ID.Sticks, 4 } }, 100, description: "A lightweight station specialized for field planting tools.");
-        AddStructureDefinition(ID.ImprovisedPlanter, new Dictionary<ID, int> { { ID.Log, 3 }, { ID.Sticks, 2 } }, 100, description: "A basic planter. Plant any seed in it to grow a crop.");
+        AddStructureDefinition(ID.FieldStation, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Sticks, 4 } }, 100, description: "A lightweight station specialized for field planting tools.");
+        AddStructureDefinition(ID.ImprovisedPlanter, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Sticks, 2 } }, 100, description: "A basic planter. Plant any seed in it to grow a crop.");
         AddStructureDefinition(ID.CrockPot, new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.StoneBlock, 4 }, { ID.Sticks, 2 } }, 150, description: "A crock pot that cooks food. Add raw ingredients and it cooks them.");
         AddStructureDefinition(ID.Lamp, new Dictionary<ID, int> {{ ID.Stake, 2 }, { ID.Cytoplasm, 2 }}, 100, description: "A placeable lamp. Right-click to toggle the light on and off.", furniture: true);
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
@@ -191,10 +191,10 @@ public partial class Item
         AddStructureDefinition(ID.DriedWell, new Dictionary<ID, int> { { ID.StoneBlock, 6 }, { ID.Plank, 2 } }, 100, furniture: true, description: "A dried-up stone well, long since gone dry.");
         AddStructureDefinition(ID.Chair, new Dictionary<ID, int> { { ID.Plank, 2 } }, 100, furniture: true, description: "A simple wooden chair.");
         AddStructureDefinition(ID.Bookshelf, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Paper, 2 } }, 100, furniture: true, description: "A sturdy wooden bookshelf for storing tomes.");
-        AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Log, 2 } }, 100, description: "A small wooden shelf that holds four stacks of items.");
+        AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Wood, 2 } }, 100, description: "A small wooden shelf that holds four stacks of items.");
         AddStructureDefinition(ID.WoodenCrate, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Sticks, 4 } }, 100, description: "A wooden crate that holds a stack of stored items.");
         AddStructureDefinition(ID.Carriage, new Dictionary<ID, int> { { ID.Plank, 12 }, { ID.Lead, 2 }, { ID.Stake, 2 } }, 200, description: "A sturdy wagon the party stores loot in. Hitch pets to it to haul it along.");
-        AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Log, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
+        AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
         AddStructureDefinition(ID.MawDoor, new Dictionary<ID, int> { { ID.StoneBlock, 8 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
@@ -228,7 +228,7 @@ public partial class Item
             materials: new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 1 } }, time: 700);
         AddArmorDefinition(ID.WoodenShield, 1, 0f, 15,
             "A slatted wooden shield. Blocks hits with its guard heart and steadies the arm.",
-            materials: new Dictionary<ID, int> { { ID.Log, 4 }, { ID.Sticks, 2 } }, time: 1500,
+            materials: new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 2 } }, time: 1500,
             staminaBonus: 20);
         AddArmorDefinition(ID.FurHat, 0, 0f, 20,
             "A thick fur hat of layered wool. Full protection against the cold.",

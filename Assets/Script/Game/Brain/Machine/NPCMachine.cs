@@ -74,7 +74,7 @@ public abstract class NPCMachine : GroundMobMachine
         if (EntityScan.FindNearestPlayer(transform.position, AlertRadius) == null) return;
 
         _alertAt = Time.time + AlertInterval;
-        GetModule<BarkModule>()?.Say("Over here!");
+        GetModule<BarkModule>()?.Say("Over here — come see!");
     }
 
     protected void BeginInteraction()

@@ -58,7 +58,7 @@ public enum ID
     StructurePrefab,
     OverlayBlock,
     Plank,
-    Log,
+    Wood,
     Sawmill,
     Campfire,
     Anvil,
