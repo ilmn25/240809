@@ -24,6 +24,12 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         [ID.MasonryWorkbench] = new[] { Particles.Spark },
     };
     private static readonly Particles[] DefaultConvertParticles = { Particles.Smoke };
+    private static readonly HashSet<ID> WindSwayPlants = new()
+    {
+        ID.Grass, ID.Bush, ID.Deathcap, ID.Orchids, ID.Tulips, ID.Daisies,
+        ID.OysterShrooms, ID.Toadstool, ID.Cotton,
+        ID.PineTree, ID.BirchTree, ID.OakTree, ID.BurnedTree,
+    };
 
     protected SpriteRenderer SpriteRenderer;
     protected Light PointLight;
@@ -43,7 +49,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private bool _swayApplied;
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
-    protected virtual float PointLightRange => 6.5f;
+    protected virtual float PointLightRange => 15.75f;
     protected virtual Color SpotLightColor => PointLightColor;
 
     public bool Powered => _powered;
@@ -113,11 +119,13 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         _swaySpeed = speed;
     }
 
+    private bool Sways => WindSwayPlants.Contains(Info.id);
+
     private void UpdateSway()
     {
         if (_swayTime < _swayDuration)
             _swayTime = Mathf.Min(_swayDuration, _swayTime + Time.deltaTime);
-        if (_swayTime >= _swayDuration && !Wind.Active && !_swayApplied) return;
+        if (_swayTime >= _swayDuration && !Sways && !_swayApplied) return;
         ApplySpriteTransform(_spritePosition);
     }
 
@@ -164,7 +172,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         Transform sprite = SpriteRenderer.transform;
         Quaternion orbit = ViewPort.CurrentRotation;
-        float angle = Wind.LeanAt(transform.position);
+        float angle = Sways ? Wind.SwayAt(transform.position) : 0f;
         if (_swayTime < _swayDuration)
             angle += _swayAmplitude * Mathf.Sin(_swaySpeed * _swayTime) * (1f - _swayTime / _swayDuration);
 

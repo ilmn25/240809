@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class BaelMachine : GroundMobMachine
 {
@@ -103,7 +103,7 @@ public class BaelMachine : GroundMobMachine
         Audio.PlaySFX(SfxID.Thunder, transform.position);
         Particle.Create(transform.position + Vector3.up * 0.5f, Particles.Fire, true);
         Particle.Create(transform.position, Particles.HitDust, true);
-        Dialogue.ShowEvent("Bael is enraged!");
+        BarkModule.Alarm("Bael is enraged!");
     }
 }
 

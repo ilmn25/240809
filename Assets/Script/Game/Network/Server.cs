@@ -86,6 +86,7 @@ public static class Server
         NetworkServer.UnregisterHandler<ClientToServerPlayerMessage>();
         NetworkServer.UnregisterHandler<PlayerCancelTaskMessage>();
         LampSync.UnregisterHandlers();
+        TorchStandSync.UnregisterHandlers();
         BarrelSync.UnregisterHandlers();
         UpgradeSync.UnregisterHandlers();
         Lightning.UnregisterHandlers();
@@ -111,6 +112,7 @@ public static class Server
         ProjectileSync.RegisterHandlers();
         NavMapSync.RegisterHandlers();
         LampSync.RegisterHandlers();
+        TorchStandSync.RegisterHandlers();
         BarrelSync.RegisterHandlers();
         UpgradeSync.RegisterHandlers();
         Lightning.RegisterHandlers();

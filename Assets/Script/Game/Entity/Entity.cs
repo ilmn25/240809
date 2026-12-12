@@ -331,6 +331,7 @@ public class Entity
                 loot.Add(1, 1, ID.Gravel);
                 loot.Add(0.5f, 1, ID.Gravel);
                 AddStructure<LampMachine>(ID.Lamp, Vector3Int.one, Main.IndexCollide);
+                AddStructure<TorchStandMachine>(ID.TorchStand, Vector3Int.one, Main.IndexCollide);
                 AddStructure<GeneratorMachine>(ID.Generator, Vector3Int.one, Main.IndexCollide);
                 AddStructure<OwlStatueMachine>(ID.OwlStatue, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.OwlStatue);
@@ -367,6 +368,10 @@ public class Entity
                 loot = new (ID.Hive);
                 loot.Add(1, 2, ID.BucketOfHoney);
 
+                AddStructure<ChickenNestMachine>(ID.ChickenNest, Vector3Int.one, Main.IndexCollide);
+                loot = new (ID.ChickenNest);
+                loot.Add(1, 2, ID.Sticks);
+
                 AddStructure<ScavTentMachine>(ID.ScavTent, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.ScavTent);
                 loot.Add(1, 2, ID.Fabric);
@@ -387,11 +392,14 @@ public class Entity
                 AddStructure<ChairMachine>(ID.Chair, Vector3Int.one, Main.IndexCollide);
                 AddStructure<BookshelfMachine>(ID.Bookshelf, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ShelfMachine>(ID.Shelf, Vector3Int.one, Main.IndexCollide);
+                AddStructure<ToolRackMachine>(ID.ToolRack, Vector3Int.one, Main.IndexCollide);
                 AddStructure<LockboxMachine>(ID.Lockbox, Vector3Int.one, Main.IndexCollide);
                 AddStructure<WoodenCrateMachine>(ID.WoodenCrate, Vector3Int.one, Main.IndexCollide);
                 loot.Add(0.5f, 1, ID.Glass);
                 loot = new (ID.Shelf);
                 loot.Add(1, 1, ID.Shelf);
+                loot = new (ID.ToolRack);
+                loot.Add(1, 1, ID.ToolRack);
                 loot = new (ID.Door);
                 loot.Add(1, 2, ID.Plank);
                 loot.Add(0.5f, 1, ID.Plank);

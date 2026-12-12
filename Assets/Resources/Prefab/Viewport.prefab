@@ -457,7 +457,7 @@ Light:
   m_Shape: 0
   m_Color: {r: 0.5754717, g: 0.51792455, b: 0.51792455, a: 1}
   m_Intensity: 1
-  m_Range: 20
+  m_Range: 30
   m_SpotAngle: 179
   m_InnerSpotAngle: 179
   m_CookieSize: 10
@@ -1363,7 +1363,7 @@ Light:
   m_Shape: 0
   m_Color: {r: 0.5754717, g: 0.5754717, b: 0.5754717, a: 1}
   m_Intensity: 0.2
-  m_Range: 10
+  m_Range: 15
   m_SpotAngle: 88
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -11529,7 +11529,7 @@ Light:
   m_Shape: 0
   m_Color: {r: 0.7735849, g: 0.5572965, b: 0.34592378, a: 1}
   m_Intensity: 4000
-  m_Range: 60
+  m_Range: 90
   m_SpotAngle: 89.93523
   m_InnerSpotAngle: 0
   m_CookieSize: 10

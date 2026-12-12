@@ -49,7 +49,8 @@ public class HoverMovementModule : MovementModule
             Info.Velocity = Vector3.MoveTowards(Info.Velocity, desiredVelocity, TurnSpeed * speed * DeltaTime);
         }
 
-        Machine.transform.position = pos + Info.Velocity * DeltaTime;
+        Vector3 wind = Info.Velocity.sqrMagnitude > 0.01f ? WindStep : Vector3.zero;
+        Machine.transform.position = pos + (Info.Velocity + wind) * DeltaTime;
         Info.position = Machine.transform.position;
 
         // Drive the sprite's facing from actual flight direction so flying

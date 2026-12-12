@@ -50,6 +50,7 @@ public class GroundMovementModule : MovementModule
         if (Machine.transform.position.y < -1) Machine.transform.position = Helper.AddToVector(Machine.transform.position, 0, 100, 0);
         
         DeltaTime = Helper.GetDeltaTime();
+        Vector3 wind = WindStep;
 
         // Spawned/pushed inside solid blocks: collision would freeze every step,
         // so walk to the nearest open cell first.
@@ -74,8 +75,8 @@ public class GroundMovementModule : MovementModule
             {
                 _speedAdjust = 1 / Mathf.Sqrt(2); // This is equivalent to 1 / 1.41421
             } else _speedAdjust = 1;
-            NewPosition.x += Info.Direction.x * Info.SpeedCurrent * DeltaTime * _speedAdjust;
-            NewPosition.z += Info.Direction.z * Info.SpeedCurrent * DeltaTime * _speedAdjust;
+            NewPosition.x += Info.Direction.x * Info.SpeedCurrent * DeltaTime * _speedAdjust + wind.x;
+            NewPosition.z += Info.Direction.z * Info.SpeedCurrent * DeltaTime * _speedAdjust + wind.z;
             
             if (IsMovable(Machine.transform.position) && !IsMovable(NewPosition))
             {
@@ -88,8 +89,8 @@ public class GroundMovementModule : MovementModule
             //! slowing down to stop
             Info.SpeedCurrent = (Info.SpeedCurrent < 0.05f) ? 0f : Mathf.Lerp(Info.SpeedCurrent, 0, DeltaTime / Info.DecelerationTime);
 
-            NewPosition.x += _directionBuffer.x * Info.SpeedCurrent * DeltaTime;
-            NewPosition.z += _directionBuffer.z * Info.SpeedCurrent * DeltaTime;
+            NewPosition.x += _directionBuffer.x * Info.SpeedCurrent * DeltaTime + wind.x;
+            NewPosition.z += _directionBuffer.z * Info.SpeedCurrent * DeltaTime + wind.z;
 
             if (!IsMovable(NewPosition))
             {

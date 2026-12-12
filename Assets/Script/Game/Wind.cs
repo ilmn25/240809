@@ -2,9 +2,11 @@ using UnityEngine;
 
 public static class Wind
 {
-    private const float ItemForce = 22f;
-    private const float EntityForce = 65f;
-    private const float SwayAngle = 7f;
+    private const float ItemForce = 16f;
+    private const float ItemMaxDrift = 2.5f;
+    private const float EntityForce = 3f;
+    private const float CalmSwayAngle = 1.5f;
+    private const float GaleSwayAngle = 6f;
 
     private static int _cachedFrame = -1;
     private static float _screenSide;
@@ -22,13 +24,12 @@ public static class Wind
 
     public static float Gust => 0.65f + 0.35f * Mathf.Sin(Time.time * 0.9f);
 
+    public static Vector3 PushVelocity => Active ? Direction * (EntityForce * Gust) : Vector3.zero;
+
     public static void Update()
     {
         if (!Helper.IsHost() || Save.Inst == null || !Active) return;
-        float dt = Helper.GetDeltaTime() * Gust;
-        Vector3 direction = Direction;
-        PushItems(direction, ItemForce * dt);
-        PushEntities(direction, EntityForce * dt);
+        PushItems(Direction, ItemForce * Helper.GetDeltaTime() * Gust);
     }
 
     private static void PushItems(Vector3 direction, float force)
@@ -37,31 +38,22 @@ public static class Wind
         {
             Info info = machine?.Info;
             if (info is not ItemInfo item || !item.IsInRenderRange || !item.CanPickUp) continue;
-            item.Velocity += direction * force;
+            float remaining = ItemMaxDrift - new Vector2(item.Velocity.x, item.Velocity.z).magnitude;
+            if (remaining <= 0f) continue;
+            item.Velocity += direction * Mathf.Min(force, remaining);
         }
     }
 
-    private static void PushEntities(Vector3 direction, float force)
+    public static float SwayAt(Vector3 position)
     {
-        foreach (EntityMachine machine in EntityDynamicLoad.ActiveEntities)
-        {
-            Info info = machine?.Info;
-            if (info is not DynamicInfo mob || !mob.IsInRenderRange) continue;
-            if (mob is PlayerInfo || mob.Health <= 0) continue;
-            mob.Velocity += direction * force;
-        }
-    }
-
-    public static float LeanAt(Vector3 position)
-    {
-        if (!Active) return 0f;
+        float phase = Mathf.Sin(Time.time * 1.4f + position.x * 0.7f + position.z * 0.4f);
+        if (!Active) return phase * CalmSwayAngle;
         if (_cachedFrame != Time.frameCount)
         {
             _cachedFrame = Time.frameCount;
             Camera camera = Camera.main;
             _screenSide = camera == null ? 1f : Vector3.Dot(Direction, camera.transform.right);
         }
-        float phase = Mathf.PerlinNoise(position.x * 0.7f + position.z * 0.4f, Time.time * 1.6f);
-        return (phase * 2f - 1f) * SwayAngle * Gust * _screenSide;
+        return phase * GaleSwayAngle * Gust * _screenSide;
     }
 }

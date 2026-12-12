@@ -7,7 +7,7 @@ public class HenMachine : NestGuardMachine
     private const int MaxLayInterval = 51840;
     private int _nextLayIn;
 
-    protected override string DialogueText => "bawk bawk";
+    protected override string BarkText => "bawk bawk";
 
     public static Info CreateInfo()
     {
@@ -34,7 +34,6 @@ public class HenMachine : NestGuardMachine
 
     public override void OnUpdate()
     {
-        EnsureNest();
         if (_nextLayIn <= 0)
         {
             Entity.SpawnItem(ID.Egg, NestPosition);
@@ -43,22 +42,6 @@ public class HenMachine : NestGuardMachine
         else
             _nextLayIn--;
 
-        if (!CanSenseThreat) return;
-
-        PlayerInfo player = FindNestIntruder();
-        if (UpdateNestGuard(player)) return;
-        if (!IsCurrentState<DefaultState>()) return;
-
-        if (Info.Target != null)
-        {
-            AttackOrChase();
-            return;
-        }
-
-        if (ReturnToNest()) return;
-        if (Random.value > 0.5f)
-            SetState<MobRoam>();
-        else
-            SetState<MobIdle>();
+        GuardNest();
     }
 }

@@ -1,7 +1,5 @@
 using UnityEngine;
 
-/// <summary>Holds a shield: when the target closes in it plants itself, gaining
-/// defense and ignoring knockback for a moment, then swipes.</summary>
 public class ShielderMachine : HostileMeleeMachine
 {
     private const float BraceRange = 3.5f;
@@ -54,7 +52,7 @@ public class ShielderMachine : HostileMeleeMachine
         Info.KnockBackResistance = BraceKnockbackResistance;
         Info.SpeedModifier = 0f;
         Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
-        Particle.Create(Machine.transform.position + Vector3.up * 0.5f, Particles.Spark, false);
+        Particle.Create(transform.position + Vector3.up * 0.5f, Particles.Spark, false);
     }
 
     private void EndBrace()

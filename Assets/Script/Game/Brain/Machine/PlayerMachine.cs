@@ -138,7 +138,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         {
             if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
             if (player.Machine is not PlayerMachine ally || !ally.AcceptsOrder) continue;
-            if (!player.Storage.SetTool(job.operationType)) continue;
+            if (!player.Storage.SetTool(job.operationType))
+            {
+                if (!ally.TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) continue;
+                ally.Info.WorkOrder = job;
+                ally.SetState<MobChaseAction>();
+                continue;
+            }
             ally.Info.WorkOrder = job;
             ally.Info.DeclinedWork = null;
             ally.Info.Target = job;
@@ -170,7 +176,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
         bool acted =
             TryDefendWork() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
-            TryAssistLeaderWork() || (!Info.IsTired && TryAcquireLootTarget()) ||
+            TryAssistLeaderWork() || TryTidyToolRack() || (!Info.IsTired && TryAcquireLootTarget()) ||
             TryStoreLootInContainer() || TryHandOffSurplus() || FollowLeader();
 
         if (acted) SetState<MobChaseAction>();
@@ -287,13 +293,14 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             return false;
         }
 
-        Info.Target = job;
-        if (!EnsureToolForTarget())
+        if (!Info.Storage.SetTool(job.operationType))
         {
+            if (TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) return true;
             Info.WorkOrder = null;
             return false;
         }
 
+        Info.Target = job;
         Info.ActionType = IActionType.Hit;
         return true;
     }
@@ -304,7 +311,12 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (leader.Target is not StructureInfo job || job.Destroyed || !job.IsWorkJob) return false;
         if (ReferenceEquals(job, Info.DeclinedWork)) return false;
         if (IsBeyondPartyRange(job.position)) return false;
-        if (!Info.Storage.SetTool(job.operationType)) return false;
+        if (!Info.Storage.SetTool(job.operationType))
+        {
+            if (!TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) return false;
+            Info.WorkOrder = job;
+            return true;
+        }
         Info.WorkOrder = job;
         Info.DeclinedWork = null;
         Info.Target = job;
@@ -376,11 +388,15 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private const float ShelfRange = 6f;
 
+    private const float ToolRackRange = 6f;
+
     private const float CarriageRange = 8f;
 
     private const float ShelfScanInterval = 0.5f;
 
     private float _nextShelfScan;
+
+    private float _nextToolRackScan;
 
     private bool TryStoreLootInContainer()
     {
@@ -411,6 +427,132 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
                  i.Container is Storage storage && canDeposit(storage));
     }
 
+    private bool TryTidyToolRack()
+    {
+        if (!Helper.IsHost()) return false;
+        if (Time.time < _nextToolRackScan) return false;
+        _nextToolRackScan = Time.time + ShelfScanInterval;
+
+        if (!Info.Storage.HasWeapon() && TryFetchFromRack(RackWeaponScore)) return true;
+        if (!CanSweepLoot()) return false;
+        return TryStoreSpareTools();
+    }
+
+    private bool TryFetchFromRack(System.Func<ItemSlot, int?> score)
+    {
+        Info rack = FindDepositTarget(ID.ToolRack,
+            storage => storage.List.Exists(slot =>
+                slot is { Stack: > 0 } && score(slot) != null && Info.Storage.CanFit(slot)),
+            ToolRackRange);
+        if (rack == null) return false;
+
+        Info.Target = rack;
+        Info.ActionType = IActionType.Take;
+        Info.PathingStatus = PathingStatus.Pending;
+        return true;
+    }
+
+    private bool TryStoreSpareTools()
+    {
+        if (!Info.Storage.List.Exists(IsSpareTool)) return false;
+
+        Info rack = FindDepositTarget(ID.ToolRack,
+            storage => Info.Storage.List.Exists(slot => IsSpareTool(slot) && storage.CanFit(slot)),
+            ToolRackRange);
+        if (rack == null) return false;
+
+        Info.Target = rack;
+        Info.ActionType = IActionType.Store;
+        Info.PathingStatus = PathingStatus.Pending;
+        return true;
+    }
+
+    private static int? WorkToolScore(ItemSlot slot, OperationType operation)
+    {
+        ProjectileInfo projectile = slot.Info?.ProjectileInfo;
+        return projectile != null && projectile.OperationType == operation && projectile.Breaking > 0
+            ? projectile.Breaking
+            : null;
+    }
+
+    private int? RackWeaponScore(ItemSlot slot)
+    {
+        ProjectileInfo projectile = slot.Info?.ProjectileInfo;
+        if (projectile == null || projectile.Damage < 1) return null;
+        return AmmoRegistry.CanPay(slot.ID, projectile, Info.Storage) ? projectile.Damage : null;
+    }
+
+    private bool IsSpareTool(ItemSlot slot)
+    {
+        if (slot is not { Stack: > 0, Info: { Type: ItemType.Tool } item }) return false;
+        if (ReferenceEquals(slot, Info.Equipment) || item.StackSize > 1) return false;
+
+        ProjectileInfo projectile = item.ProjectileInfo;
+        if (projectile == null) return false;
+
+        bool needGathering = projectile.Breaking > 0;
+        bool needCombat = projectile.Damage > 0;
+        int index = Info.Storage.List.IndexOf(slot);
+
+        for (int i = 0; i < Info.Storage.List.Count; i++)
+        {
+            if (i == index) continue;
+            ItemSlot other = Info.Storage.List[i];
+            if (other is not { Stack: > 0, Info: { Type: ItemType.Tool } otherItem }) continue;
+
+            ProjectileInfo otherProjectile = otherItem.ProjectileInfo;
+            if (otherProjectile == null) continue;
+            if (needGathering && (otherProjectile.OperationType != projectile.OperationType ||
+                                  otherProjectile.Breaking < projectile.Breaking)) continue;
+            if (needCombat && (otherProjectile.Damage < projectile.Damage ||
+                               !AmmoRegistry.CanPay(other.ID, otherProjectile, Info.Storage))) continue;
+
+            if (ReferenceEquals(other, Info.Equipment)) return true;
+            if (i < index) return true;
+            if (needGathering && otherProjectile.Breaking > projectile.Breaking) return true;
+            if (needCombat && otherProjectile.Damage > projectile.Damage) return true;
+        }
+        return false;
+    }
+
+    public void TakeEquipment(Storage rack)
+    {
+        if (rack == null) return;
+
+        OperationType operation = Info.WorkOrder is StructureInfo job ? job.operationType : OperationType.None;
+        bool moved = operation != OperationType.None && !Info.Storage.SetTool(operation) &&
+                     TakeFromRack(rack, slot => WorkToolScore(slot, operation));
+        if (!moved && !Info.Storage.HasWeapon())
+            moved = TakeFromRack(rack, RackWeaponScore);
+        if (!moved || !Helper.IsHost()) return;
+
+        Particle.Create(rack.info.position + new Vector3(0f, 0.6f, 0f), Particles.Dust, false);
+    }
+
+    private bool TakeFromRack(Storage rack, System.Func<ItemSlot, int?> score)
+    {
+        ItemSlot best = null;
+        int bestScore = 0;
+        foreach (ItemSlot slot in rack.List)
+        {
+            if (slot is not { Stack: > 0 } || slot.Info?.Type != ItemType.Tool) continue;
+            int? value = score(slot);
+            if (value == null || value <= bestScore) continue;
+            best = slot;
+            bestScore = value.Value;
+        }
+        if (best == null) return false;
+
+        ItemSlot taken = new ItemSlot(best.ID) { Modifier = best.Modifier, Durability = best.Durability };
+        if (!Info.Storage.CanFit(taken)) return false;
+
+        best.Stack--;
+        if (best.Stack <= 0) best.clear();
+        rack.NotifyChanged();
+        Info.Storage.AddItem(taken);
+        return true;
+    }
+
     private bool InStoreReach(Vector3 point) =>
         Leader is PlayerInfo leader && Vector3.Distance(leader.position, point) <= PartyRange - 2f;
 
@@ -434,12 +576,14 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (shelf == null) return;
 
+        bool rack = shelf.info is ContainerInfo { id: ID.ToolRack };
         bool lockbox = shelf.info is ContainerInfo { id: ID.Lockbox };
         bool wagon = shelf.info is CarriageInfo;
         bool moved = false;
         foreach (ItemSlot slot in Info.Storage.List)
         {
-            bool storable = lockbox ? IsCarriedCoin(slot)
+            bool storable = rack ? IsSpareTool(slot)
+                : lockbox ? IsCarriedCoin(slot)
                 : wagon ? IsStorableCarried(slot) || IsCarriedCoin(slot)
                 : IsStorableCarried(slot);
             if (!storable) continue;

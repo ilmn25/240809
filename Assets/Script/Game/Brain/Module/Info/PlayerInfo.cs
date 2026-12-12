@@ -239,7 +239,7 @@ public class PlayerInfo : MobInfo
     }
 
     /// <summary>True while the player's current target is a structure it is working on.</summary>
-    public bool IsWorking => Target is StructureInfo && ActionType != IActionType.Store;
+    public bool IsWorking => Target is StructureInfo && ActionType is IActionType.Hit or IActionType.Dig;
 
     /// <summary>GUI status icon shown while the player has a mining/cutting task.</summary>
     public string GuiStatusIcon => IsWorking ? "GUI/StatusWorking" : null;

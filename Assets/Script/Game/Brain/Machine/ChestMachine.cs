@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public abstract class ChestMachine : StructureMachine, IActionSecondaryInteract, IActionPrimaryResource
 { 
@@ -42,7 +42,7 @@ public abstract class ChestMachine : StructureMachine, IActionSecondaryInteract,
 
         Entity.Spawn(ID.TreeMimic, Vector3Int.FloorToInt(transform.position));
         Audio.PlaySFX(SfxID.Noise, transform.position);
-        Dialogue.ShowEvent("The chest lunges — it's a mimic!");
+        BarkModule.Alarm("The chest lunges — it's a mimic!");
         Info.Destroy();
         return true;
     }
@@ -140,7 +140,7 @@ public class CyclopsChestMachine : ChestMachine
         if (info is not PlayerInfo) return;
         if (!ChestInfo.Unlocked)
         {
-            Dialogue.ShowEvent("Sealed by its guardian...");
+            BarkModule.Warn("Sealed by its guardian...");
             return;
         }
         base.OnActionSecondary(info);
@@ -181,6 +181,6 @@ public class CyclopsChestMachine : ChestMachine
     {
         Audio.PlaySFX(SfxID.Text, transform.position);
         Particle.Create(transform.position, Particles.HitDust, true);
-        Dialogue.ShowEvent("The guardian falls — the chest unlocks.");
+        BarkModule.Warn("The guardian falls — the chest unlocks.");
     }
 }

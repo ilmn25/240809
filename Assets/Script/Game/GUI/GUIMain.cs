@@ -171,7 +171,17 @@ public static class GUIMain
 
         UpdateRaidText();
 
-        string BuildTimeHudText() => Tint($"Day {Save.Inst.day}", Sky);
+        string BuildTimeHudText()
+        {
+            string seasonColor = Seasons.Current switch
+            {
+                Season.Winter => "#8ECAE6",
+                Season.Spring => "#A5D6A7",
+                Season.Summer => "#F4A261",
+                _ => "#E0B080",
+            };
+            return Tint($"Day {Save.Inst.day}", Sky) + " · " + Tint(Seasons.Current.ToString(), seasonColor);
+        }
 
         string BuildWeatherHudText()
         {

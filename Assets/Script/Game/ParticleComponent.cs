@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 public class ParticleComponent : MonoBehaviour
 {
     private const float LightningGlowIntensity = 8f;
-    private const float LightningGlowRange = 30f;
+    private const float LightningGlowRange = 45f;
     private static readonly Color LightningGlowColor = new (0.8f, 0.85f, 1f);
 
     private Animator _animator;

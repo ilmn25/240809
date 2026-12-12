@@ -28,11 +28,11 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
         // Tier 1 — hand tools and the first stations.
-        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.WoodenCrate, ID.Lockbox, ID.Backpack) },
+        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.WoodenCrate, ID.Lockbox, ID.Backpack, ID.ToolRack) },
 
         // Tier 2 — machines, bows and general building.
         { ID.Workbench, new PoolDef(0, true, ID.WoodenBracers, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },
-        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow, ID.Carriage) },
+        { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.ChickenNest, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow, ID.Carriage) },
         { ID.MasonryWorkbench, new PoolDef(0, true, ID.Stonecutter, ID.OwlStatue, ID.SteelBracers, ID.SteelBoots, ID.SteelShield) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
 

@@ -64,6 +64,11 @@ class MobChaseAction : MobState {
                 Info.CancelTarget();
                 Machine.SetState<EquipSelectState>();
                 break;
+            case IActionType.Take when Info.Target is { Destroyed: false } target && Machine is PlayerMachine player:
+                if (target.Container is { } rack) player.TakeEquipment(rack);
+                Info.CancelTarget();
+                Machine.SetState<EquipSelectState>();
+                break;
             case IActionType.Hit or IActionType.Dig when !Info.Target.Destroyed:
                 ((EntityMachine)Machine).Attack();
                 break;
@@ -78,7 +83,8 @@ class MobChaseAction : MobState {
     private float GetEngageRange()
     {
         if (Info.ActionType == IActionType.Follow) return Info.DistFollow;
-        if (Info.ActionType != IActionType.Store && Info.Equipment != null && Info.Equipment.Info.Gesture == ItemGesture.Shoot) return Info.DistRanged;
+        if (Info.ActionType != IActionType.Store && Info.ActionType != IActionType.Take &&
+            Info.Equipment != null && Info.Equipment.Info.Gesture == ItemGesture.Shoot) return Info.DistRanged;
         return Info.DistAttack;
     }
 }

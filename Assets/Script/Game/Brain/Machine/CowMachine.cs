@@ -10,7 +10,7 @@ public class CowMachine : AnimalMachine
     /// wagon flees or despawns.</summary>
     public CaravanMachine Caravan;
 
-    protected override string DialogueText => "moo";
+    protected override string BarkText => "moo";
 
     public static Info CreateInfo()
     {
@@ -35,6 +35,8 @@ public class CowMachine : AnimalMachine
 
     public override void OnUpdate()
     {
+        BarkRandomly();
+
         // A caravan cow trails the wagon and leaves when it's gone.
         if (Caravan != null)
         {

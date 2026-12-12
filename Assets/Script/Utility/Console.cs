@@ -195,12 +195,15 @@ public class Console : MonoBehaviour
             case "t":
                 Gather();
                 break; 
-            case "storm":
-            case "rain":
-                Print(Weather.StartStorm()
-                    ? "storm started"
-                    : "only the host can change the weather");
-                break; 
+            case "weather":
+                SetWeather();
+                break;
+            case "time":
+                SetTime();
+                break;
+            case "day":
+                SetDay();
+                break;
             case "set":
                 SetPieceCommands();
                 break; 
@@ -296,6 +299,101 @@ public class Console : MonoBehaviour
         }
 
         Chat.SendClientTextMessage(text);
+    }
+
+    private static void SetWeather()
+    {
+        if (_command.Length < 2)
+        {
+            Print("usage: weather <clear|rain|snow|wind|leaf|lightning|storm> [...]");
+            return;
+        }
+
+        WeatherPhenomena phenomena = WeatherPhenomena.None;
+        for (int i = 1; i < _command.Length; i++)
+        {
+            if (!TryParsePhenomena(_command[i], out WeatherPhenomena part))
+            {
+                Print("unknown weather: " + _command[i]);
+                return;
+            }
+            phenomena |= part;
+        }
+
+        Print(Weather.Set(phenomena)
+            ? "weather: " + phenomena
+            : "only the host can change the weather");
+    }
+
+    private static bool TryParsePhenomena(string value, out WeatherPhenomena phenomena)
+    {
+        phenomena = WeatherPhenomena.None;
+        if (value.Equals("clear", StringComparison.OrdinalIgnoreCase)) return true;
+        if (value.Equals("storm", StringComparison.OrdinalIgnoreCase))
+        {
+            phenomena = WeatherPhenomena.Rain | WeatherPhenomena.Lightning | WeatherPhenomena.Wind;
+            return true;
+        }
+        return Enum.TryParse(value, true, out phenomena);
+    }
+
+    private static void SetDay()
+    {
+        if (_command.Length < 2 || !int.TryParse(_command[1], out int day) || day < 1)
+        {
+            Print("usage: day <number>");
+            return;
+        }
+        if (!Helper.IsHost())
+        {
+            Print("only the host can change the day");
+            return;
+        }
+        if (Save.Inst == null)
+        {
+            Print("No active game.");
+            return;
+        }
+
+        Save.Inst.day = day;
+        Print($"day: {day} ({Seasons.Current})");
+    }
+
+    private static void SetTime()
+    {
+        if (_command.Length < 2)
+        {
+            Print("usage: time <dawn|day|dusk|night|newmoon|overcast|warm|rapture|dim|black|auto>");
+            return;
+        }
+        if (Save.Inst == null)
+        {
+            Print("No active game.");
+            return;
+        }
+
+        string value = _command[1];
+        if (value.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            Environment.Release();
+            Print("time: auto");
+            return;
+        }
+
+        EnvironmentType type = value.ToLowerInvariant() switch
+        {
+            "dawn" => EnvironmentType.Sunrise,
+            "dusk" => EnvironmentType.Sunset,
+            _ => Enum.TryParse(value, true, out EnvironmentType parsed) ? parsed : EnvironmentType.None,
+        };
+        if (type == EnvironmentType.None)
+        {
+            Print("unknown time: " + value);
+            return;
+        }
+
+        Environment.Snap(type);
+        Print("time: " + type);
     }
 
     private static void Host()

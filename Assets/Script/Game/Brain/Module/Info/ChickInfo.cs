@@ -11,15 +11,15 @@ public class ChickInfo : PassiveInfo
     {
         base.OnHit(projectile);
 
-        // Rally nearby hens and roosters to defend the chick.
-        if (projectile.SourceInfo is not PlayerInfo player) return;
+        // Only a human-driven player provokes the flock; an ally clipping a chick must not
+        // start a party-wide fight.
+        if (projectile.SourceInfo is not PlayerInfo player || player.controllerId == -1) return;
+
         int count = Physics.OverlapSphereNonAlloc(Machine.transform.position, DistAlert, RallyScanBuffer, Main.MaskEntity);
         for (int i = 0; i < count; i++)
         {
-            if (RallyScanBuffer[i].TryGetComponent(out HenMachine hen) && hen.Info.Target is not PlayerInfo)
-                hen.Chase(player);
-            else if (RallyScanBuffer[i].TryGetComponent(out RoosterMachine rooster) && rooster.Info.Target is not PlayerInfo)
-                rooster.Chase(player);
+            if (RallyScanBuffer[i].TryGetComponent(out NestGuardMachine guard) && guard.Info.Target is not PlayerInfo)
+                guard.Chase(player);
         }
     }
 }

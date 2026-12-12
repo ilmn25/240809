@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
-public enum IActionType {Follow, Interact, Hit, Dig, PickUp, Store}
+public enum IActionType {Follow, Interact, Hit, Dig, PickUp, Store, Take}
 
 public static class ActionTypeExtensions
 {
     public static bool IsPickUpOrInteract(this IActionType actionType)
-        => actionType is IActionType.PickUp or IActionType.Interact or IActionType.Store;
+        => actionType is IActionType.PickUp or IActionType.Interact or IActionType.Store or IActionType.Take;
 }
  
 [System.Serializable]

@@ -1,8 +1,14 @@
 using UnityEngine;
 
-public class ChickMachine : AnimalMachine
+public class ChickMachine : AnimalMachine, IActionSecondaryInteract
 {
-    protected override string DialogueText => "peep peep";
+    protected override string BarkText => "peep peep";
+
+    public void OnActionSecondary(Info info)
+    {
+        if (Info.Target != null) return;
+        FloatingText.Say(Info, BarkText);
+    }
 
     public static Info CreateInfo()
     {

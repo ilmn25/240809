@@ -314,5 +314,8 @@ public enum ID
     MaggotEgg,
     Maggot,
     Mole,
-    Silk
+    Silk,
+    TorchStand,
+    ChickenNest,
+    ToolRack
 }

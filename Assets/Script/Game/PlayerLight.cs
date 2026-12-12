@@ -13,9 +13,12 @@ public static class PlayerLight
         if (Main.SpotLight == null || Save.Inst == null || Main.PlayerInfo == null || World.Inst == null) return;
 
         Color target = BaseColor;
-        if (IsHoldingLight() && PointLights.Brightness(Torch.Color) > PointLights.Brightness(target)) target = Torch.Color;
-        if (PointLights.TryBrightestAt(Main.PlayerInfo.position, out Color glow) && PointLights.Brightness(glow) > PointLights.Brightness(target))
-            target = glow;
+        if (Environment.IsNightTime)
+        {
+            if (IsHoldingLight() && PointLights.Brightness(Torch.Color) > PointLights.Brightness(target)) target = Torch.Color;
+            if (PointLights.TryBrightestAt(Main.PlayerInfo.position, out Color glow) && PointLights.Brightness(glow) > PointLights.Brightness(target))
+                target = glow;
+        }
 
         Main.SpotLight.color = Color.Lerp(Main.SpotLight.color, target, Mathf.Clamp01(ColorFadeSpeed * Time.deltaTime));
     }

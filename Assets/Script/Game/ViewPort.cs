@@ -19,7 +19,7 @@ public partial class ViewPort
     private const float AspectApplyInterval = 0.1f;
     
     public static int OrbitRotation = 0;
-    public static Quaternion CurrentRotation;
+    public static Quaternion CurrentRotation = Quaternion.identity;
 
     public static event Action UpdateOrbitRotate;
     public static event Action OnOrbitRotate;
@@ -122,7 +122,8 @@ public partial class ViewPort
             }
             else
             {
-                Main.ViewPortObject.transform.rotation = _targetRotation; // Ensure final rotation is exact
+                Main.ViewPortObject.transform.rotation = _targetRotation;
+                CurrentRotation = _targetRotation;
                 _isOrbiting = false;
             }
         }

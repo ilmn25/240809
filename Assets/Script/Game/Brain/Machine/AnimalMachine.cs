@@ -1,10 +1,14 @@
 using UnityEngine;
 
-/// <summary>Shared base for docile farm animals (hen, rooster, sheep, chick).
-/// Handles common module setup, dialogue interaction, and gizmos. Subclasses
-/// add their own states and retaliation behavior.</summary>
-public abstract class AnimalMachine : GroundMobMachine, IActionSecondaryInteract
+/// <summary>Shared base for docile farm animals (hen, rooster, sheep, cow, chick).
+/// Handles common module setup and gizmos. Subclasses add their own states,
+/// interaction, and retaliation behavior.</summary>
+public abstract class AnimalMachine : GroundMobMachine
 {
+    private const float MinBarkInterval = 6f;
+    private const float MaxBarkInterval = 18f;
+    private float _nextBarkTime;
+
     public override void OnStart()
     {
         base.OnStart();
@@ -13,16 +17,16 @@ public abstract class AnimalMachine : GroundMobMachine, IActionSecondaryInteract
         AddState(new MobRoam());
         AddState(new MobHit());
         AddState(new EquipSelectState());
-        AddState(new DialogueState(new Dialogue { Text = DialogueText }));
     }
 
-    /// <summary>Dialogue shown when the player interacts with this animal.</summary>
-    protected abstract string DialogueText { get; }
+    protected abstract string BarkText { get; }
 
-    public void OnActionSecondary(Info info)
+    protected void BarkRandomly()
     {
-        if (Info.Target != null) return;
-        SetState<DialogueState>();
+        if (Time.time < _nextBarkTime) return;
+
+        _nextBarkTime = Time.time + Random.Range(MinBarkInterval, MaxBarkInterval);
+        FloatingText.Say(Info, BarkText);
     }
 
     /// <summary>Point this animal at a target and start chasing it.</summary>

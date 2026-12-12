@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class BarrelMachine : StructureMachine, IActionSecondaryInteract
@@ -65,7 +65,7 @@ public class BarrelMachine : StructureMachine, IActionSecondaryInteract
         string contents = Barrell == null || Barrell.Liquid == LiquidType.None
             ? "empty"
             : Barrell.Liquid.ToString().ToLower();
-        Dialogue.ShowEvent(contents == "empty" ? "An empty barrel." : $"A barrel of {contents}.");
+        BarkModule.Warn(contents == "empty" ? "An empty barrel." : $"A barrel of {contents}.");
     }
 
     public bool TryCollect(MobInfo source)

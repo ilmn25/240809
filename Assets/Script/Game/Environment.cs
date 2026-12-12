@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -31,6 +31,19 @@ public static class Environment
     private const float BaseCycle = 100f;
     private const float DuskLength = 15f;
 
+    private static readonly Mood RainMood = new(
+        Helper.GetColor(150, 158, 172), Helper.GetColor(58, 62, 72),
+        Helper.GetColor(150, 158, 172), Helper.GetColor(105, 110, 130));
+    private static readonly Mood SnowMood = new(
+        Helper.GetColor(190, 205, 225), Helper.GetColor(105, 118, 140),
+        Helper.GetColor(185, 200, 225), Helper.GetColor(140, 155, 195));
+    private static readonly Mood WindMood = new(
+        Helper.GetColor(198, 202, 198), Helper.GetColor(70, 72, 70),
+        Helper.GetColor(190, 194, 190), Helper.GetColor(130, 135, 132));
+    private static readonly Mood HeatMood = new(
+        Helper.GetColor(255, 205, 165), Helper.GetColor(92, 58, 38),
+        Helper.GetColor(255, 200, 150), Helper.GetColor(240, 150, 90));
+
     public static event Action<int> DayTriggered;
 
     public static EnvironmentType? Forced { get; private set; }
@@ -56,7 +69,7 @@ public static class Environment
         _target = type;
         _blend = 1f;
         _to = _shown = MoodOf(type);
-        Apply(_shown);
+        Apply(Atmosphere(_shown));
     }
 
     public static void Update()
@@ -78,14 +91,16 @@ public static class Environment
             _blend = 0f;
         }
 
-        if (_blend >= 1f) return;
-        _blend = Mathf.Min(1f, _blend + Time.deltaTime / TransitionDuration);
-        _shown = new Mood(
-            Color.Lerp(_from.Ambient, _to.Ambient, _blend),
-            Color.Lerp(_from.Fog, _to.Fog, _blend),
-            Color.Lerp(_from.Spot, _to.Spot, _blend),
-            Color.Lerp(_from.Directional, _to.Directional, _blend));
-        Apply(_shown);
+        if (_blend < 1f)
+        {
+            _blend = Mathf.Min(1f, _blend + Time.deltaTime / TransitionDuration);
+            _shown = new Mood(
+                Color.Lerp(_from.Ambient, _to.Ambient, _blend),
+                Color.Lerp(_from.Fog, _to.Fog, _blend),
+                Color.Lerp(_from.Spot, _to.Spot, _blend),
+                Color.Lerp(_from.Directional, _to.Directional, _blend));
+        }
+        Apply(Atmosphere(_shown));
     }
 
     public static bool IsNight(EnvironmentType type) =>
@@ -127,7 +142,7 @@ public static class Environment
 
             if (Save.Inst != world || !Helper.IsHost()) yield break;
             Save.Inst.weather = EnvironmentType.Sunset;
-            BarkModule.Notify("The sun's going down. I should get ready...", BarkModule.RaidWarnColor);
+            BarkModule.Alarm("The sun's going down. I should get ready...");
             while (NightCountdown > 0f)
             {
                 NightCountdown -= Time.deltaTime;
@@ -139,7 +154,7 @@ public static class Environment
             if (Random.value < NewMoonChance)
             {
                 Save.Inst.weather = EnvironmentType.NewMoon;
-                Dialogue.ShowEvent("A new moon rises. The dark is absolute.");
+                BarkModule.Alarm("A new moon rises. The dark is absolute.");
             }
             else Save.Inst.weather = EnvironmentType.Night;
 
@@ -159,7 +174,7 @@ public static class Environment
             Save.Inst.day++;
             if (Save.Inst.day >= 10 && Random.value < 0.15f)
             {
-                Dialogue.ShowEvent("The sky is red...");
+                BarkModule.Alarm("The sky is red...");
                 _dayType = EnvironmentType.Rapture;
             }
             else if (Random.value < 0.25f) _dayType = EnvironmentType.DayWarm;
@@ -205,6 +220,38 @@ public static class Environment
             Helper.GetColor(255, 222, 206), Helper.GetColor(72, 48, 37),
             Helper.GetColor(157, 140, 136), Helper.GetColor(196, 150, 124)),
     };
+
+    private static Mood Atmosphere(Mood mood)
+    {
+        if (Save.Inst == null) return mood;
+        if (_target is EnvironmentType.NewMoon or EnvironmentType.Black or EnvironmentType.Backrooms)
+            return mood;
+
+        // Keep dusk/night dark: weather and seasons only tint as much as the current light allows.
+        float daylight = Mathf.Clamp01(mood.Ambient.grayscale * 2.5f);
+        float temperature = Seasons.Temperature;
+        if (temperature < 0f) mood = Blend(mood, SnowMood, 0.5f * -temperature * daylight);
+        else if (temperature > 0f) mood = Blend(mood, HeatMood, 0.45f * temperature * daylight);
+
+        if (Weather.Snow) return Darken(Blend(mood, SnowMood, 0.55f * daylight), 0.6f);
+        if (Weather.Rain)
+            return Darken(Blend(mood, RainMood, (Weather.Lightning ? 0.65f : 0.45f) * daylight),
+                Weather.Lightning ? 0.4f : 0.5f);
+        if (Weather.Wind) return Darken(Blend(mood, WindMood, 0.30f * daylight), 0.85f);
+        return mood;
+    }
+
+    private static Mood Darken(Mood mood, float scale) => new(
+        new Color(mood.Ambient.r * scale, mood.Ambient.g * scale, mood.Ambient.b * scale, 1f),
+        new Color(mood.Fog.r * scale, mood.Fog.g * scale, mood.Fog.b * scale, 1f),
+        new Color(mood.Spot.r * scale, mood.Spot.g * scale, mood.Spot.b * scale, 1f),
+        new Color(mood.Directional.r * scale, mood.Directional.g * scale, mood.Directional.b * scale, 1f));
+
+    private static Mood Blend(Mood from, Mood to, float weight) => new(
+        Color.Lerp(from.Ambient, to.Ambient, weight),
+        Color.Lerp(from.Fog, to.Fog, weight),
+        Color.Lerp(from.Spot, to.Spot, weight),
+        Color.Lerp(from.Directional, to.Directional, weight));
 
     private static void Apply(Mood mood)
     {

@@ -8,6 +8,10 @@ public class RangedProjectileInfo : ProjectileInfo
 
     protected virtual void OnHitTarget(Projectile projectile, Machine target) { }
 
+    protected virtual bool DropsAmmo => true;
+
+    protected virtual void OnLand(Projectile projectile, Vector3 position) { }
+
     public override void OnSpawn(Projectile projectile)
     {
         projectile.Velocity = Gravity == 0f ? projectile.Direction * Speed : LaunchVelocity(projectile);
@@ -32,7 +36,8 @@ public class RangedProjectileInfo : ProjectileInfo
 
     private void Land(Projectile projectile, Vector3 position)
     {
-        if (Helper.IsHost() && Ammo != ID.Null) Entity.SpawnItem(Ammo, position);
+        OnLand(projectile, position);
+        if (Helper.IsHost() && Ammo != ID.Null && DropsAmmo) Entity.SpawnItem(Ammo, position);
         projectile.Delete();
     }
 

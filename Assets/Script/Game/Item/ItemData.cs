@@ -183,8 +183,10 @@ public partial class Item
         AddStructureDefinition(ID.ImprovisedPlanter, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Sticks, 2 } }, 100, description: "A basic planter. Plant any seed in it to grow a crop.");
         AddStructureDefinition(ID.CrockPot, new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.StoneBlock, 4 }, { ID.Sticks, 2 } }, 150, description: "A crock pot that cooks food. Add raw ingredients and it cooks them.");
         AddStructureDefinition(ID.Lamp, new Dictionary<ID, int> {{ ID.Stake, 2 }, { ID.Cytoplasm, 2 }}, 100, description: "A placeable lamp. Right-click to toggle the light on and off.", furniture: true);
+        AddStructureDefinition(ID.TorchStand, new Dictionary<ID, int> { { ID.Sticks, 3 }, { ID.Wood, 2 } }, 100, description: "A wooden stand that holds a torch. Right-click with a lit torch to place it.", furniture: true);
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
         AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.StoneBlock, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — the Guide lives and respawns here.");
+        AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");
         AddStructureDefinition(ID.BulletinBoard, null, 100, furniture: true, description: "A wooden bulletin board that serves as the Questmaster's home — the quest-giver lives and respawns here.");
         AddStructureDefinition(ID.MercenaryTent, null, 100, description: "A canvas tent at the outpost where a mercenary can be hired.");
         AddStructureDefinition(ID.OldRadio, null, 100, furniture: true, description: "An old radio — one of the key items a travelling merchant looks for. Found in chests.");
@@ -193,6 +195,7 @@ public partial class Item
         AddStructureDefinition(ID.Chair, new Dictionary<ID, int> { { ID.Plank, 2 } }, 100, furniture: true, description: "A simple wooden chair.");
         AddStructureDefinition(ID.Bookshelf, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Paper, 2 } }, 100, furniture: true, description: "A sturdy wooden bookshelf for storing tomes.");
         AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Wood, 2 } }, 100, description: "A small wooden shelf that holds four stacks of items.");
+        AddStructureDefinition(ID.ToolRack, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Sticks, 4 } }, 100, description: "A rack for spare tools and weapons. Allies take what they need and stash the rest here.");
         AddStructureDefinition(ID.WoodenCrate, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Sticks, 4 } }, 100, description: "A wooden crate that holds a stack of stored items.");
         AddStructureDefinition(ID.Carriage, new Dictionary<ID, int> { { ID.Plank, 12 }, { ID.Lead, 2 }, { ID.Stake, 2 } }, 200, description: "A sturdy wagon the party stores loot in. Hitch pets to it to haul it along.");
         AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
@@ -263,7 +266,7 @@ public partial class Item
             gesture: ItemGesture.Shoot,
             speed: 1f,
             range: 1,
-            projectileInfo: new RangedProjectileInfo {
+            projectileInfo: new EggProjectileInfo {
                 Sprite = ID.Egg,
                 Damage = 1,
                 Knockback = 6,
@@ -608,7 +611,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.SteelSword,
-            Speed = 1.3f, Damage = 3, Knockback = 11, CritChance = 10,
+            Speed = 1.3f, Damage = 5, Knockback = 14, CritChance = 10,
             ProjectileSpeed = 1, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
             Description = "A sharp steel sword, balanced for battle.",
             Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 } },
@@ -616,7 +619,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.Femur,
-            Speed = 0.9f, Damage = 4, Knockback = 14, CritChance = 10,
+            Speed = 1.3f, Damage = 3, Knockback = 12, CritChance = 10,
             ProjectileSpeed = 1.65f, Radius = 2.6f, Breaking = 1, Operation = OperationType.Cutting,
             Description = "A heavy leg bone from someone's remains. Slow to swing, but it sweeps through everything in front of it.",
             Materials = new Dictionary<ID, int> { { ID.Stake, 1 } },

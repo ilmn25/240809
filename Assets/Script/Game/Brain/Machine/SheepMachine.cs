@@ -11,7 +11,7 @@ public class SheepMachine : AnimalMachine
     private const float PounceInterval = 3f;
     private float _nextPounceTime;
 
-    protected override string DialogueText => "baaaa";
+    protected override string BarkText => "baaaa";
 
     public static Info CreateInfo()
     {
@@ -40,6 +40,8 @@ public class SheepMachine : AnimalMachine
 
     public override void OnUpdate()
     {
+        BarkRandomly();
+
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAttack);
 
         // Sheep are docile — they never attack on sight. They stay with the flock,

@@ -37,7 +37,7 @@ public class Storage
 
         /// <summary>Whether this storage may hold the slot's item: a backpack can't hold another
         /// backpack, since the carried bag would then grow without bound.</summary>
-        public bool Accepts(ItemSlot slot) =>
+        public virtual bool Accepts(ItemSlot slot) =>
             slot.isEmpty() || !IsBackpack || !(slot.Info?.BackpackSlots > 0);
 
         private int Limit => Limited ? Mathf.Min(Capacity, List.Count) : List.Count;

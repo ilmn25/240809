@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>The Maw's daily coin quota. The company demands a quota of coin value
 /// every day; players feed coins into the pit (<see cref="MawPitMachine"/>) to
@@ -37,7 +37,7 @@ public static class MawQuota
         bool wasFull = IsFull;
         Save.Inst.mawPaid += amount;
         if (!wasFull && IsFull)
-            Dialogue.ShowEvent("The Maw's quota is filled. The company will be pleased.");
+            BarkModule.Warn("The Maw's quota is filled. The company will be pleased.");
 
         return amount;
     }
@@ -57,14 +57,14 @@ public static class MawQuota
                 save.mawStreak++;
                 foreach (PlayerInfo player in save.players)
                     GrantMaxHealth(player, 1);
-                Dialogue.ShowEvent("The Maw accepts your tribute. (+1 max health)");
+                BarkModule.Warn("The Maw accepts your tribute. (+1 max health)");
             }
             else
             {
                 save.mawStreak = 0;
                 foreach (PlayerInfo player in save.players)
                     DevourMaxHealth(player);
-                Dialogue.ShowEvent("The Maw hungers... it devours a piece of your strength.");
+                BarkModule.Alarm("The Maw hungers... it devours a piece of your strength.");
             }
         }
 

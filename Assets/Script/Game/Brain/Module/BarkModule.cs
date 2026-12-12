@@ -9,6 +9,7 @@ public class BarkModule : DynamicModule
     private const float HungryFraction = 0.35f;
     private const float HurtCooldown = 8f;
     private const float HungerCooldown = 20f;
+    private const float NeedCooldown = 30f;
 
     private static readonly string[] PlayerChatter =
     {
@@ -64,14 +65,50 @@ public class BarkModule : DynamicModule
         "Not bad, out here.",
     };
 
+    private static readonly string[] PlayerNeedsHeal =
+    {
+        "I need a heal!", "I'm hurt bad!", "Patch me up!", "I could use a potion!",
+        "Any healing on you?", "I won't last long like this!",
+    };
+
+    private static readonly string[] PlayerNeedsShield =
+    {
+        "I need a shield!", "I'm fighting bare!", "Some armor would help!",
+        "I need something to block with!", "Not a scrap of armor on me!",
+    };
+
+    private static readonly string[] PlayerNeedsWeapon =
+    {
+        "I need a weapon!", "I'm unarmed!", "Give me something to fight with!",
+        "My bare hands won't cut it!", "I can't fight like this!",
+    };
+
+    private static readonly string[] PlayerNeedsAmmo =
+    {
+        "I need ammo!", "I'm out of bullets!", "No rounds left!", "Somebody got ammo?",
+    };
+
+    private static readonly string[] PlayerNeedsTorch =
+    {
+        "I need a torch!", "It's dark — I need light!", "Can't see a thing out here!",
+        "Some light, please!",
+    };
+
     private string[] _chatter;
     private string[] _hungry;
     private string[] _starving;
     private string[] _moans;
     private string[] _painedMoans;
+    private string[] _needHeal;
+    private string[] _needShield;
+    private string[] _needWeapon;
+    private string[] _needAmmo;
+    private string[] _needTorch;
     private float _chatterAt;
     private float _hurtAt;
     private float _hungerAt;
+    private float _needAt;
+    private int _needIndex;
     private int _hungerBand;
     private int _lastHealth;
 
@@ -90,6 +127,11 @@ public class BarkModule : DynamicModule
                 _starving = PlayerStarving;
                 _moans = PlayerMoans;
                 _painedMoans = PlayerPainedMoans;
+                _needHeal = PlayerNeedsHeal;
+                _needShield = PlayerNeedsShield;
+                _needWeapon = PlayerNeedsWeapon;
+                _needAmmo = PlayerNeedsAmmo;
+                _needTorch = PlayerNeedsTorch;
                 break;
             default: // A friendly NPC takes no damage from a friendly hit, only a shove.
                 _chatter = NpcChatter;
@@ -98,6 +140,7 @@ public class BarkModule : DynamicModule
                 break;
         }
         _chatterAt = Time.time + Random.Range(45f, 90f);
+        _needAt = Time.time + Random.Range(15f, 30f);
         _lastHealth = Info.Health;
     }
 
@@ -114,8 +157,45 @@ public class BarkModule : DynamicModule
         if (Info.Health < _lastHealth) OnHurt();
         _lastHealth = Info.Health;
 
-        if (Info is PlayerInfo player) UpdateHunger(player);
+        if (Info is not PlayerInfo player) return;
+        UpdateHunger(player);
+        if (player.controllerId == -1 && Main.PlayerInfo != player) UpdateNeeds(player);
     }
+
+    private void UpdateNeeds(PlayerInfo player)
+    {
+        if (Time.time < _needAt) return;
+
+        string[] need = player.IsLowHealth && !CarriesHeal(player) ? _needHeal : NextNeed(player);
+        if (need == null) return;
+
+        _needAt = Time.time + NeedCooldown;
+        Say(need);
+    }
+
+    private string[] NextNeed(PlayerInfo player)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            _needIndex = (_needIndex + 1) & 3;
+            string[] need = _needIndex switch
+            {
+                0 => Guard.Max(player.Storage) <= 0 ? _needShield : null,
+                1 => CarriesGunWithoutAmmo(player) ? _needAmmo : null,
+                2 => player.Storage.HasWeapon() ? null : _needWeapon,
+                _ => Environment.IsNightTime && !Torch.IsLit(player.Equipment) ? _needTorch : null,
+            };
+            if (need != null) return need;
+        }
+        return null;
+    }
+
+    private static bool CarriesHeal(PlayerInfo player) =>
+        player.Storage.List.Exists(slot => slot is { Stack: > 0 } && slot.Info.HealValue > 0);
+
+    private static bool CarriesGunWithoutAmmo(PlayerInfo player) =>
+        player.Storage.List.Exists(slot => slot is { Stack: > 0 } && AmmoRegistry.IsGun(slot.ID) &&
+                                           !AmmoRegistry.CanPay(slot.ID, slot.Info.ProjectileInfo, player.Storage));
 
     /// <summary>Called when this entity takes real damage, or (for an NPC) is shoved by a
     /// friendly hit.</summary>
@@ -156,4 +236,8 @@ public class BarkModule : DynamicModule
 
     public static void Notify(string line, Color color) =>
         Main.PlayerInfo?.Machine?.GetModule<BarkModule>()?.Say(line, color);
+
+    public static void Warn(string line) => Notify(line, WarnColor);
+
+    public static void Alarm(string line) => Notify(line, RaidWarnColor);
 }

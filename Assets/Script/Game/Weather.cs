@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-/// <summary>Ambient phenomena, independent of how the world is lit.</summary>
+/// <summary>Ambient phenomena layered over the world's lighting.</summary>
 [Flags]
 public enum WeatherPhenomena
 {
@@ -15,15 +15,14 @@ public enum WeatherPhenomena
 }
 
 /// <summary>
-/// Drives ambient weather independently of <see cref="Environment"/>. Environment
-/// decides the lighting (time of day, special moods); this decides whether rain,
-/// snow, leaves, lightning or a gale are happening. Any lighting can share any
-/// weather and the weather can shift from day to day. The host evolves it each day
-/// and stores it in the save, which EnvironmentSync mirrors to clients.
+/// Drives ambient weather. Environment decides the base lighting; weather adds
+/// rain, snow, leaves, lightning or a gale on top and tints the lighting cold or
+/// pale while it lasts. Any lighting can share any weather and the weather can
+/// shift from day to day. The host evolves it each day and stores it in the save,
+/// which EnvironmentSync mirrors to clients.
 /// </summary>
 public static class Weather
 {
-    private const int WinterStartDay = 15;
     // Chance precipitation stops, or starts when it was clear, on a given hour.
     private const float PrecipitationEndChance = 0.45f;
     private const float PrecipitationStartChance = 0.18f;
@@ -38,6 +37,9 @@ public static class Weather
     // A gale can rise on its own, and every storm brings one.
     private const float WindStartChance = 0.20f;
     private const float WindKeepChance = 0.50f;
+    private const float LeafRateCalm = 3f;
+    private const float LeafRateDrifting = 10f;
+    private const float LeafRateWindy = 20f;
 
     private static bool _initialized;
     private static WeatherPhenomena _applied = (WeatherPhenomena)(-1);
@@ -48,7 +50,6 @@ public static class Weather
     public static bool Leaf => Has(WeatherPhenomena.Leaf);
     public static bool Lightning => Has(WeatherPhenomena.Lightning);
     public static bool Wind => Has(WeatherPhenomena.Wind);
-    public static bool Any => Current != WeatherPhenomena.None;
 
     private static bool Has(WeatherPhenomena phenomenon) => (Current & phenomenon) != 0;
 
@@ -59,15 +60,29 @@ public static class Weather
         Environment.DayTriggered += OnDay;
     }
 
-    /// <summary>Applies the saved phenomena to the ambient particle emitters. Called
-    /// every frame, but only reacts when the synced state actually changes.</summary>
     public static void Update()
     {
-        if (Save.Inst == null || Save.Inst.phenomena == _applied) return;
+        if (Save.Inst == null) return;
+        ApplyPhenomena();
+        EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
+    }
+
+    private static void ApplyPhenomena()
+    {
+        if (Save.Inst.phenomena == _applied) return;
         _applied = Save.Inst.phenomena;
         EnvParticle.SetActive(EnvParticles.Rain, Rain);
         EnvParticle.SetActive(EnvParticles.Snow, Snow);
-        EnvParticle.SetActive(EnvParticles.Leaf, Leaf || (Wind && !Snow));
+        EnvParticle.SetActive(EnvParticles.Leaf, true);
+    }
+
+    private static float LeafEmission
+    {
+        get
+        {
+            if (Wind) return Mathf.Lerp(LeafRateCalm, LeafRateWindy, global::Wind.Gust);
+            return Leaf ? LeafRateDrifting : LeafRateCalm;
+        }
     }
 
     /// <summary>Overrides the current phenomena. Host only — the host owns the
@@ -82,11 +97,7 @@ public static class Weather
         return true;
     }
 
-    /// <summary>Starts an immediate storm (rain, lightning and the gale that drives it).</summary>
-    public static bool StartStorm() =>
-        Set(WeatherPhenomena.Rain | WeatherPhenomena.Lightning | WeatherPhenomena.Wind);
-
-    private static void OnDay(int day)
+    private static void OnDay(int _)
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
 
@@ -103,11 +114,14 @@ public static class Weather
         }
         else if (Random.value < PrecipitationStartChance)
         {
-            if (day >= WinterStartDay && Random.value < SnowShareInWinter)
+            if (Seasons.IsWinter && Random.value < SnowShareInWinter)
                 snowing = true;
             else
                 raining = true;
         }
+
+        if (!Seasons.IsWinter)
+            snowing = false;
 
         // Lightning only exists inside a rainstorm.
         if (!raining)

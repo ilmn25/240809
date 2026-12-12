@@ -1,10 +1,8 @@
-using UnityEngine;
-
 public class RoosterMachine : NestGuardMachine
 {
     protected override int PounceCount => 2;
 
-    protected override string DialogueText => "cock-a-doodle-doo!";
+    protected override string BarkText => "cock-a-doodle-doo!";
 
     public static Info CreateInfo()
     {
@@ -21,24 +19,5 @@ public class RoosterMachine : NestGuardMachine
         };
     }
 
-    public override void OnUpdate()
-    {
-        if (!CanSenseThreat) return;
-
-        PlayerInfo player = FindNestIntruder();
-        if (UpdateNestGuard(player)) return;
-        if (!IsCurrentState<DefaultState>()) return;
-
-        if (Info.Target != null)
-        {
-            AttackOrChase();
-            return;
-        }
-
-        if (ReturnToNest()) return;
-        if (Random.value > 0.5f)
-            SetState<MobRoam>();
-        else
-            SetState<MobIdle>();
-    }
+    public override void OnUpdate() => GuardNest();
 }

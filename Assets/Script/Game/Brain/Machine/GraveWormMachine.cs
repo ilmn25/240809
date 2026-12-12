@@ -98,8 +98,6 @@ public class GraveWormMachine : GroundMobMachine
         EngageTarget();
     }
 
-    protected override void OnHit(Projectile projectile) { }
-
     private void EnterBurrow(Info prey)
     {
         _prey = prey;
