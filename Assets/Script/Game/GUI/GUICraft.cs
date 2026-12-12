@@ -80,7 +80,7 @@ public class GUICraft : GUIStorage
     private void Buy(Item item)
     {
         int price = ActiveCraftInfo?.PriceOf(item.ID) ?? Trade.Worth(item.ID);
-        if (!Trade.TrySpend(Main.PlayerInfo?.Storage, price)) return;
+        if (!Trade.TryPay(price)) return;
 
         ItemRecipe.GiveItem(item.ID, ItemRecipe.GetRecipe(item.ID)?.Stack ?? 1);
     }

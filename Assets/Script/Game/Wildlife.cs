@@ -20,8 +20,8 @@ public static class Wildlife
     {
         [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f),
             (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
-        [BiomeType.Forest] = WeightedPool.Of((ID.Hen, 1f), (ID.Rooster, 1f), (ID.Chick, 1f), (ID.Crow, 0.5f),
-            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
+        [BiomeType.Forest] = WeightedPool.Of((ID.Crow, 0.5f), (ID.MaggotEgg, 0.1f),
+            (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
     };
 
     private static float _nextPulse;
@@ -89,7 +89,7 @@ public static class Wildlife
     };
 
     private static bool IsWildlife(ID id) =>
-        id is ID.Sheep or ID.Hen or ID.Rooster or ID.Chick or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
+        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
 
     private static bool IsWorldEnemy(ID id) =>
         id is ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;

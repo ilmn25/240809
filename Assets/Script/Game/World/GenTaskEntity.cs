@@ -36,7 +36,7 @@ public class GenTaskEntity : IGenTask
     private const double ForestDeathcapChance = 0.00125;
     private const double ForestSpiderNestChance = 0.0008;
     private const double ForestHiveChance = 0.0003;
-    private const double ForestChickenNestChance = 0.0006;
+    private const double ForestChickenNestChance = 0.004;
     private const double ForestFallenTreeChance = 0.01;
     private const double ForestOysterShroomChance = 0.004;
     private const double ForestToadstoolChance = 0.002;

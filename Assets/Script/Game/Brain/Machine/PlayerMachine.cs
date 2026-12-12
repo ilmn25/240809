@@ -2,9 +2,50 @@ using UnityEngine;
 
 public class PlayerMachine : MobMachine, IActionSecondaryInteract
 {
+    private const float DarkSight = 2.5f;
+    private const float MinGlow = 0.1f;
+    private const float BlindBarkInterval = 25f;
+
+    private static readonly string[] BlindLines =
+    {
+        "It's too dark! I can't see a thing!",
+        "Can't see! Where is everyone?",
+        "I need a light!",
+        "Is that you? I can't see!",
+    };
+
+    private float _blindBarkAt;
+    private int _blindFrame = -1;
+    private bool _blind;
+
     protected new PlayerInfo Info => GetModule<PlayerInfo>();
 
     private static PlayerInfo Leader => Main.PlayerInfo is PlayerInfo { Destroyed: false } leader ? leader : null;
+
+    private bool IsBlind
+    {
+        get
+        {
+            if (_blindFrame == Time.frameCount) return _blind;
+            _blindFrame = Time.frameCount;
+            _blind = Save.Inst != null && Environment.IsNight(Save.Inst.weather) && !InLight;
+            return _blind;
+        }
+    }
+
+    private bool InLight
+    {
+        get
+        {
+            if (Torch.IsLit(Info.Equipment)) return true;
+            if (PointLights.TryBrightestAt(transform.position, out Color glow) &&
+                PointLights.Brightness(glow) > MinGlow) return true;
+            return Leader is { } leader && Torch.IsLit(leader.Equipment) &&
+                   Vector3.Distance(transform.position, leader.position) <= Torch.LightRange;
+        }
+    }
+
+    private float Sight => IsBlind ? DarkSight : Info.DistAlert;
 
     private bool EnsureToolForTarget()
     {
@@ -137,7 +178,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
-            if (player.Machine is not PlayerMachine ally || !ally.AcceptsOrder) continue;
+            if (player.Machine is not PlayerMachine ally || !ally.AcceptsOrder || ally.IsBlind) continue;
             if (!player.Storage.SetTool(job.operationType))
             {
                 if (!ally.TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) continue;
@@ -174,6 +215,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             return;
         }
 
+        if (IsBlind)
+        {
+            BarkBlind();
+            if (TryEngageEnemy() || TryContinueWork() || FollowLeader()) SetState<MobChaseAction>();
+            return;
+        }
+
         bool acted =
             TryDefendWork() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
             TryAssistLeaderWork() || TryTidyToolRack() || (!Info.IsTired && TryAcquireLootTarget()) ||
@@ -182,8 +230,23 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (acted) SetState<MobChaseAction>();
     }
 
+    private void BarkBlind()
+    {
+        if (Time.time < _blindBarkAt) return;
+        _blindBarkAt = Time.time + BlindBarkInterval;
+        GetModule<BarkModule>()?.Say(BlindLines[Random.Range(0, BlindLines.Length)]);
+    }
+
     private bool TryKeepAction()
     {
+        if (IsBlind && Info.Target is { } blindTarget && blindTarget is not PlayerInfo &&
+            Vector3.Distance(transform.position, blindTarget.position) > DarkSight)
+        {
+            Info.CancelTarget();
+            Info.ActionType = IActionType.Follow;
+            return false;
+        }
+
         if (Info.ActionType.IsPickUpOrInteract())
         {
             bool keep = Info.Target != null &&
@@ -201,6 +264,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private void Fight(MobInfo enemy)
     {
+        if (IsBlind && Vector3.Distance(transform.position, enemy.position) > DarkSight)
+        {
+            Info.CancelTarget();
+            Info.ActionType = IActionType.Follow;
+            return;
+        }
+
         if (IsBeyondPartyRange(transform.position) || IsBeyondPartyRange(enemy.position))
         {
             Info.CancelTarget();
@@ -255,7 +325,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
             enemy = FindNearestThreat();
             if (enemy == null || IsBeyondPartyRange(enemy.position) ||
-                Vector3.Distance(leader.position, enemy.position) > Info.DistAlert) return false;
+                Vector3.Distance(leader.position, enemy.position) > Sight) return false;
         }
 
         if (!TryDefendSelf(enemy))
@@ -292,6 +362,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             if (Info.IsWorking) Info.CancelTarget();
             return false;
         }
+
+        if (IsBlind && Vector3.Distance(transform.position, job.position) > DarkSight) return false;
 
         if (!Info.Storage.SetTool(job.operationType))
         {
@@ -333,7 +405,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private MobInfo FindNearestThreat()
     {
-        return EntityScan.FindNearest(transform.position, Info.DistAlert, i => i is MobInfo m && IsThreat(m)) as MobInfo;
+        return EntityScan.FindNearest(transform.position, Sight, i => i is MobInfo m && IsThreat(m)) as MobInfo;
     }
 
     private MobInfo FindNearbyThreat()
@@ -440,6 +512,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private bool TryFetchFromRack(System.Func<ItemSlot, int?> score)
     {
+        if (IsBlind) return false;
+
         Info rack = FindDepositTarget(ID.ToolRack,
             storage => storage.List.Exists(slot =>
                 slot is { Stack: > 0 } && score(slot) != null && Info.Storage.CanFit(slot)),

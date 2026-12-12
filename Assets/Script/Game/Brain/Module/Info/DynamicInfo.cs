@@ -217,6 +217,7 @@ public class DynamicInfo : Info
                 break;
         }
         IframesCurrent = Iframes; 
+        projectile.SourceInfo.SwingConnected = true;
         if (TryEvade())
         {
             FloatingText.ShowEvade(Machine.transform.position + new Vector3(0, 0.9f, 0));

@@ -54,9 +54,9 @@ class MobAttackSwing : MobState {
             ? Info.AimPosition
             : Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
 
-    private void ShowMissIfJustOutOfReach()
+    private void ShowMissIfNoHit()
     {
-        if (Info is not PlayerInfo) return;
+        if (Info is not PlayerInfo || Info.SwingConnected) return;
 
         Vector3 origin = Machine.transform.position;
         float reach = Info.DistAttack;
@@ -80,8 +80,6 @@ class MobAttackSwing : MobState {
 
     protected virtual void Attack()
     {
-        ShowMissIfJustOutOfReach();
-
         if (UsesNaturalWeapon)
         {
             Projectile.Spawn(Info.SpriteToolTrack.position, AimPoint,
@@ -111,6 +109,7 @@ class MobAttackSwing : MobState {
         bool isPlayer = Info is PlayerInfo;
         Info.Animator.speed = (isPlayer ? 0.7f : 0.3f) * Haste;
         _equipment = Info.Equipment?.Info;
+        Info.SwingConnected = false;
         if (Info is PlayerInfo player && SpendsSwingStamina && !UsesNaturalWeapon)
             player.SpendSwingStamina();
         if (_equipment != null)
@@ -126,6 +125,7 @@ class MobAttackSwing : MobState {
         yield return Phase(TelegraphAnim);
         Info.Animator.speed = Haste;
         yield return Phase(Anim, Attack);
+        ShowMissIfNoHit();
         Audio.PlaySFX(_equipment?.Sfx ?? SfxID.HitMob, Info.position);
         Info.Animator.speed = (Main.CreativeMode ? 70f : (_equipment?.Speed ?? 1f) * ItemAffixes.SpeedOf(Info.Equipment?.Modifier)) * Haste / Info.AttackCooldownMultiplier;
         Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.8f;

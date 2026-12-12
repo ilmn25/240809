@@ -276,7 +276,6 @@ public static class GUIMain
             : !PlayerSync.CanLocalClientControl(uid);
         string controlStatus = isSpectating ? "spectating" : "";
 
-        string tutorial = Tutorial.BuildHudText();
         string effects = Main.PlayerInfo?.Machine?.GetModule<StatusEffectModule>()?.ActiveEffectsText() ?? "";
         UpdateHoveredTooltip();
         Main.GUIHudText.text =
@@ -284,7 +283,6 @@ public static class GUIMain
             (controlStatus.Length > 0 ? Tint(controlStatus, Yellow) + "\n" : "") +
             BuildTargetHudText(Main.PlayerInfo?.Target) +
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
-            (tutorial.Length > 0 ? "\n" + tutorial : "") +
             "\n" + Tint(BuildShortcutsText(), Dim);
     }
 
@@ -309,16 +307,20 @@ public static class GUIMain
             }
         }
 
-        bool changed = text != _hoveredText || details != _hoveredDetails ||
+        bool hovering = text.Length > 0;
+        string menuText = hovering || GUIMenu.Showing || Intermission.Active
+            ? text
+            : Tutorial.BuildHudText();
+
+        bool changed = menuText != _hoveredText || details != _hoveredDetails ||
                        _menuWasShowing != GUIMenu.Showing;
-        _hoveredText = text;
+        _hoveredText = menuText;
         _hoveredDetails = details;
         _menuWasShowing = GUIMenu.Showing;
         if (!changed) return;
 
-        bool hovering = text.Length > 0;
-        Main.GUIMenu.gameObject.SetActive(GUIMenu.Showing || hovering);
-        Main.GUIMenu.text = text;
+        Main.GUIMenu.gameObject.SetActive(GUIMenu.Showing || menuText.Length > 0);
+        Main.GUIMenu.text = menuText;
         // The recipe/price label keeps the same spot for every hovered item, even when it
         // has nothing to show, so the tooltip never shifts.
         Main.GUIRecipe.gameObject.SetActive(hovering);

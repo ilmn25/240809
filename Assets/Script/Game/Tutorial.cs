@@ -84,7 +84,7 @@ public static class Tutorial
     {
         0 => "obtain a hatchet and chop a fallen log with it",
         1 => "craft a wooden shield",
-        2 => "craft and place a furnace from a toolbench",
+        2 => "craft and place a furnace from a desk",
         3 => "make planks from a sawmill",
         4 => "craft and place a shelf",
         5 => "cook meat on a campfire and eat it",

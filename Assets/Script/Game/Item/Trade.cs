@@ -25,6 +25,16 @@ public static class Trade
 
     private static readonly ID[] Tiers = { ID.Gold, ID.Silver, ID.Copper };
 
+    private static readonly Dictionary<ID, string> CoinColors = new Dictionary<ID, string>
+    {
+        { ID.Gold, "#FFD24A" },
+        { ID.Silver, "#C8CCD6" },
+        { ID.Copper, "#D9784A" },
+    };
+
+    /// <summary>Rich-text color of a coin, matching its metal.</summary>
+    public static string CoinColor(ID id) => CoinColors.TryGetValue(id, out string color) ? color : "#FFFFFF";
+
     /// <summary>Value of things that aren't crafted from other items: gathered materials,
     /// relics and treasure. Seeds the derived worth of everything made from them.</summary>
     private static readonly Dictionary<ID, int> FixedWorth = new Dictionary<ID, int>
@@ -119,23 +129,6 @@ public static class Trade
              + storage.Count(ID.Copper);
     }
 
-    /// <summary>Pays <paramref name="price"/> from the storage's coins, coining the change
-    /// back. Fails (paying nothing) when the storage can't cover the price.</summary>
-    public static bool TrySpend(Storage storage, int price)
-    {
-        if (price <= 0) return true;
-        if (storage?.List == null) return false;
-
-        int held = Count(storage);
-        if (held < price) return false;
-
-        foreach (ID coin in Tiers)
-            storage.RemoveItem(coin, storage.Count(coin));
-
-        Pay(storage, held - price);
-        return true;
-    }
-
     public static int Count(IReadOnlyList<Storage> sources)
     {
         int total = 0;
@@ -225,9 +218,12 @@ public static class Trade
         copper %= CopperPerSilver;
 
         List<string> parts = new List<string>();
-        if (gold > 0) parts.Add(gold + " gold");
-        if (silver > 0) parts.Add(silver + " silver");
-        if (copper > 0 || parts.Count == 0) parts.Add(copper + " copper");
+        if (gold > 0) parts.Add(CoinText(gold, ID.Gold));
+        if (silver > 0) parts.Add(CoinText(silver, ID.Silver));
+        if (copper > 0 || parts.Count == 0) parts.Add(CoinText(copper, ID.Copper));
         return string.Join(" ", parts);
     }
+
+    private static string CoinText(int amount, ID coin) =>
+        $"<color={CoinColor(coin)}>{amount} {Helper.ToDisplayName(coin, lowercase: true)}</color>";
 }

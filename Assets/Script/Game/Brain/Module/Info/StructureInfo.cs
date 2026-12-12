@@ -69,6 +69,20 @@ public class StructureInfo : Info
         BarkModule.Notify(DismantleBlockedMessage, BarkModule.WarnColor);
     }
 
+    private bool IsTooWeakTool(MobInfo attacker)
+    {
+        if (attacker.HitboxType == HitboxType.Enemy || attacker.IsNPC) return false;
+        ProjectileInfo tool = attacker.Equipment?.Info?.ProjectileInfo;
+        return tool != null && tool.OperationType == operationType && tool.Breaking < threshold;
+    }
+
+    private void ShowTooWeakHit(MobInfo attacker)
+    {
+        Audio.PlaySFX(SfxHit, position);
+        if (attacker == Main.PlayerInfo)
+            FloatingText.ShowNoDamage(position + Vector3.up * 0.9f);
+    }
+
     private static float _lastToolWarnTime = -999f;
 
     private void WarnToolTooWeak(MobInfo attacker)
@@ -98,6 +112,8 @@ public class StructureInfo : Info
         }
         if (!CanBreak(attacker))
         {
+            if (IsTooWeakTool(attacker))
+                ShowTooWeakHit(attacker);
             WarnToolTooWeak(attacker);
             return false;
         }

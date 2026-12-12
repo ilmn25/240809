@@ -65,7 +65,8 @@ public class ItemSlot
     public string Tooltip()
     {
         string body = Describe();
-        string title = Stack > 0 ? $"<color={Trade.TierColor(ID)}>{Title}</color>" : Title;
+        string color = Trade.IsCoin(ID) ? Trade.CoinColor(ID) : Trade.TierColor(ID);
+        string title = Stack > 0 ? $"<color={color}>{Title}</color>" : Title;
         return body.Length == 0 ? title : title + "\n" + body;
     }
 

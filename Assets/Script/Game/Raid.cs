@@ -158,7 +158,7 @@ public static class Raid
             BarkModule.Notify($"It's the {_name}!", BarkModule.RaidWarnColor);
         }
 
-        BarkModule.Notify($"They're coming - wave {_wave}!", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"They're coming!", BarkModule.RaidWarnColor);
         if (IsBossWave(_wave))
             BarkModule.Notify("Something big is leading them...", BarkModule.RaidWarnColor);
         Audio.PlaySFX(SfxID.Notification);

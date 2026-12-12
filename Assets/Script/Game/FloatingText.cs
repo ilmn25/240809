@@ -44,7 +44,7 @@ public static class FloatingText
     private static readonly Color HealColor = new Color(0.35f, 0.95f, 0.45f);
     private static readonly Color RareFindColor = new Color(1f, 0.72f, 0.25f);
     private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
-    private static readonly Color MissColor = new Color(0.8f, 0.8f, 0.85f);
+    private static readonly Color MissColor = Color.grey;
 
     private static int _nextId;
     private static float _landmarkTimer;
@@ -96,6 +96,8 @@ public static class FloatingText
     public static void ShowEvade(Vector3 world) => AddStatus(world, "Evade!", EvadeColor);
 
     public static void ShowBlocked(Vector3 world) => AddStatus(world, "Blocked!", EvadeColor);
+
+    public static void ShowNoDamage(Vector3 world) => AddStatus(world, "0", MissColor);
 
     public static void ShowMiss(Vector3 world) => AddStatus(world, "Miss!", MissColor);
 

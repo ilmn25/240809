@@ -50,6 +50,8 @@ public class MobInfo : DynamicInfo
     /// signal that is always true, and allies fight anything flying this flag.</summary>
     [NonSerialized] public bool HostileToPlayers;
 
+    [NonSerialized] public bool SwingConnected;
+
     // Animation inputs are serialized by EntitySync for remote clients.
 
     public override void Initialize()
