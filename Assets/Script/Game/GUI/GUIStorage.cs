@@ -29,7 +29,7 @@ public abstract class GUIStorage : GUI
     public new void Initialize()
     {  
         GameObject = Object.Instantiate(Resources.Load<GameObject>($"Prefab/GUIStorage"),
-            Main.GUIInv.transform);
+            GUIMain.InventoryWindows);
         RefreshPanel();
         GameObject.GetComponent<HoverModule>().GUI = this;
         Rect = GameObject.GetComponent<RectTransform>();

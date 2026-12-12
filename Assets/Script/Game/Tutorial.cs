@@ -70,7 +70,7 @@ public static class Tutorial
         if (!Settings.Inst.TutorialEnabled || _progress >= StepCount) return "";
 
         string color = ColorUtility.ToHtmlStringRGB(Color.Lerp(StepColor, StepFlashColor, _stepFlash / StepFlashTime));
-        return "> <color=#" + color + ">" + BuildLabel(_progress) + "</color>" + ProgressSuffix();
+        return "\n> <color=#" + color + ">" + BuildLabel(_progress) + "</color>" + ProgressSuffix();
     }
 
     private static void Advance(int next)
