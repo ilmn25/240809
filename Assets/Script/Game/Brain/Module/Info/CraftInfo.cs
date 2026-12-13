@@ -28,7 +28,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
         // Tier 1 — hand tools and the first stations.
-        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.WoodenCrate, ID.Lockbox, ID.Backpack, ID.ToolRack) },
+        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.Lockbox, ID.Backpack, ID.WoodenBoots) },
 
         // Tier 2 — machines, bows and general building.
         { ID.Workbench, new PoolDef(0, true, ID.WoodenBracers, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },
@@ -41,10 +41,10 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
         { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead, ID.Sulphur, ID.Gunpowder) },
         { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
-        { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.OilBarrel, ID.WoodSpikeTrap, ID.MetalSpikeTrap, ID.WoodenBracers, ID.WoodenBoots) },
+        { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.WoodenCrate, ID.WoodSpikeTrap, ID.Lockbox, ID.WoodenBracers, ID.ToolRack) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
         { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.Beanie, ID.FurHat, ID.Backpack, ID.LargeBackpack) },
-        { ID.SteelPickaxe, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.Generator, ID.Grenade, ID.PipeBomb, ID.Molotov, ID.Landmine) },
+        { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.MetalSpikeTrap) },
 
         { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.LeadPickaxe, ID.LeadHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.SteelAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },
         { ID.Nomad, new PoolDef(4, false, RelicWants, ID.DiamondAxe, ID.Rapier, ID.SteelAxe, ID.Spear, ID.Dagger, ID.Bandages, ID.Sulphur, ID.Casing, ID.Paper) },

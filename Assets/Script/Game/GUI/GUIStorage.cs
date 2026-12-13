@@ -29,7 +29,7 @@ public abstract class GUIStorage : GUI
     public new void Initialize()
     {  
         GameObject = Object.Instantiate(Resources.Load<GameObject>($"Prefab/GUIStorage"),
-            GUIMain.InventoryWindows);
+            Main.GUIInv.transform);
         RefreshPanel();
         GameObject.GetComponent<HoverModule>().GUI = this;
         Rect = GameObject.GetComponent<RectTransform>();
@@ -220,14 +220,6 @@ public abstract class GUIStorage : GUI
         ApplyStorageLayout();
         GUIMain.RefreshStorage();
         base.Show(true);
-    }
-
-    /// <summary>Show or hide the panel itself — a storage with no slots has nothing
-    /// to draw.</summary>
-    public void SetVisible(bool visible)
-    {
-        if (GameObject != null && GameObject.activeSelf != visible)
-            GameObject.SetActive(visible);
     }
 
     protected virtual void ActionPrimaryDown() {}

@@ -635,7 +635,7 @@ public class Entity
                         () => new EnemyInfo
                         {
                                 Boss = true, KnockBackResistance = 0.15f,
-                                HealthMax = 320, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
+                                HealthMax = 200, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
                                 DistRoam = 4, SpeedGround = 2.5f, SpeedAir = 3f, SpeedLogic = 2.6f,
                                 PathJump = 1, PathAir = 3,
                         },
@@ -643,7 +643,7 @@ public class Entity
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 8, Knockback = 14, CritChance = 10, Radius = 1.4f,
+                                        Damage = 5, Knockback = 14, CritChance = 10, Radius = 1.4f,
                                 },
                         });
                 loot = new (ID.Cyclops);
@@ -818,6 +818,12 @@ public class Entity
                 loot = new (ID.Mole);
                 loot.Add(0.4f, 1, ID.Meat);
                 loot.Add(0.3f, 1, ID.Foul);
+
+                AddMob<SegmentedWormMachine>(ID.SegmentedWorm);
+                loot = new (ID.SegmentedWorm);
+                loot.Add(1, 2, ID.Gold);
+                loot.Add(1, 2, ID.Meat);
+                loot.Add(0.5f, 1, ID.OrganIntestines);
 
                 AddMob<BaelMachine>(ID.Bael);
                 loot = new (ID.Bael);

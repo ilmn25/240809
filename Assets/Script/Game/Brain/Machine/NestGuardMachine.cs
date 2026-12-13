@@ -1,9 +1,12 @@
 using UnityEngine;
 
-public abstract class NestGuardMachine : AnimalMachine, IActionSecondaryInteract
+public abstract class NestGuardMachine : AnimalMachine, IActionSecondaryInteract, INestDweller
 {
+    private GuardModule _guard;
+
     protected Vector3 NestPosition { get; private set; }
     protected virtual float NestGuardRange => 4.5f;
+    protected virtual float NestLeash => 8f;
     protected virtual int PounceCount => 1;
 
     public override void OnStart()
@@ -13,12 +16,17 @@ public abstract class NestGuardMachine : AnimalMachine, IActionSecondaryInteract
         AddState(new MobInterpose(() => NestPosition));
         AddState(new MobChase());
         AddState(new MobAttackPounce(PounceCount));
-        AddState(new MobReturnHome());
+        _guard = GuardModule.Attach(this, NestPosition, NestLeash);
     }
 
     /// <summary>Pins a spawned guard to the nest it hatched from, so it lays eggs and
     /// interposes there instead of wherever the nest dropped it.</summary>
-    public void SetNest(Vector3 nest) => NestPosition = nest;
+    public void SetNest(Vector3 nest)
+    {
+        NestPosition = nest;
+        if (_guard != null)
+            _guard.HomePosition = nest;
+    }
 
     public void OnActionSecondary(Info info)
     {

@@ -14,6 +14,7 @@ public static class RaidArchetypes
         ID.DemonEye or ID.Harpy or ID.Hornet => RaidArchetype.Flyer,
         ID.Risen => RaidArchetype.Burrower,
         ID.GraveWorm => RaidArchetype.Worm,
+        ID.SegmentedWorm => RaidArchetype.Worm,
         ID.Mole => RaidArchetype.Burrower,
         ID.Bloater => RaidArchetype.Kamikaze,
         _ => RaidArchetype.Fighter,

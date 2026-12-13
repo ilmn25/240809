@@ -209,7 +209,7 @@ public static class Environment
             Helper.GetColor(70, 70, 82), Helper.GetColor(56, 44, 132)),
         EnvironmentType.Night => new Mood(
             Helper.GetColor(32, 32, 42), Helper.GetColor(7, 7, 11),
-            Helper.GetColor(101, 101, 117), Helper.GetColor(62, 53, 117)),
+            Helper.GetColor(164, 164, 196), Helper.GetColor(62, 53, 117)),
         EnvironmentType.Sunrise => new Mood(
             Helper.GetColor(120, 86, 66), Helper.GetColor(30, 20, 16),
             Helper.GetColor(131, 101, 79), Helper.GetColor(200, 130, 80)),
@@ -224,28 +224,21 @@ public static class Environment
     private static Mood Atmosphere(Mood mood)
     {
         if (Save.Inst == null) return mood;
-        if (_target is EnvironmentType.NewMoon or EnvironmentType.Black or EnvironmentType.Backrooms)
+        if (_target is EnvironmentType.NewMoon or EnvironmentType.Black or EnvironmentType.Backrooms ||
+            IsNight(_target) || _target == EnvironmentType.Sunset)
             return mood;
 
-        // Keep dusk/night dark: weather and seasons only tint as much as the current light allows.
         float daylight = Mathf.Clamp01(mood.Ambient.grayscale * 2.5f);
         float temperature = Seasons.Temperature;
         if (temperature < 0f) mood = Blend(mood, SnowMood, 0.5f * -temperature * daylight);
         else if (temperature > 0f) mood = Blend(mood, HeatMood, 0.45f * temperature * daylight);
 
-        if (Weather.Snow) return Darken(Blend(mood, SnowMood, 0.55f * daylight), 0.6f);
+        if (Weather.Snow) return Blend(mood, SnowMood, 0.55f * daylight);
         if (Weather.Rain)
-            return Darken(Blend(mood, RainMood, (Weather.Lightning ? 0.65f : 0.45f) * daylight),
-                Weather.Lightning ? 0.4f : 0.5f);
-        if (Weather.Wind) return Darken(Blend(mood, WindMood, 0.30f * daylight), 0.85f);
+            return Blend(mood, RainMood, (Weather.Lightning ? 0.65f : 0.45f) * daylight);
+        if (Weather.Wind) return Blend(mood, WindMood, 0.30f * daylight);
         return mood;
     }
-
-    private static Mood Darken(Mood mood, float scale) => new(
-        new Color(mood.Ambient.r * scale, mood.Ambient.g * scale, mood.Ambient.b * scale, 1f),
-        new Color(mood.Fog.r * scale, mood.Fog.g * scale, mood.Fog.b * scale, 1f),
-        new Color(mood.Spot.r * scale, mood.Spot.g * scale, mood.Spot.b * scale, 1f),
-        new Color(mood.Directional.r * scale, mood.Directional.g * scale, mood.Directional.b * scale, 1f));
 
     private static Mood Blend(Mood from, Mood to, float weight) => new(
         Color.Lerp(from.Ambient, to.Ambient, weight),

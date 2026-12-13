@@ -5,12 +5,8 @@ public static class GUIMain
 { 
     private const float ShowDuration = 0.5f;
     private const float HideDuration = 0.2f;
-    private const float GuiShownScale = 0.7f;
     
-    private static CoroutineTask _rootTask;
-    private static CoroutineTask _inventoryTask;
-    private static bool _rootVisible = true;
-    private static bool _inventoryVisible = true;
+    private static CoroutineTask _showTask;
     private static string _hoveredText;
     private static string _hoveredDetails;
     private static bool _menuWasShowing;
@@ -23,10 +19,6 @@ public static class GUIMain
     public static GUICursor Cursor;
     public static GUIPlayerList PlayerList;
     public static GUIMenu GUIMenu;
-
-    /// <summary>Container for the inventory windows only, so they can hide while the
-    /// HUD (a sibling under the same GUI root) stays on screen.</summary>
-    public static Transform InventoryWindows { get; private set; }
 
     public static bool Showing = true;
     public static bool HudHidden;
@@ -42,8 +34,6 @@ public static class GUIMain
         Cursor = new GUICursor();
         Cursor.Initialize();
 
-        CreateInventoryWindows();
-        
         StorageInv = new GUIChest()
         {
             RowAmount = Inventory.InventoryRowAmount,
@@ -88,26 +78,11 @@ public static class GUIMain
         
         Dialogue.Show(false);
         Main.GUIInv.transform.localScale = Vector3.zero;
-        _rootVisible = false;
         Showing = false;
 
         // Subscribe only once the windows exist: item changes during construction have
         // nothing to refresh yet, and the first Show brings the slots up to date.
         Inventory.SlotUpdate += RefreshStorage;
-    }
-
-    private static void CreateInventoryWindows()
-    {
-        RectTransform guiRect = Main.GUIInv.GetComponent<RectTransform>();
-        GameObject windows = new GameObject("InventoryWindows", typeof(RectTransform));
-        RectTransform rect = windows.GetComponent<RectTransform>();
-        rect.SetParent(guiRect, false);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-        rect.pivot = guiRect.pivot;
-        InventoryWindows = rect;
     }
 
     public static void UpdateMenu()
@@ -354,48 +329,33 @@ public static class GUIMain
 
     public static void Show(bool isShow)
     {
-        if (isShow && (Intermission.Active || Main.PlayerInfo?.IsDelver == true)) return;
-
-        SetShowing(isShow);
-        SetVisibility(isShow, isShow);
-    }
-
-    private static void SetShowing(bool showing)
-    {
-        if (Showing == showing) return;
-        Showing = showing;
-
-        if (showing)
+        if (isShow)
         {
-            RefreshStorage();
-            return;
+            if (Intermission.Active) return;
+            if (!Showing)
+            {
+                Showing = true;
+                RefreshStorage();
+                _showTask?.Stop();
+                _showTask = new CoroutineTask(Scale(true, ShowDuration, Main.GUIInv, 0.7f));
+            }
         }
-
-        // return any item held on cursor to inventory (or drop if full)
-        if (GUICursor.Data.isEmpty() || Main.PlayerInfo?.Storage == null) return;
-        Main.PlayerInfo.Storage.AddItem(GUICursor.Data);
-        GUICursor.UpdateCursorSlot();
-    }
-
-    /// <summary>Scales the whole GUI root and, separately, the inventory windows. The
-    /// root carries the HUD, so a controlled non-permanent ally hides the windows only.</summary>
-    private static void SetVisibility(bool rootVisible, bool inventoryVisible)
-    {
-        if (_rootVisible != rootVisible)
+        else
         {
-            _rootVisible = rootVisible;
-            _rootTask?.Stop();
-            _rootTask = new CoroutineTask(Scale(rootVisible, rootVisible ? ShowDuration : HideDuration,
-                Main.GUIInv, rootVisible ? GuiShownScale : 0f));
-        }
+            if (Showing)
+            {
+                Showing = false;
 
-        if (_inventoryVisible != inventoryVisible)
-        {
-            _inventoryVisible = inventoryVisible;
-            _inventoryTask?.Stop();
-            _inventoryTask = new CoroutineTask(Scale(inventoryVisible,
-                inventoryVisible ? ShowDuration : HideDuration,
-                InventoryWindows.gameObject, inventoryVisible ? 1f : 0f));
+                // return any item held on cursor to inventory (or drop if full)
+                if (!GUICursor.Data.isEmpty() && Main.PlayerInfo?.Storage != null)
+                {
+                    Main.PlayerInfo.Storage.AddItem(GUICursor.Data);
+                    GUICursor.UpdateCursorSlot();
+                }
+
+                _showTask?.Stop();
+                _showTask = new CoroutineTask(Scale(false, HideDuration, Main.GUIInv, 0));
+            }
         }
     }
 
@@ -414,7 +374,7 @@ public static class GUIMain
     private static void SyncBackpack()
     {
         Storage backpack = Main.PlayerInfo?.Backpack;
-        bool visible = backpack != null && backpack.Capacity > 0 && !Main.PlayerInfo.IsDelver;
+        bool visible = backpack != null && backpack.Capacity > 0;
         if (_backpackVisible != visible)
         {
             _backpackVisible = visible;
@@ -436,29 +396,14 @@ public static class GUIMain
         }
     }
 
-    /// <summary>Keeps the inventory hidden unless the controlled player is alive and owns
-    /// one. A non-permanent ally has no inventory of its own, but the HUD stays visible.</summary>
+    /// <summary>Keeps the HUD visible only while the controlled player is alive.
+    /// Central source of truth: covers death, revival, and swapping between
+    /// alive/dead characters from one place.</summary>
     public static void SyncHudVisibility()
     {
         bool alive = Main.PlayerInfo != null && !Main.PlayerInfo.Destroyed &&
                      Main.PlayerInfo.PlayerStatus != PlayerStatus.Incapacitated;
-        bool hud = alive && !HudHidden;
-
-        if (!hud)
-        {
-            Show(false);
-            return;
-        }
-
-        if (Main.PlayerInfo.IsDelver)
-        {
-            // Hide only the inventory windows; the root (HUD) stays up.
-            SetShowing(false);
-            SetVisibility(true, false);
-            return;
-        }
-
-        Show(true);
+        Show(alive && !HudHidden);
     }
     public static IEnumerator Scale(bool show, float duration, GameObject target, float scale, float easeSpeed = 0.5f)
     { 

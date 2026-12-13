@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class GuideMachine : ContractableNPCMachine
 {
-    public const int FlowerCost = 2;
+    public const int FlowerCost = 10;
 
     public StructureInfo Home;
 
@@ -40,10 +40,10 @@ public class GuideMachine : ContractableNPCMachine
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
         List<Storage> sources = ItemRecipe.Sources();
-        List<ID> missing = MissingFlowers(sources);
-        if (missing.Count == 0)
+        int shortfall = FlowerShortfall(sources);
+        if (shortfall == 0)
         {
-            options[$"Recruit for {FlowerCost} of each flower"] = new Dialogue
+            options[$"Recruit for {FlowerCost} flowers"] = new Dialogue
             {
                 Text = $"\"I'll walk with you a while.\" The Guide takes the flowers and joins you for {ContractWaves} waves.",
                 Sprite = portrait,
@@ -54,7 +54,7 @@ public class GuideMachine : ContractableNPCMachine
         {
             options["Recruit"] = new Dialogue
             {
-                Text = $"\"I need {FlowerCost} of each flower — still missing {string.Join(", ", missing)}.\"",
+                Text = $"\"I need {FlowerCost} flowers of any kind — {shortfall} more to go.\"",
                 Sprite = portrait,
             };
         }
@@ -64,7 +64,7 @@ public class GuideMachine : ContractableNPCMachine
 
         ShowDialogue(new Dialogue
         {
-            Text = $"\"Need a hand? {FlowerCost} of each flower buys you a short escort.\"",
+            Text = $"\"Need a hand? {FlowerCost} flowers of any kind buys you a short escort.\"",
             Sprite = portrait,
             Next = options,
         });
@@ -73,23 +73,27 @@ public class GuideMachine : ContractableNPCMachine
     private void CompleteRecruit()
     {
         List<Storage> sources = ItemRecipe.Sources();
-        if (MissingFlowers(sources).Count > 0) return;
+        if (FlowerShortfall(sources) > 0) return;
 
+        int left = FlowerCost;
         foreach (ID flower in FlowerTypes)
-            ItemRecipe.RemoveFrom(sources, flower, FlowerCost);
+        {
+            int take = Mathf.Min(left, ItemRecipe.AmountIn(sources, flower));
+            if (take > 0) ItemRecipe.RemoveFrom(sources, flower, take);
+            left -= take;
+        }
 
         HireCompanion();
         if (Home != null) Home.Spent = true;
         Depart();
     }
 
-    private static List<ID> MissingFlowers(List<Storage> sources)
+    private static int FlowerShortfall(List<Storage> sources)
     {
-        List<ID> missing = new List<ID>();
+        int total = 0;
         foreach (ID flower in FlowerTypes)
-            if (ItemRecipe.AmountIn(sources, flower) < FlowerCost)
-                missing.Add(flower);
-        return missing;
+            total += ItemRecipe.AmountIn(sources, flower);
+        return Mathf.Max(0, FlowerCost - total);
     }
 
     private static Dialogue CreateGuideDialogue(List<Storage> sources)

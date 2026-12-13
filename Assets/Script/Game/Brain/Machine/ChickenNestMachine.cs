@@ -19,8 +19,8 @@ public class ChickenNestMachine : SpawnerStructureMachine
 
         Vector3Int here = Vector3Int.FloorToInt(transform.position);
         Info chicken = Entity.Spawn(id, SpawnPlacement.Around(here, 1f, 3));
-        if (chicken.Machine is NestGuardMachine guard)
-            guard.SetNest(transform.position);
+        if (chicken.Machine is INestDweller dweller)
+            dweller.SetNest(transform.position);
         return chicken;
     }
 }

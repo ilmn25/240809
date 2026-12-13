@@ -1,8 +1,12 @@
 using UnityEngine;
 
-public class ChickMachine : AnimalMachine, IActionSecondaryInteract
+public class ChickMachine : AnimalMachine, IActionSecondaryInteract, INestDweller
 {
+    private const float NestLeash = 6f;
+
     protected override string BarkText => "peep peep";
+
+    public void SetNest(Vector3 nest) => GuardModule.Attach(this, nest, NestLeash);
 
     public void OnActionSecondary(Info info)
     {
@@ -49,7 +53,7 @@ public class ChickMachine : AnimalMachine, IActionSecondaryInteract
     // Baby chicks trail the nearest hen when nothing is spooking them.
     private bool FollowHen()
     {
-        Info hen = EntityScan.FindNearest(transform.position, Info.DistAlert, i => i.Machine is HenMachine);
+        Info hen = EntityScan.FindNearest(transform.position, NestLeash, i => i.Machine is HenMachine);
         if (hen == null) return false;
         if ((hen.position - transform.position).sqrMagnitude < Info.DistFollow * Info.DistFollow) return false; // already huddled by the hen
 

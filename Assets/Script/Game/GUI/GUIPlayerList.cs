@@ -66,7 +66,11 @@ public class GUIPlayerList : GUI
     private void FillParty()
     {
         _party.Clear();
-        _party.AddRange(Save.Inst.players);
+        foreach (PlayerInfo player in Save.Inst.players)
+            if (!player.IsDelver) _party.Add(player);
+
+        foreach (PlayerInfo player in Save.Inst.players)
+            if (player.IsDelver) _party.Add(player);
 
         foreach (Info info in Info.Dictionary.Values)
         {
@@ -96,8 +100,7 @@ public class GUIPlayerList : GUI
     public static string HoveredShortcuts(PlayerInfo player)
     {
         string cancel = "status: cancel task";
-        if (player == Main.PlayerInfo) return cancel;
-        if (player.IsDelver) return "Tab: control | " + cancel;
+        if (player == Main.PlayerInfo || player.IsDelver) return cancel;
         return "LMB/RMB: open bag | " + cancel;
     }
 }

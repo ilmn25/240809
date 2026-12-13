@@ -32,15 +32,13 @@ public class DelverMachine : PlayerMachine
     {
         if (IsContract && Raid.Wave >= ExpireWave)
         {
-            bool controlled = Main.PlayerInfo == Info;
             if (Save.Inst != null) Save.Inst.RemovePlayer(Info);
             Info.Destroy();
             Unload();
-            if (controlled) Control.SetNextPlayer();
             return;
         }
 
-        if (Main.PlayerInfo == Info || PlayerSync.IsClaimedByRemoteClient(Info.uid))
+        if (PlayerSync.IsClaimedByRemoteClient(Info.uid))
         {
             base.OnUpdate();
             return;

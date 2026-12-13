@@ -359,11 +359,7 @@ public class PlayerInfo : MobInfo
         EntityMachine?.Unload();
         Save.Inst.RemovePlayer(this);
 
-        if (IsDelver)
-        {
-            if (wasControlled) Control.SetNextPlayer();
-            return;
-        }
+        if (IsDelver) return;
 
         // Hand control to the next surviving party member. Covers both the normal
         // case (this was the controlled player) and a dangling Main.PlayerInfo that

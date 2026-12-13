@@ -87,7 +87,6 @@ public class Control
         Main.PlayerInfo = player;
         player.PathingStatus = PathingStatus.Stuck;
         GUIMain.StorageInv.Storage = player.Storage;
-        GUIMain.StorageInv.SetVisible(!player.IsDelver);
         Inventory.RefreshInventory();
         GUIBar.Update();
         GUIMain.SyncHudVisibility();
@@ -194,11 +193,6 @@ public class Control
         foreach (PlayerInfo player in global::Save.Inst.players)
             if (player != null && player.Machine != null && !player.Destroyed)
                 players.Add(player);
-
-        foreach (Info info in Info.Dictionary.Values)
-            if (info is PlayerInfo { IsDelver: true } delver && delver.Machine != null && !delver.Destroyed &&
-                !players.Contains(delver))
-                players.Add(delver);
 
         return players;
     }

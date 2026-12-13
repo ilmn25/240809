@@ -46,7 +46,7 @@ public static class Raid
         WeightedPool.Of((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f), (ID.Cultist, 0.4f), (ID.Vampire, 0.3f), (ID.DemonEye, 0.3f), (ID.Bloater, 0.7f), (ID.GraveWorm, 0.7f), (ID.Risen, 0.7f)),
     };
 
-    private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f));
+    private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.SegmentedWorm, 1f));
 
     private static readonly string[][] RaidNames =
     {

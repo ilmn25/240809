@@ -317,5 +317,6 @@ public enum ID
     Silk,
     TorchStand,
     ChickenNest,
-    ToolRack
+    ToolRack,
+    SegmentedWorm
 }

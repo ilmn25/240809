@@ -4,6 +4,7 @@ public class GraveWormMachine : GroundMobMachine
 {
     private const float ParticleInterval = 0.15f;
     private const float EmergeSpeed = 9f;
+    private const float MinBurrowTime = 1f;
 
     private static readonly ProjectileInfo BiteProjectile = new ContactDamageProjectileInfo
     {
@@ -156,7 +157,8 @@ public class GraveWormMachine : GroundMobMachine
         float horizontal = Vector2.Distance(
             new Vector2(position.x, position.z),
             new Vector2(_prey.position.x, _prey.position.z));
-        if (horizontal <= EmergeRange || _burrowTimer <= 0f) Emerge();
+        bool dugIn = _burrowTimer <= BurrowDuration - MinBurrowTime;
+        if (_burrowTimer <= 0f || (dugIn && horizontal <= EmergeRange)) Emerge();
     }
 
     private void Emerge()
