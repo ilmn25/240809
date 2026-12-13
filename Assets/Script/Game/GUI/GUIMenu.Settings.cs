@@ -14,7 +14,7 @@ public partial class GUIMenu
     private string RenderDisplay()
     {
         Settings s = Settings.Inst;
-        Vector2Int res = Settings.Resolutions[s.ResolutionIndex];
+        Vector2Int res = s.Fullscreen ? Settings.NativeResolution : Settings.Resolutions[s.ResolutionIndex];
         return
             "1 > Fullscreen: " + (s.Fullscreen ? "On" : "Off") + "\n" +
             "2 > Resolution: " + res.x + "x" + res.y + "\n" +

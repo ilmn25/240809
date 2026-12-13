@@ -11,6 +11,7 @@ public static class Server
     private const int DefaultHostPort = 7777;
     private static bool handlersRegistered;
     private static bool _disconnecting;
+    private static bool networkSpawned;
     private static readonly Action<NetworkConnectionToClient> serverConnectedHandler = conn => NetworkManager.singleton.StartCoroutine(OnServerConnected(conn));
     private static GameObject networkPrefab;
     static Server()
@@ -37,6 +38,7 @@ public static class Server
         if (transport != null) transport.Port = (ushort)port;
 
         NetworkManager.singleton.StartHost();
+        networkSpawned = false;
         Scene.LoadWorld();
         RegisterHandlers();
     }
@@ -64,6 +66,7 @@ public static class Server
     public static void StopHost()
     {
         NetworkManager.singleton.StopHost();
+        networkSpawned = false;
         UnregisterHandlers();
         handlersRegistered = false;
         if (Transport.active is PortTransport transport) transport.Port = DefaultHostPort;
@@ -170,8 +173,8 @@ public static class Server
 
     private static IEnumerator OnServerConnected(NetworkConnectionToClient conn)
     {
-        // Reject join until the host has finished initial world gen
-        if (Scene.Busy)
+        // Reject join until the host has finished initial world gen / intermission
+        if (Scene.Busy || Intermission.Busy)
         {
             conn.Disconnect();
             yield break;
@@ -185,7 +188,11 @@ public static class Server
         ItemSync.SendActiveItems(conn);
         EntityStaticLoad.LoadActiveChunks();
         World.LoadWorld();
-        NetworkServer.Spawn(UnityEngine.Object.Instantiate(networkPrefab));
+        if (!networkSpawned)
+        {
+            NetworkServer.Spawn(UnityEngine.Object.Instantiate(networkPrefab));
+            networkSpawned = true;
+        }
 
         PlayerSync.SendConnectionId(conn);
 

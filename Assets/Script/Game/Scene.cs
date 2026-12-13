@@ -36,6 +36,26 @@ public class Scene
             if (spawnPoint.HasValue)
                 Save.Inst.worlds[genType].SpawnPoint = spawnPoint.Value;
             Start(false);
+            if (Helper.IsHost()) SaveSync.BroadcastWorldSwitch(genType);
+        };
+    }
+
+    /// <summary>Client-side: follow the host into a world it already sent via
+    /// HostToClientWorldSwitchMessage. Does not regenerate the world.</summary>
+    public static void SwitchWorldFromHost(GenType genType)
+    {
+        if (Busy || Save.Inst == null) return;
+        Busy = true;
+        PlayerSync.ResetClientScene();
+        ScreenFade.FadeOut(0.3f);
+        new CoroutineTask(Quit(false)).Finished += _ =>
+        {
+            Save.Inst.current = genType;
+            Start(false);
+            Vector3 spawn = World.Inst.SpawnPoint;
+            foreach (PlayerInfo player in Save.Inst.players)
+                if (player.Machine != null)
+                    player.Machine.transform.position = spawn;
         };
     }
 

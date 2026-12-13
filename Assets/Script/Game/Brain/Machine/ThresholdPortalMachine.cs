@@ -25,6 +25,12 @@ public class ThresholdPortalMachine : StructureMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (info is not PlayerInfo) return; // only players can use the portal
+        if (!Helper.IsHost())
+        {
+            SaveSync.RequestWorldUse(Info.uid);
+            return;
+        }
+
         // The two ends are the same structure: whichever side of the threshold the
         // player is standing on, they step through to the other.
         Scene.SwitchWorld(Save.Inst.current == GenType.Backrooms ? GenType.Abyss : GenType.Backrooms);

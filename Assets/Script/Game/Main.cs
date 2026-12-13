@@ -90,7 +90,6 @@ public class Main : MonoBehaviour
     } 
     private void Update()
     {   
-        ViewPort.UpdateWindowAspect();
         HitStop.Update();
         GUIMain.UpdateMenu();
         ScreenFade.Update();

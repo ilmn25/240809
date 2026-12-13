@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -8,7 +9,7 @@ public class Settings
 {
     public static Settings Inst;
     public bool Fullscreen = true;
-    public int ResolutionIndex = 3;
+    public int ResolutionIndex = 0;
     public float BgmVolume = 1f;
     public float AmbienceVolume = 1f;
     public float SfxVolume = 0.5f;
@@ -24,13 +25,24 @@ public class Settings
     public static readonly string[] RenderScaleLabels = { "Pixelated", "Normal", "High" };
     public static readonly int[] FpsLimits = { 30, 60, 100, 144, 240 };
 
-    public static readonly Vector2Int[] Resolutions =
+    public static readonly Vector2Int NativeResolution = new (Display.main.systemWidth, Display.main.systemHeight);
+
+    public static readonly Vector2Int[] Resolutions = BuildResolutions();
+
+    private static Vector2Int[] BuildResolutions()
     {
-        new Vector2Int(960, 540),
-        new Vector2Int(1280, 720),
-        new Vector2Int(1600, 900),
-        new Vector2Int(1920, 1080),
-    };
+        List<Vector2Int> resolutions = new () { NativeResolution };
+        foreach (Vector2Int res in new[]
+                 {
+                     new Vector2Int(1920, 1080),
+                     new Vector2Int(1600, 900),
+                     new Vector2Int(1280, 720),
+                     new Vector2Int(960, 540),
+                 })
+            if (res.x < NativeResolution.x && res.y < NativeResolution.y && !resolutions.Contains(res))
+                resolutions.Add(res);
+        return resolutions.ToArray();
+    }
 
     public static void Initialize()
     {
@@ -40,7 +52,9 @@ public class Settings
 
     public static void Apply()
     {
-        Vector2Int res = Resolutions[Mathf.Clamp(Inst.ResolutionIndex, 0, Resolutions.Length - 1)];
+        Vector2Int res = Inst.Fullscreen
+            ? NativeResolution
+            : Resolutions[Mathf.Clamp(Inst.ResolutionIndex, 0, Resolutions.Length - 1)];
         Screen.SetResolution(res.x, res.y, Inst.Fullscreen);
         Application.targetFrameRate = FpsLimits[Mathf.Clamp(Inst.FpsIndex, 0, FpsLimits.Length - 1)];
         int renderScaleIndex = Mathf.Clamp(Inst.RenderScaleIndex, 0, RenderScales.Length - 1);

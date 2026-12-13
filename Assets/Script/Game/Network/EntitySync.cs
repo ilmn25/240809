@@ -31,11 +31,13 @@ public static class EntitySync
     public static readonly Dictionary<string, Info> InfoMap = new Dictionary<string, Info>();
     public static float BroadcastInterval = 0.025f;
 
+    private static CoroutineTask _batchLoop;
+
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<BatchEntityInfoMessage>(OnBatchEntityInfoMessageReceived, false);
-        if (Application.isPlaying)
-            _ = new CoroutineTask(BatchLoop());
+        if (Application.isPlaying && _batchLoop == null)
+            _batchLoop = new CoroutineTask(BatchLoop());
     }
 
     private class PendingSpawn { public Info info; }
@@ -99,6 +101,34 @@ public static class EntitySync
 
     public static void Clear()
     {
+        foreach (var kv in InfoMap)
+            if (kv.Value != null && kv.Value.Machine != null)
+                ((EntityMachine)kv.Value.Machine).Unload();
+        ClearTracking();
+    }
+
+    /// <summary>Client: drop everything synced from the previous host world except players,
+    /// whose machines survive a world switch.</summary>
+    public static void ClearNonPlayers()
+    {
+        _removeKeys.Clear();
+        foreach (var kv in InfoMap)
+        {
+            if (kv.Value is PlayerInfo) continue;
+            if (kv.Value?.Machine != null)
+                ((EntityMachine)kv.Value.Machine).Unload();
+            _removeKeys.Add(kv.Key);
+        }
+        foreach (string uid in _removeKeys) InfoMap.Remove(uid);
+        ClearTracking();
+    }
+
+    private static void ClearTracking()
+    {
+        InfoMap.Clear();
+        _lastReceivedAnimHash.Clear();
+        _pendingSpawns.Clear();
+        _pendingUnloads.Clear();
         _containerStorageSent.Clear();
     }
 
@@ -139,6 +169,7 @@ public static class EntitySync
             bool isExist = InfoMap.TryGetValue(uid, out Info targetInfo);
             if (!isExist)
             {
+                if (destroyed) continue;
                 // Create the correct typed Info without full spawn serialization
                 Info info = Entity.CreateInfo((ID)id, pos);
                 info.uid = uid;
@@ -224,6 +255,7 @@ public static class EntitySync
     private static readonly List<int> _batchAnimTriggers = new List<int>();
     private static readonly List<float> _batchAnimNormalizedTimes = new List<float>();
     private static readonly List<int> _batchOwnerIds = new List<int>();
+    private static readonly List<string> _removeKeys = new List<string>();
 
     public static void SendBatch()
     {

@@ -5,9 +5,6 @@ public partial class ViewPort
 {
     public const float Distance = 26;
 
-    /// <summary>Window aspect ratio the game always keeps in windowed mode.</summary>
-    public const float TargetAspect = 16f / 9f;
-
     private const float TiltDegreeX = 0.15f;
     private const float TiltDegreeY = 0.2f;
     private const float PanDegree = 1f;
@@ -16,17 +13,13 @@ public partial class ViewPort
     private const int FOVChangeSpeed = 32; 
     private const float MinFOV = 15;
     private const float MaxFOV = 30;
-    private const float AspectApplyInterval = 0.1f;
-    
+
     public static int OrbitRotation = 0;
     public static Quaternion CurrentRotation = Quaternion.identity;
 
     public static event Action UpdateOrbitRotate;
     public static event Action OnOrbitRotate;
     
-    private static int _lastWindowWidth;
-    private static int _lastWindowHeight;
-    private static float _lastAspectApplyTime = float.NegativeInfinity;
     private static float _targetFOV = 27;
     private static float _sinAngle = 0;
     private static float _cosAngle = 0;
@@ -37,8 +30,6 @@ public partial class ViewPort
     public static void Initialize()
     {  
         Main.Camera.transparencySortMode = TransparencySortMode.CustomAxis; 
-        _lastWindowWidth = Screen.width;
-        _lastWindowHeight = Screen.height;
 
         UpdateOrbit();
     }
@@ -158,71 +149,6 @@ public partial class ViewPort
     {
         Main.ViewPortObject.transform.position = Vector3.Lerp(Main.ViewPortObject.transform.position,
             Main.PlayerInfo.position, Time.deltaTime * FollowSpeed) + ScreenShake.Offset;
-    }
-
-    /// <summary>Keep the game window itself at <see cref="TargetAspect"/>. When the player
-    /// drags an edge the window is re-sized along the other axis so the ratio can never
-    /// drift; fullscreen is left to the monitor.</summary>
-    public static void UpdateWindowAspect()
-    {
-        int width = Screen.width;
-        int height = Screen.height;
-        if (width <= 0 || height <= 0) return;
-        if (width == _lastWindowWidth && height == _lastWindowHeight) return;
-
-        if (Screen.fullScreen)
-        {
-            // The OS owns the resolution in fullscreen.
-            _lastWindowWidth = width;
-            _lastWindowHeight = height;
-            return;
-        }
-
-        int prevWidth = _lastWindowWidth;
-        int prevHeight = _lastWindowHeight;
-        if (prevWidth <= 0 || prevHeight <= 0)
-        {
-            _lastWindowWidth = width;   // first sample; Settings.Apply owns startup
-            _lastWindowHeight = height;
-            return;
-        }
-
-        if (Mathf.Abs((float)width / height - TargetAspect) < 0.005f)
-        {
-            _lastWindowWidth = width;
-            _lastWindowHeight = height;
-            return;
-        }
-
-        // Dragging fires a lot of size changes; throttle so the window does not fight
-        // the mouse. Leave the sample unrecorded so the final size is still corrected
-        // once the drag ends.
-        if (Time.unscaledTime - _lastAspectApplyTime < AspectApplyInterval) return;
-        _lastAspectApplyTime = Time.unscaledTime;
-        _lastWindowWidth = width;
-        _lastWindowHeight = height;
-
-        // Follow whichever axis the player dragged and derive the other from the ratio.
-        int newWidth = width;
-        int newHeight = height;
-        bool widthChanged = width != prevWidth;
-        bool heightChanged = height != prevHeight;
-        if (widthChanged && !heightChanged)
-            newHeight = Mathf.RoundToInt(width / TargetAspect);
-        else if (heightChanged && !widthChanged)
-            newWidth = Mathf.RoundToInt(height * TargetAspect);
-        else if (heightChanged)
-            newHeight = Mathf.RoundToInt(width / TargetAspect);
-        else
-            return;
-
-        newWidth = Mathf.Max(newWidth, 320);
-        newHeight = Mathf.Max(newHeight, 180);
-        if (newWidth == width && newHeight == height) return;
-
-        Screen.SetResolution(newWidth, newHeight, false);
-        _lastWindowWidth = newWidth;
-        _lastWindowHeight = newHeight;
     }
  
 }

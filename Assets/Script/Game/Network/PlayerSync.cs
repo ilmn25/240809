@@ -177,6 +177,9 @@ public static class PlayerSync
 
     #region Registration
 
+    private static CoroutineTask _batchLoop;
+    private static CoroutineTask _clientBatchLoop;
+
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<PlayerSyncMessage>(OnPlayerSyncMessageReceived, false);
@@ -185,8 +188,8 @@ public static class PlayerSync
         NetworkClient.ReplaceHandler<YourConnectionIdMessage>(OnYourConnectionIdReceived, false);
         if (Application.isPlaying)
         {
-            _ = new CoroutineTask(BatchLoop());
-            _ = new CoroutineTask(ClientBatchLoop());
+            _batchLoop ??= new CoroutineTask(BatchLoop());
+            _clientBatchLoop ??= new CoroutineTask(ClientBatchLoop());
         }
     }
 
@@ -545,11 +548,11 @@ public static class PlayerSync
             storage.Key = msg.selectedSlot;
 
         // Client-authoritative: destroy item on host (pickup)
-        if (!string.IsNullOrEmpty(msg.destroyUid) && Info.Dictionary.TryGetValue(msg.destroyUid, out Info target))
+        if (!string.IsNullOrEmpty(msg.destroyUid) && Info.Dictionary.TryGetValue(msg.destroyUid, out Info target) &&
+            target is ItemInfo pickedUp)
         {
-            if (target is ItemInfo pickedUp)
-                pickedUp.TryApplyPickupHeal(targetPlayer);
-            target.Destroy();
+            pickedUp.TryApplyPickupHeal(targetPlayer);
+            pickedUp.Destroy();
         }
 
         // If the host is spectating a player that just became free, auto-claim it
@@ -702,6 +705,8 @@ public static class PlayerSync
     // ═══════════════════════════════════════════════════════════════
 
     #region Cleanup
+
+    public static void ResetClientScene() => _clientSceneInitialized = false;
 
     public static void Clear()
     {

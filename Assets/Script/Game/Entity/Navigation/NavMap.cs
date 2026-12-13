@@ -72,7 +72,9 @@ public class NavMap
     {
         if (_map == null) return Block;
         if (!World.IsInWorldBounds(worldPosition)) return Air;
-        return _map[GetIndex(worldPosition)];
+        int index = GetIndex(worldPosition);
+        if ((uint)index >= (uint)_map.Length) return Air;
+        return _map[index];
     }
 
     /// <summary>True if the cell is fully empty (walkable, no door).</summary>
@@ -162,13 +164,17 @@ public class NavMap
     public static void Set(Vector3Int worldPosition, byte value)
     {
         if (_map == null || !World.IsInWorldBounds(worldPosition)) return;
-        _map[GetIndex(worldPosition)] = value;
+        int index = GetIndex(worldPosition);
+        if ((uint)index >= (uint)_map.Length) return;
+        _map[index] = value;
     }
 
     public static void Set(int x, int y, int z, byte value)
     {
         if (_map == null || !World.IsInWorldBounds(x, y, z)) return;
-        _map[GetIndex(x, y, z)] = value;
+        int index = GetIndex(x, y, z);
+        if ((uint)index >= (uint)_map.Length) return;
+        _map[index] = value;
     }
 
     /// <summary>

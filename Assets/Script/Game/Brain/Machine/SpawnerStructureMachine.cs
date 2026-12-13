@@ -71,6 +71,7 @@ public abstract class SpawnerStructureMachine : StructureMachine
     /// call at any time — it only ever tops up the shortfall.</summary>
     private void RestorePopulation()
     {
+        if (!Helper.IsHost()) return;
         _units.RemoveAll(u => !IsAlive(u));
         if (Spent) return;
         if (!SpawnsHostiles && Environment.IsNightTime) return;

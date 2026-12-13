@@ -204,8 +204,8 @@ public class Control
 
     private static void ToggleFullScreen()
     {
-        bool full = Screen.fullScreen;
-        Screen.SetResolution(full ? 960 : 1920, full ? 540 : 1080, !full);
+        Settings.Inst.Fullscreen = !Screen.fullScreen;
+        Settings.Apply();
     }
 
     private static void HandleAttack()

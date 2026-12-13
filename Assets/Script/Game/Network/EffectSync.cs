@@ -27,15 +27,14 @@ public static class EffectSync
 
     private static readonly List<PendingParticle> _pendingParticles = new List<PendingParticle>();
 
+    private static CoroutineTask _batchLoop;
+
     public static void RegisterHandlers()
     {
-        // Server → Client broadcast
         NetworkClient.ReplaceHandler<BatchParticleEventMessage>(OnBatchParticleEventMessageReceived, false);
 
-        if (Application.isPlaying)
-        {
-            _ = new CoroutineTask(BatchLoop());
-        }
+        if (Application.isPlaying && _batchLoop == null)
+            _batchLoop = new CoroutineTask(BatchLoop());
     }
 
     /// <summary>Called by Particle.Create to queue a particle for network sync.

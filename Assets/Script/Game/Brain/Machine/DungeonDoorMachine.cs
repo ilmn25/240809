@@ -30,6 +30,12 @@ public class DungeonDoorMachine : StructureMachine, IActionSecondaryInteract
     {
         if (info is not PlayerInfo) return; // only players can use the door
 
+        if (!Helper.IsHost())
+        {
+            SaveSync.RequestWorldUse(Info.uid);
+            return;
+        }
+
         if (Save.Inst.current != GenType.Dungeon)
         {
             // The surface entrance always starts a brand new run on the first floor.

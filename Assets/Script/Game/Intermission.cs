@@ -7,6 +7,7 @@ using UnityEngine;
 public static class Intermission
 {
     public static bool Active;
+    public static bool Busy;
 
     private static readonly string[] NewGameIntro =
     {
@@ -17,6 +18,7 @@ public static class Intermission
 
     public static void Start(bool playIntro = false)
     {
+        Busy = true;
         new CoroutineTask(Play(playIntro));
     }
 
@@ -65,6 +67,7 @@ public static class Intermission
         yield return new WaitForSeconds(2.4f); 
         ScreenFade.FadeIn(1f, 0.5f);
         Active = false;
+        Busy = false;
     }
 
     private static void GenerateWorlds()

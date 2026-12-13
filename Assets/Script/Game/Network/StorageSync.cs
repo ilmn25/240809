@@ -30,6 +30,7 @@ public static class StorageSync
         // Host → Client (immediate broadcast)
         NetworkClient.ReplaceHandler<StorageSyncMessage>(OnClientStorageSync, false);
         // Auto-sync any storage modification via Storage.OnChanged
+        Storage.OnChanged -= OnStorageChanged;
         Storage.OnChanged += OnStorageChanged;
     }
 
@@ -46,7 +47,7 @@ public static class StorageSync
         };
         if (NetworkServer.active)
         {
-            // Host / dedicated server: apply + broadcast immediately
+            // Host: the caller already applied the change — just relay it.
             ProcessServerMessage(msg);
         }
         else if (NetworkClient.isConnected)
@@ -105,21 +106,32 @@ public static class StorageSync
         Send(key, storage);
     }
 
-    /// <summary>Client-authoritative: just relay to all clients — no server-side apply.</summary>
+    /// <summary>Client-authoritative: the host applies the change to its own copy and relays it
+    /// to the other clients. The host's local client is skipped (its storages already changed).</summary>
     private static void ProcessServerMessage(StorageSyncMessage msg)
     {
         if (!NetworkServer.active) return;
-        NetworkServer.SendToAll(msg);
+        foreach (var kv in NetworkServer.connections)
+            if (kv.Value.connectionId != NetworkConnection.LocalConnectionId)
+                kv.Value.Send(msg);
     }
 
     private static void OnServerStorageSync(NetworkConnectionToClient conn, StorageSyncMessage msg)
     {
+        if (!NetworkServer.active) return;
+        ApplyMessage(msg);
         ProcessServerMessage(msg);
     }
 
     // ── Client handler ────────────────────────────────────────────
 
     private static void OnClientStorageSync(StorageSyncMessage msg)
+    {
+        if (Helper.IsHost()) return;
+        ApplyMessage(msg);
+    }
+
+    private static void ApplyMessage(StorageSyncMessage msg)
     {
         // Apply primary
         ApplyOne(msg.entityUid, msg.storageData);

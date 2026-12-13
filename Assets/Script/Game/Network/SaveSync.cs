@@ -25,6 +25,12 @@ public struct HostToClientWorldSwitchMessage : NetworkMessage
     public GenType worldType;
 }
 
+/// <summary>Client → Host: a client used a world door; only the host may switch worlds.</summary>
+public struct ClientWorldUseMessage : NetworkMessage
+{
+    public string doorUid;
+}
+
 public static class SaveSync
 {
     // Shared reassembly state (only one transfer can be in-flight at a time).
@@ -37,6 +43,38 @@ public static class SaveSync
     {
         NetworkClient.ReplaceHandler<HostToClientFullSaveMessage>(OnFullSaveMessage, false);
         NetworkClient.ReplaceHandler<HostToClientWorldSwitchMessage>(OnWorldSwitchMessage, false);
+        NetworkServer.ReplaceHandler<ClientWorldUseMessage>(OnClientWorldUse, false);
+    }
+
+    public static void RequestWorldUse(string doorUid)
+    {
+        if (Helper.IsHost() || !NetworkClient.isConnected || string.IsNullOrEmpty(doorUid)) return;
+        NetworkClient.Send(new ClientWorldUseMessage { doorUid = doorUid });
+    }
+
+    private static void OnClientWorldUse(NetworkConnectionToClient conn, ClientWorldUseMessage msg)
+    {
+        if (!NetworkServer.active || string.IsNullOrEmpty(msg.doorUid)) return;
+        if (!Info.Dictionary.TryGetValue(msg.doorUid, out Info info) || info.Machine == null) return;
+        if (info.Machine is not (DungeonDoorMachine or MawDoorMachine or ThresholdPortalMachine)) return;
+
+        PlayerInfo player = ControlledPlayer(conn);
+        if (player?.Machine == null) return;
+        if ((player.position - info.position).sqrMagnitude > 16f) return;
+
+        ((IActionSecondaryInteract)info.Machine).OnActionSecondary(player);
+    }
+
+    private static PlayerInfo ControlledPlayer(NetworkConnectionToClient conn)
+    {
+        if (Save.Inst == null) return null;
+        foreach (var kv in PlayerSync.PlayerControllers)
+        {
+            if (kv.Value != conn.connectionId) continue;
+            foreach (PlayerInfo player in Save.Inst.players)
+                if (player.uid == kv.Key && player.Machine != null) return player;
+        }
+        return null;
     }
 
     /// <summary>
@@ -104,6 +142,7 @@ public static class SaveSync
 
         foreach (var kv in NetworkServer.connections)
         {
+            if (kv.Value.connectionId == NetworkConnection.LocalConnectionId) continue;
             if (!kv.Value.isReady) continue;
             for (int i = 0; i < total; i++)
             {
@@ -122,8 +161,7 @@ public static class SaveSync
 
     private static void OnFullSaveMessage(HostToClientFullSaveMessage message)
     {
-        if (!BeginReceive(message.totalChunks)) return;
-        _isReceivingWorldSwitch = false;
+        if (!BeginReceive(message.totalChunks, false)) return;
 
         _receivedChunks[message.index] = message.data;
         if (_receivedChunks.Count < _expectedChunks) return;
@@ -139,36 +177,43 @@ public static class SaveSync
 
     private static void OnWorldSwitchMessage(HostToClientWorldSwitchMessage message)
     {
-        if (!BeginReceive(message.totalChunks, message.worldType)) return;
-        _isReceivingWorldSwitch = true;
+        if (Helper.IsHost()) return;
+        if (!BeginReceive(message.totalChunks, true, message.worldType)) return;
 
         _receivedChunks[message.index] = message.data;
         if (_receivedChunks.Count < _expectedChunks) return;
 
+        GenType worldType = _pendingWorldType;
         byte[] allBytes = FinishReceive();
         World world = Helper.DeserializeObject<World>(allBytes);
         if (world == null) return;
 
-        Save.Inst.worlds[_pendingWorldType] = world;
+        Save.Inst.worlds[worldType] = world;
+        ItemSync.Clear();
+        EntitySync.ClearNonPlayers();
+        Scene.SwitchWorldFromHost(worldType);
     }
 
     /// <summary>
     /// Returns false if the chunk is a duplicate (already received).
     /// Resets state if the sequence changed mid-stream.
     /// </summary>
-    private static bool BeginReceive(int totalChunks, GenType worldType = default)
+    private static bool BeginReceive(int totalChunks, bool worldSwitch, GenType worldType = default)
     {
         if (_expectedChunks == 0)
         {
             _expectedChunks = totalChunks;
+            _isReceivingWorldSwitch = worldSwitch;
             _pendingWorldType = worldType;
             return true;
         }
 
         // Sequence mismatch — reset and start over
-        if (totalChunks != _expectedChunks || (_isReceivingWorldSwitch && worldType != _pendingWorldType))
+        if (totalChunks != _expectedChunks || worldSwitch != _isReceivingWorldSwitch ||
+            (worldSwitch && worldType != _pendingWorldType))
         {
             _expectedChunks = totalChunks;
+            _isReceivingWorldSwitch = worldSwitch;
             _pendingWorldType = worldType;
             _receivedChunks.Clear();
         }

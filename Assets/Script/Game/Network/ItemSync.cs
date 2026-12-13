@@ -29,11 +29,13 @@ public static class ItemSync
     private static readonly List<bool> _batchDestroyed = new List<bool>();
     private static readonly List<int> _batchAmounts = new List<int>();
 
+    private static CoroutineTask _batchLoop;
+
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<BatchItemInfoMessage>(OnBatchInfoReceived, false);
-        if (Application.isPlaying)
-            _ = new CoroutineTask(BatchLoop());
+        if (Application.isPlaying && _batchLoop == null)
+            _batchLoop = new CoroutineTask(BatchLoop());
     }
 
     /// <summary>Queue a one-shot spawn broadcast (drop, loot, chunk load).</summary>
@@ -83,6 +85,8 @@ public static class ItemSync
     /// <summary>Client-side cleanup on disconnect: unload synced items and drop their InfoMap entries.</summary>
     public static void Clear()
     {
+        _pendingSpawns.Clear();
+        _pendingUnloads.Clear();
         if (Helper.IsHost()) return;
         foreach (var em in new List<EntityMachine>(EntityItemLoad.ActiveEntities))
         {
@@ -167,7 +171,9 @@ public static class ItemSync
             // New item
             if (!EntitySync.InfoMap.TryGetValue(uid, out Info info))
             {
+                if (destroyed) continue;
                 int itemId = message.ids[i];
+                if (itemId == 0) continue;
                 info = Entity.CreateInfo((ID)itemId, message.positions[i]);
                 info.uid = uid;
                 info.position = message.positions[i];

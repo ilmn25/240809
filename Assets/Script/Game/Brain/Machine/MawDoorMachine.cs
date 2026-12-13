@@ -32,6 +32,13 @@ public class MawDoorMachine : StructureMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (info is not PlayerInfo) return; // only players can use the door
+
+        if (!Helper.IsHost())
+        {
+            SaveSync.RequestWorldUse(Info.uid);
+            return;
+        }
+
         // First use unlocks the quota system — the company starts counting.
         Save.Inst.mawUnlocked = true;
         // The Abyss-side door leads into the Maw; the Maw-side door leads home.
