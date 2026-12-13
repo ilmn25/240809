@@ -29,7 +29,7 @@ public class InContainerState : State
         }
 
         if (!GUIMain.Showing || GUIMain.Storage.TargetStorage != Storage ||
-            Helper.SquaredDistance(Main.Player.transform.position, Machine.transform.position) > 5*5) { //walk away from npc
+            Helper.SquaredDistance(Main.Player.transform.position, Machine.transform.position) > ItemRecipe.Reach * ItemRecipe.Reach) { //walk away from npc
             Machine.SetState<DefaultState>();
         }
     }

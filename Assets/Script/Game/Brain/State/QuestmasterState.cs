@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Shows the Questmaster's dialogue. On interact it reports the active
@@ -15,14 +16,29 @@ public class QuestmasterState : DialogueState
             return;
         }
 
-        Quest quest = Questmaster.EnsureQuest();
-        bool complete = quest.IsComplete();
-        if (complete)
-            Questmaster.CompleteQuest(Machine.transform.position); // drops rewards, clears the quest
-
-        DialogueData = complete
-            ? CreateCompletionDialogue(quest)
-            : CreateObjectiveDialogue(quest);
+        Quest quest = Questmaster.Current;
+        if (quest == null)
+            DialogueData = new Dialogue
+            {
+                Text = "Work's piling up. Which job will you take?",
+                Sprite = QuestSprite(),
+                Next = OfferNodes(),
+            };
+        else if (quest.IsComplete())
+        {
+            Questmaster.CompleteQuest(Machine.transform.position);
+            DialogueData = new Dialogue
+            {
+                Text = "Done already? " + quest.CompleteText,
+                Sprite = QuestSprite(),
+            };
+        }
+        else
+            DialogueData = new Dialogue
+            {
+                Text = "Another task, then. " + quest.Describe(),
+                Sprite = QuestSprite(),
+            };
 
         base.OnEnterState();
     }
@@ -35,21 +51,29 @@ public class QuestmasterState : DialogueState
             base.OnUpdateState();
     }
 
-    private static Dialogue CreateObjectiveDialogue(Quest quest)
+    private static Dictionary<string, Dialogue> OfferNodes()
     {
-        return new Dialogue
+        Dictionary<string, Dialogue> nodes = new();
+        foreach (Quest offer in Questmaster.Offers())
         {
-            Text = "Another task, then. " + quest.Describe(),
-            Sprite = Cache.LoadSprite("Sprite/Questmaster"),
-        };
+            Quest accepted = offer;
+            nodes[$"{offer.Label} · {RewardText(offer)}"] = new Dialogue
+            {
+                Text = offer.Objective,
+                Sprite = QuestSprite(),
+                OnOpen = () => Questmaster.Accept(accepted),
+            };
+        }
+        return nodes;
     }
 
-    private static Dialogue CreateCompletionDialogue(Quest quest)
+    private static string RewardText(Quest quest)
     {
-        return new Dialogue
-        {
-            Text = "Done already? " + quest.CompleteText,
-            Sprite = Cache.LoadSprite("Sprite/Questmaster"),
-        };
+        List<string> parts = new();
+        foreach (KeyValuePair<ID, int> reward in quest.Rewards)
+            parts.Add($"{reward.Value} {Helper.ToDisplayName(reward.Key)}");
+        return string.Join(", ", parts);
     }
+
+    private static Sprite QuestSprite() => Cache.LoadSprite("Sprite/Questmaster");
 }

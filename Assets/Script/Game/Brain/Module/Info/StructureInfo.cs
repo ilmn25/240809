@@ -223,6 +223,8 @@ public class StructureInfo : Info
         World.Inst[World.GetChunkCoordinate(Machine.transform.position)].StaticEntity.Remove(this);
     }
 
+    protected virtual string Status => null;
+
     public override string ToString()
     {
         string action = operationType switch
@@ -233,6 +235,8 @@ public class StructureInfo : Info
             OperationType.Chopping => "Chopping",
             _ => "Destroying",
         };
-        return $"{action}: {Helper.ToDisplayName(id)} | HP {Health}";
+        string text = $"{action}: {Helper.ToDisplayName(id)} | HP {Health}";
+        string status = Status;
+        return status != null ? text + " | " + status : text;
     }
 }

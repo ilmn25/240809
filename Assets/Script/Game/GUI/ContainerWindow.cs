@@ -8,7 +8,7 @@ using UnityEngine;
 public static class ContainerWindow
 {
     /// <summary>How close the viewer must be to the owner for the bag to open and stay open.</summary>
-    public const float ProximityRange = 1.5f;
+    public const float ProximityRange = ItemRecipe.Reach;
 
     /// <summary>Party member whose bag is on screen; null when no player bag is shown.</summary>
     public static PlayerInfo Owner { get; private set; }

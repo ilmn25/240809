@@ -14,4 +14,14 @@ public class PlanterInfo : SpriteStructureInfo
     // Don't lift a planter out from under a crop that's still in it.
     protected override bool CanDismantleNow => !IsPlanted;
     protected override string DismantleBlockedMessage => "I should clear it out first.";
+
+    protected override string Status
+    {
+        get
+        {
+            if (IsGrown) return Helper.ToDisplayName(HarvestID) + " ready";
+            if (!IsPlanted) return "Empty";
+            return IsWatered ? "Growing" : "Needs water";
+        }
+    }
 }

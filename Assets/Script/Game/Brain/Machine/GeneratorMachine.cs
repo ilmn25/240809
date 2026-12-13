@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Powers every structure within a 9-block radius. Powered structures
-/// react via StructureMachine.OnPoweredChanged (lamps light, machines speed up).</summary>
+/// react via StructureMachine.OnPoweredChanged (the sprinkler only waters while
+/// powered). The scan runs on every peer so their status labels agree; only the
+/// host acts on the state.</summary>
 public class GeneratorMachine : StructureMachine
 {
-    private const float PowerRange = 9f;
+    public const float PowerRange = 9f;
     private const float ScanInterval = 0.5f;
     private static readonly Collider[] PowerBuffer = new Collider[64];
     private readonly HashSet<StructureMachine> _poweredStructures = new();
@@ -32,7 +34,6 @@ public class GeneratorMachine : StructureMachine
         while (gameObject.activeSelf)
         {
             yield return new WaitForSeconds(ScanInterval);
-            if (!Helper.IsHost()) continue;
             if (Info.Destroyed)
             {
                 UnpowerAll();

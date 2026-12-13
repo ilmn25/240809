@@ -122,12 +122,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         return Pending.Count > 0;
     }
 
-    public override string ToString()
-    {
-        string text = base.ToString();
-        string crafting = CraftingLabel();
-        return crafting != null ? text + " | Crafting: " + crafting : text;
-    }
+    protected override string Status => CraftingLabel() is { } crafting ? "Crafting: " + crafting : null;
 
     public string CraftingLabel()
     {

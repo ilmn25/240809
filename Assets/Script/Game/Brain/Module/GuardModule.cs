@@ -2,14 +2,18 @@ using UnityEngine;
 
 public class GuardModule : MobModule
 {
-    public Vector3 HomePosition;
-
     private const float DefaultLeashRadius = 20f;
 
-    public float LeashRadius = DefaultLeashRadius;
+    public Vector3 HomePosition { get; private set; }
 
-    public bool IsBeyondLeash =>
-        Vector3.Distance(Machine.transform.position, HomePosition) > LeashRadius;
+    public float LeashRadius { get; private set; }
+
+    public bool IsBeyondLeash => IsOutsideLeash(Machine.transform.position);
+
+    public bool IsOffLeash => IsBeyondLeash || Machine.IsCurrentState<MobReturnHome>();
+
+    public bool IsOutsideLeash(Vector3 position) =>
+        (position - HomePosition).sqrMagnitude > LeashRadius * LeashRadius;
 
     public static GuardModule Attach(Info info, Vector3 home, float leashRadius = DefaultLeashRadius) =>
         info?.Machine != null ? Attach(info.Machine, home, leashRadius) : null;
@@ -20,22 +24,22 @@ public class GuardModule : MobModule
         if (guard == null) guard = machine.AddModule(new GuardModule());
         if (machine.GetState<MobReturnHome>() == null)
             machine.AddState(new MobReturnHome());
-        guard.HomePosition = home;
+        guard.SetHome(home);
         guard.LeashRadius = leashRadius;
         return guard;
+    }
+
+    public void SetHome(Vector3 home) => HomePosition = home;
+
+    public void ReturnHome()
+    {
+        Info.CancelTarget();
+        Machine.SetState<MobReturnHome>();
     }
 
     public override void Update()
     {
         if (!Helper.IsHost()) return;
-
-        if (IsBeyondLeash && !Machine.IsCurrentState<MobReturnHome>())
-        {
-            PathingModule pathing = Machine.GetModule<PathingModule>();
-            if (pathing != null) pathing.HomePosition = HomePosition;
-
-            Info.CancelTarget();
-            Machine.SetState<MobReturnHome>();
-        }
+        if (IsBeyondLeash && !Machine.IsCurrentState<MobReturnHome>()) ReturnHome();
     }
 }

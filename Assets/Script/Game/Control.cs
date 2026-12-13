@@ -86,6 +86,11 @@ public class Control
     {
         Main.PlayerInfo = player;
         player.PathingStatus = PathingStatus.Stuck;
+        if (player.Machine != null)
+        {
+            player.CancelTarget();
+            player.ActionType = IActionType.Follow;
+        }
         GUIMain.StorageInv.Storage = player.Storage;
         Inventory.RefreshInventory();
         GUIBar.Update();

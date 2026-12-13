@@ -17,6 +17,8 @@ public abstract class Quest
 
     public abstract QuestType Type { get; }
 
+    public virtual string Label => Objective;
+
     protected Quest(Dictionary<ID, int> rewards)
     {
         Rewards = rewards ?? new Dictionary<ID, int>();
@@ -63,6 +65,8 @@ public class KillQuest : Quest
 
     public override QuestType Type => QuestType.Kill;
 
+    public override string Label => $"Hunt {Helper.ToDisplayName(TargetMob)} x{Required}";
+
     public override void OnBecameActive() => EnemyInfo.Killed += OnKilled;
 
     private void OnKilled(EnemyInfo enemy)
@@ -105,6 +109,8 @@ public class CollectQuest : Quest
     }
 
     public override QuestType Type => QuestType.Collect;
+
+    public override string Label => $"Deliver {Helper.ToDisplayName(TargetItem)} x{Required}";
 
     public override bool IsComplete()
     {
@@ -150,15 +156,31 @@ public class QuestState
 /// drops its rewards and hands out the next task, escalating difficulty over time.</summary>
 public static class Questmaster
 {
-    public static Quest Current { get; private set; }
+    public static Quest Current
+    {
+        get
+        {
+            Load();
+            return _current;
+        }
+    }
 
+    private static Quest _current;
+    private static bool _loaded;
     private static int _completed;
 
-    public static Quest EnsureQuest()
+    public static Quest[] Offers()
     {
-        if (Current == null)
-            Current = LoadOrCreate();
-        return Current;
+        Load();
+        return new[] { CreateKillQuest(), CreateCollectQuest() };
+    }
+
+    public static void Accept(Quest quest)
+    {
+        Load();
+        _current = quest;
+        quest.OnBecameActive();
+        WriteState(quest);
     }
 
     /// <summary>Completes the active quest: consumes its requirements, drops the
@@ -166,14 +188,14 @@ public static class Questmaster
     /// a fresh quest.</summary>
     public static void CompleteQuest(Vector3 dropPos)
     {
-        if (Current == null) return;
+        if (_current == null) return;
 
-        Quest done = Current;
+        Quest done = _current;
         done.OnComplete();
         DropRewards(done.Rewards, dropPos);
         _completed++;
-        Current = null;
-        WriteState(null); // clear the active quest in the save
+        _current = null;
+        WriteState(null);
     }
 
     /// <summary>Stops the active quest from listening and persists its progress —
@@ -181,27 +203,28 @@ public static class Questmaster
     /// unsubscribe. The quest is restored from the save on the next load.</summary>
     public static void Reset()
     {
-        if (Current == null) return;
-
-        Current.OnDeactivate();
-        WriteState(Current);
-        Current = null;
+        if (_current != null)
+        {
+            _current.OnDeactivate();
+            WriteState(_current);
+            _current = null;
+        }
+        _loaded = false;
     }
 
-    private static Quest LoadOrCreate()
+    private static void Load()
     {
+        if (_loaded) return;
+        _loaded = true;
+
         QuestState state = Save.Inst != null ? Save.Inst.quest : null;
-        if (state != null && state.type != QuestType.None)
-        {
-            _completed = state.completed;
-            Quest restored = RestoreQuest(state);
-            if (restored != null)
-            {
-                restored.OnBecameActive();
-                return restored;
-            }
-        }
-        return CreateQuest();
+        if (state == null) return;
+
+        _completed = state.completed;
+        if (state.type == QuestType.None) return;
+
+        _current = RestoreQuest(state);
+        _current?.OnBecameActive();
     }
 
     private static Quest RestoreQuest(QuestState state)
@@ -240,15 +263,6 @@ public static class Questmaster
     }
 
     private static int Tier => _completed + (Save.Inst != null ? Save.Inst.day / 4 : 0);
-
-    private static Quest CreateQuest()
-    {
-        // Alternate between kill and collect tasks, scaling with how far along the player is.
-        Quest q = Tier % 2 == 0 ? CreateKillQuest() : CreateCollectQuest();
-        q.OnBecameActive();
-        WriteState(q); // persist the freshly issued quest
-        return q;
-    }
 
     private static readonly ID[] KillPool = { ID.SnareFlea, ID.Slime, ID.Harpy, ID.Raider, ID.Lich };
 

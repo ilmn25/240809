@@ -20,6 +20,7 @@ public static class Raid
     private const float PackArc = 0.22f;
     private const int BossInterval = 5;
     private const int BossCacheCount = 3;
+    private const float PartyQuotaPerPlayer = 0.4f;
 
     private readonly struct WaveRules
     {
@@ -61,11 +62,10 @@ public static class Raid
     private static WaveRules _waveRules;
     private static string _name;
     private static bool _active;
-    private static int _wave;
     private static int _kills;
     private static readonly List<Info> _caches = new();
 
-    public static int Wave => _wave;
+    public static int Wave => Save.Inst != null ? Save.Inst.wave : 0;
     internal static bool Active => _active;
     internal static string Name => _name;
     internal static int Kills => _kills;
@@ -81,7 +81,6 @@ public static class Raid
     {
         if (!Helper.IsHost() || Save.Inst == null || (_run != null && _run.Running)) return;
         _active = false;
-        _wave = 0;
         _kills = 0;
         _name = null;
         _caches.Clear();
@@ -147,19 +146,19 @@ public static class Raid
     {
         ClearUpgradeCaches();
         _active = true;
-        _wave++;
+        Save.Inst.wave++;
         _kills = 0;
-        _waveRules = RulesForWave(_wave);
+        _waveRules = RulesForWave(Wave);
 
-        int tier = TierOf(_wave);
-        if (_wave == 1 || tier != TierOf(_wave - 1))
+        int tier = TierOf(Wave);
+        if (Wave == 1 || tier != TierOf(Wave - 1))
         {
             _name = RaidNames[tier][Random.Range(0, RaidNames[tier].Length)];
             BarkModule.Notify($"It's the {_name}!", BarkModule.RaidWarnColor);
         }
 
         BarkModule.Notify($"They're coming!", BarkModule.RaidWarnColor);
-        if (IsBossWave(_wave))
+        if (IsBossWave(Wave))
             BarkModule.Notify("Something big is leading them...", BarkModule.RaidWarnColor);
         Audio.PlaySFX(SfxID.Notification);
     }
@@ -167,9 +166,9 @@ public static class Raid
     private static void EndRaid()
     {
         _active = false;
-        int caches = IsBossWave(_wave) ? BossCacheCount : 1;
+        int caches = IsBossWave(Wave) ? BossCacheCount : 1;
         for (int i = 0; i < caches; i++) SpawnUpgradeCache();
-        BarkModule.Notify($"Wave {_wave} down. We held.", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"Wave {Wave} down. We held.", BarkModule.RaidWarnColor);
     }
 
     private static bool TrySpawnPack(float elapsed)
@@ -188,7 +187,7 @@ public static class Raid
         int room = Mathf.Min(cap, _waveRules.Quota - _kills) - alive;
         if (room <= 0) return false;
 
-        int pack = Mathf.Min(MaxPackSize, 1 + _wave / 4);
+        int pack = Mathf.Min(MaxPackSize, 1 + Wave / 4);
         SpawnPack(player, Mathf.Min(pack, room));
         return true;
     }
@@ -218,7 +217,8 @@ public static class Raid
     private static WaveRules RulesForWave(int wave)
     {
         float scale = Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
-        int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.5f * Mathf.Sqrt(wave - 1)) * scale);
+        float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
+        int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.5f * Mathf.Sqrt(wave - 1)) * scale * party);
         if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, Bosses);
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
@@ -262,13 +262,15 @@ public static class Raid
         if (player == null) return;
 
         Vector3 origin = player.Machine.transform.position;
-        for (int attempt = 0; attempt < 12; attempt++)
+        int floor = Mathf.FloorToInt(origin.y);
+        for (int attempt = 0; attempt < 16; attempt++)
         {
             float angle = Random.Range(0f, Mathf.PI * 2f);
             Vector3 point = origin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Random.Range(4f, 9f);
             Vector3Int cell = Vector3Int.FloorToInt(point);
             if (!NavMap.TryFindSurface(ref cell)) continue;
-            if (Mathf.Abs(cell.y - origin.y) > 3) continue;
+            if (Mathf.Abs(cell.y - floor) > 1) continue;
+            if (NavMap.IsBlocked(new Vector3(cell.x + 0.5f, cell.y, cell.z + 0.5f))) continue;
 
             Info cache = Entity.Spawn(ID.UpgradeCache, cell);
             if (cache == null) continue;

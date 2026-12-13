@@ -541,7 +541,7 @@ public partial class GUIMenu
             if (index >= Saves.Inst.List.Count) break;
             Save save = Saves.Inst.List[index];
             string seed = string.IsNullOrEmpty(save.seedText) ? save.seed.ToString() : save.seedText;
-            sb.Append($"{i + 1} > Day {save.day} ({save.players.Count} players) #{seed}\n");
+            sb.Append($"{i + 1} > Day {save.day} ({save.PlayerCount} players) #{seed}\n");
         }
         return sb.ToString();
     }

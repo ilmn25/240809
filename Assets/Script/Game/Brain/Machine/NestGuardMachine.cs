@@ -25,7 +25,7 @@ public abstract class NestGuardMachine : AnimalMachine, IActionSecondaryInteract
     {
         NestPosition = nest;
         if (_guard != null)
-            _guard.HomePosition = nest;
+            _guard.SetHome(nest);
     }
 
     public void OnActionSecondary(Info info)
@@ -92,9 +92,8 @@ public abstract class NestGuardMachine : AnimalMachine, IActionSecondaryInteract
 
     private bool ReturnToNest()
     {
-        if ((transform.position - NestPosition).sqrMagnitude < 4f) return false;
-        GetModule<PathingModule>().HomePosition = NestPosition;
-        SetState<MobReturnHome>();
+        if (!_guard.IsBeyondLeash) return false;
+        _guard.ReturnHome();
         return true;
     }
 }

@@ -53,9 +53,12 @@ public class ChickMachine : AnimalMachine, IActionSecondaryInteract, INestDwelle
     // Baby chicks trail the nearest hen when nothing is spooking them.
     private bool FollowHen()
     {
+        GuardModule guard = GetModule<GuardModule>();
+        if (guard.IsOffLeash) return false;
+
         Info hen = EntityScan.FindNearest(transform.position, NestLeash, i => i.Machine is HenMachine);
-        if (hen == null) return false;
-        if ((hen.position - transform.position).sqrMagnitude < Info.DistFollow * Info.DistFollow) return false; // already huddled by the hen
+        if (hen == null || guard.IsOutsideLeash(hen.position)) return false;
+        if ((hen.position - transform.position).sqrMagnitude < Info.DistFollow * Info.DistFollow) return false;
 
         Info.Target = hen;
         Info.ActionType = IActionType.Follow;

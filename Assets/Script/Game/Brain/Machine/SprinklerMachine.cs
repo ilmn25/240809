@@ -6,11 +6,15 @@ public class SprinklerMachine : StructureMachine
 {
     private const float WaterRadius = 4f;
     private const float WaterInterval = 1f;
+    private const float WarnRadius = 6f;
+    private const float WarnInterval = 8f;
     private static readonly WaterSplashProjectileInfo Water = new() { Radius = WaterRadius };
+
+    private float _warnAt;
 
     public static Info CreateInfo()
     {
-        return new SpriteStructureInfo()
+        return new SprinklerInfo()
         {
             Health = 100,
             Loot = ID.Sprinkler,
@@ -32,9 +36,28 @@ public class SprinklerMachine : StructureMachine
         while (gameObject.activeSelf)
         {
             yield return new WaitForSeconds(WaterInterval);
-            if (!Helper.IsHost()) continue;
             if (Info.Destroyed) yield break;
+            if (!Powered)
+            {
+                WarnUnpowered();
+                continue;
+            }
+            if (!Helper.IsHost()) continue;
             Projectile.Spawn(transform.position, transform.position + Vector3.up, Water, HitboxType.Passive, null);
         }
     }
+
+    private void WarnUnpowered()
+    {
+        if (Time.time < _warnAt) return;
+        PlayerInfo player = Main.PlayerInfo;
+        if (player == null || Vector3.Distance(player.position, transform.position) > WarnRadius) return;
+        _warnAt = Time.time + WarnInterval;
+        BarkModule.Warn("This sprinkler needs power.");
+    }
+}
+
+public class SprinklerInfo : SpriteStructureInfo
+{
+    protected override string Status => Machine is StructureMachine { Powered: true } ? "Watering" : "No power";
 }

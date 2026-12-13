@@ -77,7 +77,8 @@ public static class Environment
         if (Save.Inst == null) return;
         Weather.Update();
 
-        if (Helper.IsHost() && Main.SceneMode == SceneMode.Game && (_cycle == null || !_cycle.Running))
+        if (Helper.IsHost() && !Intermission.Active && Main.SceneMode == SceneMode.Game &&
+            (_cycle == null || !_cycle.Running))
             _cycle = new CoroutineTask(Cycle(Save.Inst));
 
         EnvironmentType target = Forced ?? (Save.Inst.current == GenType.Backrooms
@@ -123,6 +124,8 @@ public static class Environment
     {
         while (Save.Inst == world && Helper.IsHost() && Main.SceneMode == SceneMode.Game)
         {
+            while (Intermission.Active) yield return null;
+
             if (Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful)
             {
                 NightCountdown = 0f;
@@ -136,7 +139,7 @@ public static class Environment
             NightCountdown = CycleLength;
             while (NightCountdown > DuskLength)
             {
-                NightCountdown -= Time.deltaTime;
+                NightCountdown -= Intermission.Active ? 0f : Time.deltaTime;
                 yield return null;
             }
 
@@ -145,7 +148,7 @@ public static class Environment
             BarkModule.Alarm("The sun's going down. I should get ready...");
             while (NightCountdown > 0f)
             {
-                NightCountdown -= Time.deltaTime;
+                NightCountdown -= Intermission.Active ? 0f : Time.deltaTime;
                 yield return null;
             }
 
@@ -197,10 +200,10 @@ public static class Environment
             Helper.GetColor(238, 113, 113), Helper.GetColor(230, 70, 50)),
         EnvironmentType.DayWarm => new Mood(
             Helper.GetColor(225, 225, 225), Helper.GetColor(52, 51, 47),
-            Helper.GetColor(246, 196, 146), Helper.GetColor(135, 124, 121)),
+            Helper.GetColor(170, 145, 116), Helper.GetColor(135, 124, 121)),
         EnvironmentType.DayOvercast => new Mood(
             Helper.GetColor(178, 178, 184), Helper.GetColor(50, 50, 53),
-            Helper.GetColor(188, 188, 198), Helper.GetColor(118, 114, 150)),
+            Helper.GetColor(145, 147, 155), Helper.GetColor(118, 114, 150)),
         EnvironmentType.Sunset => new Mood(
             Helper.GetColor(156, 124, 112), Helper.GetColor(54, 37, 28),
             Helper.GetColor(177, 130, 94), Helper.GetColor(232, 140, 80)),
@@ -209,7 +212,7 @@ public static class Environment
             Helper.GetColor(70, 70, 82), Helper.GetColor(56, 44, 132)),
         EnvironmentType.Night => new Mood(
             Helper.GetColor(32, 32, 42), Helper.GetColor(7, 7, 11),
-            Helper.GetColor(164, 164, 196), Helper.GetColor(62, 53, 117)),
+            Helper.GetColor(134, 134, 166), Helper.GetColor(62, 53, 117)),
         EnvironmentType.Sunrise => new Mood(
             Helper.GetColor(120, 86, 66), Helper.GetColor(30, 20, 16),
             Helper.GetColor(131, 101, 79), Helper.GetColor(200, 130, 80)),

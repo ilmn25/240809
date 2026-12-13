@@ -43,7 +43,7 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
     protected virtual void UpdateAggro()
     {
         GuardModule guard = GetModule<GuardModule>();
-        if (guard != null && (guard.IsBeyondLeash || IsCurrentState<MobReturnHome>())) return;
+        if (guard != null && guard.IsOffLeash) return;
 
         AcquireOrRelease(FindNearestAggroTarget);
     }

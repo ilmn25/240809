@@ -13,8 +13,8 @@ public class ScoutMachine : GroundMobMachine
         }; 
     }
     private int _ammo;
-    private const int AmmoMax = 5; 
-    private const float KeepAwayRange = 6f;
+    protected virtual int AmmoMax => 5;
+    protected virtual float KeepAwayRange => 6f;
 
     /// <summary>The ranged weapon this scout carries. Guards draw a heavier bow.</summary>
     protected virtual ID RangedWeapon => ID.Pistol;

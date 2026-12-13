@@ -165,21 +165,6 @@ public static class Helper
         return combined;
     }
 
-    public static void SaveScreenShot(string filePath)
-    {
-        Texture2D texture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
-        texture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
-        texture.Apply();
-        SaveImage(texture, filePath);
-    }
-
-    public static void SaveImage(Texture2D texture, string filePath)
-    {
-        string path = SavePath + filePath + ".png";
-        CreateDirectory(path);
-        File.WriteAllBytes(path, texture.EncodeToPNG());
-    }
-
     public static Sprite LoadImage(string filePath)
     {
         string path = SavePath + filePath + ".png";

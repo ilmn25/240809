@@ -26,7 +26,7 @@ public class TradeState : State
     public override void OnUpdateState()
     {
         if (!GUIMain.Showing || Main.Player == null ||
-            Helper.SquaredDistance(Main.Player.transform.position, Machine.transform.position) > 36)
+            Helper.SquaredDistance(Main.Player.transform.position, Machine.transform.position) > ItemRecipe.Reach * ItemRecipe.Reach)
         {
             Machine.SetState<DefaultState>();
             return;

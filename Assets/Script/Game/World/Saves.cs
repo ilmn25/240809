@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 [Serializable]
@@ -17,6 +18,10 @@ public class Saves
         {
             Inst = new(); 
         }  
+        bool shrunk = false;
+        foreach (Save entry in Inst.List)
+            shrunk |= entry.StripWorldData();
+        if (shrunk) SaveList();
     }
     public static void SaveList()
     {
@@ -41,16 +46,17 @@ public class Saves
         Save data = Save.Inst;
         foreach (World world in data.worlds.Values) world.PurgeTransientItems();
         data.id = DateTime.Now.ToString("yyMMddHHmmssfff");
-        Inst.List.Add(data);
+        Inst.List.Add(data.ToListEntry());
         Helper.FileSave(data, data.Path + SaveDataFile);
         SaveList();
-        Helper.SaveScreenShot(data.Path + "Preview");
         EntityItemLoad.OnChunkTraverse();
     }
     
     public static void LoadSave(Save save)
     {   
-        Save.Set(save.id == null ? save : (Helper.FileLoad<Save>(save.Path + SaveDataFile) ?? save));
+        Save loaded = save.id == null ? save : Helper.FileLoad<Save>(save.Path + SaveDataFile);
+        if (loaded == null) throw new FileNotFoundException($"Save {save.id} is missing.");
+        Save.Set(loaded);
         Main.PlayerInfo = Save.Inst.players[0];
     }
 
@@ -82,6 +88,7 @@ public class Save
     public string Path => id + "\\";
     public string id;
     public int day = 1;
+    public int wave;
     // Lighting mood (time of day). Weather phenomena are stored separately so
     // any lighting can share any weather.
     public EnvironmentType weather = EnvironmentType.Sunrise;
@@ -103,6 +110,7 @@ public class Save
     /// from the party: pets are never controlled and never carry a bag.</summary>
     public List<MobInfo> pets = new();
     public Dictionary<GenType, World> worlds = new();
+    public int playerCount;
 
     /// <summary>Which floor of the dungeon the current run is on (1 = first floor below
     /// the surface). Reset whenever a run starts from the surface.</summary>
@@ -119,6 +127,30 @@ public class Save
 
     public Save(){}
     public Save(GenType gen) : this(gen, NewGameOptions.Default) {}
+
+    public int PlayerCount => players.Count > 0 ? players.Count : playerCount;
+
+    public Save ToListEntry() => new()
+    {
+        id = id,
+        day = day,
+        seed = seed,
+        seedText = seedText,
+        current = current,
+        playerCount = players.Count,
+    };
+
+    /// <summary>Drops world and player graphs so a save can be kept in the save list
+    /// as metadata only. Returns false when there was nothing to drop.</summary>
+    public bool StripWorldData()
+    {
+        int playerTotal = players?.Count ?? 0;
+        if (playerTotal == 0 && (worlds == null || worlds.Count == 0)) return false;
+        playerCount = playerTotal;
+        players?.Clear();
+        worlds?.Clear();
+        return true;
+    }
 
     public void RemovePlayer(PlayerInfo player)
     {

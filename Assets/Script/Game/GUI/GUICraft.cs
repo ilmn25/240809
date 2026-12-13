@@ -79,10 +79,15 @@ public class GUICraft : GUIStorage
 
     private void Buy(Item item)
     {
-        int price = ActiveCraftInfo?.PriceOf(item.ID) ?? Trade.Worth(item.ID);
+        Storage stock = ActiveCraftInfo?.GetStoragePool();
+        if (stock == null || stock.GetAmount(item.ID) <= 0) return;
+
+        int price = ActiveCraftInfo.PriceOf(item.ID);
         if (!Trade.TryPay(price)) return;
 
+        stock.RemoveItem(item.ID, 1);
         ItemRecipe.GiveItem(item.ID, ItemRecipe.GetRecipe(item.ID)?.Stack ?? 1);
+        GUIMain.RefreshStorage();
     }
 
     /// <summary>Sells one of the listed scrap out of the player's inventory, paying out

@@ -28,12 +28,10 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
     };
 
     private int _visualStage = -1;
-    private readonly Dialogue _messageDialogue = new();
 
     public override void OnStart()
     {
         base.OnStart();
-        AddState(new MessageState(_messageDialogue));
         Environment.DayTriggered += OnDay;
         EnsureGrowthSchedule();
         TryGrow(Save.Inst.day);
@@ -64,16 +62,13 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
 
         if (Info.IsPlanted)
         {
-            if (!Info.IsWatered)
-                ShowPlanterMessage("This needs water to grow");
-            else
-                ShowPlanterMessage("It will be ready tomorrow");
+            BarkModule.Warn(Info.IsWatered ? "It will be ready tomorrow." : "This needs water to grow.");
             return;
         }
 
         if (!TryConsumeSelectedSeed(playerInfo))
         {
-            ShowPlanterMessage("I can plant a seed in this");
+            BarkModule.Warn("I can plant a seed in this.");
             return;
         }
 
@@ -98,15 +93,6 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         Info.GrowAtDay = Save.Inst.day + 1;
         RefreshSprite(force: true);
         return true;
-    }
-
-    private void ShowPlanterMessage(string message)
-    {
-        _messageDialogue.Text = message;
-        if (IsCurrentState<DefaultState>())
-            SetState<MessageState>();
-        else
-            SetState<DefaultState>();
     }
 
     protected virtual bool TryConsumeSelectedSeed(PlayerInfo actor)

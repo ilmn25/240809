@@ -29,7 +29,7 @@ public partial class ItemRecipe
         });
     }
 
-    private const float CraftReach = 4f;
+    public const float Reach = 4f;
 
     public static List<Storage> Sources()
     {
@@ -42,7 +42,7 @@ public partial class ItemRecipe
         if (GUIMain.Storage is { Showing: true })
             AddSource(sources, GUIMain.Storage.Storage);
 
-        AddShelves(sources);
+        AddContainers(sources);
 
         return sources;
     }
@@ -55,7 +55,7 @@ public partial class ItemRecipe
         if (player.Backpack is { Capacity: > 0 } backpack) AddSource(sources, backpack);
     }
 
-    private static void AddShelves(List<Storage> sources)
+    private static void AddContainers(List<Storage> sources)
     {
         if (Main.Player == null) return;
 
@@ -63,10 +63,10 @@ public partial class ItemRecipe
         foreach (var chunk in EntityStaticLoad.ActiveEntities.Values)
             foreach (EntityMachine machine in chunk.Item2)
             {
-                if (machine == null || machine is not ShelfMachine || machine.Info is not ContainerInfo shelf) continue;
-                if (Helper.SquaredDistance(machine.transform.position, playerPosition) > CraftReach * CraftReach) continue;
+                if (machine == null || machine is not ChestMachine || machine.Info is not ContainerInfo container) continue;
+                if (Helper.SquaredDistance(machine.transform.position, playerPosition) > Reach * Reach) continue;
 
-                AddSource(sources, shelf.Storage);
+                AddSource(sources, container.Storage);
             }
     }
 
@@ -97,7 +97,7 @@ public partial class ItemRecipe
         if (Main.Player == null) return false;
 
         return Helper.SquaredDistance(player.Machine.transform.position, Main.Player.transform.position) <=
-               CraftReach * CraftReach;
+               Reach * Reach;
     }
 
     private static void AddSource(List<Storage> sources, Storage storage)
