@@ -175,7 +175,7 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Sticks);
         AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Slag, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into refined brick parts quickly.");
         AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Slag, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
-        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
+        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat, gives light, and rallies nearby allies to heal and take reduced damage.");
         AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts metal materials into slag and steel.");
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
         AddStructureDefinition(ID.BlueprintStation, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Flint, 2 } }, 100, description: "Unlocks blueprint-based crafting options.");
@@ -211,8 +211,8 @@ public partial class Item
         AddStructureDefinition(ID.MudPile, null, 100, description: "A mound of wet earth. Dig it out for mud.");
         AddStructureDefinition(ID.OilBarrel, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Plank, 3 }, { ID.Slag, 2 } }, 150, description: "A barrel of oil. It explodes when it catches fire. Swing an empty bucket at it to collect the oil.");
         AddStructureDefinition(ID.Barrel, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Steel, 1 } }, 100, description: "A plain wooden barrel. Fill it with a liquid to store it, or swing an empty bucket at a filled barrel to collect its contents.");
-        AddStructureDefinition(ID.WoodSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 4 }, { ID.Plank, 2 } }, 60, description: "A crude board of sharpened stakes. Anything that steps on it gets hurt.", burnResult: ID.Charcoal);
-        AddStructureDefinition(ID.MetalSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Steel, 2 } }, 100, description: "A sturdier iron-spiked trap that hits much harder than wood.");
+        AddStructureDefinition(ID.WoodSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 4 }, { ID.Plank, 2 } }, 60, description: "A crude board of sharpened stakes. Enemies that step on it get hurt.", burnResult: ID.Charcoal);
+        AddStructureDefinition(ID.MetalSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Steel, 2 } }, 100, description: "A sturdier iron-spiked trap that hits enemies much harder than wood.");
         AddStructureDefinition(ID.Landmine, new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Steel, 2 }, { ID.Casing, 1 } }, 80, description: "A pressure-plate mine. Step on it and it detonates in a violent blast.");
         AddStructureDefinition(ID.LightningRod, new Dictionary<ID, int> { { ID.Lead, 3 }, { ID.Steel, 2 }, { ID.Stake, 2 } }, 100, description: "Attracts lightning during storms, protecting the surrounding area.");
         AddStructureDefinition(ID.Pulverizer, new Dictionary<ID, int> { { ID.StoneBlock, 10 }, { ID.Steel, 4 } }, 200, description: "Crushes geodes into ores and fossils.");

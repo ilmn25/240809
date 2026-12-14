@@ -14,6 +14,7 @@ public class BloaterMachine : GroundMobMachine
         Class = ProjectileClass.Magic,
         SkipSource = true,
         SpawnFireParticles = false,
+        BreaksBlocks = true,
     };
 
     private float _fuse;

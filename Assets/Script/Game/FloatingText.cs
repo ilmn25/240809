@@ -36,6 +36,7 @@ public static class FloatingText
     private static readonly ID[] Landmarks = { ID.OwlStatue, ID.UpgradeCache };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
     private static readonly Dictionary<string, CraftLabel> CraftCache = new();
+    private static readonly Dictionary<string, CraftLabel> DamageCache = new();
 
     private static readonly List<Entry> Entries = new();
     private static readonly Font GameFont = Resources.Load<Font>("Font/OrangeKid/OrangeKid");
@@ -143,6 +144,7 @@ public static class FloatingText
             _landmarkTimer = 0.25f;
             UpdateLandmarkCache();
             UpdateCraftCache();
+            UpdateDamageCache();
         }
         for (int i = Entries.Count - 1; i >= 0; i--)
         {
@@ -200,6 +202,7 @@ public static class FloatingText
         DrawName(style);
         DrawLandmarks(style);
         DrawCrafting(style);
+        DrawDamage(style);
 
         UnityEngine.GUI.color = Color.white;
     }
@@ -305,6 +308,44 @@ public static class FloatingText
 
             string text = craft.CraftingLabel();
             if (text != null) CraftCache[info.uid] = new CraftLabel(text, info.position);
+        }
+    }
+
+    private static void DrawDamage(GUIStyle style)
+    {
+        if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
+
+        foreach (CraftLabel label in DamageCache.Values)
+        {
+            if (!TryWorldToScreen(label.Position + Vector3.up * 1.15f, out Vector3 screen)) continue;
+            style.font?.RequestCharactersInTexture(label.Text, ScaledSize(CraftLabelSize), FontStyle.Bold);
+            DrawText(style, screen, label.Text, new Color(1f, 0.45f, 0.3f), 1f, CraftLabelSize, true);
+        }
+    }
+
+    private static void UpdateDamageCache()
+    {
+        DamageCache.Clear();
+        if (Main.PlayerInfo == null) return;
+
+        Vector3 player = Main.PlayerInfo.position;
+        float radius = CraftLabelRadius * CraftLabelRadius;
+        foreach (Info info in Info.Dictionary.Values)
+        {
+            if (info is not StructureInfo { Destroyed: false } structure || structure is BlockInfo) continue;
+            if (structure.MaxHealth <= 0f || structure.Health >= structure.MaxHealth) continue;
+            if ((info.position - player).sqrMagnitude > radius) continue;
+
+            string text = "Repair " + Mathf.CeilToInt(structure.Health) + "/" + Mathf.CeilToInt(structure.MaxHealth);
+            DamageCache[info.uid] = new CraftLabel(text, info.position);
+        }
+
+        foreach (var (cell, remaining, max) in BlockDamage.DamagedCells())
+        {
+            Vector3 position = new(cell.x + 0.5f, cell.y + 0.5f, cell.z + 0.5f);
+            if ((position - player).sqrMagnitude > radius) continue;
+            DamageCache["b" + cell.x + "," + cell.y + "," + cell.z] =
+                new CraftLabel("Repair " + remaining + "/" + max, position);
         }
     }
 

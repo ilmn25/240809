@@ -7,7 +7,9 @@ public static class Terraform
     private const int MaxSnapRadius = 8;
     private const float SnapWeight = 0.5f;
     private const int Reach = 4;
+    private const float PlaceCooldown = 0.12f;
     private static readonly Color InvalidPreviewColor = new(1f, 0.15f, 0.15f);
+    private static float _nextPlaceTime;
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
     private static GameObject _previewObject;
@@ -65,9 +67,10 @@ public static class Terraform
         bool canPlace = valid && Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
                         Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() &&
                         !PendingBlocks.Contains(cell);
-        if (!canPlace || !Control.Inst.ActionPrimary.KeyDown())
+        if (!canPlace || !Control.Inst.ActionPrimary.Key() || Time.time < _nextPlaceTime)
             return;
 
+        _nextPlaceTime = Time.time + PlaceCooldown;
         Place(held, cell);
     }
 
@@ -191,7 +194,7 @@ public static class Terraform
 
         return Target == ID.MiningBox
             ? Block.GetBlock(World.GetBlock(cell)) != null
-            : World.GetBlock(cell) == 0;
+            : World.GetBlock(cell) == 0 && NavMap.Get(cell) == NavMap.Air;
     }
 
     private static bool IsStructureOccupied(Vector3Int cell, Item held)

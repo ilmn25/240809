@@ -10,6 +10,7 @@ public class StatusEffectModule : EntityModule
 {
     private readonly List<ActiveEffect> _effects = new();
     private float _speedMultiplier = 1f;
+    private int _defenseBonus;
 
     private class ActiveEffect
     {
@@ -52,6 +53,7 @@ public class StatusEffectModule : EntityModule
         }
 
         UpdateSpeed();
+        UpdateDefense();
     }
 
     /// <summary>Emit the effect's looping visual, anchored to this entity so it
@@ -196,6 +198,19 @@ public class StatusEffectModule : EntityModule
             dynamicInfo.StatusSpeedMultiplier = multiplier;
 
         _speedMultiplier = multiplier;
+    }
+
+    private void UpdateDefense()
+    {
+        int bonus = 0;
+        foreach (ActiveEffect effect in _effects)
+            if (effect.Definition.Type == EffectType.Defense)
+                bonus += effect.Definition.AmountPerTick;
+
+        if (bonus == _defenseBonus) return;
+        _defenseBonus = bonus;
+        if (EntityMachine.Info is DynamicInfo dynamicInfo)
+            dynamicInfo.DefenseBonus = bonus;
     }
 
     private void ApplyMaxHealthPenalty(ActiveEffect effect)

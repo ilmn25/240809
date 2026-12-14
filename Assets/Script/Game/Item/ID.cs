@@ -318,5 +318,6 @@ public enum ID
     TorchStand,
     ChickenNest,
     ToolRack,
-    SegmentedWorm
+    SegmentedWorm,
+    Rally
 }

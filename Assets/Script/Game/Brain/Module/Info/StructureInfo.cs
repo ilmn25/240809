@@ -11,6 +11,7 @@ public class SpriteStructureInfo : StructureInfo
 public class StructureInfo : Info
 {
     public float Health; 
+    public float MaxHealth;
     public int threshold = 1;
     public SfxID SfxHit;
     public SfxID SfxDestroy;
@@ -30,6 +31,16 @@ public class StructureInfo : Info
     public override void Initialize()
     {
         SpriteRenderer = Machine.transform.Find("Sprite").GetComponent<SpriteRenderer>();
+        if (MaxHealth <= 0f) MaxHealth = Mathf.Max(1f, Health);
+    }
+
+    public void Repair(float amount, MobInfo source = null)
+    {
+        if (Destroyed || amount <= 0f || Health >= MaxHealth) return;
+        float healed = Mathf.Min(MaxHealth - Health, amount);
+        Health += healed;
+        FloatingText.ShowHeal(position + Vector3.up * 0.9f, Mathf.Max(1, Mathf.RoundToInt(healed)));
+        if (source != null) Audio.PlaySFX(SfxHit, position);
     }
 
     public static Vector3 DropOffset()
@@ -101,6 +112,8 @@ public class StructureInfo : Info
         MobInfo attacker = projectile.SourceInfo;
         if (IsDismantling(attacker) && IsDismantlable)
         {
+            if (attacker is PlayerInfo && Health < MaxHealth)
+                return true;
             if (!CanDismantleNow)
             {
                 WarnCannotDismantle(attacker);
@@ -125,6 +138,11 @@ public class StructureInfo : Info
     public override void AbstractHit(Projectile projectile)
     {
         MobInfo attacker = projectile.SourceInfo;
+        if (IsDismantling(attacker) && IsDismantlable && attacker is PlayerInfo && Health < MaxHealth)
+        {
+            Repair(Mathf.Max(1, attacker.Equipment?.Info?.ProjectileInfo?.Breaking ?? 1), attacker);
+            return;
+        }
         if (CanDismantle(attacker))
         {
             Dismantle(attacker);

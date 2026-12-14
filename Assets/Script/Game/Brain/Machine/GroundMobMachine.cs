@@ -16,7 +16,7 @@ public abstract class GroundMobMachine : MobMachine
         AddModule(new GroundAnimationModule());
         AddModule(new MobSpriteCullModule());
         AddModule(new SpriteOrbitModule());
-        if (UsesDoorBash)
+        if (UsesDoorBash || Info is EnemyInfo)
             AddModule(new DoorBashModule());
         if (Info is EnemyInfo)
             AddModule(new ProjectileDodgeModule());

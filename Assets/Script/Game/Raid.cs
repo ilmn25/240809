@@ -12,7 +12,7 @@ public static class Raid
     static Raid() => EnemyInfo.Killed += OnEnemyKilled;
 
     private const float BaseSpawnInterval = 1.6f;
-    private const int BaseQuota = 8;
+    private const int BaseQuota = 3;
     private const float WaveEaseFactor = 3f;
     private const float MinRampSeconds = 15f;
     private const float RampSecondsPerKill = 1.2f;
@@ -51,7 +51,7 @@ public static class Raid
 
     private static readonly string[][] RaidNames =
     {
-        new[] { "Thrall Horde", "Shambling Tide" },
+        new[] { "Slime Tide", "Shambling Tide" },
         new[] { "Scavenger Pack", "Ragged Hunt" },
         new[] { "Wild Hunt", "Beast Pack" },
         new[] { "Raider Host", "Iron Column" },
@@ -218,13 +218,14 @@ public static class Raid
     {
         float scale = Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
         float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
-        int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.5f * Mathf.Sqrt(wave - 1)) * scale * party);
+        int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.45f * Mathf.Sqrt(wave - 1)) * scale * party);
         if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, Bosses);
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
 
         int tier = TierOf(wave);
         Pool mobs = WavePools[tier];
+        if (wave == 1) return new WaveRules(quota, interval, quota / 2, WeightedPool.Of((ID.Slime, 1f)));
         if (tier > 0)
         {
             int start = TierStartWave(tier);
@@ -241,18 +242,18 @@ public static class Raid
     private static int TierStartWave(int tier) => tier switch
     {
         0 => 1,
-        1 => 3,
-        2 => 7,
-        3 => 13,
-        _ => 21,
+        1 => 5,
+        2 => 11,
+        3 => 19,
+        _ => 29,
     };
 
     private static int TierOf(int wave)
     {
-        if (wave <= 2) return 0;
-        if (wave <= 6) return 1;
-        if (wave <= 12) return 2;
-        if (wave <= 20) return 3;
+        if (wave <= 4) return 0;
+        if (wave <= 10) return 1;
+        if (wave <= 18) return 2;
+        if (wave <= 28) return 3;
         return 4;
     }
 

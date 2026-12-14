@@ -178,6 +178,7 @@ public class World
         Vector3Int chunkCoordinate = GetChunkCoordinate(coordinate);
          
         Inst[chunkCoordinate][blockCoordinate] = blockID;
+        BlockDamage.Clear(coordinate);
         byte navValue = blockID == 0 ? NavMap.Air : NavMap.Block;
         NavMap.Set(coordinate, navValue);
         NavMapSync.BroadcastBlockUpdate(coordinate, navValue);

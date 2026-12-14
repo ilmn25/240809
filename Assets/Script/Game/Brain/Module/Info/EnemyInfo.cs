@@ -78,7 +78,7 @@ public class EnemyInfo : MobInfo
             _stuckTime = 0f;
             return;
         }
-        if (PathingStatus != PathingStatus.Stuck)
+        if (PathingStatus != PathingStatus.Stuck || Machine.GetModule<DoorBashModule>()?.IsBashing == true)
         {
             _stuckTime = 0f;
             return;

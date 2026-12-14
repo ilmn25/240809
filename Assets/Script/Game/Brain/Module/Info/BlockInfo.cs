@@ -15,6 +15,7 @@ public class BlockInfo : StructureInfo
         operationType = miningBox ? OperationType.Mining : OperationType.Dismantling;
         if (miningBox) Loot = block.StringID;
         Health = block.BreakCost;
+        MaxHealth = Health;
         threshold = block.BreakThreshold;
         SfxHit = SfxID.HitMetal;
         SfxDestroy = SfxID.HitMetal;

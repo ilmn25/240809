@@ -7,6 +7,7 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public bool SpawnFireParticles = true;
     /// <summary>Set flammable entities in the blast radius on fire.</summary>
     public bool Ignites;
+    public bool BreaksBlocks;
     /// <summary>Flash the screen like a thunderclap.</summary>
     public bool Flash;
     public float ShakeSpeed = 80f;
@@ -46,9 +47,38 @@ public class ExplosionProjectileInfo : ProjectileInfo
                 info.OnHitInternal(projectile);
         }
 
+        if (BreaksBlocks)
+        {
+            int blockDamage = projectile.GetDamage(out _);
+            DamageBlocks(position, blockDamage);
+        }
+
         if (Ignites)
             FireRegistry.IgniteSphere(position, Radius, projectile.SourceInfo);
 
         projectile.Delete();
+    }
+
+    private void DamageBlocks(Vector3 position, int damage)
+    {
+        if (damage <= 0) return;
+
+        int radius = Mathf.CeilToInt(Radius);
+        Vector3Int center = Vector3Int.FloorToInt(position);
+        for (int dx = -radius; dx <= radius; dx++)
+        for (int dy = -radius; dy <= radius; dy++)
+        for (int dz = -radius; dz <= radius; dz++)
+        {
+            Vector3Int cell = center + new Vector3Int(dx, dy, dz);
+            if (!World.IsInWorldBounds(cell)) continue;
+
+            Vector3 cellCenter = new(cell.x + 0.5f, cell.y + 0.5f, cell.z + 0.5f);
+            float distance = Vector3.Distance(position, cellCenter);
+            if (distance > Radius) continue;
+            if (Block.GetBlock(World.GetBlock(cell)) == null) continue;
+
+            int scaled = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - 0.5f * distance / Radius)));
+            BlockDamage.Damage(cell, scaled);
+        }
     }
 }

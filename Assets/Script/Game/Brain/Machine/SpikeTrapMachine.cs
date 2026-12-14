@@ -32,7 +32,7 @@ public class SpikeTrapMachine : StructureMachine
     // Spikes stab creatures only. A non-Enemy source means the contact hit can't
     // break structures (StructureInfo.CanBreak needs an Enemy source or a tool),
     // and targetHitboxType = All means any creature (mob, player, NPC) is hurt.
-    private readonly MobInfo _source = new MobInfo { HitboxType = HitboxType.Friendly, targetHitboxType = HitboxType.All };
+    private readonly MobInfo _source = new MobInfo { HitboxType = HitboxType.Friendly, targetHitboxType = HitboxType.Enemy };
 
     public static Info CreateInfo()
     {
@@ -71,6 +71,6 @@ public class SpikeTrapMachine : StructureMachine
         // Spawn slightly above the floor to center the contact sphere on the
         // creatures standing on the trap.
         Vector3 pos = transform.position + Vector3.up * 0.35f;
-        Projectile.Spawn(pos, pos + Vector3.up, hit, HitboxType.All, _source);
+        Projectile.Spawn(pos, pos + Vector3.up, hit, HitboxType.Enemy, _source);
     }
 }
