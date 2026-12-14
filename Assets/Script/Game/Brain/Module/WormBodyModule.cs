@@ -15,6 +15,7 @@ public class WormBodyModule : MobModule
     private SpriteRenderer[] _segments;
     private Vector3 _lastHead;
     private Vector3 _backDir = Vector3.left;
+    private bool _burrowed;
 
     public WormBodyModule(int segmentCount)
     {
@@ -56,6 +57,16 @@ public class WormBodyModule : MobModule
     public override void Update()
     {
         Vector3 head = Machine.transform.position;
+
+        if (Info.Burrowing) _burrowed = true;
+        else if (_burrowed)
+        {
+            _burrowed = false;
+            _trail.Clear();
+            _trail.Add(head);
+            _lastHead = head;
+        }
+
         UpdateTrail(head);
 
         for (int i = 0; i < _segments.Length; i++)
@@ -69,14 +80,14 @@ public class WormBodyModule : MobModule
 
         if (_trail.Count == 0) _trail.Add(head);
         else _trail[0] = head;
-        if (_trail.Count < 2 || Vector3.Distance(head, _trail[1]) >= SampleStep)
+        if (_trail.Count < 2 || FlatDistance(head, _trail[1]) >= SampleStep)
             _trail.Insert(1, head);
 
         float length = 0f;
         float keep = (_segmentCount + 2) * SegmentSpacing;
         for (int i = 0; i + 1 < _trail.Count; i++)
         {
-            length += Vector3.Distance(_trail[i], _trail[i + 1]);
+            length += FlatDistance(_trail[i], _trail[i + 1]);
             if (length <= keep) continue;
             _trail.RemoveRange(i + 2, _trail.Count - i - 2);
             break;
@@ -85,6 +96,7 @@ public class WormBodyModule : MobModule
         if (_trail.Count > 1)
         {
             Vector3 back = _trail[_trail.Count - 1] - _trail[_trail.Count - 2];
+            back.y = 0f;
             if (back.sqrMagnitude > 0.0001f) _backDir = back.normalized;
         }
     }
@@ -102,7 +114,7 @@ public class WormBodyModule : MobModule
         float walked = 0f;
         for (int i = 0; i + 1 < _trail.Count; i++)
         {
-            float step = Vector3.Distance(_trail[i], _trail[i + 1]);
+            float step = FlatDistance(_trail[i], _trail[i + 1]);
             if (step <= 0f) continue;
             if (walked + step >= distance)
                 return Vector3.Lerp(_trail[i], _trail[i + 1], (distance - walked) / step);
@@ -110,5 +122,10 @@ public class WormBodyModule : MobModule
         }
 
         return _trail[_trail.Count - 1] + _backDir * (distance - walked);
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        return new Vector2(a.x - b.x, a.z - b.z).magnitude;
     }
 }

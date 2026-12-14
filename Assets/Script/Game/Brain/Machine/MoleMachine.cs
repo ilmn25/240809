@@ -10,10 +10,9 @@ public class MoleMachine : GraveWormMachine
         Radius = 0.7f,
     };
 
-    protected override float BurrowSpeed => 15f;
     protected override float BurrowDuration => 2.5f;
     protected override float SurfaceDuration => 9f;
-    protected override float EmergeRange => 3f;
+    protected override float LeapReach => 4f;
     protected override ProjectileInfo BiteWeapon => ClawProjectile;
     protected override ProjectileInfo EmergeWeapon => null;
 

@@ -8,7 +8,7 @@ public class SegmentedWormMachine : GraveWormMachine
 
     private static readonly ProjectileInfo Jaws = new ContactDamageProjectileInfo
     {
-        Damage = 4,
+        Damage = 3,
         Knockback = 14,
         CritChance = 10,
         Radius = 1f,
@@ -16,15 +16,13 @@ public class SegmentedWormMachine : GraveWormMachine
 
     private static readonly ProjectileInfo EmergeBlast = new ContactDamageProjectileInfo
     {
-        Damage = 5,
+        Damage = 3,
         Knockback = 18,
         Radius = 2f,
     };
 
-    protected override float BurrowSpeed => 16f;
     protected override float BurrowDuration => 3.5f;
-    protected override float SurfaceDuration => 5f;
-    protected override float EmergeRange => 2.5f;
+    protected override float LeapReach => 10f;
     protected override ProjectileInfo BiteWeapon => Jaws;
     protected override ProjectileInfo EmergeWeapon => EmergeBlast;
 
@@ -39,7 +37,7 @@ public class SegmentedWormMachine : GraveWormMachine
             DistAlert = 48,
             DistDisengage = 72,
             DistRoam = 5,
-            SpeedGround = 6,
+            SpeedGround = 8,
             SpeedAir = 7,
             PathJump = 2,
             PathAir = 4,
