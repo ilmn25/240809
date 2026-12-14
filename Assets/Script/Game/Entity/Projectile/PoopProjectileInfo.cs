@@ -24,7 +24,7 @@ public class PoopProjectileInfo : ProjectileInfo
             if (Helper.IsInLayerMask(HitBuffer[i].gameObject, Main.MaskMap))
             {
                 Audio.PlaySFX(SfxID.HitStone, projectile.transform.position);
-                Entity.SpawnItem(ID.BirdShit, projectile.transform.position);
+                if (Helper.IsHost()) Entity.SpawnItem(ID.BirdShit, projectile.transform.position);
                 Particle.Create(projectile.transform.position, Particles.HitDust, false);
                 projectile.Delete();
                 return;

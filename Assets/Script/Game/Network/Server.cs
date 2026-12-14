@@ -132,8 +132,9 @@ public static class Server
         NetworkClient.UnregisterHandler<HostToClientFullSaveMessage>();
         NetworkClient.UnregisterHandler<HostToClientWorldSwitchMessage>();
         NetworkClient.UnregisterHandler<BatchEntityInfoMessage>();
+        NetworkServer.UnregisterHandler<ClientIntentMessage>();
+        NetworkClient.UnregisterHandler<BlockChangeMessage>();
         NetworkClient.UnregisterHandler<PlayerSyncMessage>();
-        DropSync.UnregisterHandlers();
         NetworkClient.UnregisterHandler<YourConnectionIdMessage>();
         NetworkServer.UnregisterHandler<ClientToServerPlayerMessage>();
         NetworkServer.UnregisterHandler<PlayerCancelTaskMessage>();
@@ -159,10 +160,11 @@ public static class Server
         ItemSync.RegisterHandlers();
         PlayerSync.RegisterHandlers();
         StorageSync.RegisterHandlers();
-        DropSync.RegisterHandlers();
         EffectSync.RegisterHandlers();
         ProjectileSync.RegisterHandlers();
         NavMapSync.RegisterHandlers();
+        BlockSync.RegisterHandlers();
+        Intents.RegisterHandlers();
         LampSync.RegisterHandlers();
         TorchStandSync.RegisterHandlers();
         BarrelSync.RegisterHandlers();

@@ -62,7 +62,7 @@ public class Particle
     {
         Transform follow = null;
         if (!string.IsNullOrEmpty(followUid) &&
-            EntitySync.InfoMap.TryGetValue(followUid, out Info info) &&
+            Info.Dictionary.TryGetValue(followUid, out Info info) &&
             info != null && info.Machine != null)
             follow = info.Machine.transform;
 

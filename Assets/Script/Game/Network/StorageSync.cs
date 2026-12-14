@@ -192,18 +192,10 @@ public static class StorageSync
 
     private static Info ResolveInfo(string uid)
     {
-        // EntitySync.InfoMap is populated on the client by batch handler;
-        // on the host it contains only entities added by PlayerSync.
-        if (EntitySync.InfoMap.TryGetValue(uid, out Info info))
+        if (Info.Dictionary.TryGetValue(uid, out Info info))
             return info;
 
-        // Fallback: global Info dictionary — populated by EntityMachine.Initialize()
-        // on both host and client, so it includes all entities (including static ones
-        // like crafting stations that aren't in EntitySync.InfoMap on the host).
-        if (Info.Dictionary.TryGetValue(uid, out info))
-            return info;
-
-        // Fallback: players (host server doesn't keep them in EntitySync.InfoMap)
+        // Players whose machine is not spawned yet still own their storage.
         if (Save.Inst != null)
             for (int i = 0; i < Save.Inst.players.Count; i++)
                 if (Save.Inst.players[i].uid == uid)

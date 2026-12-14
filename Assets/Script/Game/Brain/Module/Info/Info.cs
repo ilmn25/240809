@@ -27,6 +27,7 @@ public class Info : EntityModule
 
     public bool ApplyHit(Projectile projectile)
     {
+        if (!Helper.IsHost()) return false;
         if (!OnHitInternal(projectile)) return false;
         AbstractHit(projectile);
         return true;

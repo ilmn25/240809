@@ -88,7 +88,8 @@ public static class Terraform
         if (Target == ID.MiningBox)
         {
             if (Main.CreativeMode) World.SetBlock(cell);
-            else Entity.Spawn(ID.MiningBox, cell);
+            else if (Helper.IsHost()) Entity.Spawn(ID.MiningBox, cell);
+            else Intents.Send(IntentKind.PlaceStructure, (int)ID.MiningBox, cell);
             return;
         }
 
@@ -96,7 +97,8 @@ public static class Terraform
 
         if (held.Type == ItemType.Structure)
         {
-            Entity.Spawn(Target, cell);
+            if (Helper.IsHost()) Entity.Spawn(Target, cell);
+            else Intents.Send(IntentKind.PlaceStructure, (int)Target, cell);
             Tutorial.OnPlaced(Target);
             RemoveHeldItem();
             return;
@@ -134,7 +136,7 @@ public static class Terraform
     {
         Inventory.CurrentItem.Stack--;
         if (Inventory.CurrentItem.Stack <= 0) Inventory.CurrentItem.clear();
-        Inventory.RefreshInventory();
+        Main.PlayerInfo.Storage.NotifyChanged();
     }
 
     private static bool TryFindCell(Vector3Int aim, ref Vector3Int cell)

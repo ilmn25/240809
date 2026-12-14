@@ -109,6 +109,7 @@ public class FlammableModule : EntityModule
     /// <summary>Ignite this entity. Returns true if it started burning.</summary>
     public bool Ignite(MobInfo source)
     {
+        if (!Helper.IsHost()) return false;
         Info info = Info;
         if (info == null || info.Destroyed) return false;
         if (!info.Flammable) return false;

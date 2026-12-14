@@ -182,6 +182,7 @@ public class World
         byte navValue = blockID == 0 ? NavMap.Air : NavMap.Block;
         NavMap.Set(coordinate, navValue);
         NavMapSync.BroadcastBlockUpdate(coordinate, navValue);
+        BlockSync.OnBlockChanged(coordinate, blockID);
         
         MapUpdated?.Invoke(coordinate);
         

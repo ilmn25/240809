@@ -83,19 +83,14 @@ public class Inventory
  
     
     /// <summary>Shared helper: client-side drop. Deducts from the slot, syncs storage,
-    /// and tells the server to spawn the world entity via ClientDropItemMessage.</summary>
+    /// and sends a drop intent to the host.</summary>
     public static void ClientDropSlot(ItemSlot slot, int amount, Storage storage, Vector3 position)
     {
         ID itemID = slot.ID;
         slot.Stack -= amount;
         if (slot.Stack <= 0) slot.clear();
         storage.NotifyChanged();
-        NetworkClient.Send(new ClientDropItemMessage
-        {
-            itemID = itemID,
-            count = amount,
-            position = position
-        });
+        Intents.Send(IntentKind.DropItem, (int)itemID, position, amount);
     }
 
     /// <summary>Drop <paramref name="amount"/> of <paramref name="slot"/> to the world at

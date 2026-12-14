@@ -20,4 +20,10 @@ public class BlockMachine : EntityMachine, IActionPrimaryResource, IActionSecond
         Audio.PlaySFX(SfxID.Item, transform.position);
         Info.Destroy();
     }
+
+    public override void Unload()
+    {
+        Terraform.PendingBlocks.Remove(Vector3Int.FloorToInt(transform.position));
+        base.Unload();
+    }
 } 

@@ -40,7 +40,7 @@ public abstract class EntityMachine : Machine, IInfoProvider
         StartInternal();
     } 
       
-    public void Unload()
+    public virtual void Unload()
     { 
         // Update stops once the object is parked in the pool, so a state that owns an open
         // menu has to release it now — otherwise the window stays bound to this entity

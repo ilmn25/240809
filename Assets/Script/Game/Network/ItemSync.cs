@@ -82,7 +82,7 @@ public static class ItemSync
         });
     }
 
-    /// <summary>Client-side cleanup on disconnect: unload synced items and drop their InfoMap entries.</summary>
+    /// <summary>Client-side cleanup on disconnect: unload synced items.</summary>
     public static void Clear()
     {
         _pendingSpawns.Clear();
@@ -91,7 +91,6 @@ public static class ItemSync
         foreach (var em in new List<EntityMachine>(EntityItemLoad.ActiveEntities))
         {
             if (em?.Info == null) continue;
-            EntitySync.InfoMap.Remove(em.Info.uid);
             em.Unload();
         }
     }
@@ -170,7 +169,7 @@ public static class ItemSync
             bool destroyed = message.destroyed[i];
 
             // New item
-            if (!EntitySync.InfoMap.TryGetValue(uid, out Info info))
+            if (!Info.Dictionary.TryGetValue(uid, out Info info))
             {
                 if (destroyed) continue;
                 int itemId = message.ids[i];
@@ -182,7 +181,6 @@ public static class ItemSync
                 if (info is ItemInfo itemInfo &&
                     message.itemAmounts != null && i < message.itemAmounts.Length && message.itemAmounts[i] > 1)
                     itemInfo.item.Stack = message.itemAmounts[i];
-                EntitySync.InfoMap[uid] = info;
                 Entity.SpawnFromInfo(info, true);
                 continue;
             }
@@ -192,7 +190,6 @@ public static class ItemSync
             {
                 if (info.Machine != null)
                     ((EntityMachine)info.Machine).Unload();
-                EntitySync.InfoMap.Remove(uid);
                 continue;
             }
 

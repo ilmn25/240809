@@ -10,6 +10,8 @@ public struct BatchEntityInfoMessage : NetworkMessage
     public int[] ids;
     public Vector3[] positions;
     public bool[] destroyed;
+    /// <summary>Structure health, 0 for non-structures.</summary>
+    public float[] healths;
     /// <summary>Owner connection ID per entity: 0=host, >0=client.</summary>
     public int[] ownerIds;
 
@@ -28,7 +30,6 @@ public struct BatchEntityInfoMessage : NetworkMessage
 
 public static class EntitySync
 {
-    public static readonly Dictionary<string, Info> InfoMap = new Dictionary<string, Info>();
     public static float BroadcastInterval = 0.025f;
 
     private static CoroutineTask _batchLoop;
@@ -101,9 +102,8 @@ public static class EntitySync
 
     public static void Clear()
     {
-        foreach (var kv in InfoMap)
-            if (kv.Value != null && kv.Value.Machine != null)
-                ((EntityMachine)kv.Value.Machine).Unload();
+        if (!Helper.IsHost())
+            UnloadAll(null);
         ClearTracking();
     }
 
@@ -111,21 +111,21 @@ public static class EntitySync
     /// whose machines survive a world switch.</summary>
     public static void ClearNonPlayers()
     {
-        _removeKeys.Clear();
-        foreach (var kv in InfoMap)
-        {
-            if (kv.Value is PlayerInfo) continue;
-            if (kv.Value?.Machine != null)
-                ((EntityMachine)kv.Value.Machine).Unload();
-            _removeKeys.Add(kv.Key);
-        }
-        foreach (string uid in _removeKeys) InfoMap.Remove(uid);
+        UnloadAll(typeof(PlayerInfo));
         ClearTracking();
+    }
+
+    private static void UnloadAll(Type skip)
+    {
+        foreach (Info info in new List<Info>(Info.Dictionary.Values))
+        {
+            if (info == null || (skip != null && skip.IsInstanceOfType(info))) continue;
+            if (info.Machine != null) ((EntityMachine)info.Machine).Unload();
+        }
     }
 
     private static void ClearTracking()
     {
-        InfoMap.Clear();
         _lastReceivedAnimHash.Clear();
         _pendingSpawns.Clear();
         _pendingUnloads.Clear();
@@ -167,7 +167,7 @@ public static class EntitySync
                 if (message.animNormalizedTimes != null && i < message.animNormalizedTimes.Length)
                     animNormalizedTime = message.animNormalizedTimes[i];
             }
-            bool isExist = InfoMap.TryGetValue(uid, out Info targetInfo);
+            bool isExist = Info.Dictionary.TryGetValue(uid, out Info targetInfo);
             if (!isExist)
             {
                 if (destroyed) continue;
@@ -176,7 +176,6 @@ public static class EntitySync
                 info.uid = uid;
                 info.ownerId = ownerId;
                 info.position = pos;
-                InfoMap[uid] = info;
                 Entity.SpawnFromInfo(info, true);
                 isExist = true;
                 targetInfo = info;
@@ -189,7 +188,6 @@ public static class EntitySync
             {
                 if (targetInfo.Machine != null)
                     ((EntityMachine)targetInfo.Machine).Unload();
-                InfoMap.Remove(uid);
                 continue;
             }
 
@@ -210,6 +208,8 @@ public static class EntitySync
             targetInfo.position = pos;
             EntityMachine target = (EntityMachine)targetInfo.Machine;
             target.transform.position = targetInfo.position;
+            if (targetInfo is StructureInfo structure && message.healths != null && i < message.healths.Length && message.healths[i] > 0f)
+                structure.Health = message.healths[i];
 
             // Apply animation/runtime primitives
             if (targetInfo is DynamicInfo dyn)
@@ -247,6 +247,7 @@ public static class EntitySync
     private static readonly List<int> _batchIds = new List<int>();
     private static readonly List<Vector3> _batchPositions = new List<Vector3>();
     private static readonly List<bool> _batchDestroyed = new List<bool>();
+    private static readonly List<float> _batchHealths = new List<float>();
     private static readonly List<Vector3> _batchAnimDirs = new List<Vector3>();
     private static readonly List<bool> _batchAnimGrounded = new List<bool>();
     private static readonly List<float> _batchAnimSpeedCurr = new List<float>();
@@ -256,12 +257,11 @@ public static class EntitySync
     private static readonly List<int> _batchAnimTriggers = new List<int>();
     private static readonly List<float> _batchAnimNormalizedTimes = new List<float>();
     private static readonly List<int> _batchOwnerIds = new List<int>();
-    private static readonly List<string> _removeKeys = new List<string>();
 
     public static void SendBatch()
     {
         if (!NetworkServer.active) return;
-        _batchUids.Clear(); _batchIds.Clear(); _batchPositions.Clear(); _batchDestroyed.Clear();
+        _batchUids.Clear(); _batchIds.Clear(); _batchPositions.Clear(); _batchDestroyed.Clear(); _batchHealths.Clear();
         _batchAnimDirs.Clear(); _batchAnimGrounded.Clear(); _batchAnimSpeedCurr.Clear();
         _batchAnimSpeedTarg.Clear(); _batchAnimFace.Clear(); _batchAnimTargetScreens.Clear();
         _batchAnimTriggers.Clear(); _batchAnimNormalizedTimes.Clear(); _batchOwnerIds.Clear();
@@ -307,6 +307,7 @@ public static class EntitySync
             _batchIds.Add((int)em.Info.id);
             _batchPositions.Add(em.Info.position);
             _batchDestroyed.Add(em.Info.Destroyed);
+            _batchHealths.Add(em.Info is StructureInfo structure ? structure.Health : 0f);
             if (em.Info is DynamicInfo dyn)
                 AddAnimData(dyn);
             else
@@ -334,6 +335,7 @@ public static class EntitySync
             _batchIds.Add(pu.id);
             _batchPositions.Add(pu.pos);
             _batchDestroyed.Add(true);
+            _batchHealths.Add(0f);
             AddZeroAnimData();
         }
         _pendingUnloads.Clear();
@@ -346,6 +348,7 @@ public static class EntitySync
             ids = _batchIds.ToArray(),
             positions = _batchPositions.ToArray(),
             destroyed = _batchDestroyed.ToArray(),
+            healths = _batchHealths.ToArray(),
             ownerIds = _batchOwnerIds.ToArray(),
             animDirections = _batchAnimDirs.ToArray(),
             animIsGrounded = _batchAnimGrounded.ToArray(),

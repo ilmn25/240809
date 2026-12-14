@@ -86,7 +86,6 @@ public static class PlayerSync
 {
     #region Fields
 
-    public static readonly Dictionary<string, Info> InfoMap = new Dictionary<string, Info>();
     public static float BroadcastInterval = 0.025f;
     public static float ClientSendInterval => BroadcastInterval;
 
@@ -410,17 +409,18 @@ public static class PlayerSync
         }
 
         PlayerControllers[msg.uid] = msg.controllingClientId;
-        if (InfoMap.TryGetValue(msg.uid, out Info syncInfo))
-            syncInfo.controllerId = msg.controllingClientId;
+        bool exists = Info.Dictionary.TryGetValue(msg.uid, out Info existing);
+        if (exists)
+            existing.controllerId = msg.controllingClientId;
 
-        if (!InfoMap.TryGetValue(msg.uid, out Info existing))
+        if (!exists)
             HandleNewPlayer(msg);
         else if (existing is PlayerInfo pi)
             HandleExistingPlayer(msg, pi);
 
         // Client handles its own animation â€” skip host broadcast for players we control.
         // Free players (controllerId = -1) still receive animation from host broadcast.
-        bool isControlledByUs = !Helper.IsHost() && syncInfo != null && syncInfo.controllerId == _myConnectionId;
+        bool isControlledByUs = !Helper.IsHost() && existing != null && existing.controllerId == _myConnectionId;
         if (!isControlledByUs)
             HandleAnimationTrigger(msg, existing);
         TryInitializeScene(msg);
@@ -429,12 +429,8 @@ public static class PlayerSync
     private static void HandleDestroyedPlayer(PlayerSyncMessage msg)
     {
         PlayerControllers.Remove(msg.uid);
-        if (InfoMap.TryGetValue(msg.uid, out Info dead))
-        {
-            EntitySync.InfoMap.Remove(msg.uid);
-            if (dead.Machine != null) ((EntityMachine)dead.Machine).Unload();
-            InfoMap.Remove(msg.uid);
-        }
+        if (Info.Dictionary.TryGetValue(msg.uid, out Info dead) && dead.Machine != null)
+            ((EntityMachine)dead.Machine).Unload();
     }
 
     private static void HandleNewPlayer(PlayerSyncMessage msg)
@@ -445,17 +441,19 @@ public static class PlayerSync
         pi.uid = msg.uid;
         pi.position = msg.position;
         CopyAll(pi, msg);
-        InfoMap[msg.uid] = pi;
 
         if (pi.Machine == null)
+        {
             Entity.SpawnFromInfo(pi, true);
+        }
         else
+        {
             pi.Machine.transform.position = msg.position;
+            Info.Dictionary[msg.uid] = pi;
+        }
 
         if (msg.playerIndex == 0 && (Main.PlayerInfo == null || Main.PlayerInfo.Machine == null))
             Main.PlayerInfo = pi;
-
-        EntitySync.InfoMap[msg.uid] = pi;
     }
 
     private static void HandleExistingPlayer(PlayerSyncMessage msg, PlayerInfo pi)
@@ -692,7 +690,7 @@ public static class PlayerSync
     private static void ResetPlayerAnimatorToIdle(string uid)
     {
         if (string.IsNullOrEmpty(uid)) return;
-        if (!InfoMap.TryGetValue(uid, out Info info) || info is not PlayerInfo pi) return;
+        if (!Info.Dictionary.TryGetValue(uid, out Info info) || info is not PlayerInfo pi) return;
         if (pi.Animator == null || !pi.Animator.isActiveAndEnabled) return;
         pi.Animator.speed = 1f;
         pi.Animator.Play("EquipIdle", 0, 0f);
@@ -710,12 +708,12 @@ public static class PlayerSync
 
     public static void Clear()
     {
-        foreach (var kv in InfoMap)
+        if (!Helper.IsHost())
         {
-            EntitySync.InfoMap.Remove(kv.Key);
-            if (kv.Value.Machine != null) ((EntityMachine)kv.Value.Machine).Unload();
+            foreach (Info info in new List<Info>(Info.Dictionary.Values))
+                if (info?.Machine != null)
+                    ((EntityMachine)info.Machine).Unload();
         }
-        InfoMap.Clear();
         _pendingUnloads.Clear();
         PlayerControllers.Clear();
         _myConnectionId = -1;

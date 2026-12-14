@@ -27,34 +27,37 @@ public class ExplosionProjectileInfo : ProjectileInfo
         ScreenShake.Shake(ShakeSpeed, ShakeStrength, ShakeDuration);
         if (Flash) ScreenDamageFlash.FlashThunder();
 
-        Collider[] buffer = new Collider[50];
-        int hitCount = Physics.OverlapSphereNonAlloc(position, Radius, buffer);
-        for (int i = 0; i < hitCount; i++)
+        if (Helper.IsHost())
         {
-            if (SkipSource && projectile.SourceInfo != null && projectile.SourceInfo.Machine != null &&
-                projectile.SourceInfo.Machine.gameObject == buffer[i].gameObject)
-                continue;
-
-            IActionPrimary target = buffer[i].GetComponent<IActionPrimary>();
-            if (target == null) continue;
-            Info info = ((Machine)target).GetModule<Info>();
-            if (info is StructureInfo structure)
+            Collider[] buffer = new Collider[50];
+            int hitCount = Physics.OverlapSphereNonAlloc(position, Radius, buffer);
+            for (int i = 0; i < hitCount; i++)
             {
-                int damage = projectile.GetDamage(out bool crit);
-                structure.ApplyEnvironmentalDamage(damage, crit);
+                if (SkipSource && projectile.SourceInfo != null && projectile.SourceInfo.Machine != null &&
+                    projectile.SourceInfo.Machine.gameObject == buffer[i].gameObject)
+                    continue;
+
+                IActionPrimary target = buffer[i].GetComponent<IActionPrimary>();
+                if (target == null) continue;
+                Info info = ((Machine)target).GetModule<Info>();
+                if (info is StructureInfo structure)
+                {
+                    int damage = projectile.GetDamage(out bool crit);
+                    structure.ApplyEnvironmentalDamage(damage, crit);
+                }
+                else
+                    info.OnHitInternal(projectile);
             }
-            else
-                info.OnHitInternal(projectile);
-        }
 
-        if (BreaksBlocks)
-        {
-            int blockDamage = projectile.GetDamage(out _);
-            DamageBlocks(position, blockDamage);
-        }
+            if (BreaksBlocks)
+            {
+                int blockDamage = projectile.GetDamage(out _);
+                DamageBlocks(position, blockDamage);
+            }
 
-        if (Ignites)
-            FireRegistry.IgniteSphere(position, Radius, projectile.SourceInfo);
+            if (Ignites)
+                FireRegistry.IgniteSphere(position, Radius, projectile.SourceInfo);
+        }
 
         projectile.Delete();
     }

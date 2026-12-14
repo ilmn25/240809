@@ -29,7 +29,6 @@ public static class Session
     public static void ClearSync()
     {
         SaveSync.Clear();
-        DropSync.Clear();
         EffectSync.Clear();
         PlayerSync.Clear();
         StorageSync.Clear();

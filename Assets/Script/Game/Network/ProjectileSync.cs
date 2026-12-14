@@ -62,7 +62,7 @@ public static class ProjectileSync
         if (Helper.IsHost()) return;
         if (Save.Inst == null) return;
 
-        if (EntitySync.InfoMap.TryGetValue(msg.sourceUid, out Info rawInfo) && rawInfo is MobInfo sourceInfo)
+        if (Info.Dictionary.TryGetValue(msg.sourceUid, out Info rawInfo) && rawInfo is MobInfo sourceInfo)
         {
             ProjectileInfo projInfo = Item.GetItem(msg.itemId)?.ProjectileInfo;
             if (projInfo != null)
