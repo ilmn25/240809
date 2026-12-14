@@ -327,6 +327,7 @@ public static class FloatingText
     {
         DamageCache.Clear();
         if (Main.PlayerInfo == null) return;
+        if (Main.PlayerInfo.Equipment?.Info?.ID != ID.Hammer) return;
 
         Vector3 player = Main.PlayerInfo.position;
         float radius = CraftLabelRadius * CraftLabelRadius;

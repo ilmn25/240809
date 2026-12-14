@@ -5,6 +5,9 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private const float DarkSight = 2.5f;
     private const float MinGlow = 0.1f;
     private const float BlindBarkInterval = 25f;
+    private const float DimSightFactor = 0.5f;
+    public const float DimSpread = 8f;
+    public const float DimMissChance = 0.25f;
 
     private static readonly string[] BlindLines =
     {
@@ -17,19 +20,39 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private float _blindBarkAt;
     private int _blindFrame = -1;
     private bool _blind;
+    private bool _dim;
 
     protected new PlayerInfo Info => GetModule<PlayerInfo>();
 
     private static PlayerInfo Leader => Main.PlayerInfo is PlayerInfo { Destroyed: false } leader ? leader : null;
 
+    private void RefreshDarkness()
+    {
+        if (_blindFrame == Time.frameCount) return;
+        _blindFrame = Time.frameCount;
+        _blind = false;
+        _dim = false;
+        if (Save.Inst == null || !Environment.IsNight(Save.Inst.weather)) return;
+        if (InLight) return;
+        _blind = Environment.IsPitchBlack(Save.Inst.weather);
+        _dim = Save.Inst.weather == EnvironmentType.Night;
+    }
+
     private bool IsBlind
     {
         get
         {
-            if (_blindFrame == Time.frameCount) return _blind;
-            _blindFrame = Time.frameCount;
-            _blind = Save.Inst != null && Environment.IsNight(Save.Inst.weather) && !InLight;
+            RefreshDarkness();
             return _blind;
+        }
+    }
+
+    public bool InDimDarkness
+    {
+        get
+        {
+            RefreshDarkness();
+            return _dim;
         }
     }
 
@@ -45,7 +68,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
     }
 
-    private float Sight => IsBlind ? DarkSight : Info.DistAlert;
+    private float Sight => IsBlind ? DarkSight : Info.DistAlert * (InDimDarkness ? DimSightFactor : 1f);
 
     private bool EnsureToolForTarget()
     {

@@ -80,6 +80,12 @@ class MobAttackSwing : MobState {
 
     protected virtual void Attack()
     {
+        if (Info.Machine is PlayerMachine { InDimDarkness: true } && Random.value < PlayerMachine.DimMissChance)
+        {
+            FloatingText.ShowMiss(Info.Target?.position ?? AimPoint);
+            return;
+        }
+
         if (UsesNaturalWeapon)
         {
             Projectile.Spawn(Info.SpriteToolTrack.position, AimPoint,

@@ -172,6 +172,7 @@ public static class Server
         Lightning.RegisterHandlers();
         NetworkServer.OnConnectedEvent += serverConnectedHandler;
         NetworkServer.OnDisconnectedEvent += PlayerSync.OnServerDisconnected;
+        NetTick.Start();
         handlersRegistered = true;
     }
 

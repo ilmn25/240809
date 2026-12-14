@@ -65,7 +65,7 @@ public class EntityDynamicLoad
     public static void Update()
     {
         if (!Helper.IsHost() || Time.time < _nextStragglerCheck) return;
-        _nextStragglerCheck = Time.time + 4f;
+        _nextStragglerCheck = Time.time + 3f;
 
         float farthestSqr = Scene.LogicDistance * Scene.LogicDistance;
         EntityMachine farthest = null;

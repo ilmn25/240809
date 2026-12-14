@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
@@ -176,20 +175,12 @@ public static class PlayerSync
 
     #region Registration
 
-    private static CoroutineTask _batchLoop;
-    private static CoroutineTask _clientBatchLoop;
-
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<PlayerSyncMessage>(OnPlayerSyncMessageReceived, false);
         NetworkServer.ReplaceHandler<ClientToServerPlayerMessage>(OnClientToServerPlayerMessageReceived, false);
         NetworkServer.ReplaceHandler<PlayerCancelTaskMessage>(OnPlayerCancelTaskMessageReceived, false);
         NetworkClient.ReplaceHandler<YourConnectionIdMessage>(OnYourConnectionIdReceived, false);
-        if (Application.isPlaying)
-        {
-            _batchLoop ??= new CoroutineTask(BatchLoop());
-            _clientBatchLoop ??= new CoroutineTask(ClientBatchLoop());
-        }
     }
 
     /// <summary>Host sends a client its own connectionId so it can check the broadcast.</summary>
@@ -317,7 +308,7 @@ public static class PlayerSync
         return (0, 0f);
     }
 
-    private static void SendPlayerBatch()
+    public static void SendPlayerBatch()
     {
         if (!NetworkServer.active || Save.Inst == null) return;
         for (int i = 0; i < Save.Inst.players.Count; i++)
@@ -330,11 +321,6 @@ public static class PlayerSync
             NetworkServer.SendToReady(new PlayerSyncMessage
             { playerIndex = -1, uid = pu.uid, id = pu.id, position = pu.pos, destroyed = true });
         _pendingUnloads.Clear();
-    }
-
-    private static IEnumerator BatchLoop()
-    {
-        while (true) { yield return new WaitForSeconds(BroadcastInterval); if (NetworkServer.active) SendPlayerBatch(); }
     }
 
     #endregion
@@ -377,11 +363,6 @@ public static class PlayerSync
             destroyUid = destroyUid,
             selectedSlot = p.Storage != null ? p.Storage.Key : -1
         });
-    }
-
-    private static IEnumerator ClientBatchLoop()
-    {
-        while (true) { yield return new WaitForSeconds(ClientSendInterval); if (NetworkClient.isConnected) SendClientPlayerBatch(); }
     }
 
     #endregion

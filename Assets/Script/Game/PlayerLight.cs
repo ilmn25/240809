@@ -13,7 +13,7 @@ public static class PlayerLight
         if (Main.SpotLight == null || Save.Inst == null || Main.PlayerInfo == null || World.Inst == null) return;
 
         Color target = BaseColor;
-        if (Environment.IsNightTime)
+        if (Environment.IsNight(Save.Inst.weather))
         {
             if (IsHoldingLight() && PointLights.Brightness(Torch.Color) > PointLights.Brightness(target)) target = Torch.Color;
             if (PointLights.TryBrightestAt(Main.PlayerInfo.position, out Color glow) && PointLights.Brightness(glow) > PointLights.Brightness(target))

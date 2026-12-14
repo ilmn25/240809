@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
@@ -27,14 +26,9 @@ public static class EffectSync
 
     private static readonly List<PendingParticle> _pendingParticles = new List<PendingParticle>();
 
-    private static CoroutineTask _batchLoop;
-
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<BatchParticleEventMessage>(OnBatchParticleEventMessageReceived, false);
-
-        if (Application.isPlaying && _batchLoop == null)
-            _batchLoop = new CoroutineTask(BatchLoop());
     }
 
     /// <summary>Called by Particle.Create to queue a particle for network sync.
@@ -53,7 +47,7 @@ public static class EffectSync
         }
     }
 
-    private static void SendBatch()
+    public static void SendBatch()
     {
         if (!NetworkServer.active || _pendingParticles.Count == 0) return;
 
@@ -103,16 +97,6 @@ public static class EffectSync
                 Particle.Create(pos, id, force, sync: false);
             else
                 Particle.CreateSynced(pos, id, force, followUid);
-        }
-    }
-
-    private static IEnumerator BatchLoop()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(BroadcastInterval);
-            if (NetworkServer.active)
-                SendBatch();
         }
     }
 

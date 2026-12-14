@@ -107,6 +107,8 @@ public static class Environment
     public static bool IsNight(EnvironmentType type) =>
         type is EnvironmentType.NewMoon or EnvironmentType.Night;
 
+    public static bool IsPitchBlack(EnvironmentType type) => type == EnvironmentType.NewMoon;
+
     public static bool IsDusk => Save.Inst != null && Save.Inst.weather == EnvironmentType.Sunset;
 
     public static bool IsNightTime => Save.Inst != null &&

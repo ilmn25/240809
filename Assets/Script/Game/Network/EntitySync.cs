@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
@@ -32,13 +31,9 @@ public static class EntitySync
 {
     public static float BroadcastInterval = 0.025f;
 
-    private static CoroutineTask _batchLoop;
-
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<BatchEntityInfoMessage>(OnBatchEntityInfoMessageReceived, false);
-        if (Application.isPlaying && _batchLoop == null)
-            _batchLoop = new CoroutineTask(BatchLoop());
     }
 
     private class PendingSpawn { public Info info; }
@@ -49,16 +44,6 @@ public static class EntitySync
     /// <summary>Host-side: container UIDs whose storage has already been sent to clients.
     /// Prevents redundant StorageSyncMessage on every batch tick.</summary>
     private static readonly HashSet<string> _containerStorageSent = new HashSet<string>();
-
-    private static IEnumerator BatchLoop()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(BroadcastInterval);
-            if (!NetworkServer.active) continue;
-            SendBatch();
-        }
-    }
 
     public static void BroadcastEntityUnload(Info info)
     {

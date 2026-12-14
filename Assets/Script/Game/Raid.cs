@@ -21,6 +21,7 @@ public static class Raid
     private const int BossInterval = 5;
     private const int BossCacheCount = 3;
     private const float PartyQuotaPerPlayer = 0.4f;
+    private const float ImpatienceInterval = 7f;
 
     private readonly struct WaveRules
     {
@@ -63,13 +64,16 @@ public static class Raid
     private static string _name;
     private static bool _active;
     private static int _kills;
+    private static int _spawned;
+    private static int _bonusQuota;
+    private static float _lastKillTime;
     private static readonly List<Info> _caches = new();
 
     public static int Wave => Save.Inst != null ? Save.Inst.wave : 0;
     internal static bool Active => _active;
     internal static string Name => _name;
     internal static int Kills => _kills;
-    internal static int Quota => _waveRules.Quota;
+    internal static int Quota => _waveRules.Quota + _bonusQuota;
     internal static bool Visible =>
         Save.Inst != null && Save.Inst.difficulty != MobDifficulty.Peaceful &&
         (_active || Environment.NightCountdown > 0f);
@@ -82,6 +86,8 @@ public static class Raid
         if (!Helper.IsHost() || Save.Inst == null || (_run != null && _run.Running)) return;
         _active = false;
         _kills = 0;
+        _spawned = 0;
+        _bonusQuota = 0;
         _name = null;
         _caches.Clear();
 
@@ -129,13 +135,19 @@ public static class Raid
     {
         float elapsed = 0f;
         float nextSpawn = SpawnIntervalAt(_waveRules, 0f);
-        while (_kills < _waveRules.Quota)
+        while (_kills < Quota)
         {
             if (!Helper.IsHost() || Save.Inst != world || RaidsDisabled) yield break;
 
             elapsed += Time.deltaTime;
             if (elapsed >= nextSpawn && TrySpawnPack(elapsed))
                 nextSpawn = elapsed + SpawnIntervalAt(_waveRules, elapsed);
+            if (_spawned >= Quota && Time.time - _lastKillTime >= ImpatienceInterval)
+            {
+                _lastKillTime = Time.time;
+                _bonusQuota++;
+                BarkModule.Notify("The gods are growing impatient.", BarkModule.RaidWarnColor);
+            }
             yield return null;
         }
 
@@ -148,6 +160,9 @@ public static class Raid
         _active = true;
         Save.Inst.wave++;
         _kills = 0;
+        _spawned = 0;
+        _bonusQuota = 0;
+        _lastKillTime = Time.time;
         _waveRules = RulesForWave(Wave);
 
         int tier = TierOf(Wave);
@@ -184,7 +199,7 @@ public static class Raid
 
         int cap = Mathf.RoundToInt(Mathf.Lerp(1f, _waveRules.AliveCap,
             Mathf.Clamp01(elapsed / Mathf.Max(MinRampSeconds, _waveRules.Quota * RampSecondsPerKill))));
-        int room = Mathf.Min(cap, _waveRules.Quota - _kills) - alive;
+        int room = Mathf.Min(cap, Quota - _kills) - alive;
         if (room <= 0) return false;
 
         int pack = Mathf.Min(MaxPackSize, 1 + Wave / 4);
@@ -200,11 +215,14 @@ public static class Raid
 
     private static void OnEnemyKilled(EnemyInfo enemy)
     {
-        if (_active && enemy.Relentless && _kills < _waveRules.Quota) _kills++;
+        if (!_active || !enemy.Relentless || _kills >= Quota) return;
+        _kills++;
+        _lastKillTime = Time.time;
     }
 
     private static void SpawnPack(PlayerInfo player, int count)
     {
+        _spawned += count;
         float center = Random.Range(0f, Mathf.PI * 2f);
         for (int i = 0; i < count; i++)
         {

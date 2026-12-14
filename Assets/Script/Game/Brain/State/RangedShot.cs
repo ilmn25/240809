@@ -19,7 +19,9 @@ static class RangedShot
         Vector3 direction = info.GetDirection();
         Vector3 origin = info.SpriteToolTrack.position + direction * equipment.ProjectileOffset;
         Vector3 aim = Main.PlayerInfo == info ? info.AimPosition : info.GetAimPoint(origin, projectile);
-        aim = SpreadAim(origin, aim, projectile.Spread);
+        float spread = projectile.Spread;
+        if (info.Machine is PlayerMachine { InDimDarkness: true }) spread += PlayerMachine.DimSpread;
+        aim = SpreadAim(origin, aim, spread);
 
         if (Helper.IsHost() || info.IsOwner())
             info.KnockBack(info.position + direction, projectile.Recoil, true);

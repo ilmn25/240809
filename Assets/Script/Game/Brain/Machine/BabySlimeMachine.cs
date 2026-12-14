@@ -16,7 +16,7 @@ public class BabySlimeMachine : SlimeMachine
             DistRoam = 12,
             DistStrafe = 3,
             SpeedGround = 0,
-            SpeedLogic = 2,
+            SpeedLogic = 5,
             SpeedAir = 12,
             JumpVelocity = 12,
             DecelerationTime = 0,

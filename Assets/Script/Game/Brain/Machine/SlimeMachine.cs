@@ -16,7 +16,7 @@ public class SlimeMachine : MobMachine
             DistRoam = 15,
             DistStrafe = 3,
             SpeedGround = 0,
-            SpeedLogic = 2,
+            SpeedLogic = 5,
             SpeedAir = 7,
             JumpVelocity = 10,
             DecelerationTime = 0,

@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
@@ -29,13 +28,9 @@ public static class ItemSync
     private static readonly List<bool> _batchDestroyed = new List<bool>();
     private static readonly List<int> _batchAmounts = new List<int>();
 
-    private static CoroutineTask _batchLoop;
-
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<BatchItemInfoMessage>(OnBatchInfoReceived, false);
-        if (Application.isPlaying && _batchLoop == null)
-            _batchLoop = new CoroutineTask(BatchLoop());
     }
 
     /// <summary>Queue a one-shot spawn broadcast (drop, loot, chunk load).</summary>
@@ -95,18 +90,8 @@ public static class ItemSync
         }
     }
 
-    private static IEnumerator BatchLoop()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(BroadcastInterval);
-            if (!NetworkServer.active) continue;
-            SendBatch();
-        }
-    }
-
     /// <summary>Flush item spawns, position updates, and unloads.</summary>
-    private static void SendBatch()
+    public static void SendBatch()
     {
         if (!NetworkServer.active) return;
         _batchUids.Clear(); _batchIds.Clear(); _batchPositions.Clear();
