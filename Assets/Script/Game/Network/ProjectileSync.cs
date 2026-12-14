@@ -28,7 +28,7 @@ public static class ProjectileSync
         {
             Projectile.Spawn(origin, aim, info, target, source, modifier);
             foreach (var kv in NetworkServer.connections)
-                if (kv.Value.connectionId != 0)
+                if (kv.Value.connectionId != 0 && kv.Value.isReady)
                     kv.Value.Send(msg);
         }
         else
@@ -53,13 +53,14 @@ public static class ProjectileSync
         }
 
         foreach (var kv in NetworkServer.connections)
-            if (kv.Value.connectionId != 0)
+            if (kv.Value.connectionId != 0 && kv.Value.isReady)
                 kv.Value.Send(msg);
     }
 
     private static void OnClientSpawnProjectile(SpawnProjectileMessage msg)
     {
         if (Helper.IsHost()) return;
+        if (Save.Inst == null) return;
 
         if (EntitySync.InfoMap.TryGetValue(msg.sourceUid, out Info rawInfo) && rawInfo is MobInfo sourceInfo)
         {

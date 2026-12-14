@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
-// ── Message structs ─────────────────────────────────────────────────────
+// â”€â”€ Message structs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /// <summary>
 /// Host broadcasts all players.  Client sends its controlled player.
@@ -90,7 +90,7 @@ public static class PlayerSync
     public static float BroadcastInterval = 0.025f;
     public static float ClientSendInterval => BroadcastInterval;
 
-    /// <summary>Host: uid → connectionId. Free = no entry / -1, host = 0, remote = ≥1.
+    /// <summary>Host: uid â†’ connectionId. Free = no entry / -1, host = 0, remote = â‰¥1.
     /// Client: same, populated from broadcast.</summary>
     internal static readonly Dictionary<string, int> PlayerControllers = new Dictionary<string, int>();
 
@@ -115,9 +115,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Controller queries
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Controller Queries
 
@@ -171,9 +171,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Registration & connection management
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Registration
 
@@ -200,7 +200,7 @@ public static class PlayerSync
         conn.Send(new YourConnectionIdMessage { connectionId = conn.connectionId });
     }
 
-    /// <summary>Clean up when a remote client disconnects — release ALL players they controlled.</summary>
+    /// <summary>Clean up when a remote client disconnects â€” release ALL players they controlled.</summary>
     public static void OnServerDisconnected(NetworkConnectionToClient conn)
     {
         if (!NetworkServer.active || conn == null) return;
@@ -221,9 +221,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Host: send
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Host Send
 
@@ -325,10 +325,10 @@ public static class PlayerSync
         {
             PlayerInfo player = Save.Inst.players[i];
             if (player.Machine == null) continue;
-            NetworkServer.SendToAll(BuildMessage(i, player, false));
+            NetworkServer.SendToReady(BuildMessage(i, player, false));
         }
         foreach (var pu in _pendingUnloads)
-            NetworkServer.SendToAll(new PlayerSyncMessage
+            NetworkServer.SendToReady(new PlayerSyncMessage
             { playerIndex = -1, uid = pu.uid, id = pu.id, position = pu.pos, destroyed = true });
         _pendingUnloads.Clear();
     }
@@ -340,9 +340,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Client: send
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Client Send
 
@@ -387,9 +387,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Client: receive (handlers run on remote clients only)
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Client Receive
 
@@ -418,7 +418,7 @@ public static class PlayerSync
         else if (existing is PlayerInfo pi)
             HandleExistingPlayer(msg, pi);
 
-        // Client handles its own animation — skip host broadcast for players we control.
+        // Client handles its own animation â€” skip host broadcast for players we control.
         // Free players (controllerId = -1) still receive animation from host broadcast.
         bool isControlledByUs = !Helper.IsHost() && syncInfo != null && syncInfo.controllerId == _myConnectionId;
         if (!isControlledByUs)
@@ -466,7 +466,7 @@ public static class PlayerSync
         if (isControlledByUs)
         {
             // Local player: only sync server-authoritative fields (stats).
-            // Inventory is client-authoritative — don't overwrite with host broadcast.
+            // Inventory is client-authoritative â€” don't overwrite with host broadcast.
             pi.Health = msg.health; pi.HealthMax = msg.healthMax;
             pi.GuardCurrent = msg.guard; pi.GuardMax = msg.guardMax;
             pi.Mana = msg.mana; pi.Sanity = msg.sanity;
@@ -517,9 +517,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Host: receive (handlers run on host only)
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Host Receive
 
@@ -534,10 +534,10 @@ public static class PlayerSync
         ApplyClientState(targetPlayer, msg);
         QueueForwardAnim(targetPlayer, msg);
 
-        // Client-authoritative: equipment (held item) — by slot index so the server
+        // Client-authoritative: equipment (held item) â€” by slot index so the server
         // reads the actual ItemSlot from storage, letting ReferenceEquals short-circuit.
         // This mirrors Storage.NotifyChanged() but without its side effects.
-        // Also sync Storage.Key so HostClaimPlayer → SetPlayer → SyncCurrentItemState
+        // Also sync Storage.Key so HostClaimPlayer â†’ SetPlayer â†’ SyncCurrentItemState
         // reads from the correct slot and doesn't clear the equipment.
         var storage = targetPlayer.Storage;
         ItemSlot equipped = storage != null && (uint)msg.selectedSlot < (uint)storage.List.Count
@@ -642,9 +642,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Helpers
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Helpers
 
@@ -665,7 +665,7 @@ public static class PlayerSync
         pi.SpeedCurrent = msg.speedCurrent; pi.SpeedTarget = msg.speedTarget;
         pi.FaceTarget = msg.faceTarget; pi.TargetScreenDir = WorldAlignedToScreen(msg.targetScreenDir);
 
-        // Equipment sync (visual held item) — only apply when the values actually changed
+        // Equipment sync (visual held item) â€” only apply when the values actually changed
         // to avoid re-setting the sprite/position every 25ms broadcast.
         int curId = pi.Equipment != null ? (int)pi.Equipment.ID : 0;
         int curDur = pi.Equipment?.Durability ?? 0;
@@ -700,9 +700,9 @@ public static class PlayerSync
 
     #endregion
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Cleanup
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     #region Cleanup
 

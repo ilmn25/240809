@@ -1,12 +1,12 @@
-using Mirror;
+﻿using Mirror;
 
-/// <summary>Client → Server: request to toggle a lamp by uid.</summary>
+/// <summary>Client â†’ Server: request to toggle a lamp by uid.</summary>
 public struct LampToggleMessage : NetworkMessage
 {
     public string uid;
 }
 
-/// <summary>Server → Clients: authoritative lamp light state.</summary>
+/// <summary>Server â†’ Clients: authoritative lamp light state.</summary>
 public struct LampStateMessage : NetworkMessage
 {
     public string uid;
@@ -48,7 +48,7 @@ public static class LampSync
     {
         if (NetworkServer.active)
         {
-            NetworkServer.SendToAll(new LampStateMessage
+            NetworkServer.SendToReady(new LampStateMessage
             {
                 uid = lamp.Info.uid,
                 on = structureInfo.GlowOn
@@ -69,7 +69,7 @@ public static class LampSync
 
         // Flip the authoritative state; the broadcast below updates every client.
         structureInfo.GlowOn = !structureInfo.GlowOn;
-        NetworkServer.SendToAll(new LampStateMessage
+        NetworkServer.SendToReady(new LampStateMessage
         {
             uid = msg.uid,
             on = structureInfo.GlowOn
@@ -78,7 +78,7 @@ public static class LampSync
 
     private static void OnClientLampState(LampStateMessage msg)
     {
-        // Host applies toggles locally already — ignore its own broadcast.
+        // Host applies toggles locally already â€” ignore its own broadcast.
         if (Helper.IsHost()) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info)) return;
         if (info.Machine is not LampMachine) return;

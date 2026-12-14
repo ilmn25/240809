@@ -249,6 +249,7 @@ public class Dialogue
     {
         if (sprite)
         {  
+            Main.GUIImage.SetActive(true);
             Main.GUIImageRenderer.sprite = Target.Sprite; 
             if (Main.GUIImageRenderer.transform.position != new Vector3(220, -95, 203))
                 _ = new CoroutineTask(GUIMain.Slide(true, 0.2f, Main.GUIImage, 
@@ -256,9 +257,8 @@ public class Dialogue
         }
         else
         {
-            if (Main.GUIImageRenderer.transform.position != new Vector3(500, -95, 203))
-                _ = new CoroutineTask(GUIMain.Slide(false, 0.1f, Main.GUIImage, 
-                    new Vector3(500, -95, 160), EaseSpeed));
+            Main.GUIImage.transform.localPosition = new Vector3(1000, -95, 160);
+            Main.GUIImage.SetActive(false);
         }
     }
 }

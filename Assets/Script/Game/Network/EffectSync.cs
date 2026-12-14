@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
@@ -79,13 +79,13 @@ public static class EffectSync
             followUids = followUids
         };
 
-        NetworkServer.SendToAll(msg);
+        NetworkServer.SendToReady(msg);
     }
 
     private static void OnBatchParticleEventMessageReceived(BatchParticleEventMessage msg)
     {
         // Host mode loops broadcasts back into the local client, and the host already
-        // spawned these particles when it enqueued them — spawning again doubles each one.
+        // spawned these particles when it enqueued them â€” spawning again doubles each one.
         if (Helper.IsHost()) return;
 
         int n = msg.effectIds.Length;

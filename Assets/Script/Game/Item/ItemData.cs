@@ -175,7 +175,7 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Sticks);
         AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Slag, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into refined brick parts quickly.");
         AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Slag, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
-        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat, gives light, and rallies nearby allies to heal and take reduced damage.");
+        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
         AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts metal materials into slag and steel.");
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
         AddStructureDefinition(ID.BlueprintStation, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Flint, 2 } }, 100, description: "Unlocks blueprint-based crafting options.");

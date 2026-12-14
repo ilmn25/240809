@@ -1,13 +1,13 @@
-using Mirror;
+﻿using Mirror;
 
-/// <summary>Server → Clients: authoritative barrel liquid state.</summary>
+/// <summary>Server â†’ Clients: authoritative barrel liquid state.</summary>
 public struct BarrelStateMessage : NetworkMessage
 {
     public string uid;
     public int liquid;
 }
 
-/// <summary>Client → Server: relay a barrel's liquid change (host is authoritative).</summary>
+/// <summary>Client â†’ Server: relay a barrel's liquid change (host is authoritative).</summary>
 public struct BarrelRelayMessage : NetworkMessage
 {
     public string uid;
@@ -49,7 +49,7 @@ public static class BarrelSync
     {
         if (NetworkServer.active)
         {
-            NetworkServer.SendToAll(new BarrelStateMessage
+            NetworkServer.SendToReady(new BarrelStateMessage
             {
                 uid = barrel.Info.uid,
                 liquid = (int)bi.Liquid
@@ -76,7 +76,7 @@ public static class BarrelSync
 
     private static void OnClientState(BarrelStateMessage msg)
     {
-        // Host applies changes locally already — ignore its own broadcast.
+        // Host applies changes locally already â€” ignore its own broadcast.
         if (Helper.IsHost()) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info)) return;
         if (info.Machine is not BarrelMachine barrel) return;

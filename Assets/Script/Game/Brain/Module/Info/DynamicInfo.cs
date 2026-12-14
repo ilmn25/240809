@@ -45,7 +45,6 @@ public class DynamicInfo : Info
     public int Health; 
     public int HealthMax;
     public int Defense; 
-    [NonSerialized] public int DefenseBonus;
     public int Iframes = 5;
     public float AccelerationTime = 0.3f;
     public float DecelerationTime = 0.08f;
@@ -139,7 +138,6 @@ public class DynamicInfo : Info
         SpriteTool = SpriteToolTrack.Find("Tool").Find("ToolOffset");
         SpriteToolRenderer = SpriteTool.GetComponent<SpriteRenderer>(); 
         Burrowing = false;
-        DefenseBonus = 0;
     }
 
     private void FlashHit()
@@ -233,7 +231,7 @@ public class DynamicInfo : Info
             OnHit(projectile);
             return true;
         }
-        int damage = projectile.GetDamage(out bool crit) - Defense - DefenseBonus;
+        int damage = projectile.GetDamage(out bool crit) - Defense;
         damage = AbsorbDamage(damage);
         ApplyDamage(damage, crit);
         FlashHit();

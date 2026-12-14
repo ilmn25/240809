@@ -1,4 +1,4 @@
-using Mirror;
+﻿using Mirror;
 
 public struct TorchStandRelayMessage : NetworkMessage
 {
@@ -36,7 +36,7 @@ public static class TorchStandSync
     {
         if (NetworkServer.active)
         {
-            NetworkServer.SendToAll(new TorchStandStateMessage
+            NetworkServer.SendToReady(new TorchStandStateMessage
             {
                 uid = stand.Info.uid,
                 durability = info.TorchDurability
@@ -58,7 +58,7 @@ public static class TorchStandSync
         if (!TryGet(msg.uid, out TorchStandMachine stand, out TorchStandInfo info)) return;
 
         stand.ApplyState(msg.durability);
-        NetworkServer.SendToAll(new TorchStandStateMessage
+        NetworkServer.SendToReady(new TorchStandStateMessage
         {
             uid = msg.uid,
             durability = info.TorchDurability

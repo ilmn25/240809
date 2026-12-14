@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>What a status effect does to its host each tick.</summary>
-public enum EffectType { Heal, Damage, Slow, Haste, MaxHealthPenalty, Defense }
+public enum EffectType { Heal, Damage, Slow, Haste, MaxHealthPenalty }
 
 /// <summary>Data-driven definition of a status effect. Instances are applied to an
 /// entity via StatusEffectModule and tick on the host until their duration expires.

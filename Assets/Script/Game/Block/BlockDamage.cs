@@ -34,41 +34,4 @@ public static class BlockDamage
     }
 
     public static void Clear(Vector3Int cell) => Damaged.Remove(cell);
-
-    public static void RepairInSphere(Vector3 center, float radius, int amount)
-    {
-        if (Damaged.Count == 0) return;
-        float radiusSqr = radius * radius;
-        foreach (Vector3Int cell in new List<Vector3Int>(Damaged.Keys))
-        {
-            Vector3 cellCenter = new(cell.x + 0.5f, cell.y + 0.5f, cell.z + 0.5f);
-            if ((cellCenter - center).sqrMagnitude > radiusSqr) continue;
-
-            var entry = Damaged[cell];
-            Block block = Block.GetBlock(entry.blockId);
-            if (block == null)
-            {
-                Damaged.Remove(cell);
-                continue;
-            }
-
-            int remaining = entry.remaining + amount;
-            if (remaining >= block.BreakCost)
-            {
-                Damaged.Remove(cell);
-                Particle.Create(cellCenter, Particles.Spark, false);
-            }
-            else Damaged[cell] = (entry.blockId, remaining);
-        }
-    }
-
-    public static IEnumerable<(Vector3Int cell, int remaining, int max)> DamagedCells()
-    {
-        foreach (var pair in Damaged)
-        {
-            Block block = Block.GetBlock(pair.Value.blockId);
-            if (block == null) continue;
-            yield return (pair.Key, pair.Value.remaining, block.BreakCost);
-        }
-    }
 }

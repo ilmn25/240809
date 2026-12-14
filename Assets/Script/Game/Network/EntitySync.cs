@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using Mirror;
@@ -73,7 +73,7 @@ public static class EntitySync
         _pendingSpawns.Add(new PendingSpawn { info = info });
     }
 
-    // ── Shared coordinate transforms ─────────────────────────────
+    // â”€â”€ Shared coordinate transforms â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     /// <summary>Convert screen-space direction to world-aligned (camera-independent).</summary>
     public static Vector3 ScreenToWorldAligned(Vector3 screenDir)
@@ -132,17 +132,18 @@ public static class EntitySync
         _containerStorageSent.Clear();
     }
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Client-side receive
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     /// <summary>Tracks last received animation hash per uid so we know when to play a new one-shot.</summary>
     private static readonly Dictionary<string, int> _lastReceivedAnimHash = new Dictionary<string, int>();
 
     private static void OnBatchEntityInfoMessageReceived(BatchEntityInfoMessage message)
     {
-        // Host generates entities locally — skip own broadcast to avoid duplicates
+        // Host generates entities locally â€” skip own broadcast to avoid duplicates
         if (Helper.IsHost()) return;
+        if (Save.Inst == null) return;
         int n = message.uids.Length;
         for (int i = 0; i < n; i++)
         {
@@ -193,15 +194,15 @@ public static class EntitySync
             }
 
             // Entity might have been destroyed locally (pickup via F/right-click).
-            // If Machine was nulled by Unload(), skip — the server will broadcast the destroy soon.
+            // If Machine was nulled by Unload(), skip â€” the server will broadcast the destroy soon.
             if (targetInfo.Machine == null)
                 continue;
 
-            // Skip sync for entities we own — we run them locally.
+            // Skip sync for entities we own â€” we run them locally.
             if (targetInfo.IsOwner())
                 continue;
 
-            // Non-player entities are host-owned — skip any that slipped through.
+            // Non-player entities are host-owned â€” skip any that slipped through.
             if (targetInfo.ownerId != 0)
                 continue;
 
@@ -237,9 +238,9 @@ public static class EntitySync
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     //  Host-side batch transmission
-    // ═══════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
     // Reusable batch buffers to reduce per-tick allocations
     private static readonly List<string> _batchUids = new List<string>();
@@ -339,7 +340,7 @@ public static class EntitySync
 
         if (_batchUids.Count == 0) return;
 
-        NetworkServer.SendToAll(new BatchEntityInfoMessage
+        NetworkServer.SendToReady(new BatchEntityInfoMessage
         {
             uids = _batchUids.ToArray(),
             ids = _batchIds.ToArray(),
@@ -362,7 +363,7 @@ public static class EntitySync
         {
             if (em?.Info?.Container is not { List: not null } storage) return;
             if (!_containerStorageSent.Add(em.Info.uid)) return; // already sent once
-            NetworkServer.SendToAll(new StorageSyncMessage
+            NetworkServer.SendToReady(new StorageSyncMessage
             {
                 entityUid = em.Info.uid,
                 storageData = Helper.SerializeObject(storage.List)

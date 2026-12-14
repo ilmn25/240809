@@ -112,7 +112,7 @@ public static class StorageSync
     {
         if (!NetworkServer.active) return;
         foreach (var kv in NetworkServer.connections)
-            if (kv.Value.connectionId != NetworkConnection.LocalConnectionId)
+            if (kv.Value.connectionId != NetworkConnection.LocalConnectionId && kv.Value.isReady)
                 kv.Value.Send(msg);
     }
 
@@ -128,6 +128,7 @@ public static class StorageSync
     private static void OnClientStorageSync(StorageSyncMessage msg)
     {
         if (Helper.IsHost()) return;
+        if (Save.Inst == null) return;
         ApplyMessage(msg);
     }
 

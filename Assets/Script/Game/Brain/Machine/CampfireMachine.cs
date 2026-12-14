@@ -11,8 +11,6 @@ public class CampfireMachine: CraftingMachine
 
     private static readonly StatusEffect Cozy = new StatusEffect(
         ID.Campfire, EffectType.Heal, duration: 3f, tickInterval: 4f, amountPerTick: 1, name: "Cozy");
-    private static readonly StatusEffect Rally = new StatusEffect(
-        ID.Rally, EffectType.Defense, duration: 3f, tickInterval: 4f, amountPerTick: 1, name: "Rally");
 
     public static Info CreateInfo()
     {
@@ -33,7 +31,6 @@ public class CampfireMachine: CraftingMachine
             if (!Helper.IsHost()) continue;
             if (Info.Destroyed) yield break;
 
-            BlockDamage.RepairInSphere(transform.position, HealRadius, 1);
             int count = Physics.OverlapSphereNonAlloc(transform.position, HealRadius, HealBuffer, Main.MaskEntity);
             for (int i = 0; i < count; i++)
             {
@@ -46,9 +43,7 @@ public class CampfireMachine: CraftingMachine
                 if (em.Info is not DynamicInfo dynamicInfo) continue;
                 if (dynamicInfo.HitboxType == HitboxType.Enemy) continue;
 
-                StatusEffectModule effects = em.GetModule<StatusEffectModule>();
-                effects?.Apply(Cozy);
-                effects?.Apply(Rally);
+                em.GetModule<StatusEffectModule>()?.Apply(Cozy);
             }
         }
     }

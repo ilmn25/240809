@@ -1,4 +1,4 @@
-using Mirror;
+﻿using Mirror;
 using UnityEngine;
 
 /// <summary>Incremental NavMap update for a single block change.</summary>
@@ -19,7 +19,7 @@ public static class NavMapSync
     public static void BroadcastBlockUpdate(Vector3Int blockCoord, byte value)
     {
         if (!NetworkServer.active) return;
-        NetworkServer.SendToAll(new NavMapBlockUpdateMessage
+        NetworkServer.SendToReady(new NavMapBlockUpdateMessage
         {
             blockCoord = blockCoord,
             value = value
@@ -28,6 +28,7 @@ public static class NavMapSync
 
     private static void OnNavMapBlockUpdate(NavMapBlockUpdateMessage msg)
     {
+        if (Save.Inst == null) return;
         NavMap.Set(msg.blockCoord, msg.value);
     }
 }

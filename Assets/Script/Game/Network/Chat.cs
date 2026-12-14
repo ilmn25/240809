@@ -1,4 +1,4 @@
-using Mirror;
+﻿using Mirror;
 
 public struct ClientToServerTextMessage : NetworkMessage { public string text; }
 public struct ServerToClientTextMessage : NetworkMessage { public string text; }
@@ -21,7 +21,7 @@ public static class Chat
     {
         int clientId = conn.connectionId + 1;
         string clientLabel = clientId == 1 ? $"Client {clientId} (Host)" : $"Client {clientId}";
-        NetworkServer.SendToAll(new ServerToClientTextMessage { text = $"{clientLabel} > {message.text}" });
+        NetworkServer.SendToReady(new ServerToClientTextMessage { text = $"{clientLabel} > {message.text}" });
     }
 
     private static void OnServerToClientTextMessage(ServerToClientTextMessage message)

@@ -17,7 +17,7 @@ public class StructureInfo : Info
     public SfxID SfxDestroy;
     public ID Loot;
     public OperationType operationType;
-    protected virtual bool IsDismantlable =>
+    public virtual bool IsDismantlable =>
         Item.GetItem(id) is { Type: ItemType.Structure } && ItemRecipe.GetRecipe(id) != null;
     public virtual bool IsWorkJob => true;
     protected virtual bool CanDismantleNow => true;
@@ -36,7 +36,7 @@ public class StructureInfo : Info
 
     public void Repair(float amount, MobInfo source = null)
     {
-        if (Destroyed || amount <= 0f || Health >= MaxHealth) return;
+        if (Destroyed || !IsDismantlable || amount <= 0f || Health >= MaxHealth) return;
         float healed = Mathf.Min(MaxHealth - Health, amount);
         Health += healed;
         FloatingText.ShowHeal(position + Vector3.up * 0.9f, Mathf.Max(1, Mathf.RoundToInt(healed)));

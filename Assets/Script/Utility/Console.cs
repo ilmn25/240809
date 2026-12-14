@@ -64,10 +64,27 @@ public class Console : MonoBehaviour
                     ProcessInput();
                     IsTyping = false;
                 }
-                else
+                else if (c >= ' ')
                 {
                     _input = _input.Insert(_cursorPos, c.ToString());
                     _cursorPos++;
+                }
+            }
+
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) ||
+                        Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand);
+            if (ctrl && Input.GetKeyDown(KeyCode.C))
+            {
+                GUIUtility.systemCopyBuffer = _input;
+            }
+            else if (ctrl && Input.GetKeyDown(KeyCode.V))
+            {
+                string clip = GUIUtility.systemCopyBuffer;
+                if (!string.IsNullOrEmpty(clip))
+                {
+                    clip = clip.Replace("\r", " ").Replace("\n", " ");
+                    _input = _input.Insert(_cursorPos, clip);
+                    _cursorPos += clip.Length;
                 }
             }
 

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
@@ -149,7 +149,7 @@ public static class ItemSync
         _pendingUnloads.Clear();
 
         if (_batchUids.Count == 0) return;
-        NetworkServer.SendToAll(new BatchItemInfoMessage
+        NetworkServer.SendToReady(new BatchItemInfoMessage
         {
             uids = _batchUids.ToArray(),
             ids = _batchIds.ToArray(),
@@ -162,6 +162,7 @@ public static class ItemSync
     private static void OnBatchInfoReceived(BatchItemInfoMessage message)
     {
         if (Helper.IsHost()) return;
+        if (Save.Inst == null) return;
         for (int i = 0; i < message.uids.Length; i++)
         {
             string uid = message.uids[i];

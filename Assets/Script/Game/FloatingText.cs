@@ -333,19 +333,11 @@ public static class FloatingText
         foreach (Info info in Info.Dictionary.Values)
         {
             if (info is not StructureInfo { Destroyed: false } structure || structure is BlockInfo) continue;
-            if (structure.MaxHealth <= 0f || structure.Health >= structure.MaxHealth) continue;
+            if (!structure.IsDismantlable || structure.MaxHealth <= 0f || structure.Health >= structure.MaxHealth) continue;
             if ((info.position - player).sqrMagnitude > radius) continue;
 
             string text = "Repair " + Mathf.CeilToInt(structure.Health) + "/" + Mathf.CeilToInt(structure.MaxHealth);
             DamageCache[info.uid] = new CraftLabel(text, info.position);
-        }
-
-        foreach (var (cell, remaining, max) in BlockDamage.DamagedCells())
-        {
-            Vector3 position = new(cell.x + 0.5f, cell.y + 0.5f, cell.z + 0.5f);
-            if ((position - player).sqrMagnitude > radius) continue;
-            DamageCache["b" + cell.x + "," + cell.y + "," + cell.z] =
-                new CraftLabel("Repair " + remaining + "/" + max, position);
         }
     }
 
