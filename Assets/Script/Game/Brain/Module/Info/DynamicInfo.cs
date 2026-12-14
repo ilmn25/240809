@@ -271,7 +271,8 @@ public class DynamicInfo : Info
     public void KnockBack(Vector3 position, float force, bool isAway)
     {
         position.y = Machine.transform.position.y;
-        Velocity += (isAway? Machine.transform.position - position : Machine.transform.position + position).normalized * force;
+        Vector3 direction = (isAway? Machine.transform.position - position : Machine.transform.position + position).normalized * force;
+        Velocity = new Vector3(direction.x, Velocity.y, direction.z);
     }
 
     /// <summary>True when a friendly attack cannot harm this entity: a friendly NPC or a

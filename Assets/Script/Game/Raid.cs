@@ -43,7 +43,7 @@ public static class Raid
         WeightedPool.Of((ID.Thrall, 1f), (ID.Slime, 0.7f), (ID.Risen, 0.5f)),
         WeightedPool.Of((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f), (ID.SnareFlea, 0.5f), (ID.Slime, 0.5f), (ID.Spider, 0.4f), (ID.Bloater, 0.4f)),
         WeightedPool.Of((ID.Watchdog, 1f), (ID.Bear, 0.8f), (ID.Harpy, 0.6f), (ID.SnareFlea, 0.4f), (ID.Viper, 0.4f), (ID.Spider, 0.4f), (ID.GraveWorm, 0.4f)),
-        WeightedPool.Of((ID.Raider, 1f), (ID.RaiderGuard, 0.3f), (ID.Hornet, 0.5f), (ID.DemonEye, 0.4f), (ID.Slime, 0.4f), (ID.Bloater, 0.5f), (ID.GraveWorm, 0.5f), (ID.Risen, 0.5f)),
+        WeightedPool.Of((ID.Raider, 1f), (ID.RaiderGuard, 0.3f), (ID.Hornet, 0.5f), (ID.DemonEye, 0.4f), (ID.Slime, 0.4f), (ID.Bloater, 0.5f), (ID.GraveWorm, 0.5f), (ID.Risen, 0.5f), (ID.Visitor, 0.2f)),
         WeightedPool.Of((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f), (ID.Cultist, 0.4f), (ID.Vampire, 0.3f), (ID.DemonEye, 0.3f), (ID.Bloater, 0.7f), (ID.GraveWorm, 0.7f), (ID.Risen, 0.7f)),
     };
 

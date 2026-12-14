@@ -9,15 +9,14 @@ public interface IEncounterAnnounce
 }
 
 /// <summary>Scheduled world encounters, each a daily roll: lone survivors and
-/// travellers asking for goods during the day (Death Road to Canada style), the
-/// mysterious visitor after the night's raid, and the nomad caravan every third
-/// day. Every entry owns its trigger rule and arrival message, and at most one of
-/// each may be alive at a time. All encounters drop in just off screen via
-/// <see cref="SpawnPlacement"/>. Survivors, petitioners and the visitor call back
+/// travellers asking for goods during the day (Death Road to Canada style), and
+/// the nomad caravan every third day. Every entry owns its trigger rule and arrival
+/// message, and at most one encounter spawns per day. All encounters drop in just
+/// off screen via <see cref="SpawnPlacement"/>. Survivors and petitioners call back
 /// into <see cref="MarkLeft"/> when they leave so the next roll can happen.</summary>
 public static class EncounterDirector
 {
-    public enum Kind { Survivor, Visitor, Caravan, Petitioner }
+    public enum Kind { Survivor, Caravan, Petitioner }
 
     private sealed class Encounter
     {
@@ -61,11 +60,6 @@ public static class EncounterDirector
         ID.BoundNPC,
     };
 
-    private static readonly Encounter Visitor = new(
-        Kind.Visitor,
-        isDue: _ => true,
-        roll: () => ID.Visitor);
-
     private static readonly Encounter Caravan = new(
         Kind.Caravan,
         isDue: day => day % 3 == 0,
@@ -88,9 +82,8 @@ public static class EncounterDirector
         isDue: _ => Random.Range(0, 100) < 50,
         roll: () => Petitioners[Random.Range(0, Petitioners.Length)]);
 
-    // Order matters: keeping the old subscriber order (visitor, caravan, survivor)
-    // preserves the random stream; petitioners roll last so they don't shift it.
-    private static readonly Encounter[] All = { Visitor, Caravan, Survivor, Petitioner };
+    private static readonly Encounter[] All = { Caravan, Survivor, Petitioner };
+    private static readonly Encounter[] Due = new Encounter[All.Length];
 
     public static void Subscribe() => Environment.DayTriggered += OnDay;
 
@@ -98,11 +91,11 @@ public static class EncounterDirector
     {
         if (Main.PlayerInfo == null || Main.PlayerInfo.Destroyed) return;
 
+        int count = 0;
         foreach (Encounter encounter in All)
-        {
-            if (encounter.IsActive) continue;
-            if (encounter.IsDue(day)) encounter.Spawn();
-        }
+            if (!encounter.IsActive && encounter.IsDue(day)) Due[count++] = encounter;
+        if (count == 0) return;
+        Due[Random.Range(0, count)].Spawn();
     }
 
     /// <summary>Lets a fresh encounter of the same kind roll as soon as the current one is gone.</summary>
