@@ -673,6 +673,13 @@ public static class PlayerSync
         if (string.IsNullOrEmpty(uid)) return;
         if (!Info.Dictionary.TryGetValue(uid, out Info info) || info is not PlayerInfo pi) return;
         if (pi.Animator == null || !pi.Animator.isActiveAndEnabled) return;
+        // A swing/attack state owns the animator and its routine waits on those clips;
+        // forcing idle here would leave the state stuck forever. End the state instead.
+        if (pi.Machine != null && !pi.Machine.IsCurrentState<DefaultState>())
+        {
+            pi.Machine.SetState<DefaultState>();
+            return;
+        }
         pi.Animator.speed = 1f;
         pi.Animator.Play("EquipIdle", 0, 0f);
     }
