@@ -172,7 +172,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
                 return;
             }
 
-            if (GUIStorage.HoveringSlot) return;
+            if (GUIMain.IsHover || GUIStorage.HoveringSlot) return;
             if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                 Attack();
             else if (Info.Equipment?.Info.Type == ItemType.Consumable && Control.Inst.ActionPrimary.KeyDown())
