@@ -161,6 +161,15 @@ public class Inventory
         return -1;
     }
 
+    private static void PlayPlaceEffect(Storage storage, int index)
+    {
+        if (!GUIMain.Showing || !ReferenceEquals(GUIMain.StorageInv?.Storage, storage)) return;
+        GUIStorageSlot slot = GUIMain.StorageInv.GetSlot(index);
+        if (slot == null) return;
+        GUIEffect.Fly(GUICursor.IconImage, slot.Icon);
+        GUIEffect.Punch(slot.Icon.rectTransform);
+    }
+
     public static bool PlaceHeldInSlot(int index)
     {
         Storage storage = Main.PlayerInfo?.Storage;
@@ -170,6 +179,7 @@ public class Inventory
         ItemSlot target = storage.List[index];
         if (target.isEmpty() || target.isSame(GUICursor.Data) && !target.isFull())
         {
+            PlayPlaceEffect(storage, index);
             target.Add(GUICursor.Data);
         }
         else if (target.isSame(GUICursor.Data))

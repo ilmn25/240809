@@ -8,6 +8,8 @@ public static class Terraform
     private const float SnapWeight = 0.5f;
     private const int Reach = 4;
     private const float PlaceCooldown = 0.12f;
+    private const float PreviewPulseDuration = 0.14f;
+    private const float PreviewPulseScale = 0.08f;
     private static readonly Color InvalidPreviewColor = new(1f, 0.15f, 0.15f);
     private static float _nextPlaceTime;
 
@@ -16,6 +18,9 @@ public static class Terraform
     private static LineRenderer[] _previewLines;
     private static bool _hasPreviewPosition;
     private static bool _overlayEnabled;
+    private static Vector3Int _previewCell;
+    private static bool _hasPreviewCell;
+    private static float _previewPulse;
     private static ID Target; 
 
     public static void Initialize()
@@ -28,8 +33,11 @@ public static class Terraform
                 WireframeBox.CreateMaterial(), Color.white, 0.05f, false);
         }
 
+        PlacementPreview.Initialize();
         _previewObject.SetActive(false);
         _hasPreviewPosition = false;
+        _hasPreviewCell = false;
+        _previewPulse = 0f;
     }
     
     public static void Update()
@@ -38,6 +46,7 @@ public static class Terraform
         {
             _previewObject.SetActive(false);
             _hasPreviewPosition = false;
+            PlacementPreview.Hide();
             return;
         }
 
@@ -53,16 +62,19 @@ public static class Terraform
 
         Vector3Int aim = Aim.Cell();
         Vector3Int cell = aim;
-        bool aimVisible = Target != ID.MiningBox || _overlayEnabled;
+        bool mining = Target == ID.MiningBox;
+        bool aimVisible = !mining || _overlayEnabled;
         bool cellValid = Target != ID.Null && Control.MouseLayer != -1 &&
                          TryFindCell(aim, ref cell);
         bool valid = cellValid && IsWithinReach(cell) && !IsStructureOccupied(cell, held);
 
-        RefreshPreview(aimVisible && cellValid, valid);
+        RefreshPreview(mining && aimVisible && cellValid, valid);
+        if (!mining && aimVisible && cellValid) PlacementPreview.Show(held, cell, valid);
+        else PlacementPreview.Hide();
         if (!aimVisible || !cellValid)
             return;
 
-        Position(cell);
+        if (mining) Position(cell);
 
         bool canPlace = valid && Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
                         Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() &&
@@ -94,6 +106,7 @@ public static class Terraform
         }
 
         Audio.PlaySFX(held.Sfx, Main.PlayerInfo.position);
+        PlaceFeedback(cell, held.Type == ItemType.Structure);
 
         if (held.Type == ItemType.Structure)
         {
@@ -117,6 +130,15 @@ public static class Terraform
 
     private static void Position(Vector3Int cell)
     {
+        if (!_hasPreviewCell || cell != _previewCell)
+        {
+            _previewCell = cell;
+            _hasPreviewCell = true;
+            _previewPulse = 1f;
+        }
+
+        _previewPulse = Mathf.Max(0f, _previewPulse - Time.deltaTime / PreviewPulseDuration);
+
         Vector3 position = new(cell.x, cell.y, cell.z);
         if (!_hasPreviewPosition)
         {
@@ -129,7 +151,16 @@ public static class Terraform
                 position, Time.deltaTime * PreviewSpeed);
         }
 
-        WireframeBox.SetBounds(_previewLines, Vector3.zero, Vector3.one);
+        float extra = PreviewPulseScale * _previewPulse;
+        WireframeBox.SetBounds(_previewLines, Vector3.one * (-extra * 0.5f), Vector3.one * (1f + extra * 0.5f));
+    }
+
+    private static void PlaceFeedback(Vector3Int cell, bool structure)
+    {
+        PlacementPreview.Pulse();
+        _previewPulse = 1f;
+        Particle.Create(new Vector3(cell.x + 0.5f, cell.y + 0.1f, cell.z + 0.5f), Particles.HitDust, false);
+        ScreenShake.Shake(60f, structure ? 0.055f : 0.035f, structure ? 0.11f : 0.08f);
     }
   
     private static void RemoveHeldItem()

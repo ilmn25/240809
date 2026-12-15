@@ -67,14 +67,17 @@ public class GUIChest : GUIStorage
             }
         }
         else
-        { 
+        {
+            GUIStorageSlot slot = GetSlot(CurrentSlotKey);
             if (GUICursor.Data.isEmpty())
             { 
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
+                FlyToCursor(slot);
             } 
             else if (Storage.List[CurrentSlotKey].isSame(GUICursor.Data))
             { 
                 Storage.List[CurrentSlotKey].Add(GUICursor.Data);
+                FlyFromCursor(slot);
             } 
             else
             {
@@ -82,6 +85,8 @@ public class GUIChest : GUIStorage
                 item.Add(GUICursor.Data);
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
                 Storage.List[CurrentSlotKey].Add(item);
+                FlyToCursor(slot);
+                FlyFromCursor(slot);
             } 
         } 
         Audio.PlaySFX(SfxID.Item);
@@ -100,6 +105,7 @@ public class GUIChest : GUIStorage
             if (GUICursor.Data.isEmpty() || itemSlot.isSame(GUICursor.Data))
             {
                 GUICursor.Data.Add(itemSlot, itemSlot.Stack / 2);
+                FlyToCursor(GetSlot(CurrentSlotKey));
                 Audio.PlaySFX(SfxID.Item);
                 Storage.NotifyChanged();
             }
@@ -107,9 +113,25 @@ public class GUIChest : GUIStorage
         else if (GUICursor.Data.isEmpty() || itemSlot.isSame(GUICursor.Data))
         {
             GUICursor.Data.Add(itemSlot, 1);
+            FlyToCursor(GetSlot(CurrentSlotKey));
             Audio.PlaySFX(SfxID.Item);
             Storage.NotifyChanged();
         }
+    }
+
+    private static void FlyToCursor(GUIStorageSlot slot)
+    {
+        if (slot == null) return;
+        GUIEffect.Fly(slot.Icon, GUICursor.IconImage);
+        GUIEffect.Punch(slot.Icon.rectTransform);
+        GUIEffect.Punch(GUICursor.IconImage.rectTransform, 0.35f, 0.16f);
+    }
+
+    private static void FlyFromCursor(GUIStorageSlot slot)
+    {
+        if (slot == null) return;
+        GUIEffect.Fly(GUICursor.IconImage, slot.Icon);
+        GUIEffect.Punch(slot.Icon.rectTransform);
     }
     /// <summary>Sells the hovering slot's stack to the open shop, when it deals in that item.</summary>
     private bool TrySell(ItemSlot slot)
@@ -120,6 +142,8 @@ public class GUIChest : GUIStorage
         int worth = Trade.SellPrice(slot.ID) * slot.Stack;
         Storage.RemoveItem(slot.ID, slot.Stack, CurrentSlotKey);
         Trade.Pay(Storage, worth);
+        GUIStorageSlot guiSlot = GetSlot(CurrentSlotKey);
+        if (guiSlot != null) GUIEffect.Punch(guiSlot.Icon.rectTransform, 0.4f, 0.2f);
         return true;
     }
 }

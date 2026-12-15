@@ -29,6 +29,6 @@ public class GUIButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     }
     private void ScaleSlot(float scale)
     {
-        _text.rectTransform.localScale = Vector3.one * scale; 
+        GUIEffect.Scale(_text.rectTransform, scale);
     }
 }

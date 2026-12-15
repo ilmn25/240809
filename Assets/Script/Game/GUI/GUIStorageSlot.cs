@@ -11,6 +11,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private TextMeshProUGUI _text;
     public int slotNumber;
     public GUIStorage GUIStorage;
+    public Image Icon => _image;
 
     public void Initialize()
     {
@@ -79,6 +80,6 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void ScaleSlot(float scale)
     {
-        _image.rectTransform.localScale = Vector3.one * scale; 
+        GUIEffect.Scale(_image.rectTransform, scale);
     }
 }

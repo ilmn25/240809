@@ -8,6 +8,7 @@ public class GUICursor : GUI
 
     private static TextMeshProUGUI _cursorSlotText;
     private static Image _cursorSlotImage;
+    public static Image IconImage => _cursorSlotImage;
     private static Sprite _defaultIcon;  // plain pointer when nothing is held / hovered
     private static Sprite _interactIcon; // shown when hovering an interactable/pickupable target
     private static Sprite _targetIcon;   // shown when the cursor is over an entity

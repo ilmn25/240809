@@ -25,6 +25,7 @@ public abstract class GUIStorage : GUI
     public int SlotAmount = 9;
     protected abstract string PanelSprite { get; }
     protected int CurrentSlotKey = -1;
+    public int HoveredSlotKey => CurrentSlotKey;
     /// <summary>True while the mouse is over any storage slot (inventory management
     /// takes priority over cursor quick-actions).</summary>
     public static bool HoveringSlot => Hovered != null;
@@ -68,6 +69,9 @@ public abstract class GUIStorage : GUI
         foreach (GUIStorageSlot slot in _slots)
             slot.Refresh();
     }
+
+    public GUIStorageSlot GetSlot(int index) =>
+        index >= 0 && index < _slots.Count ? _slots[index] : null;
 
     protected virtual int VisibleSlotCount(Storage storage) => SlotAmount * RowAmount;
 
