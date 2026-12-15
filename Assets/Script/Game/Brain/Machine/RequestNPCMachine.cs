@@ -44,9 +44,10 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
+        string request = Trade.Colored(RequestText, CanAfford());
         if (CanAfford())
         {
-            options[$"Hand over {RequestText}"] = new Dialogue
+            options[$"Hand over {request}"] = new Dialogue
             {
                 Text = Thanks,
                 Sprite = Portrait,
@@ -55,7 +56,7 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
         }
         else
         {
-            options["Hand over"] = Line($"Not enough {RequestText}.");
+            options[$"Hand over {request}"] = Line($"Not enough {RequestText}.");
         }
 
         options["Not now"] = new Dialogue

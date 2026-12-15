@@ -35,9 +35,10 @@ public abstract class RecruitmentNPCMachine : TravellerNPCMachine
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
+        string cost = Trade.Colored(CostText, CanAfford());
         if (CanAfford())
         {
-            options[$"Recruit ({CostText}, {RecruitTerms})"] = new Dialogue
+            options[$"Recruit ({cost}, {RecruitTerms})"] = new Dialogue
             {
                 Text = RecruitText,
                 Sprite = Portrait,
@@ -46,7 +47,7 @@ public abstract class RecruitmentNPCMachine : TravellerNPCMachine
         }
         else
         {
-            options["Recruit"] = Line($"\"{CostText}, friend. And you don't have it.\"");
+            options[$"Recruit ({cost}, {RecruitTerms})"] = Line($"\"{CostText}, friend. And you don't have it.\"");
         }
 
         options["Ask who they are"] = Line(Backstory);

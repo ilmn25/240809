@@ -4,8 +4,6 @@ using UnityEngine;
  
 public partial class ItemRecipe 
 {
-    private const string ShortageColor = "#FF5555";
-    private const string FulfilledColor = "#8FE38F";
     private const float BonusCraftChance = 0.12f;
 
     public static readonly Dictionary<ID, ItemRecipe> Dictionary = new Dictionary<ID, ItemRecipe>();
@@ -153,9 +151,7 @@ public partial class ItemRecipe
             string line = far > 0
                 ? $"{item.Name} x {ingredient.Value} ({have} + {far} too far)"
                 : $"{item.Name} x {ingredient.Value} ({have})";
-            text.Append('\n').Append(colored
-                ? $"<color={(have < ingredient.Value ? ShortageColor : FulfilledColor)}>{line}</color>"
-                : line);
+            text.Append('\n').Append(colored ? Trade.Colored(line, have >= ingredient.Value) : line);
         }
         return text.ToString();
     }

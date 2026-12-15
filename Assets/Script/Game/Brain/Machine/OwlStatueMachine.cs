@@ -1,9 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>A placeable owl statue that acts as the Guide's home, like a pig house.
-/// NPCs aren't saved, so the statue brings the Guide back each new day (or the next
-/// time the statue loads) whenever it dies — but once the Guide leaves with the
-/// party the statue is spent. Right-clicking it shows the controls.</summary>
 public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInteract
 {
     public static Info CreateInfo()
@@ -29,15 +26,54 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
         return guideInfo;
     }
 
+    private const int OfferCount = 3;
+
     public void OnActionSecondary(Info info)
     {
-        Dialogue.Target = BuildControlsDialogue();
+        if (Main.PlayerInfo == null) return;
+        Dialogue.Target = BuildUpgradeDialogue(Info.uid, Main.PlayerInfo);
         Dialogue.Show(true);
         Audio.PlaySFX(SfxID.Text, transform.position);
     }
 
-    private static Dialogue BuildControlsDialogue()
+    private static Dialogue BuildUpgradeDialogue(string statueUid, PlayerInfo player)
     {
-        return new Dialogue { Text = "this is the center of the map" };
+        Dialogue root = new Dialogue
+        {
+            Text = "Offer coin for strength.",
+            Next = new Dictionary<string, Dialogue>(),
+        };
+
+        foreach (UpgradeId upgrade in Upgrades.RollOffers(statueUid, OfferCount, player))
+        {
+            UpgradeId choice = upgrade;
+            root.Next[Upgrades.OfferLabel(player, choice)] = new Dialogue
+            {
+                Text = OfferResult(player, choice),
+                OnOpen = () => Buy(player, choice),
+            };
+        }
+        return root;
+    }
+
+    private static string OfferResult(PlayerInfo player, UpgradeId upgrade)
+    {
+        if (Upgrades.IsMaxed(player, upgrade)) return "The statue is silent. You already carry all it can give.";
+        if (!Trade.CanAfford(ID.Null, 0, Upgrades.Price(player, upgrade))) return "The statue's eyes dim. Not enough coin.";
+        return Upgrades.FoundText(upgrade);
+    }
+
+    private static void Buy(PlayerInfo player, UpgradeId upgrade)
+    {
+        if (player == null || Upgrades.IsMaxed(player, upgrade)) return;
+        if (!Trade.TryPay(Upgrades.Price(player, upgrade))) return;
+
+        if (Helper.IsHost())
+        {
+            UpgradeSync.Grant(player, upgrade);
+            return;
+        }
+
+        UpgradeSync.RequestBuy(player.uid, upgrade);
     }
 }

@@ -24,12 +24,18 @@ public class GUICraft : GUIStorage
             if (CurrentSlot is not { Stack: > 0 } slot) return "";
             return Mode switch
             {
-                TradeMode.Shop => $"price: {Trade.Format(ActiveCraftInfo?.PriceOf(slot.ID) ?? Trade.Worth(slot.ID))}",
+                TradeMode.Shop => $"price: {ShopPrice(slot.ID)}",
                 TradeMode.Sell =>
                     $"sells for {Trade.Format(Trade.Worth(slot.ID))} (you have {Main.PlayerInfo?.Storage?.GetAmount(slot.ID) ?? 0})",
                 _ => ItemRecipe.GetRecipe(slot.ID)?.DescribeIngredients(colored: true) ?? "",
             };
         }
+    }
+
+    private string ShopPrice(ID itemId)
+    {
+        int price = ActiveCraftInfo?.PriceOf(itemId) ?? Trade.Worth(itemId);
+        return Trade.Colored(Trade.Format(price), Trade.CanAfford(ID.Null, 0, price));
     }
 
     public void UseDefaultStorage()

@@ -9,7 +9,6 @@ public class UpgradeCacheInfo : HarvestableInfo
         Audio.PlaySFX(SfxID.Item, position);
         SpriteDebris.Spawn(SpriteRenderer);
         UpgradeCacheMachine.Open(uid);
-        Destroy();
     }
 
     public override void AbstractHit(Projectile projectile) { }
@@ -42,12 +41,12 @@ public class UpgradeCacheMachine : StructureMachine
 
     public static void Open(string cacheUid)
     {
-        Dialogue.Target = BuildDialogue(cacheUid);
+        Dialogue.Target = BuildDialogue(cacheUid, Main.PlayerInfo);
         Dialogue.Source = null;
         Dialogue.Show(true);
     }
 
-    private static Dialogue BuildDialogue(string cacheUid)
+    private static Dialogue BuildDialogue(string cacheUid, PlayerInfo player)
     {
         Dialogue root = new Dialogue
         {
@@ -56,26 +55,31 @@ public class UpgradeCacheMachine : StructureMachine
             Locked = true,
         };
 
-        foreach (UpgradeId upgrade in Upgrades.RollOffers(cacheUid, ChoiceCount))
+        foreach (UpgradeId upgrade in Upgrades.RollOffers(cacheUid, ChoiceCount, player))
         {
             UpgradeId choice = upgrade;
             root.Next[Upgrades.Label(choice)] = new Dialogue
             {
                 Text = Upgrades.FoundText(choice),
-                OnOpen = () => Claim(cacheUid, choice),
+                OnOpen = () => Claim(cacheUid, player, choice),
             };
         }
         return root;
     }
 
-    private static void Claim(string cacheUid, UpgradeId upgrade)
+    private static void Claim(string cacheUid, PlayerInfo player, UpgradeId upgrade)
     {
-        PlayerInfo player = Main.PlayerInfo;
         if (player == null) return;
 
         if (Helper.IsHost())
-            Upgrades.Apply(player, upgrade);
-        else
-            UpgradeSync.Request(cacheUid, player.uid, upgrade);
+        {
+            if (!Info.Dictionary.TryGetValue(cacheUid, out Info cache)) return;
+            if (cache.Machine is not UpgradeCacheMachine || cache.Destroyed) return;
+            if (!UpgradeSync.Grant(player, upgrade)) return;
+            cache.Destroy();
+            return;
+        }
+
+        UpgradeSync.Request(cacheUid, player.uid, upgrade);
     }
 }

@@ -12,6 +12,11 @@ public static class Trade
     public const int CopperPerSilver = Item.CoinsPerTier;
     public const int SilverPerGold = Item.CoinsPerTier;
     public const int CopperPerGold = CopperPerSilver * SilverPerGold;
+    public const string ShortageColor = "#FF5555";
+    public const string FulfilledColor = "#8FE38F";
+
+    public static string Colored(string text, bool affordable) =>
+        $"<color={(affordable ? FulfilledColor : ShortageColor)}>{text}</color>";
 
     /// <summary>Lowest copper value in each tier, in <see cref="WorthTier"/> order.</summary>
     private static readonly int[] TierMinimums =

@@ -41,9 +41,12 @@ public class GuideMachine : ContractableNPCMachine
 
         List<Storage> sources = ItemRecipe.Sources();
         int shortfall = FlowerShortfall(sources);
+        string cost = Trade.Colored(
+            shortfall == 0 ? $"Recruit for {FlowerCost} flowers" : $"Recruit ({FlowerCost} flowers, {shortfall} short)",
+            shortfall == 0);
         if (shortfall == 0)
         {
-            options[$"Recruit for {FlowerCost} flowers"] = new Dialogue
+            options[cost] = new Dialogue
             {
                 Text = $"\"I'll walk with you a while.\" The Guide takes the flowers and joins you for {ContractWaves} waves.",
                 Sprite = portrait,
@@ -52,7 +55,7 @@ public class GuideMachine : ContractableNPCMachine
         }
         else
         {
-            options["Recruit"] = new Dialogue
+            options[cost] = new Dialogue
             {
                 Text = $"\"I need {FlowerCost} flowers of any kind — {shortfall} more to go.\"",
                 Sprite = portrait,
