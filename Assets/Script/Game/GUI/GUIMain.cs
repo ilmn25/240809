@@ -10,6 +10,8 @@ public static class GUIMain
     private static bool _inventoryRaised;
     
     private static CoroutineTask _showTask;
+    private static CoroutineTask _tooltipScroll;
+    private static object _hoverTarget;
     private static string _hoveredText;
     private static string _hoveredDetails;
     private static bool _menuWasShowing;
@@ -315,6 +317,7 @@ public static class GUIMain
         // so a closed window or an opened menu cannot leave a tooltip behind.
         string text = "";
         string details = "";
+        object target = null;
         if (Showing && !GUIMenu.Showing)
         {
             // A hovered party member describes itself exactly like a hovered item slot does.
@@ -322,11 +325,13 @@ public static class GUIMain
             {
                 text = PlayerTooltip.Text(player);
                 details = PlayerTooltip.Details(player);
+                target = player;
             }
             else if (GUIStorage.Hovered is { } storage)
             {
                 text = storage.HoveredItemText;
                 details = storage.HoveredItemDetails;
+                target = (storage, storage.HoveredSlotKey);
             }
         }
 
@@ -335,19 +340,30 @@ public static class GUIMain
             ? text
             : Tutorial.BuildHudText();
 
-        bool changed = menuText != _hoveredText || details != _hoveredDetails ||
-                       _menuWasShowing != GUIMenu.Showing;
+        bool targetChanged = !Equals(target, _hoverTarget) || _menuWasShowing != GUIMenu.Showing;
+        bool scrolling = _tooltipScroll is { Running: true };
+        bool textChanged = menuText != _hoveredText && (!scrolling || targetChanged);
+        bool detailsChanged = details != _hoveredDetails;
+        _hoverTarget = target;
+        _menuWasShowing = GUIMenu.Showing;
+        if (!targetChanged && !textChanged && !detailsChanged) return;
+
         _hoveredText = menuText;
         _hoveredDetails = details;
-        _menuWasShowing = GUIMenu.Showing;
-        if (!changed) return;
-
         Main.GUIMenu.gameObject.SetActive(GUIMenu.Showing || menuText.Length > 0);
-        Main.GUIMenu.text = menuText;
         // The recipe/price label keeps the same spot for every hovered item, even when it
         // has nothing to show, so the tooltip never shifts.
         Main.GUIRecipe.gameObject.SetActive(hovering);
         Main.GUIRecipe.text = details;
+        if (!targetChanged && !textChanged) return;
+
+        if (targetChanged) _tooltipScroll?.Stop();
+        Main.GUIMenu.text = menuText;
+        if (!targetChanged || !hovering || GUIMenu.Showing) return;
+
+        float mult = Settings.ScrollSpeeds[Settings.Inst.ScrollSpeedIndex];
+        int speed = Mathf.RoundToInt(213 * mult);
+        _tooltipScroll = TextScroller.HandleScroll(Main.GUIMenu, speed: speed);
     }
 
     public static void Show(bool isShow)
