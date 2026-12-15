@@ -258,27 +258,31 @@ public static class FloatingText
             string text = Helper.ToDisplayName(id) + " " + meters + "m";
             style.font?.RequestCharactersInTexture(text, ScaledSize(LandmarkSize), FontStyle.Bold);
             Vector2 size = style.CalcSize(new GUIContent(text));
+            Vector2 arrowSize = MeasureArrow(style);
             Vector3 projected = Main.Camera.WorldToScreenPoint(position);
             if (IsOnScreen(projected))
             {
-                DrawHoverPointer(style, projected, text, size);
+                DrawHoverPointer(style, projected, text, size, arrowSize);
                 continue;
             }
 
-            Vector3 screen = EdgePoint(projected, new Vector2(ArrowSize, ArrowSize), out Vector2 direction);
+            float arrowExtent = Mathf.Max(arrowSize.x, arrowSize.y);
+            Vector3 screen = EdgePoint(projected, new Vector2(arrowExtent, arrowExtent), out Vector2 direction);
             direction.Normalize();
             DrawArrow(style, direction, screen);
-            Vector2 textPoint = (Vector2)screen - direction * (ArrowSize * 0.5f + ArrowGap + size.x * 0.5f);
+            float textExtent = Mathf.Abs(direction.x) * size.x * 0.5f + Mathf.Abs(direction.y) * size.y * 0.5f;
+            Vector2 textPoint = (Vector2)screen - direction * (arrowSize.x * 0.5f + ArrowGap + textExtent);
             DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
         }
     }
 
-    private static void DrawHoverPointer(GUIStyle style, Vector3 projected, string text, Vector2 size)
+    private static void DrawHoverPointer(GUIStyle style, Vector3 projected, string text, Vector2 size,
+        Vector2 arrowSize)
     {
-        Vector3 arrow = projected + Vector3.up * (ArrowGap + ArrowSize * 0.5f);
+        Vector3 arrow = projected + Vector3.up * (ArrowGap + arrowSize.y * 0.5f);
         DrawArrow(style, Vector2.down, arrow);
 
-        Vector3 textPoint = arrow + Vector3.up * (ArrowSize * 0.5f + ArrowGap + size.y * 0.5f);
+        Vector3 textPoint = arrow + Vector3.up * (arrowSize.y * 0.5f + ArrowGap + size.y * 0.5f);
         DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
     }
 
@@ -393,12 +397,16 @@ public static class FloatingText
         return new Vector3(center.x + clamped.x, center.y + clamped.y, projected.z);
     }
 
-    private static void DrawArrow(GUIStyle style, Vector2 direction, Vector2 point)
+    private static Vector2 MeasureArrow(GUIStyle style)
     {
         int size = ScaledSize(ArrowSize);
         style.font?.RequestCharactersInTexture(">", size, FontStyle.Bold);
         style.fontSize = size;
+        return style.CalcSize(new GUIContent(">"));
+    }
 
+    private static void DrawArrow(GUIStyle style, Vector2 direction, Vector2 point)
+    {
         Vector2 pivot = new Vector2(point.x, Screen.height - point.y);
         Matrix4x4 saved = UnityEngine.GUI.matrix;
         GUIUtility.RotateAroundPivot(-Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, pivot);
