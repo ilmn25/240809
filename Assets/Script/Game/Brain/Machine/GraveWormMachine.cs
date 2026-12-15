@@ -57,7 +57,6 @@ public class GraveWormMachine : GroundMobMachine
             SpeedAir = 7,
             PathJump = 2,
             PathAir = 4,
-            CharSprite = ID.Viper,
         };
     }
 

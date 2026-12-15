@@ -6,7 +6,6 @@ public class StarvingStrangerMachine : RecruitableNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.BoundNPC;
         return info;
     }
 

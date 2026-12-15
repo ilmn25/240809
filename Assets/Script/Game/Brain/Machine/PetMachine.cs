@@ -41,7 +41,6 @@ public class PetMachine : GroundMobMachine
             DistAlert = 7,
             DistFollow = 1.5f,
             targetHitboxType = HitboxType.Enemy,
-            CharSprite = ID.Watchdog,
             IsPet = true,
         };
     }

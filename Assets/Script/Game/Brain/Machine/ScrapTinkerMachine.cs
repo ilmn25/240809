@@ -7,7 +7,6 @@ public class ScrapTinkerMachine : RequestNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Exchanger;
         return info;
     }
 

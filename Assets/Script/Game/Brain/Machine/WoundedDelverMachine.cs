@@ -7,7 +7,6 @@ public class WoundedDelverMachine : RecruitableNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Delver;
         return info;
     }
 

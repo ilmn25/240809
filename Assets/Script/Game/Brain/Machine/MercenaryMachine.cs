@@ -19,7 +19,6 @@ public class MercenaryMachine : ContractableNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Raider;
         return info;
     }
 

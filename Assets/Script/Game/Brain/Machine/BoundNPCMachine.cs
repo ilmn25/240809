@@ -5,7 +5,6 @@ public class BoundNPCMachine : GroundMobMachine, IActionSecondaryInteract
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Chito;
         return info;
     }
 

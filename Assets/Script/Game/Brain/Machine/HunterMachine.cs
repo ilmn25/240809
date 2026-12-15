@@ -35,7 +35,6 @@ public class HunterMachine : RequestNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Raider;
         return info;
     }
 

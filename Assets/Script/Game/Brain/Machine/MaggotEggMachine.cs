@@ -20,7 +20,6 @@ public class MaggotEggMachine : MobMachine
             DistRoam = 0,
             SpeedGround = 0,
             SpeedAir = 0,
-            CharSprite = ID.Egg,
         };
     }
 

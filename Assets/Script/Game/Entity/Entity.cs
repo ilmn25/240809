@@ -521,7 +521,6 @@ public class Entity
                         () => new EnemyInfo
                         {
                                 HealthMax = 8, DistRoam = 7, DistAlert = 10, DistDisengage = 15,
-                                CharSprite = ID.Raider,
                         },
                         new MeleeEnemy { Weapon = ID.LeadHatchet });
                 loot = new (ID.Scavenger);
@@ -783,7 +782,6 @@ public class Entity
                         {
                                 HealthMax = 22, DistAttack = 2, DistAlert = 64, DistDisengage = 96,
                                 DistRoam = 5, SpeedGround = 4, SpeedAir = 5, PathJump = 1, PathAir = 3,
-                                CharSprite = ID.Skeleton,
                         },
                         new MeleeEnemy
                         {

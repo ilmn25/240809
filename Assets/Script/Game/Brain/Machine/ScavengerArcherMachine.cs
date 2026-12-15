@@ -16,7 +16,6 @@ public class ScavengerArcherMachine : ScoutMachine
             DistAlert = 6,
             DistDisengage = 12,
             DistRoam = 6,
-            CharSprite = ID.Raider,
         };
     }
 }

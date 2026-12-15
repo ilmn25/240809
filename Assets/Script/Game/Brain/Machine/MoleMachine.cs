@@ -29,7 +29,6 @@ public class MoleMachine : GraveWormMachine
             SpeedAir = 8,
             PathJump = 1,
             PathAir = 3,
-            CharSprite = ID.Rat,
         };
     }
 }

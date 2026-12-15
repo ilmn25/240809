@@ -7,7 +7,6 @@ public class ShrineHermitMachine : RequestNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Nomad;
         return info;
     }
 

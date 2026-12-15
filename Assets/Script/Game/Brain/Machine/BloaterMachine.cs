@@ -33,7 +33,6 @@ public class BloaterMachine : GroundMobMachine
             SpeedAir = 5.5f,
             PathJump = 1,
             PathAir = 3,
-            CharSprite = ID.Thrall,
         };
     }
 

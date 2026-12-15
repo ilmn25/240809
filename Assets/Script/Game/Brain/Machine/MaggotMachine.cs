@@ -26,7 +26,6 @@ public class MaggotMachine : GroundMobMachine
             SpeedGround = 8,
             SpeedAir = 9,
             PathAir = 3,
-            CharSprite = ID.Rat,
         };
     }
 

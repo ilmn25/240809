@@ -7,7 +7,6 @@ public class FamishedBeggarMachine : RequestNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.BoundNPC;
         return info;
     }
 

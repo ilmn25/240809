@@ -42,7 +42,6 @@ public class SegmentedWormMachine : GraveWormMachine
             PathJump = 2,
             PathAir = 4,
             Defense = 1,
-            CharSprite = ID.Viper,
             DeathSfx = SfxID.Thunder,
         };
     }

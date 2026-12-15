@@ -6,7 +6,6 @@ public class DeserterMachine : RecruitableNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Raider;
         return info;
     }
 

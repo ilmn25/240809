@@ -13,7 +13,6 @@ public class RenegadeCultistMachine : ContractableNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Cultist;
         return info;
     }
 }

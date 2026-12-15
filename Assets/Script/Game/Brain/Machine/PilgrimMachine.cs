@@ -15,7 +15,6 @@ public class PilgrimMachine : ContractableNPCMachine
     public static Info CreateInfo()
     {
         PassiveInfo info = PassiveInfo.CreateNpc();
-        info.CharSprite = ID.Nomad;
         return info;
     }
 }

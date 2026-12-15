@@ -17,7 +17,6 @@ public class RisenMachine : HostileMeleeMachine
             SpeedAir = 5,
             PathJump = 1,
             PathAir = 3,
-            CharSprite = ID.Skeleton,
         };
     }
 
