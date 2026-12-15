@@ -3,8 +3,11 @@ using UnityEngine;
 
 public static class GUIMain 
 { 
-    private const float ShowDuration = 0.5f;
+    private const float ShowDuration = 0.246f;
     private const float HideDuration = 0.2f;
+    private static readonly Vector2 InventoryBottom = new Vector2(0, -225);
+    private static readonly Vector2 InventoryRaised = new Vector2(0, -143);
+    private static bool _inventoryRaised;
     
     private static CoroutineTask _showTask;
     private static string _hoveredText;
@@ -38,7 +41,8 @@ public static class GUIMain
         {
             RowAmount = Inventory.InventoryRowAmount,
             SlotAmount = Inventory.InventorySlotAmount,
-            Position = new Vector2(297, 110), 
+            Position = InventoryBottom, 
+            SlideOnShow = true,
         };
         StorageInv.Initialize();
         StorageInv.Show(true, true);
@@ -47,7 +51,8 @@ public static class GUIMain
         {
             RowAmount = Inventory.InventoryRowAmount,
             SlotAmount = Inventory.InventorySlotAmount,
-            Position = new Vector2(295, 18), 
+            Position = InventoryBottom, 
+            SlideOnShow = true,
         };
         Storage.Initialize();
         Storage.Show(false, true);
@@ -69,6 +74,8 @@ public static class GUIMain
             RowAmount = 2,
             SlotAmount = 9,
             Position = new Vector2(300, 205), 
+            SlideOnShow = true,
+            SlideFromTop = true,
         };
         GUICraft.Initialize();
         GUICraft.Show(true, true);
@@ -114,6 +121,7 @@ public static class GUIMain
         Dialogue.Update(); 
         Cursor.Update();
         if (Showing) Cursor.HandleInteraction();
+        SyncInventoryLift();
         StorageInv.Update();
         Storage.Update();
         SyncBackpack();
@@ -129,6 +137,21 @@ public static class GUIMain
             HudHidden = !HudHidden;
             SyncHudVisibility();
         }
+    }
+
+    private static void SlideWindows(bool isShow)
+    {
+        StorageInv.PlaySlide(isShow);
+        GUICraft.PlaySlide(isShow);
+    }
+
+    private static void SyncInventoryLift()
+    {
+        bool raised = Storage.Open;
+        if (raised == _inventoryRaised) return;
+        _inventoryRaised = raised;
+        StorageInv.SlideTo(raised ? InventoryRaised : InventoryBottom,
+            raised ? ShowDuration : HideDuration, raised);
     }
 
     // Shows the death menu when every player is downed (incapacitated).
@@ -249,7 +272,7 @@ public static class GUIMain
                 // inventory, whichever the hovered window transfers to; otherwise it drops.
                 bool moves = GUIStorage.Hovered is GUIChest chest && chest.TransferTarget?.Storage != null;
                 string shiftLmb = moves ? "move" : "drop";
-                return $"Shift+LMB: {shiftLmb} | RMB: take one | Shift+RMB: split";
+                return $"Shift+LMB: {shiftLmb} | RMB: take one\nShift+RMB: split";
             }
             // Hovering a party member slot: what the clicks do to that player.
             if (GUIPlayerList.Hovered is { } member)
@@ -258,7 +281,7 @@ public static class GUIMain
             {
                 string action = Inventory.CurrentItem?.Info.ActionLabel ?? "";
                 return action.Length > 0
-                    ? $"LMB: {action} | RMB: drop | 1-9: store in slot"
+                    ? $"LMB: {action} | RMB: drop\n1-9: store in slot"
                     : "RMB: drop | 1-9: store in slot";
             }
             return "";
@@ -337,6 +360,8 @@ public static class GUIMain
                 Showing = true;
                 RefreshStorage();
                 _showTask?.Stop();
+                _inventoryRaised = false;
+                SlideWindows(true);
                 _showTask = new CoroutineTask(Scale(true, ShowDuration, Main.GUIInv, 0.7f));
             }
         }
@@ -354,6 +379,7 @@ public static class GUIMain
                 }
 
                 _showTask?.Stop();
+                SlideWindows(false);
                 _showTask = new CoroutineTask(Scale(false, HideDuration, Main.GUIInv, 0));
             }
         }
@@ -403,7 +429,7 @@ public static class GUIMain
     {
         bool alive = Main.PlayerInfo != null && !Main.PlayerInfo.Destroyed &&
                      Main.PlayerInfo.PlayerStatus != PlayerStatus.Incapacitated;
-        Show(alive && !HudHidden);
+        Show(alive && !HudHidden && !Dialogue.Showing);
     }
     public static IEnumerator Scale(bool show, float duration, GameObject target, float scale, float easeSpeed = 0.5f)
     { 
@@ -431,6 +457,21 @@ public static class GUIMain
         target.transform.localScale = targetScale;
     }
     
+    public static IEnumerator SlideAnchored(RectTransform rect, Vector2 from, Vector2 to,
+        float duration, bool easeOut, float easeSpeed = 0.5f)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration * 0.98f)
+        {
+            float t = elapsed / duration;
+            t = easeOut ? Mathf.SmoothStep(0f, 1f, Mathf.Pow(t, easeSpeed)) : t;
+            rect.anchoredPosition = Vector2.Lerp(from, to, t);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        rect.anchoredPosition = to;
+    }
+
     public static IEnumerator Slide(bool show, float duration, GameObject target, Vector3 position, float easeSpeed = 0.5f)
     {
         Vector3 initialPos = target.transform.localPosition;

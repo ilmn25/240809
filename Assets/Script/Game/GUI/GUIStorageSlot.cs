@@ -59,8 +59,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         // world actions are suppressed. Set before the guards so it always applies.
         GUIMain.IsHover = true;
         if (!GUIMain.Showing || !GUIStorage.Showing) return;
-        if (GUIStorage.ScaleTask is { Running: true }) return;
-        if (GUIStorage.IsDrag) return;
+        if (GUIStorage.Animating) return;
         // Slots past the storage's end aren't real slots.
         if (GUIStorage.Storage?.List == null || slotNumber >= GUIStorage.Storage.List.Count) return;
         if (GUIStorage.Storage.List[slotNumber].Stack != 0)
@@ -73,7 +72,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         GUIMain.IsHover = false;
         if (!GUIMain.Showing || !GUIStorage.Showing) return;
-        if (GUIStorage.ScaleTask is { Running: true }) return;
+        if (GUIStorage.Animating) return;
         GUIStorage.SetHoveredSlot();
         ScaleSlot(1f);
     }

@@ -7,7 +7,12 @@ using Object = UnityEngine.Object;
 public abstract class GUIStorage : GUI
 {  
     private const int SlotSize = 30;
+    private const float SlideHiddenY = -340f;
+    private const float SlideHiddenTopY = 340f;
     private readonly Vector2 _margin = new Vector2(10, 10);
+    private CoroutineTask _slideTask;
+    public bool SlideOnShow;
+    public bool SlideFromTop;
     private int _cooldown;
     private int _cooldownSpeed = 40;    
     private int _reopenToken;
@@ -31,7 +36,6 @@ public abstract class GUIStorage : GUI
         GameObject = Object.Instantiate(Resources.Load<GameObject>($"Prefab/GUIStorage"),
             Main.GUIInv.transform);
         RefreshPanel();
-        GameObject.GetComponent<HoverModule>().GUI = this;
         Rect = GameObject.GetComponent<RectTransform>();
         base.Initialize();
         for (int i = 0; i < SlotAmount * RowAmount; i++)
@@ -122,12 +126,8 @@ public abstract class GUIStorage : GUI
             return;
         }
 
-        if (ScaleTask is { Running: true }) return;
-        if (CurrentSlotKey == -1 || IsDrag)
-        {
-            UpdateDrag();
-        } 
-        else
+        if (Animating) return;
+        if (CurrentSlotKey != -1)
         {
             if (Control.Inst.ActionPrimary.KeyDown())
             { 
@@ -188,6 +188,42 @@ public abstract class GUIStorage : GUI
 
     public Storage TargetStorage => _pendingStorage ?? Storage;
 
+    public bool Animating => ScaleTask is { Running: true } || _slideTask is { Running: true };
+
+    public bool Open => Showing || _pendingStorage != null;
+
+    private Vector2 SlideHiddenPosition =>
+        new Vector2(Position.x, SlideFromTop ? SlideHiddenTopY : SlideHiddenY);
+
+    public void SlideTo(Vector2 target, float duration, bool easeOut)
+    {
+        _slideTask?.Stop();
+        _slideTask = new CoroutineTask(
+            GUIMain.SlideAnchored(Rect, Rect.anchoredPosition, target, duration, easeOut));
+    }
+
+    private void AnimateSlide(bool isShow, bool instant = false)
+    {
+        if (!SlideOnShow) return;
+        if (instant)
+        {
+            _slideTask?.Stop();
+            Rect.anchoredPosition = isShow ? Position : SlideHiddenPosition;
+            return;
+        }
+        if (isShow) Rect.anchoredPosition = SlideHiddenPosition;
+        SlideTo(isShow ? Position : SlideHiddenPosition,
+            isShow ? ShowSpeed : HideSpeed, isShow);
+    }
+
+    public void PlaySlide(bool isShow) => AnimateSlide(isShow);
+
+    private void ApplyShow(bool isShow, bool instant = false)
+    {
+        base.Show(isShow, instant);
+        AnimateSlide(isShow, instant);
+    }
+
     public override void Show(bool isShow, bool instant = false)
     {
         if (!isShow)
@@ -196,7 +232,7 @@ public abstract class GUIStorage : GUI
             _pendingStorage = null;
         }
 
-        base.Show(isShow, instant);
+        ApplyShow(isShow, instant);
     }
 
     private void Reopen()
@@ -210,7 +246,7 @@ public abstract class GUIStorage : GUI
     private IEnumerator ReopenRoutine()
     {
         int token = _reopenToken;
-        base.Show(false);
+        ApplyShow(false);
         yield return new WaitForSeconds(HideSpeed);
         yield return null;
         if (token != _reopenToken) yield break;
@@ -219,7 +255,7 @@ public abstract class GUIStorage : GUI
         _pendingStorage = null;
         ApplyStorageLayout();
         GUIMain.RefreshStorage();
-        base.Show(true);
+        ApplyShow(true);
     }
 
     protected virtual void ActionPrimaryDown() {}

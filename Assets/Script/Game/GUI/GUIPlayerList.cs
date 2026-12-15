@@ -23,7 +23,7 @@ public class GUIPlayerList : GUI
         // Simple empty parent (no background), inside the inventory GUI.
         GameObject = new GameObject("GUIPlayerList", typeof(RectTransform));
         GameObject.transform.SetParent(Main.GUIInv.transform, false);
-        GameObject.AddComponent<HoverModule>().GUI = this;
+        GameObject.AddComponent<HoverModule>();
         Rect = GameObject.GetComponent<RectTransform>();
         Rect.localScale = Vector3.one * 0.9f;
         Rect.localRotation = Quaternion.Euler(-15, 0, 0);

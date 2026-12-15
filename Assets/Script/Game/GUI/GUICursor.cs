@@ -60,7 +60,7 @@ public class GUICursor : GUI
         // Always show the cursor. A held item takes the icon over, otherwise pick the
         // target reticle over any entity, the interact icon over an
         // interactable/pickupable world target or interactive GUI element (storage slot,
-        // button, draggable window), and the plain pointer everywhere else.
+        // button), and the plain pointer everywhere else.
         Main.GUICursorSlot.SetActive(true);
         if (Data.Stack == 0)
         {
