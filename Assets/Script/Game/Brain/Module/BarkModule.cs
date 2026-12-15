@@ -10,6 +10,8 @@ public class BarkModule : DynamicModule
     private const float HurtCooldown = 8f;
     private const float HungerCooldown = 20f;
     private const float NeedCooldown = 30f;
+    private const float WeatherCooldown = 30f;
+    private const float ThunderCooldown = 15f;
 
     private static readonly string[] PlayerChatter =
     {
@@ -94,6 +96,37 @@ public class BarkModule : DynamicModule
         "Some light, please!",
     };
 
+    private static readonly string[] PlayerGale =
+    {
+        "Blast this wind!", "The gale's pushing me back!", "Hard to walk against this.",
+        "Hold your ground, the wind's fierce.", "Where's my hat?!",
+    };
+
+    private static readonly string[] PlayerRain =
+    {
+        "Rain. Wonderful.", "Soaked through already.", "I hate the rain.",
+        "Grey skies again.", "Wet boots, again.",
+    };
+
+    private static readonly string[] PlayerSnow =
+    {
+        "Snow's falling.", "Cold... need warmth.", "Brr. Snow's setting in.", "My fingers are freezing.",
+    };
+
+    private static readonly string[] PlayerStorm =
+    {
+        "Storm's rolling in!", "Thunder! Best keep moving.", "This storm's going to be nasty.",
+        "The sky's about to split.", "Not a good day to be outside.",
+    };
+
+    private static readonly string[] PlayerThunder =
+    {
+        "That was close!", "Lightning! Move!", "Nowhere's safe in this storm!",
+        "My ears are ringing!", "The thunder shook my bones!",
+    };
+
+    private static float _thunderAt;
+
     private string[] _chatter;
     private string[] _hungry;
     private string[] _starving;
@@ -111,6 +144,8 @@ public class BarkModule : DynamicModule
     private int _needIndex;
     private int _hungerBand;
     private int _lastHealth;
+    private WeatherPhenomena _weather;
+    private float _weatherAt;
 
     public BarkModule()
     {
@@ -142,6 +177,7 @@ public class BarkModule : DynamicModule
         _chatterAt = Time.time + Random.Range(45f, 90f);
         _needAt = Time.time + Random.Range(15f, 30f);
         _lastHealth = Info.Health;
+        _weather = Weather.Current;
     }
 
     public override void Update()
@@ -158,8 +194,31 @@ public class BarkModule : DynamicModule
         _lastHealth = Info.Health;
 
         if (Info is not PlayerInfo player) return;
+        UpdateWeather();
         UpdateHunger(player);
         if (player.controllerId == -1 && Main.PlayerInfo != player) UpdateNeeds(player);
+    }
+
+    private void UpdateWeather()
+    {
+        if (Weather.Current == _weather) return;
+        _weather = Weather.Current;
+        if (Time.time < _weatherAt) return;
+        string[] pool = Weather.Lightning ? PlayerStorm
+            : Weather.Wind ? PlayerGale
+            : Weather.Snow ? PlayerSnow
+            : Weather.Rain ? PlayerRain
+            : null;
+        if (pool == null) return;
+        _weatherAt = Time.time + WeatherCooldown;
+        Say(pool);
+    }
+
+    public static void Thunder()
+    {
+        if (Time.time < _thunderAt) return;
+        _thunderAt = Time.time + ThunderCooldown;
+        Notify(PlayerThunder[Random.Range(0, PlayerThunder.Length)], WarnColor);
     }
 
     private void UpdateNeeds(PlayerInfo player)

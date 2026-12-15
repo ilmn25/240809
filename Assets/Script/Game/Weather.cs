@@ -65,6 +65,7 @@ public static class Weather
         if (Save.Inst == null) return;
         ApplyPhenomena();
         EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
+        EnvParticle.UpdateWind();
     }
 
     private static void ApplyPhenomena()

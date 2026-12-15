@@ -8,7 +8,7 @@ public abstract class MovementModule : DynamicModule
     
     protected float DeltaTime;  
     protected Vector3 NewPosition;
-    protected Vector3 WindStep => Info is PlayerInfo ? Vector3.zero : Wind.PushVelocity * DeltaTime;
+    protected Vector3 WindStep => Wind.PushVelocity * DeltaTime;
     
     private float _testPosition;
     private Vector3 _testPositionA;

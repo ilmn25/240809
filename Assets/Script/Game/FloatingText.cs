@@ -479,6 +479,7 @@ public static class FloatingText
             anchor = entry.World + Vector3.up * (eased * entry.Life * RiseSpeed);
         }
 
+        anchor += Wind.TextDrift(anchor, entry.Age);
         return TryWorldToScreen(anchor, out screen);
     }
 

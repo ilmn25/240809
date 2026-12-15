@@ -42,7 +42,11 @@ public static class Lightning
     /// <summary>Shows the bright screen flash that sells a lightning strike. Called
     /// by the host when it strikes and by clients when they receive the synced
     /// lightning particle.</summary>
-    public static void Flash() => ScreenDamageFlash.FlashThunder();
+    public static void Flash()
+    {
+        ScreenDamageFlash.FlashThunder();
+        BarkModule.Thunder();
+    }
 
     public static void Update()
     {
@@ -120,7 +124,7 @@ public static class Lightning
         Vector3 impact = new Vector3(position.x, position.y + 0.1f, position.z);
         Particle.Create(impact, Particles.Lightning, false);
         Flash();
-        ScreenShake.Shake(60f, 0.9f, 0.4f);
+        ScreenShake.Shake(70f, 1.8f, 0.7f);
         Audio.PlaySFX(SfxID.Thunder, impact);
 
         if (!dealDamage) return;

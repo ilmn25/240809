@@ -34,6 +34,7 @@ public class PlayerInfo : MobInfo
     public float StaminaCap => StaminaMax + StaminaMaxBonus + Guard.Stamina(Storage);
     public float SwingSpeedMultiplier => 1f + Guard.SwingSpeed(Storage);
     public float ColdSpeedMultiplier => Weather.Snow ? 1f - ColdSpeedPenalty * (1f - Guard.Warmth(Storage)) : 1f;
+    public float WindSpeedMultiplier => Wind.SpeedScale(Direction);
     [NonSerialized] public int GuardCurrent;
     [NonSerialized] public int GuardMax;
     [NonSerialized] public float GuardRechargeAt;
@@ -330,7 +331,7 @@ public class PlayerInfo : MobInfo
             // AI-controlled party members move 1.5x faster 
             SpeedTarget = (IsGrounded ? SpeedGround : SpeedAir) * 1.7f;
         }
-        SpeedTarget *= EffectiveSpeedModifier * UpgradeSpeedMultiplier * ColdSpeedMultiplier;
+        SpeedTarget *= EffectiveSpeedModifier * UpgradeSpeedMultiplier * ColdSpeedMultiplier * WindSpeedMultiplier;
  
         
         //fall damage
