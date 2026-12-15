@@ -7,8 +7,8 @@ public static class Wind
     private const float EntityForce = 3f;
     private const float HeadwindPenalty = 0.4f;
     private const float CalmSwayAngle = 2.5f;
-    private const float GaleSwayAngle = 13f;
-    private const float CameraSwayDistance = 0.35f;
+    private const float GaleSwayAngle = 7f;
+    private const float GaleSwayLean = 22f;
     private const float GaleTextDrift = 0.7f;
 
     private static int _cachedFrame = -1;
@@ -37,9 +37,6 @@ public static class Wind
         return 1f - HeadwindPenalty * headwind * Gust;
     }
 
-    public static Vector3 CameraSway =>
-        Active ? Direction * (Mathf.Sin(Time.time * 1.9f) * CameraSwayDistance * Gust) : Vector3.zero;
-
     public static Vector3 TextDrift(Vector3 position, float age)
     {
         float sway = Mathf.Sin(Time.time * 2.6f + position.x * 1.2f + position.z * 0.8f) * 0.12f * age;
@@ -67,8 +64,8 @@ public static class Wind
 
     public static float SwayAt(Vector3 position)
     {
-        float phase = Mathf.Sin(Time.time * 1.4f + position.x * 0.7f + position.z * 0.4f)
-            + 0.25f * Mathf.Sin(Time.time * 4.1f + position.z * 1.3f);
+        float phase = Mathf.Sin(Time.time * 5.2f + position.x * 0.7f + position.z * 0.4f)
+            + 0.25f * Mathf.Sin(Time.time * 13f + position.z * 1.3f);
         if (!Active) return phase * CalmSwayAngle;
         if (_cachedFrame != Time.frameCount)
         {
@@ -76,6 +73,6 @@ public static class Wind
             Camera camera = Camera.main;
             _screenSide = camera == null ? 1f : Vector3.Dot(Direction, camera.transform.right);
         }
-        return phase * GaleSwayAngle * Gust * _screenSide;
+        return -(GaleSwayLean + phase * GaleSwayAngle) * Gust * _screenSide;
     }
 }

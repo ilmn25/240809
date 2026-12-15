@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 
 public class ParticleComponent : MonoBehaviour
 {
+    private const float WindDriftSmoke = 2.5f;
+    private const float WindDriftDust = 3.5f;
     private const float LightningGlowIntensity = 8f;
     private const float LightningGlowRange = 45f;
     private static readonly Color LightningGlowColor = new (0.8f, 0.85f, 1f);
@@ -15,6 +17,7 @@ public class ParticleComponent : MonoBehaviour
     private float _pointLightRange;
     private Transform _follow;
     private Vector3 _followOffset;
+    private float _windDrift;
 
     void Awake()
     {
@@ -25,12 +28,16 @@ public class ParticleComponent : MonoBehaviour
     {
         // World-space particles have no anchor; anchored ones ride their entity.
         if (_follow) transform.position = _follow.position + _followOffset;
+        if (_windDrift > 0f && Wind.Active)
+            transform.position += Wind.Direction * (Wind.Gust * _windDrift * Time.deltaTime);
     }
 
     public void Spawn(Vector3 position, Transform follow, Particles id, int max)
     {
         _follow = follow;
         _followOffset = follow != null ? position - follow.position : Vector3.zero;
+        _windDrift = id == Particles.Smoke ? WindDriftSmoke
+            : id is Particles.Dust or Particles.HitDust ? WindDriftDust : 0f;
         transform.position = position;
         transform.rotation = ViewPort.CurrentRotation;
         if (_pointLight == null)
