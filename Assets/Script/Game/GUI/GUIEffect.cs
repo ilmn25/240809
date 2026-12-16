@@ -27,6 +27,8 @@ public class GUIEffect : MonoBehaviour
         GameObject go = new GameObject("GUIEffect", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(root.transform, false);
         Image icon = go.GetComponent<Image>();
+        Image source = from.GetComponent<Image>();
+        if (source != null) icon.material = source.material;
         icon.sprite = sprite;
         icon.color = Color.white;
         icon.raycastTarget = false;

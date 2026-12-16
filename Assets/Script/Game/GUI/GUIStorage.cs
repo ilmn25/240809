@@ -14,7 +14,8 @@ public abstract class GUIStorage : GUI
     public bool SlideOnShow;
     public bool SlideFromTop;
     private int _cooldown;
-    private int _cooldownSpeed = 40;    
+    private int _cooldownSpeed = 40;
+    private int _lastPrimarySlot = -1;
     private int _reopenToken;
     private CoroutineTask _reopenTask;
     private Storage _pendingStorage;
@@ -136,6 +137,12 @@ public abstract class GUIStorage : GUI
             if (Control.Inst.ActionPrimary.KeyDown())
             { 
                 ActionPrimaryDown(); 
+                _lastPrimarySlot = CurrentSlotKey;
+            }
+            else if (Control.Inst.ActionPrimary.Key() && Input.GetKey(KeyCode.LeftShift) && CurrentSlotKey != _lastPrimarySlot)
+            {
+                ActionPrimaryDown();
+                _lastPrimarySlot = CurrentSlotKey;
             }
             else if (Control.Inst.ActionSecondary.KeyDown())
             { 

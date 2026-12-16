@@ -75,26 +75,21 @@ public class GUIChest : GUIStorage
             GUIStorageSlot slot = GetSlot(CurrentSlotKey);
             if (GUICursor.Data.isEmpty())
             { 
-                ID movedId = Storage.List[CurrentSlotKey].ID;
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
-                FlyToCursor(slot, movedId);
+                FlyToCursor(slot);
             } 
             else if (Storage.List[CurrentSlotKey].isSame(GUICursor.Data))
             { 
-                ID movedId = GUICursor.Data.ID;
                 Storage.List[CurrentSlotKey].Add(GUICursor.Data);
-                FlyFromCursor(slot, movedId);
+                if (slot != null) GUIEffect.Punch(slot.Icon.rectTransform);
             } 
             else
             {
-                ID toSlotId = GUICursor.Data.ID;
-                ID toCursorId = Storage.List[CurrentSlotKey].ID;
                 ItemSlot item = new ItemSlot();
                 item.Add(GUICursor.Data);
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
                 Storage.List[CurrentSlotKey].Add(item);
-                FlyToCursor(slot, toSlotId);
-                FlyFromCursor(slot, toCursorId);
+                FlyToCursor(slot);
             } 
         } 
         Audio.PlaySFX(SfxID.Item);
@@ -112,36 +107,26 @@ public class GUIChest : GUIStorage
         {
             if (GUICursor.Data.isEmpty() || itemSlot.isSame(GUICursor.Data))
             {
-                ID movedId = itemSlot.ID;
                 GUICursor.Data.Add(itemSlot, itemSlot.Stack / 2);
-                FlyToCursor(GetSlot(CurrentSlotKey), movedId);
+                FlyToCursor(GetSlot(CurrentSlotKey));
                 Audio.PlaySFX(SfxID.Item);
                 Storage.NotifyChanged();
             }
         }
         else if (GUICursor.Data.isEmpty() || itemSlot.isSame(GUICursor.Data))
         {
-            ID movedId = itemSlot.ID;
             GUICursor.Data.Add(itemSlot, 1);
-            FlyToCursor(GetSlot(CurrentSlotKey), movedId);
+            FlyToCursor(GetSlot(CurrentSlotKey));
             Audio.PlaySFX(SfxID.Item);
             Storage.NotifyChanged();
         }
     }
 
-    private static void FlyToCursor(GUIStorageSlot slot, ID itemID)
+    private static void FlyToCursor(GUIStorageSlot slot)
     {
         if (slot == null) return;
-        GUIEffect.FlyItem(itemID, slot.Icon.rectTransform, GUICursor.IconImage.rectTransform);
         GUIEffect.Punch(slot.Icon.rectTransform);
         GUIEffect.Punch(GUICursor.IconImage.rectTransform, 0.35f, 0.16f);
-    }
-
-    private static void FlyFromCursor(GUIStorageSlot slot, ID itemID)
-    {
-        if (slot == null) return;
-        GUIEffect.FlyItem(itemID, GUICursor.IconImage.rectTransform, slot.Icon.rectTransform);
-        GUIEffect.Punch(slot.Icon.rectTransform);
     }
 
     private static int FirstDestination(Storage storage, ItemSlot moving)

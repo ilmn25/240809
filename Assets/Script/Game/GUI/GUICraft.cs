@@ -144,7 +144,13 @@ public class GUICraft : GUIStorage
         if (craftSlot == null) return;
         bool cursorTook = GUICursor.Data.ID == itemID &&
                           (cursorIdBefore != itemID || GUICursor.Data.Stack > cursorBefore);
-        RectTransform target = cursorTook ? GUICursor.IconImage.rectTransform : FindIncreasedSlot(itemID, playerBefore);
+        if (cursorTook)
+        {
+            GUIEffect.Punch(craftSlot.Icon.rectTransform);
+            GUIEffect.Punch(GUICursor.IconImage.rectTransform);
+            return;
+        }
+        RectTransform target = FindIncreasedSlot(itemID, playerBefore);
         if (target == null) return;
         GUIEffect.FlyItem(itemID, craftSlot.Icon.rectTransform, target);
         GUIEffect.Punch(craftSlot.Icon.rectTransform);
