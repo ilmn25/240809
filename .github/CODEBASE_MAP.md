@@ -79,3 +79,4 @@ Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`;
 - **structure**: static entity with `StructureInfo` + `StructureMachine`; rendered as sprite.
 - **swing**: damped rotation wobble + scale pop-in (see `PlacementEffect` and `StructureMachine.SwingIntoPlace`).
 - **machine**: behavior component on an entity; **info**: replicated entity data.
+- **ally brain**: `PlayerMachine.UpdateAllyBrain`; unmatched actions fall through to `FollowLeader`. Never gate `TryAcquireLootTarget` on `Info.IsTired` — chopping drains stamina to 0, so a tired gate makes allies walk back to the leader before looting.

@@ -299,7 +299,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
         bool acted =
             TryDefendWork() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
-            TryAssistLeaderWork() || TryTidyToolRack() || (!Info.IsTired && TryAcquireLootTarget()) ||
+            TryAssistLeaderWork() || TryTidyToolRack() || TryAcquireLootTarget() ||
             TryStoreLootInContainer() || TryHandOffSurplus() || FollowLeader();
 
         if (acted) SetState<MobChaseAction>();
