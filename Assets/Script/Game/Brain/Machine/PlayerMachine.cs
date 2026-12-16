@@ -1,7 +1,10 @@
+using System.Collections;
 using UnityEngine;
 
 public class PlayerMachine : MobMachine, IActionSecondaryInteract
 {
+    private const float PlaceSwingTelegraphSpeed = 0.7f;
+    private const float PlaceSwingCooldownSpeed = 3f;
     private const float DarkSight = 2.5f;
     private const float MinGlow = 0.1f;
     private const float BlindBarkInterval = 25f;
@@ -21,6 +24,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private int _blindFrame = -1;
     private bool _blind;
     private bool _dim;
+    private Coroutine _placeSwing;
 
     protected new PlayerInfo Info => GetModule<PlayerInfo>();
 
@@ -133,6 +137,51 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         ContainerWindow.Toggle(Info);
+    }
+
+    public bool PlaceSwinging => _placeSwing != null;
+
+    public void PlayPlaceSwing()
+    {
+        if (PlaceSwinging || !IsCurrentState<DefaultState>() || Info.Animator == null) return;
+        _placeSwing = StartCoroutine(PlaceSwingRoutine());
+    }
+
+    private IEnumerator PlaceSwingRoutine()
+    {
+        Animator animator = Info.Animator;
+        animator.speed = PlaceSwingTelegraphSpeed;
+        yield return PlayEquipClip(animator, "EquipSwingTelegraph");
+        if (!IsCurrentState<DefaultState>())
+        {
+            _placeSwing = null;
+            yield break;
+        }
+        animator.speed = 1f;
+        yield return PlayEquipClip(animator, "EquipSwing");
+        if (!IsCurrentState<DefaultState>())
+        {
+            _placeSwing = null;
+            yield break;
+        }
+        animator.speed = PlaceSwingCooldownSpeed;
+        yield return PlayEquipClip(animator, "EquipSwingCooldown");
+        _placeSwing = null;
+        if (!IsCurrentState<DefaultState>()) yield break;
+        animator.speed = 1f;
+        animator.Play("EquipIdle", 0, 0f);
+    }
+
+    private static IEnumerator PlayEquipClip(Animator animator, string clip)
+    {
+        animator.Play(clip, 0, 0f);
+        yield return null;
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        while (state.IsName(clip) && state.normalizedTime < 1f)
+        {
+            yield return null;
+            state = animator.GetCurrentAnimatorStateInfo(0);
+        }
     }
 
     private void HandleInput()

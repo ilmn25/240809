@@ -42,11 +42,19 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private const float HitSwayTime = 0.3f;
     private const float HitSwayAngle = 5f;
     private const float HitSwaySpeed = 34f;
+    private const float PlaceSwingAngle = 12f;
+    private const float PlaceSwingTime = 0.45f;
+    private const float PlaceSwingSpeed = 18f;
+    private const float PlacePopDuration = 0.3f;
+    private const float PlacePopFrom = 0.6f;
     private float _swayTime = HitSwayTime;
     private float _swayDuration = HitSwayTime;
     private float _swayAmplitude = HitSwayAngle;
     private float _swaySpeed = HitSwaySpeed;
     private bool _swayApplied;
+    private bool _placePopActive;
+    private float _placePopTime;
+    private Vector3 _spriteScale;
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
     protected virtual float PointLightRange => 15.75f;
@@ -76,6 +84,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         if (PointLight != null)
             _pointLightIntensity = PointLight.intensity;
         _spritePosition = SpriteRenderer.transform.localPosition;
+        _spriteScale = SpriteRenderer.transform.localScale;
         _spritePivotY = SpriteRenderer.sprite != null ? SpriteRenderer.sprite.bounds.min.y : 0f;
         AttachmentRenderer = transform.Find("Sprite/Attachment")?.GetComponent<SpriteRenderer>();
         SetPointLight(false);
@@ -93,6 +102,8 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         _swayTime = _swayDuration = HitSwayTime;
         _swayAmplitude = HitSwayAngle;
         _swaySpeed = HitSwaySpeed;
+        _placePopActive = false;
+        _placePopTime = PlacePopDuration;
         if (PointLight != null)
         {
             PointLight.color = PointLightColor;
@@ -111,6 +122,13 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
 
     public void ShakeOnHit() => Sway(HitSwayAngle, HitSwayTime, HitSwaySpeed);
 
+    public void SwingIntoPlace()
+    {
+        Sway(PlaceSwingAngle, PlaceSwingTime, PlaceSwingSpeed);
+        _placePopActive = true;
+        _placePopTime = 0f;
+    }
+
     public void Sway(float amplitude, float duration, float speed)
     {
         _swayTime = 0f;
@@ -125,7 +143,12 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         if (_swayTime < _swayDuration)
             _swayTime = Mathf.Min(_swayDuration, _swayTime + Time.deltaTime);
-        if (_swayTime >= _swayDuration && !Sways && !_swayApplied) return;
+        if (_placePopActive)
+        {
+            _placePopTime += Time.deltaTime;
+            if (_placePopTime >= PlacePopDuration) _placePopActive = false;
+        }
+        if (_swayTime >= _swayDuration && !_placePopActive && !Sways && !_swayApplied) return;
         ApplySpriteTransform(_spritePosition);
     }
 
@@ -151,6 +174,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     {
         if (SpriteRenderer == null) return;
         SpriteRenderer.transform.localPosition = _spritePosition;
+        SpriteRenderer.transform.localScale = _spriteScale;
         SpriteRenderer.transform.rotation = ViewPort.CurrentRotation;
         _swayApplied = false;
     }
@@ -176,7 +200,12 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         if (_swayTime < _swayDuration)
             angle += _swayAmplitude * Mathf.Sin(_swaySpeed * _swayTime) * (1f - _swayTime / _swayDuration);
 
-        if (Mathf.Abs(angle) < 0.001f)
+        float pop = 1f;
+        if (_placePopActive)
+            pop = Mathf.Lerp(PlacePopFrom, 1f, EaseOutBack(Mathf.Clamp01(_placePopTime / PlacePopDuration)));
+        sprite.localScale = _spriteScale * pop;
+
+        if (Mathf.Abs(angle) < 0.001f && Mathf.Abs(pop - 1f) < 0.001f)
         {
             sprite.localPosition = position;
             if (!_swayApplied) return;
@@ -191,6 +220,14 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         sprite.rotation = rotation;
         sprite.position = anchor - rotation * pivot;
         _swayApplied = true;
+    }
+
+    private static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        float u = t - 1f;
+        return 1f + c3 * u * u * u + c1 * u * u;
     }
 
     private static Vector3 WorkJitter(float amplitude)

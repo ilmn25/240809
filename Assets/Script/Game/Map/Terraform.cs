@@ -7,11 +7,9 @@ public static class Terraform
     private const int MaxSnapRadius = 8;
     private const float SnapWeight = 0.5f;
     private const int Reach = 4;
-    private const float PlaceCooldown = 0.12f;
     private const float PreviewPulseDuration = 0.14f;
     private const float PreviewPulseScale = 0.08f;
     private static readonly Color InvalidPreviewColor = new(1f, 0.15f, 0.15f);
-    private static float _nextPlaceTime;
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
     private static GameObject _previewObject;
@@ -79,10 +77,11 @@ public static class Terraform
         bool canPlace = valid && Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
                         Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() &&
                         !PendingBlocks.Contains(cell);
-        if (!canPlace || !Control.Inst.ActionPrimary.Key() || Time.time < _nextPlaceTime)
+        if (!canPlace || !Control.Inst.ActionPrimary.Key())
+            return;
+        if (Main.PlayerInfo.Machine is PlayerMachine player && player.PlaceSwinging)
             return;
 
-        _nextPlaceTime = Time.time + PlaceCooldown;
         Place(held, cell);
     }
 
@@ -97,6 +96,8 @@ public static class Terraform
 
     private static void Place(Item held, Vector3Int cell)
     {
+        if (Main.PlayerInfo.Machine is PlayerMachine player) player.PlayPlaceSwing();
+
         if (Target == ID.MiningBox)
         {
             if (Main.CreativeMode) World.SetBlock(cell);
@@ -159,7 +160,10 @@ public static class Terraform
     {
         PlacementPreview.Pulse();
         _previewPulse = 1f;
-        Particle.Create(new Vector3(cell.x + 0.5f, cell.y + 0.1f, cell.z + 0.5f), Particles.HitDust, false);
+        Vector3 center = new(cell.x + 0.5f, cell.y + 0.1f, cell.z + 0.5f);
+        Particle.Create(center, Particles.HitDust, false);
+        Particle.Create(center + Vector3.up * 0.5f, structure ? Particles.Spark : Particles.Dust, false);
+        if (structure) Particle.Create(center + Vector3.up * 0.3f, Particles.Smoke, false);
         ScreenShake.Shake(60f, structure ? 0.055f : 0.035f, structure ? 0.11f : 0.08f);
     }
   

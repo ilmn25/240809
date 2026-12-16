@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class BlockPreview 
 { 
-    private static readonly Dictionary<ID, (Mesh mesh, Material valid, Material invalid)> Cache = new();
+    private static readonly Dictionary<ID, (Mesh mesh, Material valid, Material invalid, Material solid)> Cache = new();
 
     private const float Opacity = 0.45f;
     private static readonly Color InvalidTint = new(1f, 0.15f, 0.15f);
@@ -18,35 +18,51 @@ public class BlockPreview
     /// When <paramref name="valid"/> is false the preview is tinted red.</summary>
     public static void Apply(GameObject obj, ID blockID, float scale, bool valid = true)
     {
-        if (!Cache.TryGetValue(blockID, out var cached))
-        {
-            // Generate mesh
-            GenerateMesh();
-            Mesh mesh = new()
-            {
-                vertices = _vertices.ToArray(),
-                triangles = _triangles.ToArray(),
-                uv = _uvs.ToArray(),
-                normals = _normals.ToArray()
-            };
+        var cached = GetCached(blockID);
+        ApplyTo(obj, cached.mesh, valid ? cached.valid : cached.invalid, scale);
+    }
 
-            cached = (mesh, CreateMaterial(blockID, null), CreateMaterial(blockID, InvalidTint));
-            Cache[blockID] = cached;
-        }
+    public static void ApplySolid(GameObject obj, ID blockID, float scale = 1f)
+    {
+        var cached = GetCached(blockID);
+        ApplyTo(obj, cached.mesh, cached.solid, scale);
+    }
 
-        // Apply cached mesh and material
-        GameObject sprite = obj.transform.Find("sprite").gameObject; 
-        sprite.GetComponent<MeshFilter>().mesh = cached.mesh;
-        sprite.GetComponent<MeshRenderer>().material = valid ? cached.valid : cached.invalid;
+    private static void ApplyTo(GameObject obj, Mesh mesh, Material material, float scale)
+    {
+        GameObject sprite = obj.transform.Find("sprite").gameObject;
+        sprite.GetComponent<MeshFilter>().mesh = mesh;
+        sprite.GetComponent<MeshRenderer>().sharedMaterial = material;
         obj.transform.localScale = Vector3.one * scale;
     }
 
-    private static Material CreateMaterial(ID blockID, Color? tint)
+    private static (Mesh mesh, Material valid, Material invalid, Material solid) GetCached(ID blockID)
     {
-        Material meshMaterial = new(Resources.Load<Material>(Block.MeshMaterialPath))
+        if (Cache.TryGetValue(blockID, out var cached)) return cached;
+
+        GenerateMesh();
+        Mesh mesh = new()
+        {
+            vertices = _vertices.ToArray(),
+            triangles = _triangles.ToArray(),
+            uv = _uvs.ToArray(),
+            normals = _normals.ToArray()
+        };
+
+        cached = (mesh, CreateMaterial(blockID, null), CreateMaterial(blockID, InvalidTint), CreateSolidMaterial(blockID));
+        Cache[blockID] = cached;
+        return cached;
+    }
+
+    private static Material CreateSolidMaterial(ID blockID) =>
+        new(Resources.Load<Material>(Block.MeshMaterialPath))
         {
             mainTexture = Resources.Load<Texture2D>($"Texture/Tileset/{blockID}")
         };
+
+    private static Material CreateMaterial(ID blockID, Color? tint)
+    {
+        Material meshMaterial = CreateSolidMaterial(blockID);
 
         meshMaterial.SetFloat("_Mode", 3);
         meshMaterial.SetFloat("_Surface", 1);

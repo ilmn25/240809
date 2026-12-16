@@ -183,6 +183,8 @@ public class World
         NavMap.Set(coordinate, navValue);
         NavMapSync.BroadcastBlockUpdate(coordinate, navValue);
         BlockSync.OnBlockChanged(coordinate, blockID);
+        if (blockID != 0 && Block.GetBlock(blockID) != null)
+            PlacementEffect.Block(coordinate, Block.ConvertID(blockID));
         
         MapUpdated?.Invoke(coordinate);
         

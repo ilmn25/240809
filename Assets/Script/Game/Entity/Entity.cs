@@ -929,6 +929,8 @@ public class Entity
                 machine.Initialize(info);
                 if (Helper.IsHost() && entity.StaticLoad)
                         EntitySync.BroadcastEntitySpawn(info);
+                if (machine is StructureMachine placedStructure)
+                        placedStructure.SwingIntoPlace();
                 return info;
         } 
 
