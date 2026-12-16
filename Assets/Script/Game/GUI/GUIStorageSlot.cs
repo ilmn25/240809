@@ -5,6 +5,11 @@ using UnityEngine.UI;
 
 public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    private static readonly Color SelectedGlow = new Color(1f, 0.84f, 0.35f, 0.55f);
+    private const float GlowPulseSpeed = 4f;
+    private const float GlowMinAlpha = 0.35f;
+    private const float GlowMaxAlpha = 0.75f;
+
     private Image _image;
     private Image _panel;
     private Sprite _defaultPanel;
@@ -23,6 +28,15 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     }
 
     private void OnEnable() => Refresh();
+
+    public void Update()
+    {
+        if (!_highlighted) return;
+        Color color = SelectedGlow;
+        color.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha,
+            Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f));
+        _panel.color = color;
+    }
 
     public void Refresh()
     {
@@ -47,8 +61,6 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             _text.text = "";
         } 
 
-        // Highlight the self-inventory's selected slot in red (hidden while an
-        // item is held on the cursor, since the cursor item takes over as held).
         bool isSelected = ReferenceEquals(GUIStorage, GUIMain.StorageInv) &&
                           slotNumber == GUIStorage.Storage.Key &&
                           GUICursor.Data.isEmpty();
@@ -57,11 +69,18 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void SetHighlighted(bool highlighted)
     {
-        _panel.sprite = highlighted ? Cache.LoadSprite("GUI/PanelRed") : _defaultPanel;
-        _panel.color = highlighted ? Color.white : Color.clear;
-        if (highlighted && !_highlighted)
-            GUIEffect.Punch(_panel.rectTransform, 0.35f, 0.15f);
+        if (highlighted == _highlighted) return;
         _highlighted = highlighted;
+        if (highlighted)
+        {
+            _panel.sprite = _defaultPanel;
+            _panel.color = SelectedGlow;
+            GUIEffect.Punch(_panel.rectTransform, 0.35f, 0.15f);
+        }
+        else
+        {
+            _panel.color = Color.clear;
+        }
     }
  
     
