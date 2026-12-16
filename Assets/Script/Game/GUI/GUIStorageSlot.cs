@@ -9,6 +9,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private Image _panel;
     private Sprite _defaultPanel;
     private TextMeshProUGUI _text;
+    private bool _highlighted;
     public int slotNumber;
     public GUIStorage GUIStorage;
     public Image Icon => _image;
@@ -30,6 +31,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             // A storage with no slots has nothing to draw here.
             _image.color = Color.clear;
             _text.text = "";
+            SetHighlighted(false);
             return;
         }
         ItemSlot slot = GUIStorage.Storage.List[slotNumber];
@@ -50,7 +52,16 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         bool isSelected = ReferenceEquals(GUIStorage, GUIMain.StorageInv) &&
                           slotNumber == GUIStorage.Storage.Key &&
                           GUICursor.Data.isEmpty();
-        _panel.sprite = isSelected ? Cache.LoadSprite("GUI/PanelRed") : _defaultPanel;
+        SetHighlighted(isSelected);
+    }
+
+    private void SetHighlighted(bool highlighted)
+    {
+        _panel.sprite = highlighted ? Cache.LoadSprite("GUI/PanelRed") : _defaultPanel;
+        _panel.color = highlighted ? Color.white : Color.clear;
+        if (highlighted && !_highlighted)
+            GUIEffect.Punch(_panel.rectTransform, 0.35f, 0.15f);
+        _highlighted = highlighted;
     }
  
     
