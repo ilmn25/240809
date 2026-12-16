@@ -61,8 +61,8 @@ Structure visuals live in `StructureMachine` (`SpriteRenderer` child `Sprite`).
 **Inventory feedback**
 Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
 and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots into the clicked recipe
-slot, then the result from that slot to the inventory slot. Storage-to-craft and storage-to-storage travel
-animate; anything involving the cursor only punches.
+slot; the result only punches the destination slot. Storage-to-craft and storage-to-storage travel
+animate; craft results and anything involving the cursor only punch.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

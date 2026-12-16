@@ -152,7 +152,6 @@ public class GUICraft : GUIStorage
         }
         RectTransform target = FindIncreasedSlot(itemID, playerBefore);
         if (target == null) return;
-        GUIEffect.FlyItem(itemID, craftSlot.Icon.rectTransform, target);
         GUIEffect.Punch(craftSlot.Icon.rectTransform);
         GUIEffect.Punch(target);
     }
