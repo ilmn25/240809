@@ -154,6 +154,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         yield return PlayEquipClip(animator, "EquipSwingTelegraph");
         if (!IsCurrentState<DefaultState>())
         {
+            RestoreSwingSpeed(animator);
             _placeSwing = null;
             yield break;
         }
@@ -161,15 +162,26 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         yield return PlayEquipClip(animator, "EquipSwing");
         if (!IsCurrentState<DefaultState>())
         {
+            RestoreSwingSpeed(animator);
             _placeSwing = null;
             yield break;
         }
         animator.speed = PlaceSwingCooldownSpeed;
         yield return PlayEquipClip(animator, "EquipSwingCooldown");
         _placeSwing = null;
-        if (!IsCurrentState<DefaultState>()) yield break;
+        if (!IsCurrentState<DefaultState>())
+        {
+            RestoreSwingSpeed(animator);
+            yield break;
+        }
         animator.speed = 1f;
         animator.Play("EquipIdle", 0, 0f);
+    }
+
+    private static void RestoreSwingSpeed(Animator animator)
+    {
+        if (animator.speed == PlaceSwingTelegraphSpeed || animator.speed == PlaceSwingCooldownSpeed)
+            animator.speed = 1f;
     }
 
     private static IEnumerator PlayEquipClip(Animator animator, string clip)

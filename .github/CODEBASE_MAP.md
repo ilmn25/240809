@@ -57,6 +57,9 @@ Block visuals are chunk meshes, not entities.
 → `Entity.Spawn` (`Initialize`, swings via `StructureMachine.SwingIntoPlace`, `EntitySync.BroadcastEntitySpawn`)
 → clients create new entity in `EntitySync.OnBatchEntityInfoMessageReceived` and swing too.
 Structure visuals live in `StructureMachine` (`SpriteRenderer` child `Sprite`).
+The player place swing (`PlayerMachine.PlayPlaceSwing`) is a coroutine that owns the animator
+clips; `MobInfo.SetEquipment` must not enter `EquipSelectState` while `PlayerMachine.PlaceSwinging`,
+because consuming a cursor-held stack re-equips the hotbar item and would cancel the swing.
 
 **Inventory feedback**
 Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
