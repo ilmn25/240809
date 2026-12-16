@@ -98,7 +98,7 @@ public static class GUIMain
     {
         // The cursor only follows in game mode, so hide it in the menu to avoid
         // a stuck, non-moving cursor.
-        if (Main.GUICursor != null) Main.GUICursor.SetActive(false);
+        if (Main.GUICursor != null && Main.SceneMode != SceneMode.Game) Main.GUICursor.SetActive(false);
         // Menu screens own this corner of the HUD, and the tooltip update does not run
         // outside game mode, so the recipe label must be cleared here.
         if (GUIMenu.Showing) Main.GUIRecipe.gameObject.SetActive(false);
@@ -119,7 +119,7 @@ public static class GUIMain
         ContainerWindow.Update();
 
         // Re-show the cursor now that we're in game mode (hidden while in menu).
-        if (Main.GUICursor != null) Main.GUICursor.SetActive(true);
+        if (Main.GUICursor != null && !Main.GUICursor.activeSelf) Main.GUICursor.SetActive(true);
         Dialogue.Update(); 
         Cursor.Update();
         if (Showing) Cursor.HandleInteraction();

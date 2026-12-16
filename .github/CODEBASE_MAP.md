@@ -66,7 +66,9 @@ Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scal
 and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots into the clicked recipe
 slot; the result only punches the destination slot. Storage-to-craft and storage-to-storage travel
 animate; craft results and anything involving the cursor only punch. Any cursor gain pops the cursor
-icon centrally from `GUICursor.UpdateCursorSlot`.
+icon centrally from `GUICursor.UpdateCursorSlot`. Never toggle `Main.GUICursor` active state per frame
+(`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
+effects attached to the cursor icon never animate.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.
