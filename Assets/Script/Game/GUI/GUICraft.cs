@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class GUICraft : GUIStorage
 {
     protected override string PanelSprite => Mode == TradeMode.Shop ? "GUI/Shop" : "GUI/Crafting";
@@ -79,8 +81,84 @@ public class GUICraft : GUIStorage
         if (!ItemRecipe.Dictionary.TryGetValue(item.ID, out ItemRecipe recipe) || !recipe.IsCraftable())
             return;
 
-        if (ItemRecipe.CraftNow(item.ID, ActiveCraftInfo))
-            Main.PlayerInfo?.Machine?.SetState<MobCraftState>();
+        GUIStorageSlot craftSlot = GetSlot(CurrentSlotKey);
+        int[] playerBefore = SnapshotStacks(GUIMain.StorageInv?.Storage);
+        ID cursorIdBefore = GUICursor.Data.ID;
+        int cursorBefore = GUICursor.Data.Stack;
+        if (!Main.CreativeMode) FlyIngredients(recipe, craftSlot);
+
+        if (!ItemRecipe.CraftNow(item.ID, ActiveCraftInfo)) return;
+
+        Main.PlayerInfo?.Machine?.SetState<MobCraftState>();
+        bool queued = recipe.Time > 0 && item.Type != ItemType.Structure && ActiveCraftInfo != null;
+        if (!queued) FlyCraftedItem(item.ID, craftSlot, playerBefore, cursorIdBefore, cursorBefore);
+    }
+
+    private static void FlyIngredients(ItemRecipe recipe, GUIStorageSlot craftSlot)
+    {
+        if (craftSlot == null || recipe.Ingredients == null) return;
+        foreach (var ingredient in recipe.Ingredients)
+        {
+            GUIStorageSlot source = FindSlotWith(ingredient.Key);
+            if (source == null) continue;
+            GUIEffect.FlyItem(ingredient.Key, source.Icon.rectTransform, craftSlot.Icon.rectTransform);
+            GUIEffect.Punch(source.Icon.rectTransform);
+        }
+        if (recipe.Ingredients.Count > 0) GUIEffect.Punch(craftSlot.Icon.rectTransform);
+    }
+
+    private static GUIStorageSlot FindSlotWith(ID itemID)
+    {
+        GUIStorageSlot slot = FindSlotWith(GUIMain.StorageInv, itemID);
+        if (slot != null) return slot;
+        if (GUIMain.BackpackInv is { Showing: true })
+        {
+            slot = FindSlotWith(GUIMain.BackpackInv, itemID);
+            if (slot != null) return slot;
+        }
+        return GUIMain.Storage is { Showing: true } ? FindSlotWith(GUIMain.Storage, itemID) : null;
+    }
+
+    private static GUIStorageSlot FindSlotWith(GUIStorage window, ID itemID)
+    {
+        if (window?.Storage?.List == null) return null;
+        for (int i = 0; i < window.Storage.List.Count; i++)
+        {
+            if (window.Storage.List[i].ID != itemID || window.Storage.List[i].Stack <= 0) continue;
+            GUIStorageSlot slot = window.GetSlot(i);
+            if (slot != null && slot.gameObject.activeInHierarchy) return slot;
+        }
+        return null;
+    }
+
+    private static int[] SnapshotStacks(Storage storage)
+    {
+        int[] stacks = new int[storage?.List?.Count ?? 0];
+        for (int i = 0; i < stacks.Length; i++) stacks[i] = storage.List[i].Stack;
+        return stacks;
+    }
+
+    private static void FlyCraftedItem(ID itemID, GUIStorageSlot craftSlot, int[] playerBefore,
+        ID cursorIdBefore, int cursorBefore)
+    {
+        if (craftSlot == null) return;
+        bool cursorTook = GUICursor.Data.ID == itemID &&
+                          (cursorIdBefore != itemID || GUICursor.Data.Stack > cursorBefore);
+        RectTransform target = cursorTook ? GUICursor.IconImage.rectTransform : FindIncreasedSlot(itemID, playerBefore);
+        if (target == null) return;
+        GUIEffect.FlyItem(itemID, craftSlot.Icon.rectTransform, target);
+        GUIEffect.Punch(craftSlot.Icon.rectTransform);
+        GUIEffect.Punch(target);
+    }
+
+    private static RectTransform FindIncreasedSlot(ID itemID, int[] before)
+    {
+        Storage player = GUIMain.StorageInv?.Storage;
+        if (player?.List == null) return null;
+        for (int i = 0; i < player.List.Count && i < before.Length; i++)
+            if (player.List[i].ID == itemID && player.List[i].Stack > before[i])
+                return GUIMain.StorageInv.GetSlot(i)?.Icon.rectTransform;
+        return null;
     }
 
     private void Buy(Item item)

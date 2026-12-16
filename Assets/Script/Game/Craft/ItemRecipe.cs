@@ -114,11 +114,21 @@ public partial class ItemRecipe
 
     public static void RemoveFrom(List<Storage> sources, ID item, int amount)
     {
+        Dictionary<PlayerInfo, int> spent = null;
         foreach (Storage storage in sources)
         {
-            amount = storage.RemoveItem(item, amount);
             if (amount <= 0) break;
+            int before = storage.Count(item);
+            amount = storage.RemoveItem(item, amount);
+            int taken = before - storage.Count(item);
+            if (taken <= 0 || storage.info is not PlayerInfo { Destroyed: false } player) continue;
+            spent ??= new Dictionary<PlayerInfo, int>();
+            spent[player] = spent.TryGetValue(player, out int total) ? total + taken : taken;
         }
+        if (spent == null) return;
+        foreach (KeyValuePair<PlayerInfo, int> pair in spent)
+            FloatingText.ShowSpentText(pair.Key.position + Vector3.up,
+                $"-{pair.Value} {Item.GetItem(item)?.Name ?? Helper.ToDisplayName(item)}");
     }
 
     private static bool HasIngredients(List<Storage> sources, Dictionary<ID, int> ingredients)

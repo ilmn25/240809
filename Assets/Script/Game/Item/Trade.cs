@@ -171,12 +171,46 @@ public static class Trade
         int held = Count(sources);
         if (held < price) return false;
 
+        Dictionary<PlayerInfo, int> holders = CoinHolders(sources);
         foreach (Storage storage in sources)
             foreach (ID coin in Tiers)
                 storage.RemoveItem(coin, storage.Count(coin));
 
         Pay(sources[0], held - price);
+        ReportCoinsSpent(holders);
         return true;
+    }
+
+    private static Dictionary<PlayerInfo, int> CoinHolders(IReadOnlyList<Storage> sources)
+    {
+        Dictionary<PlayerInfo, int> holders = null;
+        foreach (Storage storage in sources)
+        {
+            if (storage.info is not PlayerInfo { Destroyed: false } player) continue;
+            holders ??= new Dictionary<PlayerInfo, int>();
+            holders[player] = (holders.TryGetValue(player, out int total) ? total : 0) + Count(storage);
+        }
+        return holders;
+    }
+
+    private static void ReportCoinsSpent(Dictionary<PlayerInfo, int> holders)
+    {
+        if (holders == null) return;
+        foreach (KeyValuePair<PlayerInfo, int> pair in holders)
+        {
+            PlayerInfo player = pair.Key;
+            int spent = pair.Value - Count(player.Storage) - Count(player.Backpack);
+            if (spent > 0)
+                FloatingText.ShowSpentText(player.position + Vector3.up, "-" + PlainFormat(spent));
+        }
+    }
+
+    public static string PlainFormat(int copper)
+    {
+        List<string> parts = new List<string>();
+        foreach (KeyValuePair<ID, int> coin in Split(copper))
+            parts.Add(coin.Value + " " + Helper.ToDisplayName(coin.Key, lowercase: true));
+        return string.Join(" ", parts);
     }
 
     public static void Pay(Storage storage, int copper)

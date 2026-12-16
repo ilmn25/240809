@@ -4,7 +4,7 @@ using UnityEngine.UI;
 public class GUIEffect : MonoBehaviour
 {
     private Image _icon;
-    private Image _target;
+    private RectTransform _target;
     private Vector3 _startPosition;
     private Vector3 _lastTargetPosition;
     private Vector3 _startScale;
@@ -16,32 +16,33 @@ public class GUIEffect : MonoBehaviour
     private float _duration;
     private bool _active;
 
-    public static void Fly(Image from, Image to, float duration = 0.18f)
+    public static void FlyItem(ID itemID, RectTransform from, RectTransform to, float duration = 0.2f)
     {
-        if (from == null || to == null || from.sprite == null) return;
-        Canvas root = from.canvas.rootCanvas;
+        if (from == null || to == null) return;
+        Sprite sprite = Cache.LoadSprite("Sprite/" + itemID);
+        if (sprite == null) return;
+        Canvas root = GUICursor.IconImage?.canvas.rootCanvas;
         if (root == null) return;
 
         GameObject go = new GameObject("GUIEffect", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(root.transform, false);
         Image icon = go.GetComponent<Image>();
-        icon.sprite = from.sprite;
-        icon.color = from.color;
-        icon.material = from.material;
+        icon.sprite = sprite;
+        icon.color = Color.white;
         icon.raycastTarget = false;
 
         RectTransform rect = (RectTransform)go.transform;
-        rect.sizeDelta = from.rectTransform.rect.size;
-        rect.pivot = from.rectTransform.pivot;
+        rect.sizeDelta = from.rect.size;
+        rect.pivot = from.pivot;
         rect.anchorMin = rect.anchorMax = rect.pivot;
 
         GUIEffect effect = go.AddComponent<GUIEffect>();
         effect._icon = icon;
         effect._target = to;
-        effect._startPosition = from.transform.position;
-        effect._lastTargetPosition = to.transform.position;
-        effect._startScale = ScaleIn(root, from.rectTransform) * 1.15f;
-        effect._endScale = ScaleIn(root, to.rectTransform);
+        effect._startPosition = from.position;
+        effect._lastTargetPosition = to.position;
+        effect._startScale = ScaleIn(root, from) * 1.15f;
+        effect._endScale = ScaleIn(root, to);
         effect._duration = duration;
         effect._active = true;
         go.transform.position = effect._startPosition;
@@ -93,7 +94,7 @@ public class GUIEffect : MonoBehaviour
 
         if (_icon != null)
         {
-            if (_target != null) _lastTargetPosition = _target.transform.position;
+            if (_target != null) _lastTargetPosition = _target.position;
             float eased = t * t * (3f - 2f * t);
             transform.position = Vector3.Lerp(_startPosition, _lastTargetPosition, eased);
             transform.localScale = Vector3.Lerp(_startScale, _endScale, eased);

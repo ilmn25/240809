@@ -5,6 +5,8 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 
 ## Layout
 
+- Unity opens `Desktop/unity/240809` (`master`); worktree branch work must be merged into `master` there before in-editor testing.
+
 - `Assets/Script/Game/` gameplay; `Assets/Script/Utility/` shared helpers.
 - ~160 machine subclasses live in `Brain/Machine/`; almost all are thin config/state subclasses. Read base classes first, then grep the subclass by name.
 
@@ -55,6 +57,11 @@ Block visuals are chunk meshes, not entities.
 → `Entity.Spawn` (`Initialize`, swings via `StructureMachine.SwingIntoPlace`, `EntitySync.BroadcastEntitySpawn`)
 → clients create new entity in `EntitySync.OnBatchEntityInfoMessageReceived` and swing too.
 Structure visuals live in `StructureMachine` (`SpriteRenderer` child `Sprite`).
+
+**Inventory feedback**
+Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
+and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots into the clicked recipe
+slot, then the result from that slot to the cursor or inventory slot.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

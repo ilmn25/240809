@@ -53,10 +53,14 @@ public class GUIChest : GUIStorage
             GUIStorage target = TransferTarget;
             if (target?.Storage != null && target.Storage.Accepts(Storage.List[CurrentSlotKey]))
             {
+                ItemSlot moving = Storage.List[CurrentSlotKey];
                 Storage to = target.Storage;
+                GUIStorageSlot destination = target.GetSlot(FirstDestination(to, moving));
+                if (destination != null)
+                    GUIEffect.FlyItem(moving.ID, GetSlot(CurrentSlotKey).Icon.rectTransform, destination.Icon.rectTransform);
                 Storage.SuppressSync = true;
                 to.SuppressSync = true;
-                to.AddItem(Storage.List[CurrentSlotKey]);
+                to.AddItem(moving);
                 Storage.SuppressSync = false;
                 to.SuppressSync = false;
                 StorageSync.SendTransfer(Storage.SyncKey, Storage, to.SyncKey, to);
@@ -71,22 +75,26 @@ public class GUIChest : GUIStorage
             GUIStorageSlot slot = GetSlot(CurrentSlotKey);
             if (GUICursor.Data.isEmpty())
             { 
+                ID movedId = Storage.List[CurrentSlotKey].ID;
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
-                FlyToCursor(slot);
+                FlyToCursor(slot, movedId);
             } 
             else if (Storage.List[CurrentSlotKey].isSame(GUICursor.Data))
             { 
+                ID movedId = GUICursor.Data.ID;
                 Storage.List[CurrentSlotKey].Add(GUICursor.Data);
-                FlyFromCursor(slot);
+                FlyFromCursor(slot, movedId);
             } 
             else
             {
+                ID toSlotId = GUICursor.Data.ID;
+                ID toCursorId = Storage.List[CurrentSlotKey].ID;
                 ItemSlot item = new ItemSlot();
                 item.Add(GUICursor.Data);
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
                 Storage.List[CurrentSlotKey].Add(item);
-                FlyToCursor(slot);
-                FlyFromCursor(slot);
+                FlyToCursor(slot, toSlotId);
+                FlyFromCursor(slot, toCursorId);
             } 
         } 
         Audio.PlaySFX(SfxID.Item);
@@ -104,34 +112,47 @@ public class GUIChest : GUIStorage
         {
             if (GUICursor.Data.isEmpty() || itemSlot.isSame(GUICursor.Data))
             {
+                ID movedId = itemSlot.ID;
                 GUICursor.Data.Add(itemSlot, itemSlot.Stack / 2);
-                FlyToCursor(GetSlot(CurrentSlotKey));
+                FlyToCursor(GetSlot(CurrentSlotKey), movedId);
                 Audio.PlaySFX(SfxID.Item);
                 Storage.NotifyChanged();
             }
         }
         else if (GUICursor.Data.isEmpty() || itemSlot.isSame(GUICursor.Data))
         {
+            ID movedId = itemSlot.ID;
             GUICursor.Data.Add(itemSlot, 1);
-            FlyToCursor(GetSlot(CurrentSlotKey));
+            FlyToCursor(GetSlot(CurrentSlotKey), movedId);
             Audio.PlaySFX(SfxID.Item);
             Storage.NotifyChanged();
         }
     }
 
-    private static void FlyToCursor(GUIStorageSlot slot)
+    private static void FlyToCursor(GUIStorageSlot slot, ID itemID)
     {
         if (slot == null) return;
-        GUIEffect.Fly(slot.Icon, GUICursor.IconImage);
+        GUIEffect.FlyItem(itemID, slot.Icon.rectTransform, GUICursor.IconImage.rectTransform);
         GUIEffect.Punch(slot.Icon.rectTransform);
         GUIEffect.Punch(GUICursor.IconImage.rectTransform, 0.35f, 0.16f);
     }
 
-    private static void FlyFromCursor(GUIStorageSlot slot)
+    private static void FlyFromCursor(GUIStorageSlot slot, ID itemID)
     {
         if (slot == null) return;
-        GUIEffect.Fly(GUICursor.IconImage, slot.Icon);
+        GUIEffect.FlyItem(itemID, GUICursor.IconImage.rectTransform, slot.Icon.rectTransform);
         GUIEffect.Punch(slot.Icon.rectTransform);
+    }
+
+    private static int FirstDestination(Storage storage, ItemSlot moving)
+    {
+        if (storage.List == null) return -1;
+        int limit = storage.Limited ? Mathf.Min(storage.Capacity, storage.List.Count) : storage.List.Count;
+        for (int i = 0; i < limit; i++)
+            if (storage.List[i].isSame(moving) && !storage.List[i].isFull()) return i;
+        for (int i = 0; i < limit; i++)
+            if (storage.List[i].isEmpty()) return i;
+        return -1;
     }
     /// <summary>Sells the hovering slot's stack to the open shop, when it deals in that item.</summary>
     private bool TrySell(ItemSlot slot)

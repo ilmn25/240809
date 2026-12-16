@@ -166,7 +166,7 @@ public class Inventory
         if (!GUIMain.Showing || !ReferenceEquals(GUIMain.StorageInv?.Storage, storage)) return;
         GUIStorageSlot slot = GUIMain.StorageInv.GetSlot(index);
         if (slot == null) return;
-        GUIEffect.Fly(GUICursor.IconImage, slot.Icon);
+        GUIEffect.FlyItem(GUICursor.Data.ID, GUICursor.IconImage.rectTransform, slot.Icon.rectTransform);
         GUIEffect.Punch(slot.Icon.rectTransform);
     }
 

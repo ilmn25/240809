@@ -46,6 +46,7 @@ public static class FloatingText
     private static readonly Color RareFindColor = new Color(1f, 0.72f, 0.25f);
     private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
     private static readonly Color MissColor = Color.grey;
+    private static readonly Color SpentColor = new Color(1f, 0.55f, 0.45f);
 
     private static int _nextId;
     private static float _landmarkTimer;
@@ -126,6 +127,9 @@ public static class FloatingText
     }
 
     public static void SetName(Info target) => _nameTarget = target;
+
+    public static void ShowSpentText(Vector3 world, string text) =>
+        Add(world, text, SpentColor, ItemCombo.Life, SpeechSize);
 
     public static void Say(Info speaker, string text) => Say(speaker, text, SpeechColor);
 
