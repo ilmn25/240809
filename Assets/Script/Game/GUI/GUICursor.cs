@@ -16,6 +16,8 @@ public class GUICursor : GUI
     // Cached held-item sprite + id so the per-frame refresh doesn't reload it every frame.
     private static Sprite _itemSprite;
     private static ID _itemSpriteId;
+    private static ID _shownId;
+    private static int _shownStack;
 
     public new void Initialize()
     {
@@ -71,6 +73,10 @@ public class GUICursor : GUI
         {
             SetCursorIcon(HeldItemIcon(Data.ID), Data.Stack > 1 ? Data.Stack.ToString() : "");
         } 
+        if (Data.Stack > _shownStack || Data.Stack > 0 && Data.ID != _shownId)
+            GUIEffect.Punch(_cursorSlotImage.rectTransform, 0.4f, 0.18f);
+        _shownId = Data.ID;
+        _shownStack = Data.Stack;
     }
 
     /// <summary>The icon for a cursor holding nothing: target reticle over an entity,

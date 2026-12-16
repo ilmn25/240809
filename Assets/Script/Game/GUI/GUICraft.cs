@@ -147,7 +147,6 @@ public class GUICraft : GUIStorage
         if (cursorTook)
         {
             GUIEffect.Punch(craftSlot.Icon.rectTransform);
-            GUIEffect.Punch(GUICursor.IconImage.rectTransform);
             return;
         }
         RectTransform target = FindIncreasedSlot(itemID, playerBefore);

@@ -126,7 +126,6 @@ public class GUIChest : GUIStorage
     {
         if (slot == null) return;
         GUIEffect.Punch(slot.Icon.rectTransform);
-        GUIEffect.Punch(GUICursor.IconImage.rectTransform, 0.35f, 0.16f);
     }
 
     private static int FirstDestination(Storage storage, ItemSlot moving)
