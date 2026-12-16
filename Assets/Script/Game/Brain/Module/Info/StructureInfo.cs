@@ -211,7 +211,7 @@ public class StructureInfo : Info
         {
             Audio.PlaySFX(SfxHit, position);
             Particle.Create(position, Particles.HitDust, false);
-            ((StructureMachine)Machine).ShakeOnHit();
+            if (Machine is StructureMachine structure) structure.ShakeOnHit();
 
             if (Loot != ID.Null && Health < 25 && UnityEngine.Random.Range(0, 14) == 0)
             {
