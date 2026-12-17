@@ -32,6 +32,7 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
     public override void OnStart()
     {
         base.OnStart();
+        _visualStage = -1;
         Environment.DayTriggered += OnDay;
         EnsureGrowthSchedule();
         TryGrow(Save.Inst.day);
@@ -77,6 +78,10 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         Info.IsWatered = false;
         Info.GrowAtDay = -1;
         RefreshSprite(force: true);
+        SwingFromInteraction();
+        Particle.Create(transform.position + Vector3.up * 0.4f, Particles.HitDust, false);
+        Audio.PlaySFX(SfxID.HitShrub, transform.position);
+        PlanterSync.Send(this, Info);
     }
 
     /// <summary>Whether this planter can currently be watered (planted, not grown, dry).</summary>
@@ -92,6 +97,9 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         Info.IsWatered = true;
         Info.GrowAtDay = Save.Inst.day + 1;
         RefreshSprite(force: true);
+        SwingFromInteraction();
+        Particle.Create(transform.position + Vector3.up * 0.4f, Particles.HitDust, false);
+        PlanterSync.Send(this, Info);
         return true;
     }
 
@@ -117,16 +125,38 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
         return true;
     }
 
-    protected virtual void Harvest()
+    public virtual void Harvest()
     {
         int amount = Random.Range(Info.HarvestMin, Info.HarvestMax + 1);
         Entity.SpawnItem(Info.HarvestID, transform.position + StructureInfo.DropOffset(), amount: amount, stackOnSpawn: false);
+        Audio.PlaySFX(SfxID.Item, transform.position);
+        Particle.Create(transform.position + Vector3.up * 0.5f, Particles.HitDust, false);
 
         Info.IsPlanted = false;
         Info.IsGrown = false;
         Info.IsWatered = false;
         Info.GrowAtDay = -1;
         RefreshSprite(force: true);
+        SwingFromInteraction();
+        PlanterSync.Send(this, Info);
+    }
+
+    public bool ApplyState(bool planted, bool watered, bool grown, ID harvestId, int harvestMin, int harvestMax, int growAtDay)
+    {
+        bool changed = Info.IsPlanted != planted || Info.IsWatered != watered || Info.IsGrown != grown ||
+            Info.HarvestID != harvestId || Info.HarvestMin != harvestMin || Info.HarvestMax != harvestMax ||
+            Info.GrowAtDay != growAtDay;
+        if (!changed) return false;
+
+        Info.IsPlanted = planted;
+        Info.IsWatered = watered;
+        Info.IsGrown = grown;
+        Info.HarvestID = harvestId;
+        Info.HarvestMin = harvestMin;
+        Info.HarvestMax = harvestMax;
+        Info.GrowAtDay = growAtDay;
+        RefreshSprite(force: true);
+        return true;
     }
 
     private void OnDay(int day)
@@ -155,6 +185,8 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
 
         Info.IsGrown = true;
         RefreshSprite(force: true);
+        SwingFromInteraction();
+        PlanterSync.Send(this, Info);
     }
 
     private void RefreshSprite(bool force = false)

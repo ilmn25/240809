@@ -28,15 +28,15 @@ public static class FloatingText
     private const float LandmarkHideRadius = 10f;
     private const float ArrowGap = 6f;
     private const int ArrowSize = LandmarkSize * 2;
-    private const int CraftLabelSize = 20;
-    private const float CraftLabelHeight = 1.9f;
-    private const float CraftLabelRadius = 12f;
-    private static readonly Color CraftColor = new Color(1f, 0.9f, 0.55f);
+    private const int WorldLabelSize = 20;
+    private const float WorldLabelHeight = 1.9f;
+    private const float WorldLabelRadius = 12f;
+    private static readonly Color DamageLabelColor = new Color(1f, 0.45f, 0.3f);
 
     private static readonly ID[] Landmarks = { ID.OwlStatue, ID.UpgradeCache };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
-    private static readonly Dictionary<string, CraftLabel> CraftCache = new();
-    private static readonly Dictionary<string, CraftLabel> DamageCache = new();
+    private static readonly Dictionary<string, WorldLabel> StatusCache = new();
+    private static readonly Dictionary<string, WorldLabel> DamageCache = new();
 
     private static readonly List<Entry> Entries = new();
     private static readonly Font GameFont = Resources.Load<Font>("Font/OrangeKid/OrangeKid");
@@ -52,6 +52,7 @@ public static class FloatingText
     private static float _landmarkTimer;
     private static GUIStyle _style;
     private static Info _nameTarget;
+    private static Info _hoverTarget;
 
     public static void ShowDamage(Vector3 world, int damage, bool crit, bool onPlayer, string targetKey = null)
     {
@@ -128,6 +129,8 @@ public static class FloatingText
 
     public static void SetName(Info target) => _nameTarget = target;
 
+    public static void SetHover(Info target) => _hoverTarget = target;
+
     public static void ShowSpentText(Vector3 world, string text) =>
         Add(world, text, SpentColor, ItemCombo.Life, SpeechSize);
 
@@ -147,7 +150,7 @@ public static class FloatingText
         {
             _landmarkTimer = 0.25f;
             UpdateLandmarkCache();
-            UpdateCraftCache();
+            UpdateStatusCache();
             UpdateDamageCache();
         }
         for (int i = Entries.Count - 1; i >= 0; i--)
@@ -205,7 +208,7 @@ public static class FloatingText
 
         DrawName(style);
         DrawLandmarks(style);
-        DrawCrafting(style);
+        DrawStatusLabels(style);
         DrawDamage(style);
 
         UnityEngine.GUI.color = Color.white;
@@ -240,12 +243,35 @@ public static class FloatingText
 
     private static void DrawName(GUIStyle style)
     {
+        if (_hoverTarget != null && !_hoverTarget.Destroyed)
+        {
+            DrawHoverLabel(style, _hoverTarget);
+            return;
+        }
         if (_nameTarget == null) return;
         if (!TryWorldToScreen(_nameTarget.position + Vector3.up * NameHeight, out Vector3 screen)) return;
 
         string text = Helper.ToDisplayName(_nameTarget.id);
         style.font?.RequestCharactersInTexture(text, ScaledSize(SpeechSize), FontStyle.Bold);
         DrawText(style, screen, text, Color.white, 1f, SpeechSize, true);
+    }
+
+    private static void DrawHoverLabel(GUIStyle style, Info target)
+    {
+        if (!TryWorldToScreen(target.position + Vector3.up * NameHeight, out Vector3 screen)) return;
+
+        string title = target.HoverTitle;
+        if (!string.IsNullOrEmpty(title))
+        {
+            style.font?.RequestCharactersInTexture(title, ScaledSize(SpeechSize), FontStyle.Bold);
+            DrawText(style, screen, title, Color.white, 1f, SpeechSize, true);
+        }
+
+        string details = target.HoverDetails;
+        if (string.IsNullOrEmpty(details)) return;
+        style.font?.RequestCharactersInTexture(details, ScaledSize(WorldLabelSize), FontStyle.Bold);
+        float offset = (ScaledSize(SpeechSize) + ScaledSize(WorldLabelSize)) * 0.5f + ScaledSize(4);
+        DrawText(style, screen - Vector3.up * offset, details, new Color(1f, 0.92f, 0.7f), 1f, WorldLabelSize, true);
     }
 
     private static void DrawLandmarks(GUIStyle style)
@@ -290,32 +316,32 @@ public static class FloatingText
         DrawText(style, textPoint, text, Color.white, 1f, LandmarkSize, true);
     }
 
-    private static void DrawCrafting(GUIStyle style)
+    private static void DrawStatusLabels(GUIStyle style)
     {
         if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
 
-        foreach (CraftLabel label in CraftCache.Values)
+        foreach (WorldLabel label in StatusCache.Values)
         {
-            if (!TryWorldToScreen(label.Position + Vector3.up * CraftLabelHeight, out Vector3 screen)) continue;
-            style.font?.RequestCharactersInTexture(label.Text, ScaledSize(CraftLabelSize), FontStyle.Bold);
-            DrawText(style, screen, label.Text, CraftColor, 1f, CraftLabelSize, true);
+            if (!TryWorldToScreen(label.Position + Vector3.up * WorldLabelHeight, out Vector3 screen)) continue;
+            style.font?.RequestCharactersInTexture(label.Text, ScaledSize(WorldLabelSize), FontStyle.Bold);
+            DrawText(style, screen, label.Text, label.Color, 1f, WorldLabelSize, true);
         }
     }
 
-    private static void UpdateCraftCache()
+    private static void UpdateStatusCache()
     {
-        CraftCache.Clear();
+        StatusCache.Clear();
         if (Main.PlayerInfo == null) return;
 
         Vector3 player = Main.PlayerInfo.position;
-        float radius = CraftLabelRadius * CraftLabelRadius;
+        float radius = WorldLabelRadius * WorldLabelRadius;
         foreach (Info info in Info.Dictionary.Values)
         {
-            if (info is not CraftInfo craft || info.Destroyed) continue;
+            if (info is not StructureInfo structure || structure.Destroyed) continue;
             if ((info.position - player).sqrMagnitude > radius) continue;
 
-            string text = craft.CraftingLabel();
-            if (text != null) CraftCache[info.uid] = new CraftLabel(text, info.position);
+            string text = structure.WorldStatus;
+            if (text != null) StatusCache[info.uid] = new WorldLabel(text, info.position, structure.WorldStatusColor);
         }
     }
 
@@ -323,11 +349,11 @@ public static class FloatingText
     {
         if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
 
-        foreach (CraftLabel label in DamageCache.Values)
+        foreach (WorldLabel label in DamageCache.Values)
         {
             if (!TryWorldToScreen(label.Position + Vector3.up * 1.15f, out Vector3 screen)) continue;
-            style.font?.RequestCharactersInTexture(label.Text, ScaledSize(CraftLabelSize), FontStyle.Bold);
-            DrawText(style, screen, label.Text, new Color(1f, 0.45f, 0.3f), 1f, CraftLabelSize, true);
+            style.font?.RequestCharactersInTexture(label.Text, ScaledSize(WorldLabelSize), FontStyle.Bold);
+            DrawText(style, screen, label.Text, label.Color, 1f, WorldLabelSize, true);
         }
     }
 
@@ -338,7 +364,7 @@ public static class FloatingText
         if (Main.PlayerInfo.Equipment?.Info?.ID != ID.Hammer) return;
 
         Vector3 player = Main.PlayerInfo.position;
-        float radius = CraftLabelRadius * CraftLabelRadius;
+        float radius = WorldLabelRadius * WorldLabelRadius;
         foreach (Info info in Info.Dictionary.Values)
         {
             if (info is not StructureInfo { Destroyed: false } structure || structure is BlockInfo) continue;
@@ -346,7 +372,7 @@ public static class FloatingText
             if ((info.position - player).sqrMagnitude > radius) continue;
 
             string text = "Repair " + Mathf.CeilToInt(structure.Health) + "/" + Mathf.CeilToInt(structure.MaxHealth);
-            DamageCache[info.uid] = new CraftLabel(text, info.position);
+            DamageCache[info.uid] = new WorldLabel(text, info.position, DamageLabelColor);
         }
     }
 
@@ -430,15 +456,17 @@ public static class FloatingText
         }
     }
 
-    private readonly struct CraftLabel
+    private readonly struct WorldLabel
     {
         public readonly string Text;
         public readonly Vector3 Position;
+        public readonly Color Color;
 
-        public CraftLabel(string text, Vector3 position)
+        public WorldLabel(string text, Vector3 position, Color color)
         {
             Text = text;
             Position = position;
+            Color = color;
         }
     }
 

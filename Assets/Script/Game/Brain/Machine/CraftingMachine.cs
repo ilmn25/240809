@@ -32,6 +32,7 @@ public abstract class CraftingMachine: StructureMachine, IActionSecondaryInterac
         }
         else 
             SetState<DefaultState>();
+        SwingFromInteraction();
     }
 }
 public class ToolbenchMachine: CraftingMachine

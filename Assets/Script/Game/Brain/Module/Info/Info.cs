@@ -20,6 +20,8 @@ public class Info : EntityModule
     public float FireLevel;
     [NonSerialized] public bool Destroyed = false;
     [NonSerialized] public bool IsInRenderRange;
+    public virtual string HoverTitle => Helper.ToDisplayName(id);
+    public virtual string HoverDetails => null;
     /// <summary>Storage this entity exposes as an item container (chest, wagon), or null.</summary>
     public virtual Storage Container => null;
     public virtual bool OnHitInternal(Projectile projectile) { return false; }

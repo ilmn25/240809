@@ -113,7 +113,7 @@ public class ProjectileInfo
     }
 
     private static bool IsUncappedTarget(Info info) =>
-        info is HarvestableInfo or PlayerInfo ||
+        info is HarvestableInfo or PlayerInfo or PlanterInfo { IsGrown: true } ||
         info is DynamicInfo { IsNPC: true } ||
         info is DynamicInfo { IsPet: true };
 

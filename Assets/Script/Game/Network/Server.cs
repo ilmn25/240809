@@ -141,6 +141,7 @@ public static class Server
         LampSync.UnregisterHandlers();
         TorchStandSync.UnregisterHandlers();
         BarrelSync.UnregisterHandlers();
+        PlanterSync.UnregisterHandlers();
         UpgradeSync.UnregisterHandlers();
         Lightning.UnregisterHandlers();
     }
@@ -168,6 +169,7 @@ public static class Server
         LampSync.RegisterHandlers();
         TorchStandSync.RegisterHandlers();
         BarrelSync.RegisterHandlers();
+        PlanterSync.RegisterHandlers();
         UpgradeSync.RegisterHandlers();
         Lightning.RegisterHandlers();
         NetworkServer.OnConnectedEvent += serverConnectedHandler;

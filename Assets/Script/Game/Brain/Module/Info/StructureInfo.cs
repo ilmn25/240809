@@ -242,6 +242,21 @@ public class StructureInfo : Info
     }
 
     protected virtual string Status => null;
+    public virtual string WorldStatus => Status;
+    public virtual Color WorldStatusColor => new Color(1f, 0.9f, 0.55f);
+
+    public override string HoverDetails
+    {
+        get
+        {
+            if (WorldStatus is { } status) return status;
+            if (id == ID.ConstructionStation)
+                return GlowOn ? "Active zone — RMB to open palette" : "RMB to open construction palette";
+            if (MaxHealth > 0f && Health < MaxHealth)
+                return $"HP {Mathf.CeilToInt(Health)}/{Mathf.CeilToInt(MaxHealth)}";
+            return null;
+        }
+    }
 
     public override string ToString()
     {

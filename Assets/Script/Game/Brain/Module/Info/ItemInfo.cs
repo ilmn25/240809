@@ -54,6 +54,10 @@ public class ItemInfo : Info
     /// slot (blood pools) can't be picked up.</summary>
     public bool CanPickUp => item != null && !item.isEmpty() && item.Info.Pickupable;
 
+    public override string HoverTitle => item is { Stack: > 0 } slot ? slot.Title : base.HoverTitle;
+
+    public override string HoverDetails => CanPickUp ? "RMB: pick up" : null;
+
     /// <summary>Whether this drop is worth writing to a chunk: collectible and not timed debris.</summary>
     public bool Persists => CanPickUp && item.Info.DespawnTime <= 0f;
 

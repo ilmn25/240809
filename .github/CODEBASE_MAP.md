@@ -73,6 +73,11 @@ effects attached to the cursor icon never animate.
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.
 
+**Planter farm**
+`PlanterMachine.OnActionSecondary` plants seeds / harvests; `Water()` runs from water splash or sprinkler.
+`PlanterInfo` + `PlanterSync` replicate planted/watered/grown state; attachment shows Seedling then crop sprite;
+`StructureInfo.WorldStatus` floats status labels like furnace crafting; grown planters harvest on hit via `PlanterInfo.OnHitInternal`.
+
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
 

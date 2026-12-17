@@ -15,6 +15,8 @@ public class PlayerInfo : MobInfo
     /// member but is excluded from control switching, client claims, and the
     /// death handoff.</summary>
     public bool IsDelver;
+    public override string HoverTitle =>
+        Helper.ToDisplayName(CharSprite != ID.Null ? CharSprite : id);
     /// <summary>True when left click can swing something: a tool in hand.</summary>
     public bool CanAttack => Equipment?.Info.Type == ItemType.Tool;
     /// <summary>True for contracted companions (hired mercenaries, escorts): they follow

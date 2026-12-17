@@ -52,6 +52,8 @@ public class MobInfo : DynamicInfo
 
     [NonSerialized] public bool SwingConnected;
 
+    public override string HoverDetails => HealthMax > 0 ? $"HP {Health}/{HealthMax}" : null;
+
     // Animation inputs are serialized by EntitySync for remote clients.
 
     public override void Initialize()

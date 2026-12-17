@@ -4,6 +4,7 @@ public class ContainerInfo : SpriteStructureInfo
     public Storage Storage;
 
     public override Storage Container => Storage;
+    public override string HoverDetails => base.HoverDetails ?? "RMB: open";
     public override void Initialize()
     { 
         base.Initialize();

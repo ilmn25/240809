@@ -47,6 +47,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private const float PlaceSwingSpeed = 18f;
     private const float PlacePopDuration = 0.3f;
     private const float PlacePopFrom = 0.6f;
+    private const float InteractPopFrom = 0.82f;
     private float _swayTime = HitSwayTime;
     private float _swayDuration = HitSwayTime;
     private float _swayAmplitude = HitSwayAngle;
@@ -54,6 +55,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     private bool _swayApplied;
     private bool _placePopActive;
     private float _placePopTime;
+    private float _popFrom = PlacePopFrom;
     private Vector3 _spriteScale;
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
@@ -104,6 +106,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
         _swaySpeed = HitSwaySpeed;
         _placePopActive = false;
         _placePopTime = PlacePopDuration;
+        _popFrom = PlacePopFrom;
         if (PointLight != null)
         {
             PointLight.color = PointLightColor;
@@ -125,6 +128,15 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
     public void SwingIntoPlace()
     {
         Sway(PlaceSwingAngle, PlaceSwingTime, PlaceSwingSpeed);
+        _popFrom = PlacePopFrom;
+        _placePopActive = true;
+        _placePopTime = 0f;
+    }
+
+    public void SwingFromInteraction()
+    {
+        Sway(PlaceSwingAngle, PlaceSwingTime, PlaceSwingSpeed);
+        _popFrom = InteractPopFrom;
         _placePopActive = true;
         _placePopTime = 0f;
     }
@@ -202,7 +214,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource
 
         float pop = 1f;
         if (_placePopActive)
-            pop = Mathf.Lerp(PlacePopFrom, 1f, EaseOutBack(Mathf.Clamp01(_placePopTime / PlacePopDuration)));
+            pop = Mathf.Lerp(_popFrom, 1f, EaseOutBack(Mathf.Clamp01(_placePopTime / PlacePopDuration)));
         sprite.localScale = _spriteScale * pop;
 
         if (Mathf.Abs(angle) < 0.001f && Mathf.Abs(pop - 1f) < 0.001f)

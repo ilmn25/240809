@@ -11,9 +11,7 @@ public static class Intermission
 
     private static readonly string[] NewGameIntro =
     {
-        "At the edge of the town, there is a large ravine.",
-        "For hundreds of years, when someone is exiled from the surface, they are sent to explore the depths of the abyss.",
-        "You are MARI, you have been exiled from the surface into the world below."
+        "They are coming...",
     };
 
     public static void Start(bool playIntro = false)

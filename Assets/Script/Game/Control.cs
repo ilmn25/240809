@@ -7,6 +7,7 @@ using UnityEngine;
 public class Control
 {
     private const int InteractRange = 2;
+    private const float HoverRange = 5f;
     public static Control Inst = new Control(); 
     public static int CurrentPlayerIndex = 0;
     
@@ -154,6 +155,7 @@ public class Control
     {
         HoverInteract = false;
         HoverEntity = false;
+        FloatingText.SetHover(null);
 
         HandleSwapCharacter();
 
@@ -303,9 +305,18 @@ public class Control
 
         HoverInteract = HoveringWorld() && !Dialogue.Showing && IsHoverInteractable(MouseTarget);
         HoverEntity = !Dialogue.Showing && IsHoverEntity(MouseTarget);
+        FloatingText.SetHover(HoveredInfo());
 
         if (clicked && HoveringWorld() && Main.PlayerInfo.Machine != null)
             RunInteract(MouseTarget);
+    }
+
+    private static Info HoveredInfo()
+    {
+        if (GUIMain.IsHover || Dialogue.Showing || MouseTarget == null) return null;
+        if (Vector3.Distance(MousePosition, Main.ViewPortObject.transform.position) > HoverRange) return null;
+        Info info = MouseTarget.GetComponentInParent<EntityMachine>()?.Info;
+        return info == Main.PlayerInfo ? null : info;
     }
 
     private static bool HandleDialogueClick()

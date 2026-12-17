@@ -42,6 +42,7 @@ public abstract class ConverterMachine : ChestMachine
         }
         else
             SetState<DefaultState>();
+        SwingFromInteraction();
     }
 }
 

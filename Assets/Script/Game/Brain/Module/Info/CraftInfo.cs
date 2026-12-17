@@ -124,6 +124,10 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
 
     protected override string Status => CraftingLabel() is { } crafting ? "Crafting: " + crafting : null;
 
+    public override string WorldStatus => CraftingLabel();
+
+    public override string HoverDetails => base.HoverDetails ?? "RMB: open crafting";
+
     public string CraftingLabel()
     {
         if (Pending.Count == 0) return null;
