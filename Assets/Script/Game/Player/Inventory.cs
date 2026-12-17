@@ -210,15 +210,24 @@ public class Inventory
 
     private static int NextUsableSlot(Storage storage, int step)
     {
+        int mode = Settings.Inst.HotbarScrollIndex;
+        if (mode == 2)
+        {
+            int next = (int)Mathf.Repeat(storage.Key - step, storage.List.Count);
+            return next == storage.Key ? -1 : next;
+        }
         for (int i = 1; i < storage.List.Count; i++)
         {
             int index = (int)Mathf.Repeat(storage.Key - step * i, storage.List.Count);
             ItemSlot slot = storage.List[index];
             if (slot.isEmpty()) continue;
-            if (slot.Info.Type is ItemType.Tool or ItemType.Structure or ItemType.Consumable) return index;
+            if (mode == 0 ? slot.Info.Type == ItemType.Tool : IsHotbarItem(slot.Info.Type)) return index;
         }
         return -1;
     }
+
+    private static bool IsHotbarItem(ItemType type) =>
+        type is ItemType.Block or ItemType.Structure or ItemType.Consumable;
 
     public static void RefreshInventory()
     {  

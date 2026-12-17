@@ -299,7 +299,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Gameplay:
-                if (n >= 1 && n <= 3) { Audio.PlaySFX(SfxID.Text); CycleGameplay(n - 1); }
+                if (n >= 1 && n <= 5) { Audio.PlaySFX(SfxID.Text); CycleGameplay(n - 1); }
                 break;
 
             case MenuScreen.Keybinds:
@@ -567,18 +567,30 @@ public partial class GUIMenu
         _ = new CoroutineTask(LoadingThen(() =>
         {
             ScreenFade.FadeOut(0.3f);
-            Save.Set(new Save(GenType.Abyss, new NewGameOptions
-            {
-                Seed = _seedInput.Text.Length == 0 ? (int?)null : Gen.HashSeed(_seedInput.Text),
-                SeedText = _seedInput.Text,
-                Delvers = _delvers,
-                Difficulty = EntityOrder[_entityIndex],
-                Density = DensityOrder[_densityIndex],
-                DayLength = DayLengthOrder[_dayLengthIndex],
-            }));
-            _ = new CoroutineTask(Server.StartHost());
-            ResetToNeutral();
+            BeginNewGame();
         }));
+    }
+
+    public void AutoStartNewGame()
+    {
+        ResetNewGame();
+        ScreenFade.FadeOut(0.3f);
+        BeginNewGame();
+        ResetToNeutral();
+    }
+
+    private void BeginNewGame()
+    {
+        Save.Set(new Save(GenType.Abyss, new NewGameOptions
+        {
+            Seed = _seedInput.Text.Length == 0 ? (int?)null : Gen.HashSeed(_seedInput.Text),
+            SeedText = _seedInput.Text,
+            Delvers = _delvers,
+            Difficulty = EntityOrder[_entityIndex],
+            Density = DensityOrder[_densityIndex],
+            DayLength = DayLengthOrder[_dayLengthIndex],
+        }));
+        _ = new CoroutineTask(Server.StartHost());
     }
 
     private string RenderLoad()

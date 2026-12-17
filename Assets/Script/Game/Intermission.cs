@@ -22,9 +22,10 @@ public static class Intermission
 
     private static IEnumerator Play(bool playIntro)
     {
-        Active = playIntro;
+        bool skip = Settings.Inst.SkipTitleScreen;
+        Active = playIntro && !skip;
 
-        if (playIntro)
+        if (playIntro && !skip)
         {
             Environment.Force(EnvironmentType.Dim);
             ScreenFade.FadeIn(1f, 0.3f);
@@ -33,10 +34,11 @@ public static class Intermission
 
         GenerateWorlds();
 
-        if (playIntro)
+        if (playIntro && !skip)
             while (Dialogue.Showing) yield return null;
 
-        yield return new WaitForSeconds(1f);
+        if (!skip)
+            yield return new WaitForSeconds(1f);
         
         Main.GUIMenu.gameObject.SetActive(false);
         World.Inst.PopulateNavMap();
@@ -61,6 +63,14 @@ public static class Intermission
         }
 
         Environment.Release();
+        if (skip)
+        {
+            yield return null;
+            ScreenFade.FadeIn(0.5f);
+            Active = false;
+            Busy = false;
+            yield break;
+        }
         ScreenFade.FadeOut(0.3f);
         yield return new WaitForSeconds(2.4f); 
         ScreenFade.FadeIn(1f, 0.5f);

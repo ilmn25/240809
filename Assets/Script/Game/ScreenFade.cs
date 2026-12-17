@@ -54,14 +54,15 @@ public static class ScreenFade
     /// <summary>Call every frame from Main.Update() to animate the alpha.</summary>
     public static void Update()
     {
+        float delta = Mathf.Min(Time.deltaTime, 0.05f);
         if (_fadeDelay > 0f)
         {
-            _fadeDelay -= Time.deltaTime;
+            _fadeDelay -= delta;
             return;
         }
         if (_alpha == _targetAlpha) return;
 
-        float step = _fadeSpeed * Time.deltaTime;
+        float step = _fadeSpeed * delta;
         if (_alpha < _targetAlpha)
         {
             _alpha += step;

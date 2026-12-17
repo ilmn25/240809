@@ -34,7 +34,10 @@ public static class GUIMain
     public static void Initialize()
     {
         GUIMenu = new GUIMenu();
-        GUIMenu.ShowMain();
+        if (Settings.Inst.SkipTitleScreen)
+            GUIMenu.AutoStartNewGame();
+        else
+            GUIMenu.ShowMain();
         
         Cursor = new GUICursor();
         Cursor.Initialize();

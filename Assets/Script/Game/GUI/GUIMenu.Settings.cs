@@ -37,7 +37,9 @@ public partial class GUIMenu
         return
             "1 > Text Speed: " + (Settings.ScrollSpeeds[s.ScrollSpeedIndex] * 100) + "%\n" +
             "2 > Tutorial: " + (s.TutorialEnabled ? "On" : "Off") + "\n" +
-            "3 > Autosave: " + Settings.AutoSaveLabels[s.AutoSaveIndex];
+            "3 > Autosave: " + Settings.AutoSaveLabels[s.AutoSaveIndex] + "\n" +
+            "4 > Skip Title Screen: " + (s.SkipTitleScreen ? "On" : "Off") + "\n" +
+            "5 > Hotbar Scroll: " + Settings.HotbarScrollLabels[s.HotbarScrollIndex];
     }
 
     private void CycleDisplay(int index)
@@ -92,6 +94,12 @@ public partial class GUIMenu
                 break;
             case 2:
                 s.AutoSaveIndex = (s.AutoSaveIndex + 1) % Settings.AutoSaveLabels.Length;
+                break;
+            case 3:
+                s.SkipTitleScreen = !s.SkipTitleScreen;
+                break;
+            case 4:
+                s.HotbarScrollIndex = (s.HotbarScrollIndex + 1) % Settings.HotbarScrollLabels.Length;
                 break;
         }
         ApplySettings();

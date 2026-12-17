@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -17,10 +18,24 @@ public class Settings
     public bool TutorialEnabled = true;
     public int FpsIndex = 2;
     public int AutoSaveIndex = 1; // 0 = off, 1 = on quit (default), 2 = every day
+    public bool SkipTitleScreen = false;
+    public int HotbarScrollIndex = 2;
+    public bool HotbarScrollInitialized = true;
     public int RenderScaleIndex = 1;
+
+    [OnDeserialized]
+    private void Migrate(StreamingContext context)
+    {
+        if (!HotbarScrollInitialized)
+        {
+            HotbarScrollIndex = 2;
+            HotbarScrollInitialized = true;
+        }
+    }
     public string LastJoinAddress = "";
 
     public static readonly string[] AutoSaveLabels = { "Off", "On Quit", "Every Day" };
+    public static readonly string[] HotbarScrollLabels = { "Tools", "Items", "All Slots" };
     public static readonly float[] ScrollSpeeds = { 0.5f, 1f, 2f, 4f };
     public static readonly float[] RenderScales = { 0.6f, 1f, 2f };
     public static readonly string[] RenderScaleLabels = { "Pixelated", "Normal", "High" };
