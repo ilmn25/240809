@@ -23,6 +23,12 @@ public class Inventory
     {
         if (info is not PlayerInfo player || player.Storage == null) return;
 
+        if (ReferenceEquals(player, Main.PlayerInfo) && ConstructionPalette.SelectedSlot is { } picked)
+        {
+            player.SetEquipment(picked);
+            return;
+        }
+
         ItemSlot held = ReferenceEquals(player, Main.PlayerInfo) ? Held : player.Storage.GetSelected();
         player.SetEquipment(held is { Stack: > 0 } ? held : null);
     }

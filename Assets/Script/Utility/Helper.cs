@@ -75,6 +75,14 @@ public static class Helper
         return new Color(r / 255f, g / 255f, b / 255f);
     }
 
+    public static float EaseOutBack(float t)
+    {
+        const float c1 = 1.70158f;
+        const float c3 = c1 + 1f;
+        float u = t - 1f;
+        return 1f + c3 * u * u * u + c1 * u * u;
+    }
+
     public static string ToDisplayName(ID id, bool lowercase = false)
     {
         string text = Regex.Replace(id.ToString(), "(?<!^)([A-Z])", " $1");

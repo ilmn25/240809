@@ -63,7 +63,7 @@ public partial class Item
         loot.Add(0.4f, 1, ID.IronChunks);
         loot.AddRare(0.08f, 1, ID.Geode);
         // Internal mining-box entity — placed by mining tools, never crafted by the player.
-        AddBlockDefinition(ID.MiningBox);
+        AddBlockDefinition(ID.MiningBox, description: "Marks a block to be mined by the crew. Pick it at a construction station and click a block to designate it, or click a placed marker to cancel and repair the block.");
         AddBlockDefinition(ID.OverlayBlock);
         // Materials
         AddMaterialDefinition(ID.Bullet, "High-explosive bullet rounds for guns.", materials: new Dictionary<ID, int> { { ID.Gunpowder, 1 }, { ID.Casing, 1 }}, craftStack: 5, time:1500);

@@ -1,6 +1,11 @@
 using System;
 using UnityEngine;
 
+public interface ISpawnSwing
+{
+    void SwingIntoPlace();
+}
+
 public abstract class EntityMachine : Machine, IInfoProvider
 { 
     public Info Info { get; private set; }

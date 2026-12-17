@@ -3,22 +3,29 @@ using UnityEngine;
 
 public static class Terraform
 {
-    private const int PreviewSpeed = 40;
     private const int MaxSnapRadius = 8;
     private const float SnapWeight = 0.5f;
     private const int Reach = 4;
+    private const int CellHoldFrames = 2;
+    private const float PreviewSpeed = 40;
+    private const float ClickBufferTime = 0.6f;
     private const float PreviewPulseDuration = 0.14f;
     private const float PreviewPulseScale = 0.08f;
     private static readonly Color InvalidPreviewColor = new(1f, 0.15f, 0.15f);
+    private static readonly Color MarkerHoverColor = new(1f, 0.9f, 0.2f);
 
     public static readonly List<Vector3Int> PendingBlocks = new ();
     private static GameObject _previewObject;
     private static LineRenderer[] _previewLines;
-    private static bool _hasPreviewPosition;
     private static Vector3Int _previewCell;
     private static bool _hasPreviewCell;
+    private static Vector3Int _stableCell;
+    private static bool _hasStableCell;
+    private static Vector3Int _candidateCell;
+    private static int _candidateFrames;
+    private static float _clickLatchUntil = -1f;
+    private static bool _cancelHold;
     private static float _previewPulse;
-    private static float _lastStationWarnTime = -999f;
     private static ID Target; 
 
     public static void Initialize()
@@ -33,18 +40,19 @@ public static class Terraform
 
         PlacementPreview.Initialize();
         _previewObject.SetActive(false);
-        _hasPreviewPosition = false;
         _hasPreviewCell = false;
+        _hasStableCell = false;
         _previewPulse = 0f;
     }
     
     public static void Update()
     {
-        if (GUIStorage.HoveringSlot)
+        bool heldDown = Control.Inst.ActionPrimary.Key();
+        if (!heldDown) _cancelHold = false;
+
+        if (GUIStorage.HoveringSlot || GUIMain.IsHover)
         {
-            _previewObject.SetActive(false);
-            _hasPreviewPosition = false;
-            PlacementPreview.Hide();
+            HidePreview();
             return;
         }
 
@@ -53,60 +61,117 @@ public static class Terraform
 
         ID picked = ConstructionPalette.Selected;
         Item item = picked != ID.Null ? Item.GetItem(picked) : held;
-        Target = picked == ID.Null && Aim.IsMiningTool() ? ID.MiningBox
-            : item != null && item.Type is ItemType.Block or ItemType.Structure ? item.ID
-            : ID.Null;
+        Target = item != null && item.Type is ItemType.Block or ItemType.Structure ? item.ID : ID.Null;
 
-        Vector3Int aim = Aim.Cell();
-        Vector3Int cell = aim;
         bool mining = Target == ID.MiningBox;
+        Vector3Int aim = Aim.Cell(mining);
+        Vector3Int cell = aim;
         bool cellValid = Target != ID.Null && Control.MouseLayer != -1 &&
                          TryFindCell(aim, ref cell);
+        if (cellValid)
+        {
+            Vector3Int aimed = cell;
+            cell = StableCell(aimed);
+            if (heldDown) cell = aimed;
+        }
+        else _hasStableCell = false;
+
+        BlockInfo marker = mining && cellValid ? FindMarker(cell) : null;
+        bool press = Control.Inst.ActionPrimary.KeyDown();
+        bool cancelling = press && marker != null;
         bool stationAllowed = Target == ID.ConstructionStation ||
                               cellValid && ConstructionStationMachine.Covers(cell);
         bool showPreview = cellValid && stationAllowed;
         bool valid = showPreview && IsWithinReach(cell) && !IsStructureOccupied(cell, item) &&
                      (picked == ID.Null || ConstructionPalette.Has(picked));
 
-        RefreshPreview(mining && showPreview, valid);
+        RefreshPreview(mining && showPreview, valid, marker != null);
         if (!mining && showPreview) PlacementPreview.Show(item, cell, valid);
         else PlacementPreview.Hide();
-        if (!cellValid)
-            return;
 
+        if (cellValid && Target != ID.Null && press && !cancelling)
+            _clickLatchUntil = Time.time + ClickBufferTime;
+        if (!cellValid)
+        {
+            ClearClick();
+            return;
+        }
         if (mining && showPreview) Position(cell);
 
-        if (!Control.Inst.ActionPrimary.Key())
+        if (!heldDown && Time.time >= _clickLatchUntil)
             return;
         if (!stationAllowed)
         {
-            WarnStationRequired();
+            ConstructionStationMachine.WarnRequired();
+            ClearClick();
             return;
         }
-        if (!valid ||
-            !Helper.isLayer(Control.MouseLayer, Main.IndexMap) ||
-            !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() ||
-            PendingBlocks.Contains(cell))
+        if (!valid || !Helper.isLayer(Control.MouseLayer, Main.IndexMap))
+        {
+            ClearClick();
             return;
-        if (Main.PlayerInfo.Machine is PlayerMachine player && player.PlaceSwinging)
+        }
+        if (Main.PlayerInfo.Machine is PlayerMachine player && !player.CanPlace)
             return;
+        if (cancelling)
+        {
+            ClearClick();
+            _cancelHold = true;
+            PlaceFeedback(cell, false);
+            marker.CancelMining();
+            return;
+        }
+        if (_cancelHold || PendingBlocks.Contains(cell))
+        {
+            ClearClick();
+            return;
+        }
 
+        ClearClick();
         Place(item, cell, picked != ID.Null);
     }
 
-    private static void WarnStationRequired()
+    private static void HidePreview()
     {
-        if (Time.time - _lastStationWarnTime < 2f) return;
-        _lastStationWarnTime = Time.time;
-        BarkModule.Notify("I need an active construction station nearby.", BarkModule.WarnColor);
+        _previewObject.SetActive(false);
+        PlacementPreview.Hide();
+        _hasStableCell = false;
+        ClearClick();
     }
 
-    private static void RefreshPreview(bool visible, bool valid)
+    private static void ClearClick() => _clickLatchUntil = -1f;
+
+    private static Vector3Int StableCell(Vector3Int cell)
+    {
+        if (!_hasStableCell || cell == _stableCell)
+        {
+            _hasStableCell = true;
+            _stableCell = cell;
+            _candidateCell = cell;
+            _candidateFrames = 0;
+            return cell;
+        }
+        if (cell != _candidateCell)
+        {
+            _candidateCell = cell;
+            _candidateFrames = 1;
+        }
+        else
+        {
+            _candidateFrames++;
+        }
+        if (_candidateFrames < CellHoldFrames) return _stableCell;
+        _stableCell = cell;
+        _candidateFrames = 0;
+        return cell;
+    }
+
+    private static void RefreshPreview(bool visible, bool valid, bool markerHover)
     {
         _previewObject.SetActive(visible);
         if (!visible) return;
 
-        Color color = valid ? Color.white : InvalidPreviewColor;
+        Color color = !valid ? InvalidPreviewColor : markerHover ? MarkerHoverColor : Color.white;
         WireframeBox.SetColor(_previewLines, color);
     }
 
@@ -116,9 +181,10 @@ public static class Terraform
 
         if (Target == ID.MiningBox)
         {
+            Audio.PlaySFX(item.Sfx, Main.PlayerInfo.position);
+            PlaceFeedback(cell, false);
             if (Main.CreativeMode) World.SetBlock(cell);
-            else if (Helper.IsHost()) Entity.Spawn(ID.MiningBox, cell);
-            else Intents.Send(IntentKind.PlaceStructure, (int)ID.MiningBox, cell);
+            else SpawnStructure(ID.MiningBox, cell);
             return;
         }
 
@@ -127,8 +193,7 @@ public static class Terraform
 
         if (item.Type == ItemType.Structure)
         {
-            if (Helper.IsHost()) Entity.Spawn(Target, cell);
-            else Intents.Send(IntentKind.PlaceStructure, (int)Target, cell);
+            SpawnStructure(Target, cell);
             Tutorial.OnPlaced(Target);
             ConsumePlacedItem(item, picked);
             return;
@@ -143,6 +208,12 @@ public static class Terraform
 
         World.SetBlock(cell, Block.ConvertID(Target));
         ConsumePlacedItem(item, picked);
+    }
+
+    private static void SpawnStructure(ID id, Vector3Int cell)
+    {
+        if (Helper.IsHost()) Entity.Spawn(id, cell);
+        else Intents.Send(IntentKind.PlaceStructure, (int)id, cell);
     }
 
     private static void ConsumePlacedItem(Item item, bool picked)
@@ -167,16 +238,8 @@ public static class Terraform
         _previewPulse = Mathf.Max(0f, _previewPulse - Time.deltaTime / PreviewPulseDuration);
 
         Vector3 position = new(cell.x, cell.y, cell.z);
-        if (!_hasPreviewPosition)
-        {
-            _previewObject.transform.position = position;
-            _hasPreviewPosition = true;
-        }
-        else
-        {
-            _previewObject.transform.position = Vector3.Lerp(_previewObject.transform.position,
-                position, Time.deltaTime * PreviewSpeed);
-        }
+        _previewObject.transform.position = Vector3.Lerp(_previewObject.transform.position,
+            position, Time.deltaTime * PreviewSpeed);
 
         float extra = PreviewPulseScale * _previewPulse;
         WireframeBox.SetBounds(_previewLines, Vector3.one * (-extra * 0.5f), Vector3.one * (1f + extra * 0.5f));
@@ -260,17 +323,20 @@ public static class Terraform
             : World.GetBlock(cell) == 0 && NavMap.Get(cell) == NavMap.Air;
     }
 
-    private static bool IsStructureOccupied(Vector3Int cell, Item held)
+    private static StructureInfo StructureAt(Vector3Int cell)
     {
-        if (held == null || held.Type != ItemType.Structure) return false;
-
         foreach (Info info in Info.Dictionary.Values)
         {
-            if (info is StructureInfo && !info.Destroyed &&
-                Vector3Int.FloorToInt(info.position) == cell)
-                return true;
+            if (info is StructureInfo { Destroyed: false } structure &&
+                Vector3Int.FloorToInt(structure.position) == cell)
+                return structure;
         }
-
-        return false;
+        return null;
     }
+
+    private static BlockInfo FindMarker(Vector3Int cell) =>
+        StructureAt(cell) is BlockInfo { id: ID.MiningBox } marker ? marker : null;
+
+    private static bool IsStructureOccupied(Vector3Int cell, Item held) =>
+        held is { Type: ItemType.Structure } && StructureAt(cell) != null;
 }

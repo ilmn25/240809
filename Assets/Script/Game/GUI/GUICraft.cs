@@ -24,22 +24,41 @@ public class GUICraft : GUIStorage
     {
         get
         {
-            if (CurrentSlot is not { Stack: > 0 } slot) return "";
+            if (CurrentSlot is not { ID: var id } slot || id == ID.Null) return "";
+            if (Mode == TradeMode.Pick)
+            {
+                string recipe = ItemRecipe.GetRecipe(id)?.DescribeIngredients(colored: true);
+                return string.IsNullOrEmpty(recipe) ? Item.GetItem(id)?.Description ?? "" : recipe;
+            }
+            if (slot.Stack <= 0) return "";
             return Mode switch
             {
                 TradeMode.Shop => $"price: {ShopPrice(slot.ID)}",
                 TradeMode.Sell =>
                     $"sells for {Trade.Format(Trade.Worth(slot.ID))} (you have {Main.PlayerInfo?.Storage?.GetAmount(slot.ID) ?? 0})",
-                TradeMode.Pick => "left click to select",
                 _ => ItemRecipe.GetRecipe(slot.ID)?.DescribeIngredients(colored: true) ?? "",
             };
         }
     }
 
+    private int Price(ID itemId) => ActiveCraftInfo?.PriceOf(itemId) ?? Trade.Worth(itemId);
+
     private string ShopPrice(ID itemId)
     {
-        int price = ActiveCraftInfo?.PriceOf(itemId) ?? Trade.Worth(itemId);
+        int price = Price(itemId);
         return Trade.Colored(Trade.Format(price), Trade.CanAfford(ID.Null, 0, price));
+    }
+
+    public override bool CanUseSlot(ItemSlot slot)
+    {
+        if (slot.Stack <= 0) return true;
+        return Mode switch
+        {
+            TradeMode.Shop => Trade.CanAfford(ID.Null, 0, Price(slot.ID)),
+            TradeMode.Sell => (Main.PlayerInfo?.Storage?.GetAmount(slot.ID) ?? 0) > 0,
+            TradeMode.Pick => ConstructionPalette.Has(slot.ID),
+            _ => ItemRecipe.GetRecipe(slot.ID)?.IsCraftable() ?? false,
+        };
     }
 
     public void UseDefaultStorage()
@@ -47,6 +66,13 @@ public class GUICraft : GUIStorage
         ActiveCraftInfo = null;
         Mode = TradeMode.Craft;
         ShowStorage(DefaultStorage);
+    }
+
+    public void CloseMenu()
+    {
+        if (Mode == TradeMode.Craft) return;
+        UseDefaultStorage();
+        GUIMain.RefreshStorage();
     }
 
     /// <summary>Shows a menu in the given mode: its slots then do whatever that mode says.</summary>
@@ -68,12 +94,28 @@ public class GUICraft : GUIStorage
 
     protected override void ActionPrimaryDown() => QueueOrCraftItem();
 
-    protected override void ActionSecondaryKey() => QueueOrCraftItem();
+    protected override void ActionSecondaryDown()
+    {
+        if (Mode != TradeMode.Pick) return;
+        ConstructionPalette.Leave();
+    }
+
+    protected override void ActionSecondaryKey()
+    {
+        if (Mode == TradeMode.Pick)
+        {
+            ConstructionPalette.Leave();
+            return;
+        }
+        QueueOrCraftItem();
+    }
 
     private void QueueOrCraftItem()
     {
-        if (CurrentSlot is not { Stack: > 0 } slot) return;
-        Item item = Item.GetItem(slot.ID);
+        if (CurrentSlot is not { ID: var id } slot || id == ID.Null) return;
+        if (Mode != TradeMode.Pick && slot.Stack <= 0) return;
+        Item item = Item.GetItem(id);
+        if (item == null) return;
 
         // A shop sells its stock for coins; a collector's window buys the clicked item;
         // a station crafts from the recipe.

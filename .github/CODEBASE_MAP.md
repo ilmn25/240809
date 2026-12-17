@@ -42,7 +42,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 | Camera | `Game/ViewPort.cs` | Orbit rotation, `CurrentRotation` |
 | Items | `Game/Item/Item.cs`, `ItemData.cs`, `ID.cs`, `Storage.cs`, `Loot.cs` | Item data, IDs, storage, drops |
 | Inventory | `Game/Player/Inventory.cs`, `ItemSlot.cs` | Held item, inventory UI state |
-| Shared | `Utility/Helper.cs`, `Game/Cache.cs`, `Audio.cs`, `Scene.cs`, `Session.cs`, `Event.cs` | Helpers and global services |
+| Shared | `Utility/Helper.cs`, `Utility/ScalePop.cs`, `Game/Cache.cs`, `Audio.cs`, `Scene.cs`, `Session.cs`, `Event.cs` | Helpers (`Helper.EaseOutBack`), scale pop-in (`ScalePop`), global services |
 
 ## Reusable flows
 
@@ -54,16 +54,35 @@ Block visuals are chunk meshes, not entities.
 
 **Construction zone**
 `ConstructionStationMachine` (`ID.ConstructionStation`, in the portable `PlayerPool` recipes) toggles
-on/off with right-click (`GlowOn` + `LampSync`). While on it opens `ConstructionPalette` in `GUICraft`
-(`TradeMode.Pick`): a catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `Block` items,
-or `MiningBox`; zero-count ones dimmed), showing owned counts; clicking picks `ConstructionPalette.Selected`
-(`MiningBox` selects mining designation). Palette slots render any non-null `ItemSlot.ID`
-(slot `Stack` is the owned count; 0 = dimmed), so `ItemSlot.clear()` must reset `ID` to `ID.Null`.
-`Terraform.Update` places the picked item (or the held one) from player storage and gates mining-box and
-all placement through `Covers(cell)` (10-block horizontal radius of an active station); previews hide
-outside a zone, and placing the station itself is exempt. `ConstructionPalette.Update` (from `GUIMain.Update`)
-keeps the list synced with inventory and closes/deactivates when the player leaves the zone or another
-menu takes over.
+on with right-click (`GlowOn` + `LampSync`) and opens `ConstructionPalette` in `GUICraft`; right-click while the
+palette is open only closes the palette menu back to the player pool (`GUICraft.CloseMenu`, shared with
+`InCraftState`/`TradeState` exits, keeping the inventory open), clears the selection and consumes that click
+(`ConstructionPalette.Leave` / `ClickConsumed`), while the station stays active for its zone.
+Mining designation is placed only from the palette like a block (pickaxes no longer place mining boxes):
+`Terraform` calls `Aim.Cell(Target == ID.MiningBox)` so the mining aim offset works without holding a pickaxe.
+`ConstructionPalette` (`TradeMode.Pick`) is a static
+catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `Block` items, or `MiningBox`);
+clicking picks `ConstructionPalette.Selected` (`MiningBox` selects mining designation), hovering shows item tooltip
+plus `GUICraft.HoveredItemDetails` (recipe ingredients, or the description when no recipe). `Terraform.Update` places
+the picked item (or the held one); picked blocks need no inventory — placement calls `ItemRecipe.TakeIngredients`
+(`ConstructionPalette.Has`/`Consume`), and all placement is gated through `Covers(cell)` (10-block horizontal radius
+of an active station); previews hide outside a zone, and placing the station itself is exempt.
+`ConstructionPalette.Update` (from `GUIMain.Update`) deactivates the station and resets the picker only when the
+player leaves the zone or the station is destroyed.
+Mining markers (`ID.MiningBox`, a `BlockMachine`/`BlockInfo` over the terrain block) are cancelled with the mining
+blueprint selected (left-click a marker cell inside an active zone; the wireframe turns yellow whenever hovering a
+placed marker): `Terraform` finds the
+marker via `FindMarker` and calls `BlockInfo.CancelMining`, which rescues partial progress (heal text, dust/spark),
+clears `BlockDamage` and removes it from its chunk. Right-click on a marker also cancels (and right-click with the
+palette open closes the palette). Marker readability: `BlockMachine.LateUpdate` pulses the overlay scale
+(tighter/faster as `BlockInfo.MiningProgress` rises) plus a hit pulse on health drops and a `SwingIntoPlace` pop;
+`BlockInfo.OnHit` emits a Spark+Smoke burst per 25% step; `BlockInfo.WorldStatus` shows `Mining <Block> <n>%` while
+worked.
+Construction picking holds the picked item like a hotbar item (`ConstructionPalette.SelectedSlot` feeds
+`Inventory.RefreshHeldItem`, so blocks show their sprite and `MiningBox` shows the blueprint); while
+`ConstructionPalette.Placing` is true `Control.HandleAttack`, `PlayerMachine.OnUpdate` and the GUI hover guards keep
+clicks from also attacking/using the hotbar item, and `Terraform` skips placement while hovering the GUI.
+
 
 **Structure placement**
 `Terraform.Place` → host `Entity.Spawn` or client `IntentKind.PlaceStructure`
@@ -73,15 +92,29 @@ Structure visuals live in `StructureMachine` (`SpriteRenderer` child `Sprite`).
 The player place swing (`PlayerMachine.PlayPlaceSwing`) is a coroutine that owns the animator
 clips; `MobInfo.SetEquipment` must not enter `EquipSelectState` while `PlayerMachine.PlaceSwinging`,
 because consuming a cursor-held stack re-equips the hotbar item and would cancel the swing.
+Placement is never gated on the swing (`PlayPlaceSwing` no-ops while one runs): gating on
+`PlaceSwinging` drops fast clicks because the telegraph clip runs slower than the click rate.
 
 **Inventory feedback**
 Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
 and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots into the clicked recipe
 slot; the result only punches the destination slot. Storage-to-craft and storage-to-storage travel
 animate; craft results and anything involving the cursor only punch. Any cursor gain pops the cursor
-icon centrally from `GUICursor.UpdateCursorSlot`. Never toggle `Main.GUICursor` active state per frame
+icon centrally from `GUICursor.UpdateCursorSlot`. `GUICraft.CanUseSlot` dims slots the player cannot use
+(missing recipe ingredients, unaffordable shop price, nothing to sell, palette out of resources). Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
+Spending and crafting feedback: `ItemRecipe.RemoveFrom` and `Trade.TrySpend` aggregate what each player's
+storage/backpack actually lost and call `FloatingText.ShowSpentText` once per player (`-N <Item>` / `-<coins>`
+above them); non-player sources (containers, stations) stay silent.
+
+**World hover text**
+`Control.HandleInput` raycasts `MouseTarget` and calls `FloatingText.SetHover(Info)` (`HoveredInfo`, within
+`HoverRange`) each frame; `FloatingText.DrawName` draws `Info.HoverTitle` + `Info.HoverDetails` above the hovered
+entity (falling back to the nearest named entity from `SetName`). Overrides: `BlockInfo` (mining markers/%
+progress), `StructureInfo` (world status, construction-station hint, damaged HP), `ContainerInfo`/`CraftInfo`
+(RMB hints), `PlanterInfo` (crop/water/harvest), `ItemInfo` (drop title + pick-up hint), `MobInfo`/`PlayerInfo`
+(HP).
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

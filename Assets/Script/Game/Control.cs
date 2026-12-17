@@ -135,10 +135,7 @@ public class Control
         BindPlayer(next);
 
         if (GUIMain.GUICraft != null && GUIMain.GUICraft.ActiveCraftInfo != null)
-        {
-            GUIMain.GUICraft.UseDefaultStorage();
-            GUIMain.RefreshStorage();
-        }
+            GUIMain.GUICraft.CloseMenu();
 
         if (!Helper.IsHost())
         {
@@ -212,6 +209,7 @@ public class Control
     private static void HandleAttack()
     {
         if (!Inst.ActionPrimary.KeyDown() || GUIMain.IsHover || GUIMain.CursorActive) return;
+        if (ConstructionPalette.Placing) return;
         if (Main.PlayerInfo?.CanAttack != true) return;
         if (Main.PlayerInfo.Machine is not EntityMachine em) return;
         if (!Helper.IsHost() && !PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid)) return;
@@ -297,7 +295,14 @@ public class Control
     
     private static void HandleInput()
     {
-        if (GUIMain.CursorActive) return;
+        if (GUIMain.CursorActive || ConstructionPalette.ClickConsumed) return;
+
+        if (GUIMain.Showing && GUIMain.GUICraft.Mode == TradeMode.Pick &&
+            Inst.ActionSecondary.KeyDown())
+        {
+            ConstructionPalette.Leave();
+            return;
+        }
 
         bool clicked = Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover;
         if (clicked && HandleDialogueClick()) return;

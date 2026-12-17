@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private static readonly Color SelectedGlow = new Color(1f, 0.84f, 0.35f, 0.55f);
-    private static readonly Color DimmedColor = new Color(1f, 1f, 1f, 0.3f);
+    private static readonly Color UnavailableTint = new Color(0.4f, 0.4f, 0.4f, 1f);
     private const float GlowPulseSpeed = 4f;
     private const float GlowMinAlpha = 0.35f;
     private const float GlowMaxAlpha = 0.75f;
@@ -50,10 +50,10 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             return;
         }
         ItemSlot slot = GUIStorage.Storage.List[slotNumber];
-        if (slot.ID != ID.Null)
+        if (slot.Stack != 0)
         {
             _image.sprite =Cache.LoadSprite("Sprite/" + slot.ID);
-            _image.color = slot.Stack > 0 ? Color.white : DimmedColor;
+            _image.color = GUIStorage.CanUseSlot(slot) ? Color.white : UnavailableTint;
             _text.text = slot.Stack > 1 ? slot.Stack.ToString() : "";
         }
         else 

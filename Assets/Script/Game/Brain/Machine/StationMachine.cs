@@ -43,12 +43,15 @@ public class ConstructionStationMachine: StructureMachine, IActionSecondaryInter
 
     public void OnActionSecondary(Info info)
     {
-        bool on = !Structure.GlowOn;
-        SetActive(on);
+        if (ConstructionPalette.IsOpenFor(this))
+        {
+            ConstructionPalette.Leave();
+            return;
+        }
+        SetActive(true);
         Audio.PlaySFX(SfxID.Item, transform.position);
         SwingFromInteraction();
-        if (on) ConstructionPalette.Open(this);
-        else if (ConstructionPalette.Station == this) ConstructionPalette.Close();
+        ConstructionPalette.Open(this);
     }
 
     public void SetActive(bool active)
@@ -56,6 +59,15 @@ public class ConstructionStationMachine: StructureMachine, IActionSecondaryInter
         if (Structure.GlowOn == active) return;
         Structure.GlowOn = active;
         LampSync.Toggle(this, Structure);
+    }
+
+    private static float _lastWarnTime = -999f;
+
+    public static void WarnRequired()
+    {
+        if (Time.time - _lastWarnTime < 2f) return;
+        _lastWarnTime = Time.time;
+        BarkModule.Notify("I need an active construction station nearby.", BarkModule.WarnColor);
     }
 
     public static bool Covers(Vector3Int cell)

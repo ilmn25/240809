@@ -39,10 +39,7 @@ public class TradeState : State
     public override void OnExitState()
     {
         if (GUIMain.GUICraft.ActiveCraftInfo == _menu)
-        {
-            GUIMain.GUICraft.UseDefaultStorage();
-            GUIMain.RefreshStorage();
-        }
+            GUIMain.GUICraft.CloseMenu();
 
         _menu = null;
     }

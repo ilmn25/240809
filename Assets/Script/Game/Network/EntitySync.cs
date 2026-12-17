@@ -162,7 +162,7 @@ public static class EntitySync
                 info.ownerId = ownerId;
                 info.position = pos;
                 Entity.SpawnFromInfo(info, true);
-                if (info.Machine is StructureMachine placedStructure) placedStructure.SwingIntoPlace();
+                if (info.Machine is ISpawnSwing placed) placed.SwingIntoPlace();
                 isExist = true;
                 targetInfo = info;
             }

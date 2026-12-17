@@ -74,6 +74,8 @@ public abstract class GUIStorage : GUI
     public GUIStorageSlot GetSlot(int index) =>
         index >= 0 && index < _slots.Count ? _slots[index] : null;
 
+    public virtual bool CanUseSlot(ItemSlot slot) => true;
+
     protected virtual int VisibleSlotCount(Storage storage) => SlotAmount * RowAmount;
 
     protected virtual int SlotColumns(Storage storage) => SlotAmount;

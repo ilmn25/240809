@@ -141,9 +141,11 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     public bool PlaceSwinging => _placeSwing != null;
 
+    public bool CanPlace => IsCurrentState<DefaultState>() || IsCurrentState<EquipSelectState>();
+
     public void PlayPlaceSwing()
     {
-        if (PlaceSwinging || !IsCurrentState<DefaultState>() || Info.Animator == null) return;
+        if (PlaceSwinging || !CanPlace || Info.Animator == null) return;
         _placeSwing = StartCoroutine(PlaceSwingRoutine());
     }
 
@@ -234,6 +236,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             }
 
             if (GUIMain.IsHover || GUIStorage.HoveringSlot) return;
+            if (ConstructionPalette.Placing) return;
             if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                 Attack();
             else if (Info.Equipment?.Info.Type == ItemType.Consumable && Control.Inst.ActionPrimary.KeyDown())

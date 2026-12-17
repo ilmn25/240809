@@ -51,20 +51,12 @@ public static class PlacementEffect
         float angle = SwingAngle * decay * Mathf.Cos(t * Mathf.PI * 2f * SwingTurns);
 
         float popT = Mathf.Clamp01(block.Age / PopDuration);
-        float pop = Mathf.Lerp(StartScale, 1f, EaseOutBack(popT));
+        float pop = Mathf.Lerp(StartScale, 1f, Helper.EaseOutBack(popT));
 
         Transform transform = block.Object.transform;
         transform.rotation = Quaternion.Euler(0f, angle, 0f);
         transform.localScale = Vector3.one * pop;
         transform.position = block.Position + Vector3.up * (LiftHeight * decay);
-    }
-
-    private static float EaseOutBack(float t)
-    {
-        const float c1 = 1.70158f;
-        const float c3 = c1 + 1f;
-        float u = t - 1f;
-        return 1f + c3 * u * u * u + c1 * u * u;
     }
 
     private sealed class SwingingBlock
