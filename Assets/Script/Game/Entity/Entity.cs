@@ -149,6 +149,7 @@ public class Entity
                 AddStructure<MasonryWorkbenchMachine>(ID.MasonryWorkbench, Vector3Int.one, Main.IndexCollide);
                 AddStructure<AnvilMachine>(ID.Anvil, Vector3Int.one, Main.IndexCollide);
                 AddStructure<FieldStationMachine>(ID.FieldStation, Vector3Int.one, Main.IndexCollide);
+                AddStructure<ConstructionStationMachine>(ID.ConstructionStation, Vector3Int.one, Main.IndexCollide);
                 AddStructure<PulverizerMachine>(ID.Pulverizer, Vector3Int.one, Main.IndexCollide);
                 AddStructure<RefineryMachine>(ID.Refinery, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ImprovisedPlanterMachine>(ID.ImprovisedPlanter, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
@@ -248,6 +249,11 @@ public class Entity
                 loot = new (ID.FieldStation);
                 loot.Add(1, 2, ID.Wood);
                 loot.Add(0.5f, 2, ID.Sticks);
+
+                loot = new (ID.ConstructionStation);
+                loot.Add(1, 4, ID.Wood);
+                loot.Add(0.5f, 4, ID.Sticks);
+                loot.Add(0.5f, 1, ID.StoneBlock);
 
                 loot = new (ID.Pulverizer);
                 loot.Add(1, 2, ID.Steel);

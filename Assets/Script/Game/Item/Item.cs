@@ -308,4 +308,6 @@ public partial class Item
         return null;
     }
 
+    public static IEnumerable<Item> All => Dictionary.Values;
+
 }

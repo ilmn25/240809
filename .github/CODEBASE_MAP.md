@@ -52,6 +52,19 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 → `MapLoad.RefreshExistingChunk`; `PlacementEffect.Block` renders transient swing.
 Block visuals are chunk meshes, not entities.
 
+**Construction zone**
+`ConstructionStationMachine` (`ID.ConstructionStation`, in the portable `PlayerPool` recipes) toggles
+on/off with right-click (`GlowOn` + `LampSync`). While on it opens `ConstructionPalette` in `GUICraft`
+(`TradeMode.Pick`): a catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `Block` items,
+or `MiningBox`; zero-count ones dimmed), showing owned counts; clicking picks `ConstructionPalette.Selected`
+(`MiningBox` selects mining designation). Palette slots render any non-null `ItemSlot.ID`
+(slot `Stack` is the owned count; 0 = dimmed), so `ItemSlot.clear()` must reset `ID` to `ID.Null`.
+`Terraform.Update` places the picked item (or the held one) from player storage and gates mining-box and
+all placement through `Covers(cell)` (10-block horizontal radius of an active station); previews hide
+outside a zone, and placing the station itself is exempt. `ConstructionPalette.Update` (from `GUIMain.Update`)
+keeps the list synced with inventory and closes/deactivates when the player leaves the zone or another
+menu takes over.
+
 **Structure placement**
 `Terraform.Place` → host `Entity.Spawn` or client `IntentKind.PlaceStructure`
 → `Entity.Spawn` (`Initialize`, swings via `StructureMachine.SwingIntoPlace`, `EntitySync.BroadcastEntitySpawn`)

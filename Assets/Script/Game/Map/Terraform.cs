@@ -15,10 +15,10 @@ public static class Terraform
     private static GameObject _previewObject;
     private static LineRenderer[] _previewLines;
     private static bool _hasPreviewPosition;
-    private static bool _overlayEnabled;
     private static Vector3Int _previewCell;
     private static bool _hasPreviewCell;
     private static float _previewPulse;
+    private static float _lastStationWarnTime = -999f;
     private static ID Target; 
 
     public static void Initialize()
@@ -51,38 +51,54 @@ public static class Terraform
         Item held = Inventory.CurrentItemData;
         Control.UpdateMouseTarget(true);
 
-        if (Control.Inst.terraform.KeyDown())
-            _overlayEnabled = !_overlayEnabled;
-
-        Target = Aim.IsMiningTool() ? ID.MiningBox
-            : held != null && held.Type is ItemType.Block or ItemType.Structure ? held.ID
+        ID picked = ConstructionPalette.Selected;
+        Item item = picked != ID.Null ? Item.GetItem(picked) : held;
+        Target = picked == ID.Null && Aim.IsMiningTool() ? ID.MiningBox
+            : item != null && item.Type is ItemType.Block or ItemType.Structure ? item.ID
             : ID.Null;
 
         Vector3Int aim = Aim.Cell();
         Vector3Int cell = aim;
         bool mining = Target == ID.MiningBox;
-        bool aimVisible = !mining || _overlayEnabled;
         bool cellValid = Target != ID.Null && Control.MouseLayer != -1 &&
                          TryFindCell(aim, ref cell);
-        bool valid = cellValid && IsWithinReach(cell) && !IsStructureOccupied(cell, held);
+        bool stationAllowed = Target == ID.ConstructionStation ||
+                              cellValid && ConstructionStationMachine.Covers(cell);
+        bool showPreview = cellValid && stationAllowed;
+        bool valid = showPreview && IsWithinReach(cell) && !IsStructureOccupied(cell, item) &&
+                     (picked == ID.Null || ConstructionPalette.Has(picked));
 
-        RefreshPreview(mining && aimVisible && cellValid, valid);
-        if (!mining && aimVisible && cellValid) PlacementPreview.Show(held, cell, valid);
+        RefreshPreview(mining && showPreview, valid);
+        if (!mining && showPreview) PlacementPreview.Show(item, cell, valid);
         else PlacementPreview.Hide();
-        if (!aimVisible || !cellValid)
+        if (!cellValid)
             return;
 
-        if (mining) Position(cell);
+        if (mining && showPreview) Position(cell);
 
-        bool canPlace = valid && Helper.isLayer(Control.MouseLayer, Main.IndexMap) &&
-                        Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() &&
-                        !PendingBlocks.Contains(cell);
-        if (!canPlace || !Control.Inst.ActionPrimary.Key())
+        if (!Control.Inst.ActionPrimary.Key())
+            return;
+        if (!stationAllowed)
+        {
+            WarnStationRequired();
+            return;
+        }
+        if (!valid ||
+            !Helper.isLayer(Control.MouseLayer, Main.IndexMap) ||
+            !Main.PlayerInfo.Machine.IsCurrentState<DefaultState>() ||
+            PendingBlocks.Contains(cell))
             return;
         if (Main.PlayerInfo.Machine is PlayerMachine player && player.PlaceSwinging)
             return;
 
-        Place(held, cell);
+        Place(item, cell, picked != ID.Null);
+    }
+
+    private static void WarnStationRequired()
+    {
+        if (Time.time - _lastStationWarnTime < 2f) return;
+        _lastStationWarnTime = Time.time;
+        BarkModule.Notify("I need an active construction station nearby.", BarkModule.WarnColor);
     }
 
     private static void RefreshPreview(bool visible, bool valid)
@@ -94,7 +110,7 @@ public static class Terraform
         WireframeBox.SetColor(_previewLines, color);
     }
 
-    private static void Place(Item held, Vector3Int cell)
+    private static void Place(Item item, Vector3Int cell, bool picked)
     {
         if (Main.PlayerInfo.Machine is PlayerMachine player) player.PlayPlaceSwing();
 
@@ -106,15 +122,15 @@ public static class Terraform
             return;
         }
 
-        Audio.PlaySFX(held.Sfx, Main.PlayerInfo.position);
-        PlaceFeedback(cell, held.Type == ItemType.Structure);
+        Audio.PlaySFX(item.Sfx, Main.PlayerInfo.position);
+        PlaceFeedback(cell, item.Type == ItemType.Structure);
 
-        if (held.Type == ItemType.Structure)
+        if (item.Type == ItemType.Structure)
         {
             if (Helper.IsHost()) Entity.Spawn(Target, cell);
             else Intents.Send(IntentKind.PlaceStructure, (int)Target, cell);
             Tutorial.OnPlaced(Target);
-            RemoveHeldItem();
+            ConsumePlacedItem(item, picked);
             return;
         }
 
@@ -126,6 +142,16 @@ public static class Terraform
         }
 
         World.SetBlock(cell, Block.ConvertID(Target));
+        ConsumePlacedItem(item, picked);
+    }
+
+    private static void ConsumePlacedItem(Item item, bool picked)
+    {
+        if (picked)
+        {
+            ConstructionPalette.Consume(item.ID);
+            return;
+        }
         RemoveHeldItem();
     }
 

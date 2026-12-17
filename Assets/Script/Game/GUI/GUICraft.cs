@@ -15,6 +15,7 @@ public class GUICraft : GUIStorage
     {
         TradeMode.Shop => "buy",
         TradeMode.Sell => "sell",
+        TradeMode.Pick => "select",
         _ => "craft",
     };
 
@@ -29,6 +30,7 @@ public class GUICraft : GUIStorage
                 TradeMode.Shop => $"price: {ShopPrice(slot.ID)}",
                 TradeMode.Sell =>
                     $"sells for {Trade.Format(Trade.Worth(slot.ID))} (you have {Main.PlayerInfo?.Storage?.GetAmount(slot.ID) ?? 0})",
+                TradeMode.Pick => "left click to select",
                 _ => ItemRecipe.GetRecipe(slot.ID)?.DescribeIngredients(colored: true) ?? "",
             };
         }
@@ -55,6 +57,15 @@ public class GUICraft : GUIStorage
         ShowStorage(menu.GetStoragePool());
     }
 
+    /// <summary>Shows the construction picker: its slots list the placeable block catalog
+    /// and clicking one selects it for placement.</summary>
+    public void UsePalette(Storage palette)
+    {
+        ActiveCraftInfo = null;
+        Mode = TradeMode.Pick;
+        ShowStorage(palette);
+    }
+
     protected override void ActionPrimaryDown() => QueueOrCraftItem();
 
     protected override void ActionSecondaryKey() => QueueOrCraftItem();
@@ -75,6 +86,12 @@ public class GUICraft : GUIStorage
         if (Mode == TradeMode.Sell)
         {
             Sell(item);
+            return;
+        }
+
+        if (Mode == TradeMode.Pick)
+        {
+            ConstructionPalette.Pick(item.ID);
             return;
         }
 

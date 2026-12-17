@@ -7,6 +7,8 @@ public enum TradeMode
     Shop,
     /// <summary>Sell it for coins worth it (the collector).</summary>
     Sell,
+    /// <summary>Pick it as the active construction item (the construction station).</summary>
+    Pick,
 }
 
 /// <summary>Implemented by the NPCs that open a trade window through the craft UI — the

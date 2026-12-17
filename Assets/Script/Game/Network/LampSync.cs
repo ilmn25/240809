@@ -42,37 +42,40 @@ public static class LampSync
         _registered = false;
     }
 
-    /// <summary>Called by LampMachine right after a local toggle.
+    /// <summary>Called by a toggleable structure right after a local toggle.
     /// Host broadcasts the new state; a client relays the request to the host.</summary>
-    public static void Toggle(LampMachine lamp, StructureInfo structureInfo)
+    public static void Toggle(StructureMachine machine, StructureInfo structureInfo)
     {
         if (NetworkServer.active)
         {
             NetworkServer.SendToReady(new LampStateMessage
             {
-                uid = lamp.Info.uid,
+                uid = machine.Info.uid,
                 on = structureInfo.GlowOn
             });
         }
         else if (NetworkClient.isConnected)
         {
-            NetworkClient.Send(new LampToggleMessage { uid = lamp.Info.uid });
+            NetworkClient.Send(new LampToggleMessage { uid = machine.Info.uid });
         }
     }
+
+    private static StructureInfo Toggleable(Info info) =>
+        info is StructureInfo { Machine: LampMachine or ConstructionStationMachine } structure ? structure : null;
 
     private static void OnServerLampToggle(NetworkConnectionToClient conn, LampToggleMessage msg)
     {
         if (!NetworkServer.active) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info)) return;
-        if (info.Machine is not LampMachine) return;
-        if (info is not StructureInfo structureInfo) return;
+        StructureInfo structure = Toggleable(info);
+        if (structure == null) return;
 
         // Flip the authoritative state; the broadcast below updates every client.
-        structureInfo.GlowOn = !structureInfo.GlowOn;
+        structure.GlowOn = !structure.GlowOn;
         NetworkServer.SendToReady(new LampStateMessage
         {
             uid = msg.uid,
-            on = structureInfo.GlowOn
+            on = structure.GlowOn
         });
     }
 
@@ -81,9 +84,9 @@ public static class LampSync
         // Host applies toggles locally already â€” ignore its own broadcast.
         if (Helper.IsHost()) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info)) return;
-        if (info.Machine is not LampMachine) return;
-        if (info is not StructureInfo structureInfo) return;
+        StructureInfo structure = Toggleable(info);
+        if (structure == null) return;
 
-        structureInfo.GlowOn = msg.on;
+        structure.GlowOn = msg.on;
     }
 }

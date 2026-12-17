@@ -47,6 +47,7 @@ public static class CombustionRegistry
         // burnable wood converting to charcoal.
         BurnStructure(ID.Desk);
         BurnStructure(ID.FieldStation);
+        BurnStructure(ID.ConstructionStation);
         BurnStructure(ID.Sawmill);
         BurnStructure(ID.ImprovisedPlanter);
         BurnStructure(ID.Bed);

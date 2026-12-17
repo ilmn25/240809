@@ -109,6 +109,7 @@ public static class GUIMain
     public static void OnGameEnd()
     {
         ContainerWindow.Close();
+        ConstructionPalette.Reset();
         Main.GUIRaid.gameObject.SetActive(false);
         Show(false);
     }
@@ -129,6 +130,7 @@ public static class GUIMain
         SyncBackpack();
         BackpackInv.Update();
         GUICraft.Update();
+        ConstructionPalette.Update();
         PlayerList.Update();
         UpdateHudText();
         CheckAllDowned();

@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 public class CraftInfo : SpriteStructureInfo
 {
     private const int QueuePreview = 2;
-private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield, ID.Shelf);
+private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.ConstructionStation, ID.Torch, ID.MulchBlock, ID.Campfire, ID.WoodenShield, ID.Shelf);
 
     private static readonly ID[] MaterialWants =
     {
@@ -205,7 +205,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
 
     private static Storage CreateNoRefreshPool(params ID[] recipes)
     {
-        Storage storage = new NoRefreshStorage(9);
+        Storage storage = new NoRefreshStorage(10);
         foreach (ID recipe in recipes)
             storage.CreateAndAddItem(recipe);
 
