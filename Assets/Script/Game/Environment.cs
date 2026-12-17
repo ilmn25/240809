@@ -52,6 +52,7 @@ public static class Environment
     internal static float CycleLength => BaseCycle * Save.Inst.dayLength.Scale();
 
     private static CoroutineTask _cycle;
+    private static float _cycleStartFraction;
     private static EnvironmentType _target = EnvironmentType.None;
     private static EnvironmentType _dayType = EnvironmentType.Day;
     private static Mood _shown;
@@ -132,13 +133,16 @@ public static class Environment
             {
                 NightCountdown = 0f;
                 Save.Inst.weather = _dayType;
+                _cycleStartFraction = 0f;
                 yield return null;
                 continue;
             }
 
             while (Raid.Active) yield return null;
+            float startFraction = _cycleStartFraction;
+            _cycleStartFraction = 0f;
             Save.Inst.weather = _dayType;
-            NightCountdown = CycleLength;
+            NightCountdown = CycleLength * (1f - startFraction);
             while (NightCountdown > DuskLength)
             {
                 NightCountdown -= Intermission.Active ? 0f : Time.deltaTime;
@@ -176,19 +180,45 @@ public static class Environment
             if (Save.Inst != world || !Helper.IsHost()) yield break;
             if (!raided) continue;
 
-            Save.Inst.day++;
-            if (Save.Inst.day >= 10 && Random.value < 0.15f)
-            {
-                BarkModule.Alarm("The sky is red...");
-                _dayType = EnvironmentType.Rapture;
-            }
-            else if (Random.value < 0.25f) _dayType = EnvironmentType.DayWarm;
-            else if (Save.Inst.day >= 15) _dayType = EnvironmentType.DayOvercast;
-            else _dayType = EnvironmentType.Day;
-            MawQuota.OnDayPassed();
-            if (Settings.Inst != null && Settings.Inst.AutoSaveIndex == 2) Saves.SaveGame();
-            DayTriggered?.Invoke(Save.Inst.day);
+            RollDay(Save.Inst);
         }
+    }
+
+    private static void RollDay(Save save)
+    {
+        save.day++;
+        if (save.day >= 10 && Random.value < 0.15f)
+        {
+            BarkModule.Alarm("The sky is red...");
+            _dayType = EnvironmentType.Rapture;
+        }
+        else if (Random.value < 0.25f) _dayType = EnvironmentType.DayWarm;
+        else if (save.day >= 15) _dayType = EnvironmentType.DayOvercast;
+        else _dayType = EnvironmentType.Day;
+        MawQuota.OnDayPassed();
+        if (Settings.Inst != null && Settings.Inst.AutoSaveIndex == 2) Saves.SaveGame();
+        DayTriggered?.Invoke(save.day);
+    }
+
+    public static void AdvanceTime(float days)
+    {
+        Save save = Save.Inst;
+        if (save == null || days <= 0f) return;
+
+        int wholeDays = Mathf.FloorToInt(days);
+        float fraction = days - wholeDays;
+        for (int i = 0; i < wholeDays; i++) RollDay(save);
+
+        Forced = null;
+        float duskStart = 1f - DuskLength / CycleLength;
+        save.weather = fraction >= duskStart ? EnvironmentType.Sunset : _dayType;
+
+        if (_cycle != null && _cycle.Running)
+        {
+            _cycleStartFraction = fraction;
+            _cycle.Stop();
+        }
+        else NightCountdown = 0f;
     }
 
     private static Mood MoodOf(EnvironmentType type) => type switch

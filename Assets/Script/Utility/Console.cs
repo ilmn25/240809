@@ -1,7 +1,9 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
+using System.Text;
 using Mirror;
 
 public class Console : MonoBehaviour
@@ -17,6 +19,25 @@ public class Console : MonoBehaviour
     private static bool _menuTextActive;
     private static readonly List<string> _history = new ();
     private static int _historyIndex = -1;
+
+    private const int MaxSuggestionLine = 16;
+    private static readonly string[] CommandNames =
+    {
+        "air", "carriage", "day", "delver", "e", "edit", "flat", "fly", "fps", "h", "horse", "i",
+        "ip", "j", "pet", "save", "set", "shake", "skip", "t", "time", "tp", "unhost", "weather", "world"
+    };
+    private static readonly string[] WeatherNames = { "clear", "rain", "snow", "leaf", "lightning", "wind", "storm" };
+    private static readonly string[] TimeNames = BuildTimeNames();
+    private static readonly string[] SetCommands = { "1", "2", "move", "move1", "move2", "copy", "save", "paste", "fill" };
+    private static readonly string[] PasteFlags = { "c" };
+    private static readonly string[] IdNames = Without(Enum.GetNames(typeof(ID)), "Null");
+    private static readonly string[] GenNames = Enum.GetNames(typeof(GenType));
+    private static readonly List<string> _addedSetPieceNames = new ();
+    private static string[] _setPieceNames;
+    private static List<string> _completionMatches;
+    private static int _completionIndex = -1;
+    private static int _completionStart;
+    private static int _completionEnd;
     
     private static float _fps = 0.0f;
     private static int _frameCount = 0;
@@ -49,6 +70,9 @@ public class Console : MonoBehaviour
         if (_showInfo) FPS();
         if (IsTyping)
         {
+            string snapshotInput = _input;
+            int snapshotCursor = _cursorPos;
+
             foreach (char c in Input.inputString)
             {
                 if (c == '\b')
@@ -140,7 +164,13 @@ public class Console : MonoBehaviour
                 _historyIndex = -1;
             }
 
-            ShowConsoleText(BuildConsoleText(_input.Insert(_cursorPos, "|")));
+            if (_input != snapshotInput || _cursorPos != snapshotCursor)
+                ResetCompletion();
+
+            if (Input.GetKeyDown(KeyCode.Tab))
+                CycleCompletion();
+
+            ShowConsoleText(BuildConsoleText(_input.Insert(_cursorPos, "|"), BuildSuggestionLine()));
         }
         else if (OutputTimer > 0 || _showInfo)
         {
@@ -157,6 +187,7 @@ public class Console : MonoBehaviour
             IsTyping = true;
             _input = "";
             _cursorPos = 0;
+            ResetCompletion();
         }
 
         if (Input.GetKeyDown(KeyCode.F1)) _showInfo = !_showInfo;
@@ -164,7 +195,7 @@ public class Console : MonoBehaviour
         UpdateSetPieceLines();
     }
 
-    private static string BuildConsoleText(string inputLine)
+    private static string BuildConsoleText(string inputLine, string suggestions = null)
     {
         string info = "";
         if (_showInfo && Main.PlayerInfo != null)
@@ -172,7 +203,206 @@ public class Console : MonoBehaviour
             Vector3Int pos = Vector3Int.FloorToInt(Main.PlayerInfo.position);
             info = $"FPS: {Mathf.Ceil(_fps)}\nX:{pos.x} Y:{pos.y} Z:{pos.z}\n";
         }
-        return info + (inputLine != null ? "> " + inputLine + "\n" : "") + Output;
+        return info + (inputLine != null ? "> " + inputLine + "\n" : "") + (suggestions ?? "") + Output;
+    }
+
+    private static void CycleCompletion()
+    {
+        if (_completionMatches == null)
+        {
+            BeginCompletion();
+            return;
+        }
+        _completionIndex = (_completionIndex + 1) % _completionMatches.Count;
+        ApplyCompletion();
+    }
+
+    private static void BeginCompletion()
+    {
+        GetToken(_input, _cursorPos, out int start, out int end, out string[] previous, out string prefix);
+        List<string> matches = GetCandidates(previous, prefix);
+        if (matches.Count == 0) return;
+        _completionMatches = matches;
+        _completionIndex = 0;
+        _completionStart = start;
+        _completionEnd = end;
+        ApplyCompletion();
+    }
+
+    private static void ApplyCompletion()
+    {
+        string candidate = _completionMatches[_completionIndex];
+        if (_completionMatches.Count == 1) candidate += " ";
+        _input = _input.Substring(0, _completionStart) + candidate + _input.Substring(_completionEnd);
+        _completionEnd = _completionStart + candidate.Length;
+        _cursorPos = _completionEnd;
+    }
+
+    private static void ResetCompletion()
+    {
+        _completionMatches = null;
+        _completionIndex = -1;
+    }
+
+    private static string BuildSuggestionLine()
+    {
+        List<string> matches = _completionMatches;
+        int selected = _completionIndex;
+        if (matches == null)
+        {
+            GetToken(_input, _cursorPos, out _, out _, out string[] previous, out string prefix);
+            matches = GetCandidates(previous, prefix);
+            selected = -1;
+        }
+        if (matches.Count == 0) return "";
+
+        int start = 0;
+        if (matches.Count > MaxSuggestionLine && selected >= 0)
+        {
+            start = selected - MaxSuggestionLine / 2;
+            if (start < 0) start = 0;
+            if (start + MaxSuggestionLine > matches.Count) start = matches.Count - MaxSuggestionLine;
+        }
+        int end = Mathf.Min(matches.Count, start + MaxSuggestionLine);
+
+        StringBuilder line = new StringBuilder();
+        for (int i = start; i < end; i++)
+        {
+            if (i > start) line.Append("  ");
+            if (i == selected) line.Append('[').Append(matches[i]).Append(']');
+            else line.Append(matches[i]);
+        }
+        if (end < matches.Count) line.Append("  ...");
+        line.Append('\n');
+        return line.ToString();
+    }
+
+    private static void GetToken(string input, int cursorPos, out int start, out int end, out string[] previous, out string prefix)
+    {
+        start = cursorPos;
+        while (start > 0 && input[start - 1] != ' ') start--;
+        end = cursorPos;
+        while (end < input.Length && input[end] != ' ') end++;
+        prefix = input.Substring(start, cursorPos - start);
+        previous = start == 0
+            ? Array.Empty<string>()
+            : input.Substring(0, start).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private static List<string> GetCandidates(string[] previous, string prefix)
+    {
+        List<string> matches = new List<string>();
+        if (previous.Length == 0)
+        {
+            AddMatches(matches, CommandNames, prefix);
+            return matches;
+        }
+
+        string[] source = GetArgumentCandidates(previous[0], previous, previous.Length - 1);
+        if (source != null) AddMatches(matches, source, prefix);
+        return matches;
+    }
+
+    private static void AddMatches(List<string> matches, string[] source, string prefix)
+    {
+        foreach (string value in source)
+            if (value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) matches.Add(value);
+    }
+
+    private static string[] GetArgumentCandidates(string command, string[] previous, int argIndex)
+    {
+        switch (command)
+        {
+            case "e":
+            case "i":
+                return argIndex == 0 ? IdNames : null;
+            case "weather":
+                return WeatherNames;
+            case "time":
+                return argIndex == 0 ? TimeNames : null;
+            case "world":
+                return argIndex == 0 ? GenNames : null;
+            case "set":
+                return SetArgumentCandidates(previous, argIndex);
+            case "edit":
+                return argIndex == 0 ? EditTargets() : null;
+            default:
+                return null;
+        }
+    }
+
+    private static string[] SetArgumentCandidates(string[] previous, int argIndex)
+    {
+        if (argIndex == 0) return SetCommands;
+        if (previous.Length < 2) return null;
+        string sub = previous[1];
+        if (argIndex == 1)
+        {
+            if (sub == "save") return SetPieceNames();
+            if (sub == "paste") return PasteTargets();
+            if (sub == "fill") return IdNames;
+            return null;
+        }
+        if (argIndex == 2 && sub == "paste") return PasteFlags;
+        return null;
+    }
+
+    private static string[] SetPieceNames()
+    {
+        if (_setPieceNames == null)
+        {
+            HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (TextAsset asset in Resources.LoadAll<TextAsset>("Set")) names.Add(asset.name);
+            foreach (string name in _addedSetPieceNames) names.Add(name);
+            _setPieceNames = new string[names.Count];
+            names.CopyTo(_setPieceNames);
+            Array.Sort(_setPieceNames, StringComparer.OrdinalIgnoreCase);
+        }
+        return _setPieceNames;
+    }
+
+    private static string[] PasteTargets()
+    {
+        string[] names = SetPieceNames();
+        string[] targets = new string[names.Length + 1];
+        Array.Copy(names, targets, names.Length);
+        targets[names.Length] = ".";
+        return targets;
+    }
+
+    private static string[] EditTargets()
+    {
+        string[] names = SetPieceNames();
+        string[] targets = new string[names.Length + 1];
+        targets[0] = "save";
+        Array.Copy(names, 0, targets, 1, names.Length);
+        return targets;
+    }
+
+    private static void RegisterSetPieceName(string name)
+    {
+        if (!_addedSetPieceNames.Contains(name)) _addedSetPieceNames.Add(name);
+        _setPieceNames = null;
+    }
+
+    private static string[] Without(string[] values, string excluded)
+    {
+        List<string> result = new List<string>(values.Length);
+        foreach (string value in values)
+            if (value != excluded) result.Add(value);
+        return result.ToArray();
+    }
+
+    private static string[] BuildTimeNames()
+    {
+        List<string> names = new List<string> { "auto", "dawn", "dusk" };
+        foreach (string name in Enum.GetNames(typeof(EnvironmentType)))
+        {
+            if (name == nameof(EnvironmentType.None)) continue;
+            if (!names.Exists(existing => existing.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                names.Add(name);
+        }
+        return names.ToArray();
     }
 
     private static void UpdateSetPieceLines()
@@ -220,6 +450,9 @@ public class Console : MonoBehaviour
                 break;
             case "day":
                 SetDay();
+                break;
+            case "skip":
+                SkipDays();
                 break;
             case "set":
                 SetPieceCommands();
@@ -374,6 +607,29 @@ public class Console : MonoBehaviour
 
         Save.Inst.day = day;
         Print($"day: {day} ({Seasons.Current})");
+    }
+
+    private static void SkipDays()
+    {
+        if (_command.Length < 2 ||
+            !float.TryParse(_command[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float days) || days <= 0f)
+        {
+            Print("usage: skip <days>");
+            return;
+        }
+        if (!Helper.IsHost())
+        {
+            Print("only the host can change the day");
+            return;
+        }
+        if (Save.Inst == null)
+        {
+            Print("No active game.");
+            return;
+        }
+
+        Environment.AdvanceTime(days);
+        Print($"day: {Save.Inst.day} ({Seasons.Current})");
     }
 
     private static void SetTime()
@@ -606,6 +862,7 @@ public class Console : MonoBehaviour
         else if (_command[1] == "save")
         {
             SetPiece.SaveSetPieceFile(_chunk, _command[2]);
+            RegisterSetPieceName(_command[2]);
             Print("saved as " + _command[2]);
         }
         else if (_command[1] == "paste")
@@ -734,6 +991,7 @@ public class Console : MonoBehaviour
             Chunk edited = SetPiece.Copy();
             EntityStaticLoad.LoadActiveChunks();
             SetPiece.SaveSetPieceFile(edited, _editName);
+            RegisterSetPieceName(_editName);
             Print("saved setpiece: " + _editName);
             return;
         }
