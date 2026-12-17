@@ -24,7 +24,6 @@ public static class Terraform
     private static Vector3Int _candidateCell;
     private static int _candidateFrames;
     private static float _clickLatchUntil = -1f;
-    private static bool _cancelHold;
     private static float _previewPulse;
     private static ID Target; 
 
@@ -48,7 +47,6 @@ public static class Terraform
     public static void Update()
     {
         bool heldDown = Control.Inst.ActionPrimary.Key();
-        if (!heldDown) _cancelHold = false;
 
         if (GUIStorage.HoveringSlot || GUIMain.IsHover)
         {
@@ -98,7 +96,7 @@ public static class Terraform
         }
         if (mining && showPreview) Position(cell);
 
-        if (!heldDown && Time.time >= _clickLatchUntil)
+        if (!press && Time.time >= _clickLatchUntil)
             return;
         if (!stationAllowed)
         {
@@ -116,12 +114,11 @@ public static class Terraform
         if (cancelling)
         {
             ClearClick();
-            _cancelHold = true;
             PlaceFeedback(cell, false);
             marker.CancelMining();
             return;
         }
-        if (_cancelHold || PendingBlocks.Contains(cell))
+        if (PendingBlocks.Contains(cell))
         {
             ClearClick();
             return;
@@ -270,8 +267,6 @@ public static class Terraform
             cell = aim;
             return true;
         }
-
-        if (Target == ID.MiningBox) return false;
 
         Vector3Int toward = new(
             -(int)Mathf.Sign(Control.MouseDirection.x),
