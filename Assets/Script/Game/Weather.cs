@@ -16,7 +16,7 @@ public enum WeatherPhenomena
 
 /// <summary>
 /// Drives ambient weather. Environment decides the base lighting; weather adds
-/// rain, snow, leaves, lightning or a gale on top and tints the lighting cold or
+/// rain, snow, leaves, lightning or a windy on top and tints the lighting cold or
 /// pale while it lasts. Any lighting can share any weather and the weather can
 /// shift from day to day. The host evolves it each day and stores it in the save,
 /// which EnvironmentSync mirrors to clients.
@@ -34,7 +34,7 @@ public static class Weather
     // Leaves drift when the weather is otherwise clear.
     private const float LeafStartChance = 0.15f;
     private const float LeafKeepChance = 0.60f;
-    // A gale can rise on its own, and every storm brings one.
+    // A windy can rise on its own, and every storm brings one.
     private const float WindStartChance = 0.20f;
     private const float WindKeepChance = 0.50f;
     private const float LeafRateCalm = 3f;
@@ -65,6 +65,13 @@ public static class Weather
         if (Save.Inst == null) return;
         ApplyPhenomena();
         EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
+        EnvParticle.UpdateWind();
+    }
+
+    public static void Stop()
+    {
+        _applied = (WeatherPhenomena)(-1);
+        EnvParticle.Stop();
         EnvParticle.UpdateWind();
     }
 
@@ -130,7 +137,7 @@ public static class Weather
         else
             lightning = lightning ? Random.value < StormKeepChance : Random.value < StormStartChance;
 
-        // A storm always carries a gale; otherwise wind rises and falls on its own.
+        // A storm always carries a windy; otherwise wind rises and falls on its own.
         if (lightning)
             windy = true;
         else

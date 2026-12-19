@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
-public enum SceneMode {Menu, Game}
+public enum SceneMode {Menu, Game, GameOver}
 public class Main : MonoBehaviour
 {
     public const float MaxDeltaTime = 0.03f; 
@@ -15,6 +15,19 @@ public class Main : MonoBehaviour
     public static bool CreativeMode = false;
     public static bool Fly = false;
     public static SceneMode SceneMode = SceneMode.Menu;
+    public static bool InGameplay => SceneMode == SceneMode.Game && !Intermission.Blocking;
+
+    public static void GameOver()
+    {
+        SceneMode = SceneMode.GameOver;
+        Environment.Stop();
+    }
+
+    public static void LeaveGame()
+    {
+        SceneMode = SceneMode.Menu;
+        Environment.Stop();
+    }
     
     public static LayerMask MaskMap;  
     public static LayerMask MaskStatic;
@@ -98,13 +111,9 @@ public class Main : MonoBehaviour
         SpriteDebris.Update();
         PlacementEffect.Update();
         Environment.Update();
-        if (SceneMode != SceneMode.Game) return;
-        if (Intermission.Active)
-        {
-            Dialogue.Update();
-            return;
-        }
-        if (!Player) return;
+        if (Intermission.Active) Dialogue.Update();
+        if (!InGameplay || !Player) return;
+        Environment.UpdateAmbient();
         Audio.Update();
         Terraform.Update();
         GUIMain.Update();

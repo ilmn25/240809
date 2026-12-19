@@ -82,6 +82,7 @@ public partial class GUIMenu
     {
         if (_dying) return;
         _dying = true;
+        Main.GameOver();
         _ = new CoroutineTask(DeathSequence());
     }
 
@@ -650,7 +651,7 @@ public partial class GUIMenu
     private static void TearDownWorld()
     {
         GUIMain.OnGameEnd();
-        Main.SceneMode = SceneMode.Menu;
+        Main.LeaveGame();
         Session.End();
         Server.StopHost();
         Environment.Snap(EnvironmentType.DayOvercast);

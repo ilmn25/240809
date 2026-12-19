@@ -8,10 +8,10 @@ public static class Wind
     private const float HeadwindPenalty = 0.4f;
     private const float CalmSwayAngle = 2.5f;
     private const float SwaySpeed = 1.6f;
-    private const float GaleSwayAngle = 4f;
-    private const float GaleSwayLean = 22f;
+    private const float WindySwayAngle = 4f;
+    private const float WindySwayLean = 22f;
     private const float MinScreenSide = 0.35f;
-    private const float GaleTextDrift = 0.7f;
+    private const float WindyTextDrift = 0.7f;
 
     private static int _cachedFrame = -1;
     private static float _screenSide;
@@ -43,7 +43,7 @@ public static class Wind
     {
         float sway = Mathf.Sin(Time.time * 2.6f + position.x * 1.2f + position.z * 0.8f) * 0.12f * age;
         if (!Active) return new Vector3(sway, 0f, 0f);
-        return Direction * (GaleTextDrift * Gust * Mathf.Min(age, 1.2f)) + new Vector3(sway, 0f, 0f);
+        return Direction * (WindyTextDrift * Gust * Mathf.Min(age, 1.2f)) + new Vector3(sway, 0f, 0f);
     }
 
     public static void Update()
@@ -75,6 +75,6 @@ public static class Wind
             float side = camera == null ? 1f : Vector3.Dot(Direction, camera.transform.right);
             _screenSide = Mathf.Sign(side) * Mathf.Max(Mathf.Abs(side), MinScreenSide);
         }
-        return -(GaleSwayLean + sway * GaleSwayAngle) * Gust * _screenSide;
+        return -(WindySwayLean + sway * WindySwayAngle) * Gust * _screenSide;
     }
 }

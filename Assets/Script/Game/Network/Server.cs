@@ -194,7 +194,7 @@ public static class Server
         // so the fade continues.
         if (Main.GUIHudText != null) Main.GUIHudText.text = "";
         GUIMain.OnGameEnd();
-        Main.SceneMode = SceneMode.Menu;
+        Main.LeaveGame();
 
         // Reset client sync state immediately so a fast reconnect doesn't
         // inherit stale state (e.g. _clientSceneInitialized still true from

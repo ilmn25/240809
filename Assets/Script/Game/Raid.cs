@@ -21,7 +21,7 @@ public static class Raid
     private const int BossInterval = 5;
     private const int BossCacheCount = 3;
     private const float PartyQuotaPerPlayer = 0.4f;
-    private const float ImpatienceInterval = 7f;
+    private const float ImpatienceInterval = 14f;
 
     private readonly struct WaveRules
     {
@@ -104,7 +104,7 @@ public static class Raid
     {
         while (Save.Inst == world && Helper.IsHost())
         {
-            if (RaidsDisabled || Main.SceneMode != SceneMode.Game)
+            if (RaidsDisabled || !Main.InGameplay)
             {
                 _active = false;
                 EntityDynamicLoad.DespawnRaiders();

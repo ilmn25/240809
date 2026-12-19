@@ -96,9 +96,9 @@ public class BarkModule : DynamicModule
         "Some light, please!",
     };
 
-    private static readonly string[] PlayerGale =
+    private static readonly string[] PlayerWindy =
     {
-        "Blast this wind!", "The gale's pushing me back!", "Hard to walk against this.",
+        "Blast this wind!", "The windy's pushing me back!", "Hard to walk against this.",
         "Hold your ground, the wind's fierce.", "Where's my hat?!",
     };
 
@@ -205,7 +205,7 @@ public class BarkModule : DynamicModule
         _weather = Weather.Current;
         if (Time.time < _weatherAt) return;
         string[] pool = Weather.Lightning ? PlayerStorm
-            : Weather.Wind ? PlayerGale
+            : Weather.Wind ? PlayerWindy
             : Weather.Snow ? PlayerSnow
             : Weather.Rain ? PlayerRain
             : null;

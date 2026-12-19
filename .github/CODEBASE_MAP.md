@@ -127,6 +127,12 @@ Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles
 `PlanterInfo` + `PlanterSync` replicate planted/watered/grown state; attachment shows Seedling then crop sprite;
 `StructureInfo.WorldStatus` floats status labels like furnace crafting; grown planters harvest on hit via `PlanterInfo.OnHitInternal`.
 
+**Ambient gameplay lifecycle**
+`Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
+(weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.
+Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
+`Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in.
+
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
 

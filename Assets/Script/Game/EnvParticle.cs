@@ -82,6 +82,12 @@ public static class EnvParticle
         List[target].SetActive(active);
     }
 
+    public static void Stop()
+    {
+        foreach (GameObject particleObject in List.Values)
+            particleObject.SetActive(false);
+    }
+
     public static void SetRate(EnvParticles target, float rate)
     {
         ParticleSystem.EmissionModule emission = Systems[target].emission;

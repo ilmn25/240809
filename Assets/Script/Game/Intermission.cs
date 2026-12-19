@@ -9,6 +9,8 @@ public static class Intermission
     public static bool Active;
     public static bool Busy;
 
+    public static bool Blocking => Active || Busy;
+
     private static readonly string[] NewGameIntro =
     {
         "They are coming...",
@@ -17,6 +19,7 @@ public static class Intermission
     public static void Start(bool playIntro = false)
     {
         Busy = true;
+        Weather.Stop();
         new CoroutineTask(Play(playIntro));
     }
 
@@ -65,7 +68,7 @@ public static class Intermission
         Environment.Release();
         if (skip)
         {
-            yield return null;
+            yield return new WaitForSeconds(2f);
             ScreenFade.FadeIn(0.5f);
             Active = false;
             Busy = false;

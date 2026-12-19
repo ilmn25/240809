@@ -73,15 +73,22 @@ public static class Environment
         Apply(Atmosphere(_shown));
     }
 
+    public static void UpdateAmbient()
+    {
+        Weather.Update();
+        if (Helper.IsHost() && (_cycle == null || !_cycle.Running))
+            _cycle = new CoroutineTask(Cycle(Save.Inst));
+    }
+
+    public static void Stop()
+    {
+        if (_cycle != null && _cycle.Running) _cycle.Stop();
+        Weather.Stop();
+    }
+
     public static void Update()
     {
         if (Save.Inst == null) return;
-        Weather.Update();
-
-        if (Helper.IsHost() && !Intermission.Active && Main.SceneMode == SceneMode.Game &&
-            (_cycle == null || !_cycle.Running))
-            _cycle = new CoroutineTask(Cycle(Save.Inst));
-
         EnvironmentType target = Forced ?? (Save.Inst.current == GenType.Backrooms
             ? EnvironmentType.Backrooms
             : Save.Inst.weather);
@@ -127,7 +134,7 @@ public static class Environment
     {
         while (Save.Inst == world && Helper.IsHost() && Main.SceneMode == SceneMode.Game)
         {
-            while (Intermission.Active) yield return null;
+            while (!Main.InGameplay) yield return null;
 
             if (Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful)
             {
@@ -145,7 +152,7 @@ public static class Environment
             NightCountdown = CycleLength * (1f - startFraction);
             while (NightCountdown > DuskLength)
             {
-                NightCountdown -= Intermission.Active ? 0f : Time.deltaTime;
+                if (Main.InGameplay) NightCountdown -= Time.deltaTime;
                 yield return null;
             }
 
@@ -154,7 +161,7 @@ public static class Environment
             BarkModule.Alarm("The sun's going down. I should get ready...");
             while (NightCountdown > 0f)
             {
-                NightCountdown -= Intermission.Active ? 0f : Time.deltaTime;
+                if (Main.InGameplay) NightCountdown -= Time.deltaTime;
                 yield return null;
             }
 
