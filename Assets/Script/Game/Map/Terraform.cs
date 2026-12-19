@@ -77,7 +77,7 @@ public static class Terraform
         BlockInfo marker = mining && cellValid ? FindMarker(cell) : null;
         bool press = Control.Inst.ActionPrimary.KeyDown();
         bool cancelling = press && marker != null;
-        bool stationAllowed = Target == ID.ConstructionStation ||
+        bool stationAllowed = item is { Type: ItemType.Structure } ||
                               cellValid && ConstructionStationMachine.Covers(cell);
         bool showPreview = cellValid && stationAllowed;
         bool valid = showPreview && IsWithinReach(cell) && !IsStructureOccupied(cell, item) &&
@@ -255,8 +255,9 @@ public static class Terraform
   
     private static void RemoveHeldItem()
     {
-        Inventory.CurrentItem.Stack--;
-        if (Inventory.CurrentItem.Stack <= 0) Inventory.CurrentItem.clear();
+        ItemSlot held = Inventory.Held;
+        held.Stack--;
+        if (held.Stack <= 0) held.clear();
         Main.PlayerInfo.Storage.NotifyChanged();
     }
 

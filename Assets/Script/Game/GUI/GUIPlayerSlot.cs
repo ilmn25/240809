@@ -49,7 +49,7 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerEnter(PointerEventData eventData)
     {
         // Pointer is over an interactive row: cursor shows the Interact icon.
-        GUIMain.IsHover = true;
+        GUIMain.SetHover(this, true);
         if (!GUIMain.Showing || !GUIPlayerList.Showing) return;
         if (Player == null) return;
         Audio.PlaySFX(SfxID.Text);
@@ -59,10 +59,16 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        GUIMain.IsHover = false;
+        GUIMain.SetHover(this, false);
         GUIPlayerList.SetHovered(null);
         if (!GUIMain.Showing || !GUIPlayerList.Showing) return;
         ScaleSlot(1f);
+    }
+
+    private void OnDisable()
+    {
+        GUIMain.SetHover(this, false);
+        if (GUIPlayerList != null) GUIPlayerList.SetHovered(null);
     }
 
     public void OnPointerClick(PointerEventData eventData)

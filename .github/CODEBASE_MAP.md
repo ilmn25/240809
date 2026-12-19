@@ -65,10 +65,10 @@ catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `B
 clicking picks `ConstructionPalette.Selected` (`MiningBox` selects mining designation), hovering shows item tooltip
 plus `GUICraft.HoveredItemDetails` (recipe ingredients, or the description when no recipe). `Terraform.Update` places
 the picked item (or the held one); picked blocks need no inventory — placement calls `ItemRecipe.TakeIngredients`
-(`ConstructionPalette.Has`/`Consume`), and all placement is gated through `Covers(cell)` (10-block horizontal radius
-of an active station); previews hide outside a zone, and placing the station itself is exempt.
-`ConstructionPalette.Update` (from `GUIMain.Update`) deactivates the station and resets the picker only when the
-player leaves the zone or the station is destroyed.
+(`ConstructionPalette.Has`/`Consume`), and block/mining placement is gated through `Covers(cell)` (10-block horizontal
+radius of an active station); structures are exempt, and block previews hide outside a zone.
+`ConstructionPalette.Update` (from `GUIMain.Update`) closes the palette and resets the picker when the player
+leaves the zone or the station is destroyed; the station stays active, so the zone survives walking away.
 Mining markers (`ID.MiningBox`, a `BlockMachine`/`BlockInfo` over the terrain block) are cancelled with the mining
 blueprint selected (left-click a marker cell inside an active zone; the wireframe turns yellow whenever hovering a
 placed marker): `Terraform` finds the
@@ -101,7 +101,10 @@ and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots 
 slot; the result only punches the destination slot. Storage-to-craft and storage-to-storage travel
 animate; craft results and anything involving the cursor only punch. Any cursor gain pops the cursor
 icon centrally from `GUICursor.UpdateCursorSlot`. `GUICraft.CanUseSlot` dims slots the player cannot use
-(missing recipe ingredients, unaffordable shop price, nothing to sell, palette out of resources). Never toggle `Main.GUICursor` active state per frame
+(missing recipe ingredients, unaffordable shop price, nothing to sell, palette out of resources); the craft window
+refreshes every 0.2s while shown and on any storage change (all storages, not just mob storages), and an
+unavailable→available transition punches the slot icon and bounces the whole craft window. `GUIMain.IsHover` is a set of hovered GUI sources (cleared
+when the pointer leaves all UI) so a disabled widget cannot leave the world placement preview stuck hidden. Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
 Spending and crafting feedback: `ItemRecipe.RemoveFrom` and `Trade.TrySpend` aggregate what each player's

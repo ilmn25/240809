@@ -41,6 +41,17 @@ public class GUICraft : GUIStorage
         }
     }
 
+    private int _lastGainBounceFrame = -1;
+
+    public override void OnUsableGained(RectTransform icon)
+    {
+        base.OnUsableGained(icon);
+        if (Mode is TradeMode.Shop or TradeMode.Sell) return;
+        if (_lastGainBounceFrame == Time.frameCount) return;
+        _lastGainBounceFrame = Time.frameCount;
+        GUIEffect.Punch(Rect, 0.08f, 0.3f);
+    }
+
     private int Price(ID itemId) => ActiveCraftInfo?.PriceOf(itemId) ?? Trade.Worth(itemId);
 
     private string ShopPrice(ID itemId)

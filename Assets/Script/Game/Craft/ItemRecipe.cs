@@ -212,7 +212,11 @@ public partial class ItemRecipe
             GUICursor.UpdateCursorSlot();
         }
         
-        if (craftedItem.Stack <= 0) return;
+        if (craftedItem.Stack <= 0)
+        {
+            Inventory.RefreshInventory();
+            return;
+        }
 
         Main.PlayerInfo.Storage.AddItem(craftedItem, Main.PlayerInfo.Storage.Key);
     }

@@ -113,17 +113,6 @@ public static class ConstructionPalette
         float range = ConstructionStationMachine.ZoneRadius;
         if (Main.Player == null ||
             Helper.SquaredDistance(Main.Player.transform.position, Station.transform.position) > range * range)
-        {
-            Deactivate();
-            return;
-        }
-    }
-
-    private static void Deactivate()
-    {
-        ConstructionStationMachine station = Station;
-        if (GUIMain.GUICraft.Mode == TradeMode.Pick) Leave();
-        Close();
-        station.SetActive(false);
+            Close();
     }
 }

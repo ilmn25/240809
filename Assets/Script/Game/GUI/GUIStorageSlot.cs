@@ -16,6 +16,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private Sprite _defaultPanel;
     private TextMeshProUGUI _text;
     private bool _highlighted;
+    private bool? _usable;
     public int slotNumber;
     public GUIStorage GUIStorage;
     public Image Icon => _image;
@@ -29,6 +30,13 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     }
 
     private void OnEnable() => Refresh();
+
+    private void OnDisable()
+    {
+        GUIMain.SetHover(this, false);
+        if (GUIStorage != null && GUIStorage.HoveredSlotKey == slotNumber)
+            GUIStorage.SetHoveredSlot();
+    }
 
     public void Update()
     {
@@ -46,6 +54,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             // A storage with no slots has nothing to draw here.
             _image.color = Color.clear;
             _text.text = "";
+            _usable = null;
             SetHighlighted(false);
             return;
         }
@@ -53,13 +62,19 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (slot.Stack != 0)
         {
             _image.sprite =Cache.LoadSprite("Sprite/" + slot.ID);
-            _image.color = GUIStorage.CanUseSlot(slot) ? Color.white : UnavailableTint;
+            bool usable = GUIStorage.CanUseSlot(slot);
+            _image.color = usable ? Color.white : UnavailableTint;
+            if (_usable == false && usable && GUIStorage.Showing && GUIMain.Showing &&
+                !GUIStorage.Animating)
+                GUIStorage.OnUsableGained(_image.rectTransform);
+            _usable = usable;
             _text.text = slot.Stack > 1 ? slot.Stack.ToString() : "";
         }
         else 
         {
             _image.color = Color.clear;
             _text.text = "";
+            _usable = null;
         } 
 
         bool isSelected = slot.Stack > 0 && GUICursor.Data.isEmpty() &&
@@ -92,7 +107,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         // Pointer is over an interactive slot: cursor shows the Interact icon and
         // world actions are suppressed. Set before the guards so it always applies.
-        GUIMain.IsHover = true;
+        GUIMain.SetHover(this, true);
         if (!GUIMain.Showing || !GUIStorage.Showing) return;
         if (GUIStorage.Animating) return;
         // Slots past the storage's end aren't real slots.
@@ -105,7 +120,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
  
     public void OnPointerExit(PointerEventData eventData)
     {
-        GUIMain.IsHover = false;
+        GUIMain.SetHover(this, false);
         if (!GUIMain.Showing || !GUIStorage.Showing) return;
         if (GUIStorage.Animating) return;
         GUIStorage.SetHoveredSlot();

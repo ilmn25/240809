@@ -5,11 +5,16 @@ public class HoverModule : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 {
     public void OnPointerEnter(PointerEventData eventData)
     {
-        GUIMain.IsHover = true;
+        GUIMain.SetHover(this, true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        GUIMain.IsHover = false;
+        GUIMain.SetHover(this, false);
+    }
+
+    private void OnDisable()
+    {
+        GUIMain.SetHover(this, false);
     }
 }

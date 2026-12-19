@@ -72,10 +72,11 @@ class MobConsume : MobState
             player.ApplyHeal(overflow);
 
         // Consume one consumable item from the held slot (cursor when non-empty, else hotbar).
-        if (Inventory.CurrentItem != null && Inventory.CurrentItem.Stack > 0)
+        ItemSlot held = Inventory.Held;
+        if (held is { Stack: > 0 })
         {
-            Inventory.CurrentItem.Stack--;
-            if (Inventory.CurrentItem.Stack <= 0) Inventory.CurrentItem.clear();
+            held.Stack--;
+            if (held.Stack <= 0) held.clear();
             Inventory.RefreshInventory();
         }
 

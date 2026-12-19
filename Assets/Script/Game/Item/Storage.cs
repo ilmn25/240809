@@ -57,11 +57,13 @@ public class Storage
         public void NotifyChanged()
         {
                 if (!SuppressSync) OnChanged?.Invoke(this);
-                if (info is not MobInfo mobInfo) return;
-                // Refresh the hand even when no slot changed: a held item on the cursor
-                // must clear what the machine is holding when it is dropped.
-                Inventory.RefreshHeldItem(mobInfo);
-                if (List == null || List.Count == 0) return;
+                if (info is MobInfo mobInfo)
+                {
+                        // Refresh the hand even when no slot changed: a held item on the cursor
+                        // must clear what the machine is holding when it is dropped.
+                        Inventory.RefreshHeldItem(mobInfo);
+                        if (List == null || List.Count == 0) return;
+                }
                 if (!SuppressRefresh) Inventory.RefreshInventory();
         }
 

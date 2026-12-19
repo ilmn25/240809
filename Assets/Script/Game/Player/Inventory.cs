@@ -7,8 +7,15 @@ using UnityEngine;
 public class Inventory 
 { 
     private static int _buffer = 0;
-    public static ItemSlot CurrentItem;
-    public static Item CurrentItemData;
+    public static ItemSlot CurrentItem => Held;
+    public static Item CurrentItemData
+    {
+        get
+        {
+            ItemSlot held = Held;
+            return held is { Stack: > 0 } ? Item.GetItem(held.ID) : null;
+        }
+    }
 
     public static readonly int InventoryRowAmount = 1;
     public static readonly int InventorySlotAmount = 9;
@@ -48,23 +55,6 @@ public class Inventory
         GUICursor.UpdateCursorSlot();
     }
 
-    private static void SyncCurrentItemState()
-    {  
-        ItemSlot held = Held;
-
-        if (held is { Stack: > 0 })
-        {
-            CurrentItem = held;
-            CurrentItemData = Item.GetItem(held.ID); 
-        }
-        else
-        {
-            CurrentItemData = null;
-            CurrentItem = null;
-        }
-
-        RefreshHeldItem(Main.PlayerInfo);
-    }
 
     /// <summary>Hand a picked-up drop to the cursor when the owner's bag can't take it.
     /// Only the locally controlled player has a cursor, so everyone else (AI allies, remote
@@ -147,7 +137,6 @@ public class Inventory
             Audio.PlaySFX(SfxID.Text);
             Main.PlayerInfo.Storage.Key = _buffer;
             _buffer = -1;
-            SyncCurrentItemState();
             RefreshInventory();
         }
     }
@@ -236,9 +225,9 @@ public class Inventory
         type is ItemType.Block or ItemType.Structure or ItemType.Consumable;
 
     public static void RefreshInventory()
-    {  
-        SyncCurrentItemState();
-        SlotUpdate?.Invoke();  
+    {
+        RefreshHeldItem(Main.PlayerInfo);
+        SlotUpdate?.Invoke();
     }
  
      

@@ -15,7 +15,7 @@ public class GUIButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     public void OnPointerEnter(PointerEventData eventData)
     {
         // Pointer is over an interactive button: cursor shows the Interact icon.
-        GUIMain.IsHover = true;
+        GUIMain.SetHover(this, true);
         Audio.PlaySFX(SfxID.Text);
         ScaleSlot(1.1f);
         IsHovered = true;
@@ -23,8 +23,14 @@ public class GUIButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
  
     public void OnPointerExit(PointerEventData eventData)
     {
-        GUIMain.IsHover = false;
+        GUIMain.SetHover(this, false);
         ScaleSlot(1f);
+        IsHovered = false;
+    }
+
+    private void OnDisable()
+    {
+        GUIMain.SetHover(this, false);
         IsHovered = false;
     }
     private void ScaleSlot(float scale)

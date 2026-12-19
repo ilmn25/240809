@@ -1,10 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public static class GUIMain 
 { 
     private const float ShowDuration = 0.246f;
     private const float HideDuration = 0.2f;
+    private const float CraftRefreshInterval = 0.2f;
     private static readonly Vector2 InventoryBottom = new Vector2(0, -225);
     private static readonly Vector2 InventoryRaised = new Vector2(0, -143);
     private static bool _inventoryRaised;
@@ -17,6 +20,8 @@ public static class GUIMain
     private static bool _menuWasShowing;
     private static int _backpackSlots;
     private static bool _backpackVisible;
+    private static float _craftRefreshAt;
+    private static readonly HashSet<object> HoverSources = new();
     public static GUIStorage StorageInv;
     public static GUIStorage Storage; 
     public static GUIBackpack BackpackInv;
@@ -27,7 +32,14 @@ public static class GUIMain
 
     public static bool Showing = true;
     public static bool HudHidden;
-    public static bool IsHover;
+    public static bool IsHover => HoverSources.Count > 0;
+
+    public static void SetHover(object source, bool hovered)
+    {
+        if (source == null) return;
+        if (hovered) HoverSources.Add(source);
+        else HoverSources.Remove(source);
+    }
     /// <summary>True while the inventory is open and an item is held on the cursor;
     /// cursor quick-actions take over from world input.</summary>
     public static bool CursorActive => Showing && !GUICursor.Data.isEmpty();
@@ -119,6 +131,11 @@ public static class GUIMain
 
     public static void Update()
     {
+        if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
+        {
+            HoverSources.Clear();
+            GUIStorage.Hovered?.SetHoveredSlot();
+        }
         SyncHudVisibility();
         ContainerWindow.Update();
 
@@ -133,6 +150,11 @@ public static class GUIMain
         SyncBackpack();
         BackpackInv.Update();
         GUICraft.Update();
+        if (Showing && Time.unscaledTime >= _craftRefreshAt)
+        {
+            _craftRefreshAt = Time.unscaledTime + CraftRefreshInterval;
+            GUICraft.Refresh();
+        }
         ConstructionPalette.Update();
         PlayerList.Update();
         UpdateHudText();
