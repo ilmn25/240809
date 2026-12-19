@@ -22,11 +22,16 @@ public static class ScreenShake
         return noise * Mathf.Max(0f, strength);
     }
 
-    public static void Crit() => Shake(80f, 0.1f, 0.12f);
+    private const float CritSpeed = 80f;
+    private const float CritStrength = 0.1f;
+    private const float CritDuration = 0.12f;
+    private const float NormalHitScale = 0.6f;
+
+    public static void Crit() => Shake(CritSpeed, CritStrength, CritDuration);
 
     public static void Kill() => Shake(80f, 0.15f, 0.15f);
 
-    public static void Hit() => Shake(80f, 0.06f, 0.1f);
+    public static void Hit() => Shake(CritSpeed, CritStrength * NormalHitScale, CritDuration);
 
     public static void Shake(float speed, float strength, float duration)
     {
