@@ -20,6 +20,7 @@ public class StructureInfo : Info
     public virtual bool IsDismantlable =>
         Item.GetItem(id) is { Type: ItemType.Structure } && ItemRecipe.GetRecipe(id) != null;
     public virtual bool IsWorkJob => true;
+    public virtual bool ShowsHealth => true;
     protected virtual bool CanDismantleNow => true;
     protected virtual string DismantleBlockedMessage => "I should empty it first.";
     public bool SpawnsRubble = true;
@@ -252,7 +253,7 @@ public class StructureInfo : Info
             if (WorldStatus is { } status) return status;
             if (id == ID.ConstructionStation)
                 return GlowOn ? "Active zone — RMB to open palette" : "RMB to open construction palette";
-            if (MaxHealth > 0f && Health < MaxHealth)
+            if (ShowsHealth && MaxHealth > 0f && Health < MaxHealth)
                 return $"HP {Mathf.CeilToInt(Health)}/{Mathf.CeilToInt(MaxHealth)}";
             return null;
         }

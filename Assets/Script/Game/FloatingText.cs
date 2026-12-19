@@ -368,7 +368,7 @@ public static class FloatingText
         foreach (Info info in Info.Dictionary.Values)
         {
             if (info is not StructureInfo { Destroyed: false } structure || structure is BlockInfo) continue;
-            if (!structure.IsDismantlable || structure.MaxHealth <= 0f || structure.Health >= structure.MaxHealth) continue;
+            if (!structure.ShowsHealth || !structure.IsDismantlable || structure.MaxHealth <= 0f || structure.Health >= structure.MaxHealth) continue;
             if ((info.position - player).sqrMagnitude > radius) continue;
 
             string text = "Repair " + Mathf.CeilToInt(structure.Health) + "/" + Mathf.CeilToInt(structure.MaxHealth);

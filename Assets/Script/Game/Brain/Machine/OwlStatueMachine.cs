@@ -1,11 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public class OwlStatueInfo : StructureInfo
+{
+    public override bool IsWorkJob => false;
+}
+
 public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInteract
 {
     public static Info CreateInfo()
     {
-        return new StructureInfo
+        return new OwlStatueInfo
         {
             Health = 100,
             Loot = ID.OwlStatue,

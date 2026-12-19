@@ -7,6 +7,7 @@ public class FurnitureInfo : StructureInfo
     public override bool IsDismantlable => true;
 
     public override bool IsWorkJob => false;
+    public override bool ShowsHealth => false;
 
     public override bool OnHitInternal(Projectile projectile)
     {
