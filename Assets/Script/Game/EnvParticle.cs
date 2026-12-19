@@ -6,6 +6,8 @@ public enum EnvParticles {Null, Rain, Leaf, Snow}
 public static class EnvParticle
 {
     private const float LeafWindForce = 4f;
+    private const float LeafWindSpeed = 8f;
+    private const float LeafDrift = 1.5f;
     private const float RainWindForce = 60f;
     private const float SnowWindForce = 2f;
     private const float LeafTumbleMin = -3f;
@@ -27,19 +29,33 @@ public static class EnvParticle
             if (target == EnvParticles.Null) continue;
             GameObject particleObject = Main.ViewPortObject.transform.Find(target.ToString()).gameObject;
             List.Add(target, particleObject);
-            Systems.Add(target, particleObject.GetComponent<ParticleSystem>());
+            ParticleSystem system = particleObject.GetComponent<ParticleSystem>();
+            ParticleSystem.MainModule main = system.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            Systems.Add(target, system);
 
             if (target != EnvParticles.Leaf) continue;
             ParticleSystem.RotationOverLifetimeModule rotation = Systems[target].rotationOverLifetime;
             rotation.enabled = true;
             rotation.separateAxes = false;
             rotation.z = new ParticleSystem.MinMaxCurve(LeafTumbleMin, LeafTumbleMax);
+            ParticleSystem.VelocityOverLifetimeModule velocity = Systems[target].velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
         }
+    }
+
+    private static void SetLeafWind(Vector3 wind)
+    {
+        ParticleSystem.VelocityOverLifetimeModule velocity = Systems[EnvParticles.Leaf].velocityOverLifetime;
+        velocity.x = new ParticleSystem.MinMaxCurve(wind.x * LeafWindSpeed - LeafDrift, wind.x * LeafWindSpeed + LeafDrift);
+        velocity.z = new ParticleSystem.MinMaxCurve(wind.z * LeafWindSpeed - LeafDrift, wind.z * LeafWindSpeed + LeafDrift);
     }
 
     public static void UpdateWind()
     {
         Vector3 wind = Wind.Active ? Wind.Direction * Wind.Gust : Vector3.zero;
+        SetLeafWind(wind);
         foreach (EnvParticles target in Systems.Keys)
         {
             ParticleSystem system = Systems[target];
