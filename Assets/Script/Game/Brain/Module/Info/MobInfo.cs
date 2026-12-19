@@ -100,7 +100,8 @@ public class MobInfo : DynamicInfo
 
         Target = projectile.SourceInfo;
         PathingStatus = PathingStatus.Reached;
-        Machine.SetState<MobHit>();
+        if (Machine.GetState<MobHit>() != null)
+            Machine.SetState<MobHit>();
     }
     
     protected override void OnUpdate()
