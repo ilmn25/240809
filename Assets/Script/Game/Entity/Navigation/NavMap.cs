@@ -45,12 +45,9 @@ public class NavMap
             {
                 for (int z = 0; z < World.ChunkSize; z++)
                 {
-                    int worldX = coordinate.x + x;
-                    int worldZ = coordinate.z + z;
-                    bool outside = World.IsOutsideWorld(worldX, worldZ);
                     for (int y = 0; y < World.ChunkSize; y++)
                     {
-                        Set(worldX, coordinate.y + y, worldZ, outside || chunk[x, y, z] != 0 ? Block : Air);
+                        Set(coordinate.x + x, coordinate.y + y, coordinate.z + z, chunk[x, y, z] != 0 ? Block : Air);
                     }
                 }
             }
