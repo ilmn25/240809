@@ -10,17 +10,21 @@ public class CowMachine : AnimalMachine
     /// wagon flees or despawns.</summary>
     public CaravanMachine Caravan;
 
+    private const float PounceInterval = 3f;
+    private float _nextPounceTime;
+
     protected override string BarkText => "moo";
 
     public static Info CreateInfo()
     {
-        return new PassiveInfo()
+        return new CowInfo()
         {
             HealthMax = 20,
             SpeedGround = 5,
             SpeedAir = 5,
             PathAir = 3,
             DistAttack = 2, // how close the cow trails the wagon before settling
+            DistAlert = 14,
             DistRoam = 3,
         };
     }
@@ -30,48 +34,65 @@ public class CowMachine : AnimalMachine
         base.OnStart();
 
         AddState(new MobChase());
-        AddState(new MobEscape());
+        AddState(new MobAttackPounce(1));
     }
 
     public override void OnUpdate()
     {
         BarkRandomly();
 
-        // A caravan cow trails the wagon and leaves when it's gone.
+        if (IsCurrentState<MobHit>()) return;
+
+        if (((CowInfo)Info).Retaliating)
+        {
+            if (!IsCurrentState<DefaultState>()) return;
+            UpdateRetaliation();
+            return;
+        }
+
         if (Caravan != null)
         {
-            // Don't interrupt a hit reaction.
-            if (IsCurrentState<MobHit>()) return;
-
-            // A real threat outranks the escort wagon.
-            if (UpdateThreat()) return;
-
             UpdateCaravanFollow(Caravan);
             return;
         }
 
-        // Left to itself the cow is docile: it grazes, and only runs from a threat.
         if (!IsCurrentState<DefaultState>()) return;
-
-        if (UpdateThreat()) return;
-
-        if (Random.value > 0.5f)
-            SetState<MobRoam>();
-        else
-            SetState<MobIdle>();
+        RoamOrIdle();
     }
 
-    /// <summary>Run from a real threat, and settle down once it gets away. Returns true
-    /// while a threat is being handled — the escort wagon doesn't count.</summary>
-    private bool UpdateThreat()
+    public void RallyHerd(PlayerInfo attacker)
     {
-        if (Info.Target == null || (Caravan != null && Info.Target == Caravan.Info)) return false;
+        EntityScan.ForEach(transform.position, Info.DistAlert,
+            i => i is CowInfo { Retaliating: false } && i != Info,
+            i =>
+            {
+                ((CowInfo)i).Retaliating = true;
+                ((CowMachine)i.Machine).Chase(attacker);
+            });
+    }
 
-        if (Vector3.Distance(Info.Target.position, transform.position) > Info.DistDisengage)
-            Info.CancelTarget(); // the threat got away — settle down
-        else
-            SetState<MobEscape>();
+    private void UpdateRetaliation()
+    {
+        CowInfo info = (CowInfo)Info;
 
-        return true;
+        if (info.Target == null)
+        {
+            info.Retaliating = false;
+            return;
+        }
+
+        if (Vector3.Distance(info.Target.position, transform.position) > Info.DistDisengage)
+        {
+            info.Retaliating = false;
+            Info.CancelTarget();
+            return;
+        }
+
+        bool inAttackRange = Vector3.Distance(info.Target.position, transform.position) < Info.DistAttack;
+        if (!inAttackRange || Time.time >= _nextPounceTime)
+        {
+            if (inAttackRange) _nextPounceTime = Time.time + PounceInterval;
+            AttackOrChase();
+        }
     }
 }

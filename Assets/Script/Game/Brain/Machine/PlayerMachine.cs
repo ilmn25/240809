@@ -489,8 +489,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private bool IsThreat(MobInfo mob)
     {
         if (mob == null || mob.Destroyed) return false;
-        if (mob.HitboxType == HitboxType.Enemy || mob.HostileToPlayers) return true;
-        return mob is SheepInfo sheep && sheep.Retaliating;
+        return mob.HitboxType == HitboxType.Enemy || mob.HostileToPlayers;
     }
 
     private MobInfo FindNearestThreat()
