@@ -65,8 +65,9 @@ catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `B
 clicking picks `ConstructionPalette.Selected` (`MiningBox` selects mining designation), hovering shows item tooltip
 plus `GUICraft.HoveredItemDetails` (recipe ingredients, or the description when no recipe). `Terraform.Update` places
 the picked item (or the held one); picked blocks need no inventory — placement calls `ItemRecipe.TakeIngredients`
-(`ConstructionPalette.Has`/`Consume`), and block/mining placement is gated through `Covers(cell)` (10-block horizontal
-radius of an active station); structures are exempt, and block previews hide outside a zone.
+(`ConstructionPalette.Has`/`Consume`), and block/mining placement is gated through `Covers(cell)` (12-block horizontal
+radius of an active station) and ignores the player reach while a palette item is selected; structures are exempt,
+block previews hide outside a zone, and the HUD lists the selected recipe's remaining ingredients while placing.
 `ConstructionPalette.Update` (from `GUIMain.Update`) closes the palette and resets the picker when the player
 leaves the zone or the station is destroyed; the station stays active, so the zone survives walking away.
 Mining markers (`ID.MiningBox`, a `BlockMachine`/`BlockInfo` over the terrain block) are cancelled with the mining

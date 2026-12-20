@@ -25,7 +25,7 @@ public class FieldStationMachine: CraftingMachine
 
 public class ConstructionStationMachine: StructureMachine, IActionSecondaryInteract
 {
-    public const float ZoneRadius = 10f;
+    public const float ZoneRadius = 12f;
 
     public static Info CreateInfo()
     {

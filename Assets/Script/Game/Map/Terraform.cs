@@ -80,7 +80,8 @@ public static class Terraform
         bool stationAllowed = item is { Type: ItemType.Structure } ||
                               cellValid && ConstructionStationMachine.Covers(cell);
         bool showPreview = cellValid && stationAllowed;
-        bool valid = showPreview && IsWithinReach(cell) && !IsStructureOccupied(cell, item) &&
+        bool withinReach = picked != ID.Null || IsWithinReach(cell);
+        bool valid = showPreview && withinReach && !IsStructureOccupied(cell, item) &&
                      (picked == ID.Null || ConstructionPalette.Has(picked));
 
         RefreshPreview(mining && showPreview, valid, marker != null);

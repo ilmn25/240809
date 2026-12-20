@@ -329,12 +329,16 @@ public static class GUIMain
         string controlStatus = isSpectating ? "spectating" : "";
 
         string effects = Main.PlayerInfo?.Machine?.GetModule<StatusEffectModule>()?.ActiveEffectsText() ?? "";
+        string construction = ConstructionPalette.Placing
+            ? ItemRecipe.GetRecipe(ConstructionPalette.Selected)?.DescribeIngredients(colored: true) ?? ""
+            : "";
         UpdateHoveredTooltip();
         Main.GUIHudText.text =
             $"{BuildTimeHudText()} | {BuildWeatherHudText()} | {BuildCameraDirText()}\n" +
             (controlStatus.Length > 0 ? Tint(controlStatus, Yellow) + "\n" : "") +
             BuildTargetHudText(Main.PlayerInfo?.Target) +
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
+            (construction.Length > 0 ? "\n" + construction : "") +
             "\n" + Tint(BuildShortcutsText(), Dim);
     }
 
