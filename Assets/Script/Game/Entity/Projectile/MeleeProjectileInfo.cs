@@ -6,11 +6,9 @@ public abstract class MeleeProjectileInfo : ProjectileInfo
 
     protected MeleeProjectileInfo() { Class = ProjectileClass.Melee; }
 
-    protected void HitMelee(Projectile projectile, Vector3 start, Vector3 end, float capsuleRadius)
-    {
-        Vector3 pointBlank = projectile.SourceInfo?.Machine.transform.position ?? projectile.transform.position;
-        HitCapsuleAndSphere(projectile, start, end, capsuleRadius, pointBlank, Radius * 0.5f, Targets);
-    }
+    protected Vector3 SourcePosition(Projectile projectile) =>
+        projectile.SourceInfo?.Machine.transform.position ?? projectile.transform.position;
+
 }
 
 public class SwingProjectileInfo : MeleeProjectileInfo
@@ -19,8 +17,12 @@ public class SwingProjectileInfo : MeleeProjectileInfo
     { 
         Vector3 direction = (projectile.Destination - projectile.transform.position).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
-        Vector3 center = projectile.transform.position + direction * (Radius * 0.75f);
-        HitMelee(projectile, center - right * (Radius * 0.75f), center + right * (Radius * 0.75f), Radius * 0.25f);
+        Vector3 source = SourcePosition(projectile);
+        Vector3 tip = projectile.transform.position + direction * Radius;
+        Vector3 center = (source + tip) * 0.5f;
+        float sweepRadius = Vector3.Distance(source, tip) * 0.5f;
+        float halfLength = Mathf.Max(0f, Radius - sweepRadius);
+        HitCapsule(projectile, center - right * halfLength, center + right * halfLength, sweepRadius, Targets);
         projectile.Delete();
     }
 }
@@ -31,7 +33,7 @@ public class ThrustProjectileInfo : MeleeProjectileInfo
     {
         Vector3 origin = projectile.transform.position;
         Vector3 direction = (projectile.Destination - origin).normalized;
-        HitMelee(projectile, origin, origin + direction * Radius, Radius * 0.25f);
+        HitCapsule(projectile, SourcePosition(projectile), origin + direction * Radius, Radius * 0.25f, Targets);
         projectile.Delete();
     }
 }

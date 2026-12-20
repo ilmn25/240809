@@ -7,7 +7,6 @@ public enum ProjectileClass {Melee, Ranged, Magic, Summon}
 public class ProjectileInfo 
 { 
     protected static readonly Collider[] HitBuffer = new Collider[50];
-    private static readonly Collider[] ExtraHitBuffer = new Collider[50];
     
     public int Damage;
     public float Knockback;
@@ -55,27 +54,6 @@ public class ProjectileInfo
     protected void HitCapsule(Projectile projectile, Vector3 start, Vector3 end, float radius, int maxTargets = 0)
     {
         int hitCount = Physics.OverlapCapsuleNonAlloc(start, end, radius, HitBuffer, Main.MaskEntity);
-        HitOverlap(projectile, hitCount, maxTargets);
-    }
-
-    protected void HitCapsuleAndSphere(Projectile projectile, Vector3 start, Vector3 end, float radius,
-        Vector3 sphereCenter, float sphereRadius, int maxTargets = 0)
-    {
-        int capCount = Physics.OverlapCapsuleNonAlloc(start, end, radius, HitBuffer, Main.MaskEntity);
-        int sphereCount = Physics.OverlapSphereNonAlloc(sphereCenter, sphereRadius, ExtraHitBuffer, Main.MaskEntity);
-        int hitCount = capCount;
-        for (int i = 0; i < sphereCount && hitCount < HitBuffer.Length; i++)
-        {
-            Collider collider = ExtraHitBuffer[i];
-            bool duplicate = false;
-            for (int j = 0; j < capCount; j++)
-            {
-                if (HitBuffer[j] != collider) continue;
-                duplicate = true;
-                break;
-            }
-            if (!duplicate) HitBuffer[hitCount++] = collider;
-        }
         HitOverlap(projectile, hitCount, maxTargets);
     }
 

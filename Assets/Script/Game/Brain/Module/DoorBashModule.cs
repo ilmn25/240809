@@ -38,7 +38,7 @@ public class DoorBashModule : MobModule
 
     private void UpdateStructureBash()
     {
-        bool gone = _door.Destroyed || (_door is DoorMachine && !IsDoorStillClosed(_door));
+        bool gone = _door.Destroyed || (_door.Machine is DoorMachine && !IsDoorStillClosed(_door));
         if (gone)
         {
             RestoreTarget();
