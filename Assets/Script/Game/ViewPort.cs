@@ -34,6 +34,11 @@ public partial class ViewPort
         UpdateOrbit();
     }
 
+    public static void SnapTo(Vector3 position)
+    {
+        Main.ViewPortObject.transform.position = position;
+    }
+
     public static void Update()
     {   
         Main.Camera.fieldOfView = Mathf.Lerp(Main.Camera.fieldOfView, _targetFOV, Time.deltaTime * 5);

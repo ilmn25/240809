@@ -49,12 +49,14 @@ public static class Intermission
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player.Machine == null) Entity.SpawnFromInfo(player, false);
+            player.position = spawnPosition;
             player.Machine.transform.position = spawnPosition;
             // Safe at the destination spawn — drop the world-switch protection so
             // the player lands and resumes control instead of hovering mid-air.
             player.EndWorldSwitchProtection();
         }
         PlayerSync.HostClaimPlayer(Save.Inst.players[0].uid);
+        ViewPort.SnapTo(spawnPosition);
 
         // Pets follow the party into every world they enter.
         foreach (MobInfo pet in Save.Inst.pets)
