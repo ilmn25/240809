@@ -103,6 +103,9 @@ Player-placed structures (`Terraform.SpawnStructure` / `Intents.PlaceStructure`)
 `StructureInfo.PlayerBuilt`; `PlayerMachine.IsResourceJob` rejects `PlayerBuilt` so allies never
 take player-built structures as mining/chopping work orders (worldgen and mining markers stay jobs).
 
+**Inventory stack**
+`GUIMain` stacks windows in 82px steps: resting inventory `(0,-225)`, backpack `(0,-307)`. Opening storage slides inventory to `(0,-143)` and, when the player carries a backpack, slides the backpack to `(0,-225)` and the storage window down to `(0,-307)`; without a backpack storage stays `(0,-225)`. `SyncBackpack` owns all three positions; `SyncInventoryLift` owns the inventory rise.
+
 **Inventory feedback**
 Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
 and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots into the clicked recipe

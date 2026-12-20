@@ -10,7 +10,12 @@ public static class GUIMain
     private const float CraftRefreshInterval = 0.2f;
     private static readonly Vector2 InventoryBottom = new Vector2(0, -225);
     private static readonly Vector2 InventoryRaised = new Vector2(0, -143);
+    private static readonly Vector2 BackpackRest = new Vector2(0, -307);
+    private static readonly Vector2 BackpackRaised = new Vector2(0, -225);
+    private static readonly Vector2 StorageBottom = new Vector2(0, -225);
+    private static readonly Vector2 StorageLowered = new Vector2(0, -307);
     private static bool _inventoryRaised;
+    private static int _backpackStack;
     
     private static CoroutineTask _showTask;
     private static CoroutineTask _tooltipScroll;
@@ -68,7 +73,7 @@ public static class GUIMain
         {
             RowAmount = Inventory.InventoryRowAmount,
             SlotAmount = Inventory.InventorySlotAmount,
-            Position = InventoryBottom, 
+            Position = StorageBottom, 
             SlideOnShow = true,
         };
         Storage.Initialize();
@@ -78,7 +83,8 @@ public static class GUIMain
         {
             RowAmount = 2,
             SlotAmount = Inventory.InventorySlotAmount,
-            Position = new Vector2(297, -74),
+            Position = BackpackRest,
+            SlideOnShow = true,
         };
         BackpackInv.Initialize();
         BackpackInv.Show(false, true);
@@ -144,10 +150,10 @@ public static class GUIMain
         Dialogue.Update(); 
         Cursor.Update();
         if (Showing) Cursor.HandleInteraction();
-        SyncInventoryLift();
         StorageInv.Update();
         Storage.Update();
         SyncBackpack();
+        SyncInventoryLift();
         BackpackInv.Update();
         GUICraft.Update();
         if (Showing && Time.unscaledTime >= _craftRefreshAt)
@@ -448,10 +454,24 @@ public static class GUIMain
     {
         Storage backpack = Main.PlayerInfo?.Backpack;
         bool visible = backpack != null && backpack.Capacity > 0;
+
+        int stack = Storage.Open ? 1 : 0;
+        if (stack != _backpackStack)
+        {
+            bool raised = stack > _backpackStack;
+            _backpackStack = stack;
+            BackpackInv.Position = raised ? BackpackRaised : BackpackRest;
+            if (BackpackInv.Showing)
+                BackpackInv.SlideTo(BackpackInv.Position, raised ? ShowDuration : HideDuration, raised);
+        }
+
         if (_backpackVisible != visible)
         {
             _backpackVisible = visible;
             BackpackInv.Show(visible);
+            Storage.Position = visible ? StorageLowered : StorageBottom;
+            if (Storage.Showing)
+                Storage.SlideTo(Storage.Position, ShowDuration, true);
         }
         if (!visible) return;
 
