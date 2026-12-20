@@ -81,7 +81,7 @@ public class GUICraft : GUIStorage
 
     public void CloseMenu()
     {
-        if (Mode == TradeMode.Craft) return;
+        if (Mode == TradeMode.Craft && ActiveCraftInfo == null) return;
         UseDefaultStorage();
         GUIMain.RefreshStorage();
     }
