@@ -18,7 +18,6 @@ public static class Raid
     private const float RampSecondsPerKill = 1.2f;
     private const int MaxPackSize = 4;
     private const int BossInterval = 5;
-    private const int BossCacheCount = 3;
     private const float PartyQuotaPerPlayer = 0.4f;
     private const float ImpatienceInterval = 14f;
 
@@ -180,7 +179,7 @@ public static class Raid
     private static void EndRaid()
     {
         _active = false;
-        int caches = IsBossWave(Wave) ? BossCacheCount : 1;
+        int caches = IsBossWave(Wave) ? 3 : 1;
         for (int i = 0; i < caches; i++) SpawnUpgradeCache();
         BarkModule.Notify($"Wave {Wave} down. We held.", BarkModule.RaidWarnColor);
     }
