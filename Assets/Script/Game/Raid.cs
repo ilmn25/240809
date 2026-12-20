@@ -16,7 +16,6 @@ public static class Raid
     private const float WaveEaseFactor = 3f;
     private const float MinRampSeconds = 15f;
     private const float RampSecondsPerKill = 1.2f;
-    private const int MaxPackSize = 4;
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
     private const float ImpatienceInterval = 14f;
@@ -200,7 +199,7 @@ public static class Raid
         int room = Mathf.Min(cap, Quota - _kills) - alive;
         if (room <= 0) return false;
 
-        int pack = Mathf.Min(MaxPackSize, 1 + Wave / 4);
+        int pack = Mathf.Min(4, 1 + Wave / 4);
         SpawnPack(player, Mathf.Min(pack, room));
         return true;
     }
