@@ -168,8 +168,8 @@ public class Entity
                 AddStructure<LandmineMachine>(ID.Landmine, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
 
                 loot = new (ID.Pond);
-                loot.Add(1, 2, ID.StoneBlock);
-                loot.Add(0.5f, 1, ID.SandBlock);
+                loot.Add(1, 2, ID.Gravel);
+                loot.Add(0.5f, 1, ID.Sand);
 
                 loot = new (ID.Sprinkler);
                 loot.Add(1, 2, ID.Lead);
@@ -180,7 +180,7 @@ public class Entity
                 loot.Add(0.5f, 1, ID.Steel);
 
                 loot = new (ID.MawPit);
-                loot.Add(1, 3, ID.StoneBlock);
+                loot.Add(1, 3, ID.Gravel);
                 loot.Add(0.5f, 1, ID.Brick);
 
                 loot = new (ID.Landmine);
@@ -244,7 +244,7 @@ public class Entity
 
                 loot = new (ID.CrockPot);
                 loot.Add(1, 2, ID.Steel);
-                loot.Add(1, 3, ID.StoneBlock);
+                loot.Add(1, 3, ID.Gravel);
 
                 loot = new (ID.FieldStation);
                 loot.Add(1, 2, ID.Wood);
@@ -253,17 +253,17 @@ public class Entity
                 loot = new (ID.ConstructionStation);
                 loot.Add(1, 4, ID.Wood);
                 loot.Add(0.5f, 4, ID.Sticks);
-                loot.Add(0.5f, 1, ID.StoneBlock);
+                loot.Add(0.5f, 1, ID.Gravel);
 
                 loot = new (ID.Pulverizer);
                 loot.Add(1, 2, ID.Steel);
                 loot.Add(0.5f, 2, ID.Steel);
-                loot.Add(1, 2, ID.StoneBlock);
+                loot.Add(1, 2, ID.Gravel);
 
                 loot = new (ID.Refinery);
                 loot.Add(1, 3, ID.Steel);
                 loot.Add(0.5f, 2, ID.Glass);
-                loot.Add(1, 4, ID.StoneBlock);
+                loot.Add(1, 4, ID.Gravel);
                 
                 AddStructure<BasicChestMachine>(ID.Chest, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.Chest);
@@ -341,8 +341,8 @@ public class Entity
                 AddStructure<GeneratorMachine>(ID.Generator, Vector3Int.one, Main.IndexCollide);
                 AddStructure<OwlStatueMachine>(ID.OwlStatue, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.OwlStatue);
-                loot.Add(1, 2, ID.StoneBlock);
-                loot.Add(0.5f, 2, ID.StoneBlock);
+                loot.Add(1, 2, ID.Gravel);
+                loot.Add(0.5f, 2, ID.Gravel);
 
                 AddStructure<BulletinBoardMachine>(ID.BulletinBoard, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.BulletinBoard);
@@ -351,7 +351,7 @@ public class Entity
 
                 AddStructure<HeadstoneMachine>(ID.Headstone, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.Headstone);
-                loot.Add(1, 1, ID.StoneBlock);
+                loot.Add(1, 1, ID.Gravel);
 
                 AddStructure<SpiderNestMachine>(ID.SpiderNest, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.SpiderNest);

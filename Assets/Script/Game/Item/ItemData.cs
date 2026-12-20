@@ -28,7 +28,7 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Slag);
         loot.Add(0.5f, 1, ID.Brick);
         loot.AddRare(0.06f, 1, ID.Geode);
-        AddBlockDefinition(ID.MarbleBlock, 10, 1, SfxID.HitMetal, description: "Polished marble block with a pristine look.", materials: new Dictionary<ID, int> { { ID.StoneBlock, 1 }, { ID.BrickBlock, 1 } }, craftStack: 2);
+        AddBlockDefinition(ID.MarbleBlock, 10, 1, SfxID.HitMetal, description: "Polished marble block with a pristine look.", materials: new Dictionary<ID, int> { { ID.Gravel, 1 }, { ID.Brick, 1 } }, craftStack: 2);
         loot = new (ID.MarbleBlock);
         loot.Add(1, 2, ID.Gravel);
         loot.Add(0.5f, 1, ID.Gravel);
@@ -39,11 +39,11 @@ public partial class Item
         loot.Add(1, 3, ID.Mud);
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.5f, 1, ID.Sticks);
-        AddBlockDefinition(ID.SandBlock, 3, 1, SfxID.HitSand, description: "Fine sand block used for glassmaking and terrain.", materials: new Dictionary<ID, int> { { ID.StoneBlock, 1 } }, craftStack: 2);
+        AddBlockDefinition(ID.SandBlock, 3, 1, SfxID.HitSand, description: "Fine sand block used for glassmaking and terrain.", materials: new Dictionary<ID, int> { { ID.Sand, 1 } }, craftStack: 2);
         loot = new (ID.SandBlock);
         loot.Add(1, 3, ID.Sand);
         loot.Add(0.5f, 1, ID.Sand);
-        AddBlockDefinition(ID.BackroomBlock, 12, 2, SfxID.HitStone, description: "Mysterious block from the backroom; fragile to danger.", materials: new Dictionary<ID, int> { { ID.GrassBlock, 1 } }, craftStack: 2);
+        AddBlockDefinition(ID.BackroomBlock, 12, 2, SfxID.HitStone, description: "Mysterious block from the backroom; fragile to danger.", materials: new Dictionary<ID, int> { { ID.Mud, 1 } }, craftStack: 2);
         loot = new (ID.BackroomBlock);
         loot.Add(1, 2, ID.Gravel);
         loot.Add(0.5f, 1, ID.Mud);
@@ -160,8 +160,8 @@ public partial class Item
         // Structures
         AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Wood, 10 } }, 100, description: "A storage chest for keeping loot safe.");
         AddStructureDefinition(ID.Desk, new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 }, { ID.Wood, 5 } }, 100, description: "A workbench to build other machines.");
-        AddStructureDefinition(ID.Smelter, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.StoneBlock, 6 } }, 100, description: "A dedicated smelter used to turn sand into glass.");
-        AddStructureDefinition(ID.MasonryWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.StoneBlock, 8 } }, 100, description: "A masonry bench for building advanced stonework and powering anvils.");
+        AddStructureDefinition(ID.Smelter, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Gravel, 6 } }, 100, description: "A dedicated smelter used to turn sand into glass.");
+        AddStructureDefinition(ID.MasonryWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.Gravel, 8 } }, 100, description: "A masonry bench for building advanced stonework and powering anvils.");
         AddStructureDefinition(ID.Workbench, new Dictionary<ID, int> { { ID.Lead, 5 }, { ID.Slag, 3 } , { ID.Stake, 3 } }, 100, description: "Crafts basic tools like spear, pickaxe and sledgehammer.");
         AddStructureDefinition(ID.CarpenterWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.Plank, 5 } }, 100, description: "Crafts beds, looms and signs.");
         AddStructureDefinition(ID.Loom, new Dictionary<ID, int> { { ID.Plank, 6 }, { ID.Sticks, 2 } }, 100, description: "Weaves wool into fabric.");
@@ -180,19 +180,19 @@ public partial class Item
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
         AddStructureDefinition(ID.BlueprintStation, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Flint, 2 } }, 100, description: "Unlocks blueprint-based crafting options.");
         AddStructureDefinition(ID.FieldStation, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Sticks, 4 } }, 100, description: "A lightweight station specialized for field planting tools.");
-        AddStructureDefinition(ID.ConstructionStation, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Sticks, 4 }, { ID.StoneBlock, 2 } }, 150, description: "Marks a construction zone. Blocks and mining only work within its range.");
+        AddStructureDefinition(ID.ConstructionStation, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Sticks, 4 }, { ID.Gravel, 2 } }, 150, description: "Marks a construction zone. Blocks and mining only work within its range.");
         AddStructureDefinition(ID.ImprovisedPlanter, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Sticks, 2 } }, 100, description: "A basic planter. Plant any seed in it to grow a crop.");
-        AddStructureDefinition(ID.CrockPot, new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.StoneBlock, 4 }, { ID.Sticks, 2 } }, 150, description: "A crock pot that cooks food. Add raw ingredients and it cooks them.");
+        AddStructureDefinition(ID.CrockPot, new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Gravel, 4 }, { ID.Sticks, 2 } }, 150, description: "A crock pot that cooks food. Add raw ingredients and it cooks them.");
         AddStructureDefinition(ID.Lamp, new Dictionary<ID, int> {{ ID.Stake, 2 }, { ID.Cytoplasm, 2 }}, 100, description: "A placeable lamp. Right-click to toggle the light on and off.", furniture: true);
         AddStructureDefinition(ID.TorchStand, new Dictionary<ID, int> { { ID.Sticks, 3 }, { ID.Wood, 2 } }, 100, description: "A wooden stand that holds a torch. Right-click with a lit torch to place it.", furniture: true);
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
-        AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.StoneBlock, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home and an upgrade shrine — right-click to trade coin for permanent upgrades.");
+        AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home and an upgrade shrine — right-click to trade coin for permanent upgrades.");
         AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");
         AddStructureDefinition(ID.BulletinBoard, null, 100, furniture: true, description: "A wooden bulletin board that serves as the Questmaster's home — the quest-giver lives and respawns here.");
         AddStructureDefinition(ID.MercenaryTent, null, 100, description: "A canvas tent at the outpost where a mercenary can be hired.");
         AddStructureDefinition(ID.OldRadio, null, 100, furniture: true, description: "An old radio — one of the key items a travelling merchant looks for. Found in chests.");
         AddStructureDefinition(ID.Scarecrow, new Dictionary<ID, int> { { ID.Plank, 3 }, { ID.Stake, 2 } }, 100, furniture: true, description: "A scarecrow that keeps pigeons away from the surrounding area.");
-        AddStructureDefinition(ID.DriedWell, new Dictionary<ID, int> { { ID.StoneBlock, 6 }, { ID.Plank, 2 } }, 100, furniture: true, description: "A dried-up stone well, long since gone dry.");
+        AddStructureDefinition(ID.DriedWell, new Dictionary<ID, int> { { ID.Gravel, 6 }, { ID.Plank, 2 } }, 100, furniture: true, description: "A dried-up stone well, long since gone dry.");
         AddStructureDefinition(ID.Chair, new Dictionary<ID, int> { { ID.Plank, 2 } }, 100, furniture: true, description: "A simple wooden chair.");
         AddStructureDefinition(ID.Bookshelf, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Paper, 2 } }, 100, furniture: true, description: "A sturdy wooden bookshelf for storing tomes.");
         AddStructureDefinition(ID.Shelf, new Dictionary<ID, int> { { ID.Wood, 2 } }, 100, description: "A small wooden shelf that holds four stacks of items.");
@@ -202,11 +202,11 @@ public partial class Item
         AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
-        AddStructureDefinition(ID.MawDoor, new Dictionary<ID, int> { { ID.StoneBlock, 8 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
+        AddStructureDefinition(ID.MawDoor, new Dictionary<ID, int> { { ID.Gravel, 8 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
         AddStructureDefinition(ID.Threshold, null, 200, furniture: true, description: "A shimmering threshold portal. Right-click to step back out into the Abyss.");
-        AddStructureDefinition(ID.MawPit, new Dictionary<ID, int> { { ID.StoneBlock, 6 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 100, furniture: true, description: "The Maw's collection pit — drop coins into its area to fill the daily quota.");
-        AddStructureDefinition(ID.Pond, new Dictionary<ID, int> { { ID.StoneBlock, 4 }, { ID.SandBlock, 2 } }, 100, description: "A shallow pond of fresh water. Swing an empty bucket at it to fill it.");
-        AddStructureDefinition(ID.Sprinkler, new Dictionary<ID, int> { { ID.Lead, 2 }, { ID.Steel, 2 }, { ID.StoneBlock, 3 } }, 100, description: "Automatically waters nearby planters.");
+        AddStructureDefinition(ID.MawPit, new Dictionary<ID, int> { { ID.Gravel, 6 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 100, furniture: true, description: "The Maw's collection pit — drop coins into its area to fill the daily quota.");
+        AddStructureDefinition(ID.Pond, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Sand, 2 } }, 100, description: "A shallow pond of fresh water. Swing an empty bucket at it to fill it.");
+        AddStructureDefinition(ID.Sprinkler, new Dictionary<ID, int> { { ID.Lead, 2 }, { ID.Steel, 2 }, { ID.Gravel, 3 } }, 100, description: "Automatically waters nearby planters.");
         AddStructureDefinition(ID.OldPot, null, 100, description: "A fragile old pot. Smash it for a surprise.");
         AddStructureDefinition(ID.FallenTree, null, 100, description: "A fallen tree lying in the woods. Chop it up for timber.");
         AddStructureDefinition(ID.MudPile, null, 100, description: "A mound of wet earth. Dig it out for mud.");
@@ -216,8 +216,8 @@ public partial class Item
         AddStructureDefinition(ID.MetalSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Steel, 2 } }, 100, description: "A sturdier iron-spiked trap that hits enemies much harder than wood.");
         AddStructureDefinition(ID.Landmine, new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Steel, 2 }, { ID.Casing, 1 } }, 80, description: "A pressure-plate mine. Step on it and it detonates in a violent blast.");
         AddStructureDefinition(ID.LightningRod, new Dictionary<ID, int> { { ID.Lead, 3 }, { ID.Steel, 2 }, { ID.Stake, 2 } }, 100, description: "Attracts lightning during storms, protecting the surrounding area.");
-        AddStructureDefinition(ID.Pulverizer, new Dictionary<ID, int> { { ID.StoneBlock, 10 }, { ID.Steel, 4 } }, 200, description: "Crushes geodes into ores and fossils.");
-        AddStructureDefinition(ID.Refinery, new Dictionary<ID, int> { { ID.StoneBlock, 12 }, { ID.Steel, 6 }, { ID.Glass, 2 } }, 200, description: "Melts valuable items down into coin.");
+        AddStructureDefinition(ID.Pulverizer, new Dictionary<ID, int> { { ID.Gravel, 10 }, { ID.Steel, 4 } }, 200, description: "Crushes geodes into ores and fossils.");
+        AddStructureDefinition(ID.Refinery, new Dictionary<ID, int> { { ID.Gravel, 12 }, { ID.Steel, 6 }, { ID.Glass, 2 } }, 200, description: "Melts valuable items down into coin.");
 
         // Armor grants its stats just by being carried; each blocked hit wears it down.
         AddArmorDefinition(ID.Beanie, 0, 0f, 8,
@@ -683,7 +683,7 @@ public partial class Item
             ProjectileSpeed = 60, Radius = 0.1f, Ammo = ID.Bullet, Sprite = ID.BulletProjectile,
             Penetration = 1, LifeSpan = 10000, ProjectileOffset = 1.016f,
             Description = "Compact pistol, quick draw and moderate damage.",
-            Materials = new Dictionary<ID, int> { { ID.WoodBlock, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Wood, 2 } },
             HoldoutOffset = new Vector2(0.4f, -0.25f),
         },
         new ToolSpec {
@@ -694,7 +694,7 @@ public partial class Item
             ProjectileSpeed = 60, Radius = 0.1f, Ammo = ID.ShotgunRound, Sprite = ID.BulletProjectile,
             LifeSpan = 10000, ProjectileOffset = 1.4f,
             Description = "A pump-action shotgun that looses a spread of shells.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.WoodBlock, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Wood, 2 } },
             HoldoutOffset = new Vector2(0.4f, -0.25f),
         },
         new ToolSpec {
@@ -705,7 +705,7 @@ public partial class Item
             ProjectileSpeed = 60, Radius = 0.1f, Ammo = ID.Bullet, Sprite = ID.BulletProjectile,
             Penetration = 1, LifeSpan = 10000, ProjectileOffset = 1.4f, Durability = -1,
             Description = "Squad-fire minigun, unleashes a hail of bullets.",
-            Materials = new Dictionary<ID, int> { { ID.WoodBlock, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Wood, 2 } },
             HoldoutOffset = new Vector2(0.4f, 0),
         },
 
