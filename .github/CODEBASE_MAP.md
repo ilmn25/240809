@@ -118,7 +118,11 @@ above them); non-player sources (containers, stations) stay silent.
 entity (falling back to the nearest named entity from `SetName`). Overrides: `BlockInfo` (mining markers/%
 progress), `StructureInfo` (world status, construction-station hint, damaged HP), `ContainerInfo`/`CraftInfo`
 (RMB hints), `PlanterInfo` (crop/water/harvest), `ItemInfo` (drop title + pick-up hint), `MobInfo`/`PlayerInfo`
-(HP).
+(HP). Multi-item `TraderNPCMachine` (Merchant, Nomad, Collector, Exchanger) implement `IHoverText`: hovering one
+makes it say its greeting as floating speech (`FloatingText.SetHover` → `Say`), and right-click opens the trade
+window with no dialogue popup. Single-request buyers (`RequestNPCMachine`: ScrapTinker, Hunter, FamishedBeggar,
+ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 copper like the other coin-paying
+request buyers.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

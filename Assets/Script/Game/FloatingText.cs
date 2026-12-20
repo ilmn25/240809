@@ -129,7 +129,12 @@ public static class FloatingText
 
     public static void SetName(Info target) => _nameTarget = target;
 
-    public static void SetHover(Info target) => _hoverTarget = target;
+    public static void SetHover(Info target)
+    {
+        if (target != _hoverTarget && target?.Machine is IHoverText hover)
+            Say(target, hover.HoverText);
+        _hoverTarget = target;
+    }
 
     public static void ShowSpentText(Vector3 world, string text) =>
         Add(world, text, SpentColor, ItemCombo.Life, SpeechSize);

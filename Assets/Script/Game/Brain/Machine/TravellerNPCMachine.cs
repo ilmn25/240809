@@ -23,10 +23,10 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
     public virtual void OnActionSecondary(Info info)
     {
         BeginInteraction();
-        ShowMenu(info as PlayerInfo ?? Main.PlayerInfo);
+        Interact(info as PlayerInfo ?? Main.PlayerInfo);
     }
 
-    protected abstract void ShowMenu(PlayerInfo payer);
+    protected abstract void Interact(PlayerInfo payer);
 
     protected void ShowRoot(Dictionary<string, Dialogue> options)
     {

@@ -40,7 +40,7 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
     }
 
     /// <summary>A short menu: hand the goods over, or walk away.</summary>
-    protected override void ShowMenu(PlayerInfo payer)
+    protected override void Interact(PlayerInfo payer)
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 

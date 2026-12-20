@@ -21,3 +21,8 @@ public interface IHover : IAction
 public interface IInfoProvider
 { 
 }
+
+public interface IHoverText
+{
+    string HoverText { get; }
+}

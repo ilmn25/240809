@@ -34,7 +34,7 @@ public class GuideMachine : ContractableNPCMachine
 
     public static Info CreateInfo() => PassiveInfo.CreateNpc();
 
-    protected override void ShowMenu(PlayerInfo payer)
+    protected override void Interact(PlayerInfo payer)
     {
         Sprite portrait = Cache.LoadSprite("Sprite/Guide");
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();

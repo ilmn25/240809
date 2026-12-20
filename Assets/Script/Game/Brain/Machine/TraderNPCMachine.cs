@@ -1,6 +1,4 @@
-using UnityEngine;
-
-public abstract class TraderNPCMachine : NPCMachine, IActionSecondaryInteract, ITrader
+public abstract class TraderNPCMachine : NPCMachine, IActionSecondaryInteract, ITrader, IHoverText
 {
     public CraftInfo Menu { get; private set; }
 
@@ -10,7 +8,7 @@ public abstract class TraderNPCMachine : NPCMachine, IActionSecondaryInteract, I
 
     protected abstract ID MenuId { get; }
     protected abstract string Greeting { get; }
-    protected virtual Sprite Portrait => null;
+    public string HoverText => Greeting;
 
     public override void OnStart()
     {
@@ -23,6 +21,7 @@ public abstract class TraderNPCMachine : NPCMachine, IActionSecondaryInteract, I
     public virtual void OnActionSecondary(Info info)
     {
         BeginInteraction();
-        ToggleStation<TradeState>(Greeting, Portrait);
+        Info.HasTalked = true;
+        ToggleStation<TradeState>();
     }
 }

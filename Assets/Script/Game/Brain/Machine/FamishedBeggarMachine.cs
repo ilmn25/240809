@@ -11,7 +11,8 @@ public class FamishedBeggarMachine : RequestNPCMachine
     }
 
     public override string Announce => "A gaunt figure is shuffling up, clutching a few coins...";
-    protected override string Greeting => "\"Please — anything to eat. I can pay, I swear it.\"";
+    protected override string Greeting =>
+        $"\"Please — anything to eat. I'll pay {Trade.PlainFormat(RewardCoins)} for {RequestAmount} {Helper.ToDisplayName(RequestItem)}.\"";
     protected override string Thanks => "\"Bless you. Here — every coin I've got.\"";
     protected override ID RequestItem => ID.Meat;
     protected override int RequestAmount => 2;

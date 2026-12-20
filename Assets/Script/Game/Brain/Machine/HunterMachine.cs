@@ -47,8 +47,8 @@ public class HunterMachine : RequestNPCMachine
     private string QuarryName => Helper.ToDisplayName(_quarry.Item, true);
 
     public override string Announce => $"A hunter is flagging me down, looking for {QuarryName}...";
-    protected override string Greeting => $"\"Bring me {_quarry.Amount} {QuarryName} and I'll pay {Trade.Format(_quarry.Coins)}.\"";
-    protected override string Thanks => $"\"Fine trophies. Here's {Trade.Format(_quarry.Coins)}.\"";
+    protected override string Greeting => $"\"Bring me {_quarry.Amount} {QuarryName} and I'll pay {Trade.PlainFormat(_quarry.Coins)}.\"";
+    protected override string Thanks => $"\"Fine trophies. Here's {Trade.PlainFormat(_quarry.Coins)}.\"";
     protected override ID RequestItem => _quarry.Item;
     protected override int RequestAmount => _quarry.Amount;
     protected override int RewardCoins => _quarry.Coins;

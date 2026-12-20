@@ -31,7 +31,7 @@ public abstract class RecruitmentNPCMachine : TravellerNPCMachine
         Info.Health = Info.HealthMax;
     }
 
-    protected override void ShowMenu(PlayerInfo payer)
+    protected override void Interact(PlayerInfo payer)
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 

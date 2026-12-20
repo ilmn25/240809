@@ -113,12 +113,7 @@ public abstract class NPCMachine : GroundMobMachine
         SetState<DialogueState>();
     }
 
-    protected void ShowGreeting(string text, Sprite portrait = null)
-    {
-        Dialogue.ShowEvent(text, portrait);
-    }
-
-    protected void ToggleStation<T>(string greeting, Sprite portrait = null) where T : State
+    protected void ToggleStation<T>() where T : State
     {
         if (IsCurrentState<T>())
         {
@@ -126,7 +121,6 @@ public abstract class NPCMachine : GroundMobMachine
             return;
         }
 
-        ShowGreeting(greeting, portrait);
         SetState<T>();
     }
 
