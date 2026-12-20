@@ -12,10 +12,7 @@ public static class Raid
     static Raid() => EnemyInfo.Killed += OnEnemyKilled;
 
     private const float BaseSpawnInterval = 1.6f;
-    private const int BaseQuota = 5;
-    private const float WaveEaseFactor = 3f;
-    private const float MinRampSeconds = 15f;
-    private const float RampSecondsPerKill = 1.2f;
+    private const int BaseQuota = 6;
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
     private const float ImpatienceInterval = 14f;
@@ -194,8 +191,7 @@ public static class Raid
             if (active[i].Info is EnemyInfo { Relentless: true })
                 alive++;
 
-        int cap = Mathf.RoundToInt(Mathf.Lerp(1f, _waveRules.AliveCap,
-            Mathf.Clamp01(elapsed / Mathf.Max(MinRampSeconds, _waveRules.Quota * RampSecondsPerKill))));
+        int cap = Mathf.RoundToInt(Mathf.Lerp(1f, _waveRules.AliveCap, RampProgress(elapsed)));
         int room = Mathf.Min(cap, Quota - _kills) - alive;
         if (room <= 0) return false;
 
@@ -204,9 +200,11 @@ public static class Raid
         return true;
     }
 
+    private static float RampProgress(float elapsed) =>
+        Mathf.Clamp01(elapsed / 15f);
+
     private static float SpawnIntervalAt(WaveRules rules, float elapsed) =>
-        rules.Interval * Mathf.Lerp(WaveEaseFactor, 1f,
-            Mathf.Clamp01(elapsed / Mathf.Max(MinRampSeconds, rules.Quota * RampSecondsPerKill)));
+        rules.Interval * Mathf.Lerp(3f, 1f, RampProgress(elapsed));
 
     private static bool IsBossWave(int wave) => wave % BossInterval == 0;
 
