@@ -108,10 +108,9 @@ take player-built structures as mining/chopping work orders (worldgen and mining
 
 **Inventory feedback**
 Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
-and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots into the clicked recipe
-slot; the result only punches the destination slot. Storage-to-craft and storage-to-storage travel
-animate; craft results and anything involving the cursor only punch. Any cursor gain pops the cursor
-icon centrally from `GUICursor.UpdateCursorSlot`. `GUICraft.CanUseSlot` dims slots the player cannot use
+and `GUICursor.IconImage`. Crafting never flies items; crafting only punches the clicked recipe slot
+and the result slot/cursor. Storage-to-storage travel animates; anything involving the cursor only punches.
+Any cursor gain pops the cursor icon centrally from `GUICursor.UpdateCursorSlot`. `GUICraft.CanUseSlot` dims slots the player cannot use
 (missing recipe ingredients, unaffordable shop price, nothing to sell, palette out of resources); craft/shop
 windows (`GUIStorage.MarksUsable`) paint a faint green panel box on usable slots, and any `GUIStorageSlot` shows
 the pulsing yellow panel glow on hover/selection; the craft window
