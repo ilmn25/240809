@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private static readonly Color SelectedGlow = new Color(1f, 0.84f, 0.35f, 0.55f);
+    private static readonly Color AvailableTint = new Color(1.25f, 1.25f, 1.25f, 1f);
     private static readonly Color UnavailableTint = new Color(0.4f, 0.4f, 0.4f, 1f);
     private const float GlowPulseSpeed = 4f;
     private const float GlowMinAlpha = 0.35f;
@@ -63,7 +64,7 @@ public class GUIStorageSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         {
             _image.sprite =Cache.LoadSprite("Sprite/" + slot.ID);
             bool usable = GUIStorage.CanUseSlot(slot);
-            _image.color = usable ? Color.white : UnavailableTint;
+            _image.color = usable ? AvailableTint : UnavailableTint;
             if (_usable == false && usable && GUIStorage.Showing && GUIMain.Showing &&
                 !GUIStorage.Animating)
                 GUIStorage.OnUsableGained(_image.rectTransform);
