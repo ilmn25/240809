@@ -12,6 +12,9 @@ public enum WeatherPhenomena
     Leaf = 1 << 2,
     Lightning = 1 << 3,
     Wind = 1 << 4,
+    StrongWind = 1 << 5,
+    Clear = None,
+    Storm = Rain | Lightning | Wind,
 }
 
 /// <summary>
@@ -37,10 +40,13 @@ public static class Weather
     // A windy can rise on its own, and every storm brings one.
     private const float WindStartChance = 0.08f;
     private const float WindKeepChance = 0.35f;
+    private const float StrongWindStartChance = 0.02f;
+    private const float StrongWindKeepChance = 0.45f;
     private static readonly float[] RollDayFractions = { 1f / 5f, 1f / 4f, 1f / 3f, 1f / 2f, 1f };
     private const float LeafRateCalm = 3f;
     private const float LeafRateDrifting = 10f;
     private const float LeafRateWindy = 20f;
+    private const float LeafRateStrongWind = LeafRateWindy * 3f;
 
     private static WeatherPhenomena _applied = (WeatherPhenomena)(-1);
     private static float _rollTimer;
@@ -52,6 +58,7 @@ public static class Weather
     public static bool Leaf => Has(WeatherPhenomena.Leaf);
     public static bool Lightning => Has(WeatherPhenomena.Lightning);
     public static bool Wind => Has(WeatherPhenomena.Wind);
+    public static bool StrongWind => Has(WeatherPhenomena.StrongWind);
 
     private static bool Has(WeatherPhenomena phenomenon) => (Current & phenomenon) != 0;
 
@@ -95,6 +102,7 @@ public static class Weather
     {
         get
         {
+            if (StrongWind) return Mathf.Lerp(LeafRateCalm, LeafRateStrongWind, global::Wind.Gust);
             if (Wind) return Mathf.Lerp(LeafRateCalm, LeafRateWindy, global::Wind.Gust);
             return Leaf ? LeafRateDrifting : LeafRateCalm;
         }
@@ -105,6 +113,8 @@ public static class Weather
     public static bool Set(WeatherPhenomena phenomena)
     {
         if (!Helper.IsHost() || Save.Inst == null) return false;
+        if ((phenomena & WeatherPhenomena.StrongWind) != 0)
+            phenomena |= WeatherPhenomena.Wind;
         if ((phenomena & WeatherPhenomena.Wind) != 0 && !Wind)
             Save.Inst.windDirection = Random.Range(0f, 360f);
         Save.Inst.phenomena = phenomena;
@@ -119,6 +129,7 @@ public static class Weather
         bool lightning = Lightning;
         bool leaf = Leaf;
         bool windy = Wind;
+        bool strongWind = StrongWind;
 
         if (raining || snowing)
         {
@@ -154,11 +165,19 @@ public static class Weather
         else
             leaf = leaf ? Random.value < LeafKeepChance : Random.value < LeafStartChance;
 
+        // Strong wind is a rare clear-sky wind that carries extra leaves and sways trees hard.
+        if (raining || snowing)
+            strongWind = false;
+        else
+            strongWind = strongWind ? Random.value < StrongWindKeepChance : Random.value < StrongWindStartChance;
+        if (strongWind) windy = true;
+
         WeatherPhenomena next = WeatherPhenomena.None;
         if (raining) next |= WeatherPhenomena.Rain;
         if (snowing) next |= WeatherPhenomena.Snow;
         if (lightning) next |= WeatherPhenomena.Lightning;
         if (windy) next |= WeatherPhenomena.Wind;
+        if (strongWind) next |= WeatherPhenomena.StrongWind;
         if (leaf) next |= WeatherPhenomena.Leaf;
 
         if (next != Current)

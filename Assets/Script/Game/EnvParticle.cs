@@ -57,7 +57,7 @@ public static class EnvParticle
 
     public static void UpdateWind()
     {
-        Vector3 wind = Wind.Active ? Wind.Direction * Wind.Gust : Vector3.zero;
+        Vector3 wind = Wind.Active ? Wind.Direction * (Wind.Gust * Wind.ParticleScale) : Vector3.zero;
         SetLeafWind(wind);
         foreach (EnvParticles target in Systems.Keys)
         {

@@ -245,6 +245,7 @@ public static class GUIMain
         {
             string phase = Environment.PhaseName(Save.Inst.weather);
             string weather = Weather.Lightning ? "Stormy"
+                : Weather.StrongWind ? "Strong wind"
                 : Weather.Wind ? "Windy"
                 : Weather.Rain ? "Rainy"
                 : Weather.Snow ? "Snowy"

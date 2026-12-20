@@ -5,7 +5,8 @@ using Random = UnityEngine.Random;
 
 public enum EnvironmentType
 {
-    None, Black, Sunrise, Rapture, Day, DayOvercast, Sunset, NewMoon, Night, Dim, Backrooms, DayWarm
+    None, Black, Sunrise, Rapture, Day, DayOvercast, Sunset, NewMoon, Night, Dim, Backrooms, DayWarm,
+    Dawn = Sunrise, Dusk = Sunset
 }
 
 public static class Environment
@@ -59,6 +60,10 @@ public static class Environment
     private static Mood _from;
     private static Mood _to;
     private static float _blend = 1f;
+    private static float _rainWeight;
+    private static float _snowWeight;
+    private static float _windWeight;
+    private static float _strongWindWeight;
 
     public static void Force(EnvironmentType type) => Forced = type;
 
@@ -84,11 +89,17 @@ public static class Environment
     {
         if (_cycle != null && _cycle.Running) _cycle.Stop();
         Weather.Stop();
+        _rainWeight = _snowWeight = _windWeight = _strongWindWeight = 0f;
     }
 
     public static void Update()
     {
         if (Save.Inst == null) return;
+        float weatherStep = Time.deltaTime / TransitionDuration;
+        _rainWeight = Mathf.MoveTowards(_rainWeight, Weather.Rain ? 1f : 0f, weatherStep);
+        _snowWeight = Mathf.MoveTowards(_snowWeight, Weather.Snow ? 1f : 0f, weatherStep);
+        _windWeight = Mathf.MoveTowards(_windWeight, Weather.Wind ? 1f : 0f, weatherStep);
+        _strongWindWeight = Mathf.MoveTowards(_strongWindWeight, Weather.StrongWind ? 1f : 0f, weatherStep);
         EnvironmentType target = Forced ?? (Save.Inst.current == GenType.Backrooms
             ? EnvironmentType.Backrooms
             : Save.Inst.weather);
@@ -275,10 +286,11 @@ public static class Environment
         if (temperature < 0f) mood = Blend(mood, SnowMood, 0.5f * -temperature * daylight);
         else if (temperature > 0f) mood = Blend(mood, HeatMood, 0.45f * temperature * daylight);
 
-        if (Weather.Snow) return Blend(mood, SnowMood, 0.55f * daylight);
-        if (Weather.Rain)
-            return Blend(mood, RainMood, (Weather.Lightning ? 0.65f : 0.45f) * daylight);
-        if (Weather.Wind) return Blend(mood, WindMood, 0.30f * daylight);
+        if (_snowWeight > 0f) return Blend(mood, SnowMood, 0.55f * _snowWeight * daylight);
+        if (_rainWeight > 0f)
+            return Blend(mood, RainMood, (Weather.Lightning ? 0.65f : 0.45f) * _rainWeight * daylight);
+        float windWeight = 0.30f * _windWeight + 0.15f * _strongWindWeight;
+        if (windWeight > 0f) return Blend(mood, WindMood, windWeight * daylight);
         return mood;
     }
 

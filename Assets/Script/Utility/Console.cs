@@ -26,7 +26,7 @@ public class Console : MonoBehaviour
         "air", "carriage", "day", "delver", "e", "edit", "flat", "fly", "fps", "h", "horse", "i",
         "ip", "j", "pet", "save", "set", "shake", "skip", "t", "time", "tp", "unhost", "weather", "world"
     };
-    private static readonly string[] WeatherNames = { "clear", "rain", "snow", "leaf", "lightning", "wind", "storm" };
+    private static readonly string[] WeatherNames = BuildWeatherNames();
     private static readonly string[] TimeNames = BuildTimeNames();
     private static readonly string[] SetCommands = { "1", "2", "move", "move1", "move2", "copy", "save", "paste", "fill" };
     private static readonly string[] PasteFlags = { "c" };
@@ -393,6 +393,18 @@ public class Console : MonoBehaviour
         return result.ToArray();
     }
 
+    private static string[] BuildWeatherNames()
+    {
+        List<string> names = new List<string>();
+        foreach (string name in Enum.GetNames(typeof(WeatherPhenomena)))
+        {
+            if (name == nameof(WeatherPhenomena.None)) continue;
+            string lower = name.ToLowerInvariant();
+            if (!names.Contains(lower)) names.Add(lower);
+        }
+        return names.ToArray();
+    }
+
     private static string[] BuildTimeNames()
     {
         List<string> names = new List<string> { "auto", "dawn", "dusk" };
@@ -474,7 +486,7 @@ public class Console : MonoBehaviour
                 }
                 else
                 {
-                    Print("Usage: world <Abyss|SuperFlat|Backrooms|Dungeon|Edit|Maw>");
+                    Print("Usage: world <" + string.Join("|", GenNames) + ">");
                 }
                 break;
             case "flat":
@@ -555,14 +567,15 @@ public class Console : MonoBehaviour
     {
         if (_command.Length < 2)
         {
-            Print("usage: weather <clear|rain|snow|wind|leaf|lightning|storm> [...]");
+            Print("usage: weather <" + string.Join("|", WeatherNames) + "> [...]");
             return;
         }
 
         WeatherPhenomena phenomena = WeatherPhenomena.None;
         for (int i = 1; i < _command.Length; i++)
         {
-            if (!TryParsePhenomena(_command[i], out WeatherPhenomena part))
+            if (string.IsNullOrWhiteSpace(_command[i])) continue;
+            if (!Enum.TryParse(_command[i], true, out WeatherPhenomena part))
             {
                 Print("unknown weather: " + _command[i]);
                 return;
@@ -573,18 +586,6 @@ public class Console : MonoBehaviour
         Print(Weather.Set(phenomena)
             ? "weather: " + phenomena
             : "only the host can change the weather");
-    }
-
-    private static bool TryParsePhenomena(string value, out WeatherPhenomena phenomena)
-    {
-        phenomena = WeatherPhenomena.None;
-        if (value.Equals("clear", StringComparison.OrdinalIgnoreCase)) return true;
-        if (value.Equals("storm", StringComparison.OrdinalIgnoreCase))
-        {
-            phenomena = WeatherPhenomena.Rain | WeatherPhenomena.Lightning | WeatherPhenomena.Wind;
-            return true;
-        }
-        return Enum.TryParse(value, true, out phenomena);
     }
 
     private static void SetDay()
@@ -636,7 +637,7 @@ public class Console : MonoBehaviour
     {
         if (_command.Length < 2)
         {
-            Print("usage: time <dawn|day|dusk|night|newmoon|overcast|warm|rapture|dim|black|auto>");
+            Print("usage: time <" + string.Join("|", TimeNames) + ">");
             return;
         }
         if (Save.Inst == null)
@@ -653,13 +654,7 @@ public class Console : MonoBehaviour
             return;
         }
 
-        EnvironmentType type = value.ToLowerInvariant() switch
-        {
-            "dawn" => EnvironmentType.Sunrise,
-            "dusk" => EnvironmentType.Sunset,
-            _ => Enum.TryParse(value, true, out EnvironmentType parsed) ? parsed : EnvironmentType.None,
-        };
-        if (type == EnvironmentType.None)
+        if (!Enum.TryParse(value, true, out EnvironmentType type) || type == EnvironmentType.None)
         {
             Print("unknown time: " + value);
             return;
@@ -715,7 +710,7 @@ public class Console : MonoBehaviour
     
     private static void SpawnEntityOrItem()
     {
-        if (_command.Length < 2 || !Enum.TryParse(_command[1], out ID id)) return;
+        if (_command.Length < 2 || !Enum.TryParse(_command[1], true, out ID id)) return;
         
         int count;
         if (_command.Length < 3) count = 1;
