@@ -175,7 +175,8 @@ public static class Terraform
 
     private static void Place(Item item, Vector3Int cell, bool picked)
     {
-        if (Main.PlayerInfo.Machine is PlayerMachine player) player.PlayPlaceSwing();
+        bool fromCursor = !picked && !GUICursor.Data.isEmpty();
+        if (!fromCursor && Main.PlayerInfo.Machine is PlayerMachine player) player.PlayPlaceSwing();
 
         if (Target == ID.MiningBox)
         {
@@ -210,7 +211,12 @@ public static class Terraform
 
     private static void SpawnStructure(ID id, Vector3Int cell)
     {
-        if (Helper.IsHost()) Entity.Spawn(id, cell);
+        bool playerBuilt = Item.GetItem(id) is { Type: ItemType.Structure };
+        if (Helper.IsHost())
+        {
+            if (Entity.Spawn(id, cell) is StructureInfo structure)
+                structure.PlayerBuilt = playerBuilt;
+        }
         else Intents.Send(IntentKind.PlaceStructure, (int)id, cell);
     }
 
@@ -256,10 +262,13 @@ public static class Terraform
   
     private static void RemoveHeldItem()
     {
+        PlayerMachine player = Main.PlayerInfo.Machine as PlayerMachine;
+        if (player != null) player.SuppressEquipSelect = true;
         ItemSlot held = Inventory.Held;
         held.Stack--;
         if (held.Stack <= 0) held.clear();
         Main.PlayerInfo.Storage.NotifyChanged();
+        if (player != null) player.SuppressEquipSelect = false;
     }
 
     private static bool TryFindCell(Vector3Int aim, ref Vector3Int cell)

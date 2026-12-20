@@ -202,7 +202,7 @@ public class MobInfo : DynamicInfo
         SpriteToolTrack.transform.localScale = Vector3.one * Equipment.Info.Scale;
         SetToolGlow(Equipment.Info.Glow);
         if (Machine != null && Machine.IsCurrentState<DefaultState>() && (Helper.IsHost() || IsOwner()) &&
-            !(Machine is PlayerMachine player && player.PlaceSwinging))
+            !(Machine is PlayerMachine player && (player.PlaceSwinging || player.SuppressEquipSelect)))
             Machine.SetState<EquipSelectState>();
     }
 

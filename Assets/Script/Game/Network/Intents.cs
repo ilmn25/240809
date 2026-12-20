@@ -33,7 +33,8 @@ public static class Intents
         {
             case IntentKind.PlaceStructure:
                 if (!Entity.Dictionary.TryGetValue((ID)msg.id, out Entity entity) || !entity.StaticLoad) return;
-                Entity.Spawn((ID)msg.id, Vector3Int.FloorToInt(msg.position));
+                if (Entity.Spawn((ID)msg.id, Vector3Int.FloorToInt(msg.position)) is StructureInfo structure)
+                    structure.PlayerBuilt = Item.GetItem((ID)msg.id) is { Type: ItemType.Structure };
                 break;
             case IntentKind.DropItem:
                 if (msg.amount <= 0) return;

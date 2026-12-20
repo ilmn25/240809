@@ -26,6 +26,7 @@ public class StructureInfo : Info
     public bool SpawnsRubble = true;
     public bool GlowOn;
     public bool Spent;
+    public bool PlayerBuilt;
     public ID KeyId = ID.Null;
     [NonSerialized] public SpriteRenderer SpriteRenderer; 
 

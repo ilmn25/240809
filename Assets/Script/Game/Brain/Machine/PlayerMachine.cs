@@ -140,6 +140,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     }
 
     public bool PlaceSwinging => _placeSwing != null;
+    public bool SuppressEquipSelect { get; set; }
 
     public bool CanPlace => IsCurrentState<DefaultState>() || IsCurrentState<EquipSelectState>();
 
@@ -260,7 +261,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     }
 
     private static bool IsResourceJob(StructureInfo job) =>
-        job is not (FurnitureInfo or CraftInfo or ContainerInfo);
+        !job.PlayerBuilt && job is not (FurnitureInfo or CraftInfo or ContainerInfo);
 
     public static void OrderIdleAllies(StructureInfo job)
     {

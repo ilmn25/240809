@@ -95,6 +95,13 @@ clips; `MobInfo.SetEquipment` must not enter `EquipSelectState` while `PlayerMac
 because consuming a cursor-held stack re-equips the hotbar item and would cancel the swing.
 Placement is never gated on the swing (`PlayPlaceSwing` no-ops while one runs): gating on
 `PlaceSwinging` drops fast clicks because the telegraph clip runs slower than the click rate.
+Placing an item pulled from the cursor (`Terraform.Place`: `!picked && !GUICursor.Data.isEmpty()`)
+skips `PlayPlaceSwing`, and `Terraform.RemoveHeldItem` sets `PlayerMachine.SuppressEquipSelect` around
+`Storage.NotifyChanged()` so re-equipping the selected hotbar item on cursor clear doesn't enter
+`EquipSelectState` (neither animation plays on the hotbar tool).
+Player-placed structures (`Terraform.SpawnStructure` / `Intents.PlaceStructure`) set
+`StructureInfo.PlayerBuilt`; `PlayerMachine.IsResourceJob` rejects `PlayerBuilt` so allies never
+take player-built structures as mining/chopping work orders (worldgen and mining markers stay jobs).
 
 **Inventory feedback**
 Slot/cursor/transfer/craft animations use `GUIEffect` (`FlyItem`, `Punch`, `Scale`) on `GUIStorageSlot.Icon`
@@ -108,6 +115,9 @@ the pulsing yellow panel glow on hover/selection; the craft window
 refreshes every 0.2s while shown and on any storage change (all storages, not just mob storages), and an
 unavailable→available transition punches the slot icon and bounces the whole craft window, and the reverse
 transition does a weaker slot pop (`GUIStorage.OnUsableLost`, no window bounce). `GUIMain.IsHover` is a set of hovered GUI sources (cleared
+`GUIPlayerSlot` (party list) mirrors the slot feedback: pulsing yellow `Panel` + pop on hover, icon punch on
+click; `GUIPlayerList.HandleClick` drives clicks from `Control.ActionPrimary.KeyDown` (works while the cursor
+holds an item) to `ContainerWindow.Toggle`, or `CancelTask` when the pointer is over the status icon. `GUIMain.IsHover` is a set of hovered GUI sources (cleared
 when the pointer leaves all UI) so a disabled widget cannot leave the world placement preview stuck hidden. Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
