@@ -37,13 +37,14 @@ public static class Weather
     // A windy can rise on its own, and every storm brings one.
     private const float WindStartChance = 0.08f;
     private const float WindKeepChance = 0.35f;
-    private const float HoursPerDay = 24f;
+    private static readonly float[] RollDayFractions = { 1f / 5f, 1f / 4f, 1f / 3f, 1f / 2f, 1f };
     private const float LeafRateCalm = 3f;
     private const float LeafRateDrifting = 10f;
     private const float LeafRateWindy = 20f;
 
     private static WeatherPhenomena _applied = (WeatherPhenomena)(-1);
-    private static float _hourTimer;
+    private static float _rollTimer;
+    private static float _rollInterval;
 
     public static WeatherPhenomena Current => Save.Inst != null ? Save.Inst.phenomena : WeatherPhenomena.None;
     public static bool Rain => Has(WeatherPhenomena.Rain);
@@ -61,20 +62,25 @@ public static class Weather
         EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
         EnvParticle.UpdateWind();
         if (!Helper.IsHost() || !Main.InGameplay) return;
-        _hourTimer += Time.deltaTime;
-        float hour = Environment.CycleLength / HoursPerDay;
-        if (_hourTimer < hour) return;
-        _hourTimer -= hour;
+        if (_rollInterval <= 0f) _rollInterval = NextInterval();
+        _rollTimer += Time.deltaTime;
+        if (_rollTimer < _rollInterval) return;
+        _rollTimer = 0f;
+        _rollInterval = NextInterval();
         Roll();
     }
 
     public static void Stop()
     {
         _applied = (WeatherPhenomena)(-1);
-        _hourTimer = 0f;
+        _rollTimer = 0f;
+        _rollInterval = 0f;
         EnvParticle.Stop();
         EnvParticle.UpdateWind();
     }
+
+    private static float NextInterval() =>
+        Environment.CycleLength * RollDayFractions[Random.Range(0, RollDayFractions.Length)];
 
     private static void ApplyPhenomena()
     {

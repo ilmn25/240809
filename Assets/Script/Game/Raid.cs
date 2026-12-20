@@ -12,12 +12,11 @@ public static class Raid
     static Raid() => EnemyInfo.Killed += OnEnemyKilled;
 
     private const float BaseSpawnInterval = 1.6f;
-    private const int BaseQuota = 3;
+    private const int BaseQuota = 5;
     private const float WaveEaseFactor = 3f;
     private const float MinRampSeconds = 15f;
     private const float RampSecondsPerKill = 1.2f;
     private const int MaxPackSize = 4;
-    private const float PackArc = 0.22f;
     private const int BossInterval = 5;
     private const int BossCacheCount = 3;
     private const float PartyQuotaPerPlayer = 0.4f;
@@ -223,12 +222,10 @@ public static class Raid
     private static void SpawnPack(PlayerInfo player, int count)
     {
         _spawned += count;
-        float center = Random.Range(0f, Mathf.PI * 2f);
         for (int i = 0; i < count; i++)
         {
             ID id = WeightedPool.Pick(_waveRules.Mobs);
-            float angle = center + (i - (count - 1) * 0.5f) * PackArc;
-            RaidArchetypes.Spawn(id, player, angle);
+            RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
         }
     }
 
