@@ -76,7 +76,11 @@ public abstract class GUIStorage : GUI
 
     public virtual bool CanUseSlot(ItemSlot slot) => true;
 
+    public virtual bool MarksUsable => false;
+
     public virtual void OnUsableGained(RectTransform icon) => GUIEffect.Punch(icon, 0.4f, 0.22f);
+
+    public virtual void OnUsableLost(RectTransform icon) => GUIEffect.Punch(icon, 0.2f, 0.16f);
 
     protected virtual int VisibleSlotCount(Storage storage) => SlotAmount * RowAmount;
 

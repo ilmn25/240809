@@ -60,6 +60,8 @@ public class GUICraft : GUIStorage
         return Trade.Colored(Trade.Format(price), Trade.CanAfford(ID.Null, 0, price));
     }
 
+    public override bool MarksUsable => true;
+
     public override bool CanUseSlot(ItemSlot slot)
     {
         if (slot.Stack <= 0) return true;

@@ -102,9 +102,12 @@ and `GUICursor.IconImage`. Crafting flies ingredients from visible source slots 
 slot; the result only punches the destination slot. Storage-to-craft and storage-to-storage travel
 animate; craft results and anything involving the cursor only punch. Any cursor gain pops the cursor
 icon centrally from `GUICursor.UpdateCursorSlot`. `GUICraft.CanUseSlot` dims slots the player cannot use
-(missing recipe ingredients, unaffordable shop price, nothing to sell, palette out of resources); the craft window
+(missing recipe ingredients, unaffordable shop price, nothing to sell, palette out of resources); craft/shop
+windows (`GUIStorage.MarksUsable`) paint a faint green panel box on usable slots, and any `GUIStorageSlot` shows
+the pulsing yellow panel glow on hover/selection; the craft window
 refreshes every 0.2s while shown and on any storage change (all storages, not just mob storages), and an
-unavailable→available transition punches the slot icon and bounces the whole craft window. `GUIMain.IsHover` is a set of hovered GUI sources (cleared
+unavailable→available transition punches the slot icon and bounces the whole craft window, and the reverse
+transition does a weaker slot pop (`GUIStorage.OnUsableLost`, no window bounce). `GUIMain.IsHover` is a set of hovered GUI sources (cleared
 when the pointer leaves all UI) so a disabled widget cannot leave the world placement preview stuck hidden. Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
