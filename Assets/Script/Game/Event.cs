@@ -7,7 +7,6 @@ public static class Event
         if (_initialized) return;
         _initialized = true;
 
-        Weather.Initialize();
         EncounterDirector.Subscribe();
     }
 }

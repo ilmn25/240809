@@ -8,6 +8,8 @@ public static class EnvParticle
     private const float LeafWindForce = 4f;
     private const float LeafWindSpeed = 8f;
     private const float LeafDrift = 1.5f;
+    private const float LeafFallMin = -1.2f;
+    private const float LeafFallMax = -3.2f;
     private const float RainWindForce = 60f;
     private const float SnowWindForce = 2f;
     private const float LeafTumbleMin = -3f;
@@ -49,6 +51,7 @@ public static class EnvParticle
     {
         ParticleSystem.VelocityOverLifetimeModule velocity = Systems[EnvParticles.Leaf].velocityOverLifetime;
         velocity.x = new ParticleSystem.MinMaxCurve(wind.x * LeafWindSpeed - LeafDrift, wind.x * LeafWindSpeed + LeafDrift);
+        velocity.y = new ParticleSystem.MinMaxCurve(LeafFallMin, LeafFallMax);
         velocity.z = new ParticleSystem.MinMaxCurve(wind.z * LeafWindSpeed - LeafDrift, wind.z * LeafWindSpeed + LeafDrift);
     }
 

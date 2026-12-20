@@ -35,14 +35,15 @@ public static class Weather
     private const float LeafStartChance = 0.15f;
     private const float LeafKeepChance = 0.60f;
     // A windy can rise on its own, and every storm brings one.
-    private const float WindStartChance = 0.20f;
-    private const float WindKeepChance = 0.50f;
+    private const float WindStartChance = 0.08f;
+    private const float WindKeepChance = 0.35f;
+    private const float HoursPerDay = 24f;
     private const float LeafRateCalm = 3f;
     private const float LeafRateDrifting = 10f;
     private const float LeafRateWindy = 20f;
 
-    private static bool _initialized;
     private static WeatherPhenomena _applied = (WeatherPhenomena)(-1);
+    private static float _hourTimer;
 
     public static WeatherPhenomena Current => Save.Inst != null ? Save.Inst.phenomena : WeatherPhenomena.None;
     public static bool Rain => Has(WeatherPhenomena.Rain);
@@ -53,24 +54,24 @@ public static class Weather
 
     private static bool Has(WeatherPhenomena phenomenon) => (Current & phenomenon) != 0;
 
-    public static void Initialize()
-    {
-        if (_initialized) return;
-        _initialized = true;
-        Environment.DayTriggered += OnDay;
-    }
-
     public static void Update()
     {
         if (Save.Inst == null) return;
         ApplyPhenomena();
         EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
         EnvParticle.UpdateWind();
+        if (!Helper.IsHost() || !Main.InGameplay) return;
+        _hourTimer += Time.deltaTime;
+        float hour = Environment.CycleLength / HoursPerDay;
+        if (_hourTimer < hour) return;
+        _hourTimer -= hour;
+        Roll();
     }
 
     public static void Stop()
     {
         _applied = (WeatherPhenomena)(-1);
+        _hourTimer = 0f;
         EnvParticle.Stop();
         EnvParticle.UpdateWind();
     }
@@ -105,10 +106,8 @@ public static class Weather
         return true;
     }
 
-    private static void OnDay(int _)
+    private static void Roll()
     {
-        if (!Helper.IsHost() || Save.Inst == null) return;
-
         bool raining = Rain;
         bool snowing = Snow;
         bool lightning = Lightning;
