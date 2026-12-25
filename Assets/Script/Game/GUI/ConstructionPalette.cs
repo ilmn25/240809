@@ -5,6 +5,8 @@ public static class ConstructionPalette
 {
     private const int SlotCount = 18;
     public static readonly Storage Palette = new (SlotCount) { SuppressSync = true };
+    private static readonly ID[] BlockTierOrder = { ID.MulchBlock, ID.BrickBlock, ID.MarbleBlock };
+    private static readonly HashSet<ID> Excluded = new () { ID.BackroomBlock, ID.SandBlock };
     private static readonly List<ID> Catalog = BuildCatalog();
 
     static ConstructionPalette()
@@ -28,7 +30,7 @@ public static class ConstructionPalette
 
     public static bool IsPaletteItem(Item item) =>
         item != null && (item.ID == ID.MiningBox ||
-        item.Type == ItemType.Block && item.ID != ID.OverlayBlock && ItemRecipe.GetRecipe(item.ID) != null);
+        item.Type == ItemType.Block && item.ID != ID.OverlayBlock && !Excluded.Contains(item.ID) && ItemRecipe.GetRecipe(item.ID) != null);
 
     public static bool Has(ID id)
     {
@@ -45,8 +47,10 @@ public static class ConstructionPalette
     private static List<ID> BuildCatalog()
     {
         List<ID> ids = new () { ID.MiningBox };
+        foreach (ID id in BlockTierOrder)
+            if (IsPaletteItem(Item.GetItem(id)) && !ids.Contains(id)) ids.Add(id);
         foreach (Item item in Item.All)
-            if (IsPaletteItem(item) && item.ID != ID.MiningBox) ids.Add(item.ID);
+            if (IsPaletteItem(item) && item.ID != ID.MiningBox && !ids.Contains(item.ID)) ids.Add(item.ID);
         return ids;
     }
 

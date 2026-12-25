@@ -79,13 +79,13 @@ public class Entity
                 
                 AddStructure<StoneBoulderMachine>(ID.StoneBoulder, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 loot = new (ID.StoneBoulder);
-                loot.Add(1, 2, ID.Gravel);
-                loot.Add(0.5f, 1, ID.Gravel);
+                loot.Add(1, 3, ID.Gravel);
+                loot.Add(0.7f, 2, ID.Gravel);
                 loot.Add(1, 1, ID.Flint);
                 loot.Add(0.7f, 1, ID.Flint);
                 loot.Add(0.5f, 1, ID.Flint);
                 loot.Add(0.15f, 1, ID.Geode);
-                loot.Add(0.1f, 1, ID.LeadChunks);
+                loot.Add(0.15f, 1, ID.LeadChunks);
 
                 AddStructure<MeteorMachine>(ID.Meteor, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 loot = new (ID.Meteor);

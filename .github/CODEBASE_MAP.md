@@ -61,7 +61,7 @@ palette is open only closes the palette menu back to the player pool (`GUICraft.
 Mining designation is placed only from the palette like a block (pickaxes no longer place mining boxes):
 `Terraform` calls `Aim.Cell(Target == ID.MiningBox)` so the mining aim offset works without holding a pickaxe.
 `ConstructionPalette` (`TradeMode.Pick`) is a static
-catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `Block` items, or `MiningBox`);
+catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `Block` items, or `MiningBox`; `BackroomBlock`/`SandBlock` excluded, blocks ordered by `BlockTierOrder`: Mulch, Brick, Marble, then any remaining);
 clicking picks `ConstructionPalette.Selected` (`MiningBox` selects mining designation), hovering shows item tooltip
 plus `GUICraft.HoveredItemDetails` (recipe ingredients, or the description when no recipe). `Terraform.Update` places
 the picked item (or the held one); picked blocks need no inventory — placement calls `ItemRecipe.TakeIngredients`

@@ -125,7 +125,7 @@ public partial class Item
         AddMaterialDefinition(ID.IronChunks, "Chunks of metal for smelting.", worth: 6);
         AddMaterialDefinition(ID.Meteorite, "Rare meteoric ore from a fallen meteor.", worth: 8);
         AddMaterialDefinition(ID.LeadChunks, "Chunks of lead ore for smelting.", worth: 5);
-        AddMaterialDefinition(ID.Lead, "Strong forged lead for crafting and building.", materials: new Dictionary<ID, int> { { ID.LeadChunks, 3 }, { ID.Charcoal, 1 } }, time:2000);
+        AddMaterialDefinition(ID.Lead, "Strong forged lead for crafting and building.", materials: new Dictionary<ID, int> { { ID.LeadChunks, 1 }, { ID.Charcoal, 1 } }, time:2000);
         AddMaterialDefinition(ID.Copper, "A minted copper coin, the smallest denomination.", stackSize: CoinsPerTier, worth: CopperWorth);
         AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Wood, 1 } }, time:1000);
         AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
@@ -167,7 +167,7 @@ public partial class Item
         AddStructureDefinition(ID.Loom, new Dictionary<ID, int> { { ID.Plank, 6 }, { ID.Sticks, 2 } }, 100, description: "Weaves wool into fabric.");
         AddStructureDefinition(ID.Bed, new Dictionary<ID, int> { { ID.Fabric, 3 }, { ID.Plank, 3 } }, 100, description: "A place to sleep through the night.", burnResult: ID.Charcoal);
         AddStructureDefinition(ID.Sign, new Dictionary<ID, int> { { ID.Plank, 2 }, { ID.Sticks, 2 } }, 100, description: "A wooden sign for labels and notes.", burnResult: ID.Charcoal);
-        AddBlockDefinition(ID.MulchBlock, 4, 1, SfxID.HitStone, description: "A soft ground block made from mud and sticks.", materials: new Dictionary<ID, int> { { ID.Mud, 2 }, { ID.Sticks, 1 } });
+        AddBlockDefinition(ID.MulchBlock, 4, 1, SfxID.HitStone, description: "A soft ground block made from mud.", materials: new Dictionary<ID, int> { { ID.Mud, 1 } });
         AddBlockDefinition(ID.ForestBlock, 4, 1, SfxID.HitStone, description: "Rich forest soil, home to dense woodland.", worth: 4);
         loot = new (ID.ForestBlock);
         loot.Add(1, 3, ID.Mud);
