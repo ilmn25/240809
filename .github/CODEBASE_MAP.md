@@ -83,6 +83,7 @@ Construction picking holds the picked item like a hotbar item (`ConstructionPale
 `Inventory.RefreshHeldItem`, so blocks show their sprite and `MiningBox` shows the blueprint); while
 `ConstructionPalette.Placing` is true `Control.HandleAttack`, `PlayerMachine.OnUpdate` and the GUI hover guards keep
 clicks from also attacking/using the hotbar item, and `Terraform` skips placement while hovering the GUI.
+Palette placement never plays the place swing (`Terraform.Place`: `!picked && !fromCursor`).
 
 
 **Structure placement**
@@ -99,6 +100,9 @@ Placing an item pulled from the cursor (`Terraform.Place`: `!picked && !GUICurso
 skips `PlayPlaceSwing`, and `Terraform.RemoveHeldItem` sets `PlayerMachine.SuppressEquipSelect` around
 `Storage.NotifyChanged()` so re-equipping the selected hotbar item on cursor clear doesn't enter
 `EquipSelectState` (neither animation plays on the hotbar tool).
+`Terraform.ClickConsumed` latches from a placement or marker cancel until the primary button is released;
+`Control.HandleAttack` and `PlayerMachine.OnUpdate` must honor it, otherwise the same click swings the
+tool that just defaulted back to the hotbar slot.
 Player-placed structures (`Terraform.SpawnStructure` / `Intents.PlaceStructure`) set
 `StructureInfo.PlayerBuilt`; `PlayerMachine.IsResourceJob` rejects `PlayerBuilt` so allies never
 take player-built structures as mining/chopping work orders (worldgen and mining markers stay jobs).

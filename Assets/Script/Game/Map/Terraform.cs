@@ -25,7 +25,10 @@ public static class Terraform
     private static int _candidateFrames;
     private static float _clickLatchUntil = -1f;
     private static float _previewPulse;
-    private static ID Target; 
+    private static ID Target;
+    private static bool _clickConsumed;
+
+    public static bool ClickConsumed => _clickConsumed;
 
     public static void Initialize()
     {
@@ -47,6 +50,7 @@ public static class Terraform
     public static void Update()
     {
         bool heldDown = Control.Inst.ActionPrimary.Key();
+        if (!heldDown) _clickConsumed = false;
 
         if (GUIStorage.HoveringSlot || GUIMain.IsHover)
         {
@@ -115,6 +119,7 @@ public static class Terraform
         if (cancelling)
         {
             ClearClick();
+            _clickConsumed = true;
             PlaceFeedback(cell, false);
             marker.CancelMining();
             return;
@@ -126,6 +131,7 @@ public static class Terraform
         }
 
         ClearClick();
+        _clickConsumed = true;
         Place(item, cell, picked != ID.Null);
     }
 
@@ -176,7 +182,7 @@ public static class Terraform
     private static void Place(Item item, Vector3Int cell, bool picked)
     {
         bool fromCursor = !picked && !GUICursor.Data.isEmpty();
-        if (!fromCursor && Main.PlayerInfo.Machine is PlayerMachine player) player.PlayPlaceSwing();
+        if (!picked && !fromCursor && Main.PlayerInfo.Machine is PlayerMachine player) player.PlayPlaceSwing();
 
         if (Target == ID.MiningBox)
         {

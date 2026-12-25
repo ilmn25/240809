@@ -237,7 +237,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             }
 
             if (GUIMain.IsHover || GUIStorage.HoveringSlot) return;
-            if (ConstructionPalette.Placing) return;
+            if (ConstructionPalette.Placing || Terraform.ClickConsumed) return;
             if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                 Attack();
             else if (Info.Equipment?.Info.Type == ItemType.Consumable && Control.Inst.ActionPrimary.KeyDown())
