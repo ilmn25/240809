@@ -20,15 +20,11 @@ public class BlockMachine : EntityMachine, IActionPrimaryResource, IActionSecond
     private float _hitTime = HitPulseDuration;
     private float _lastHealth;
 
-    public override void OnSetup()
+    public override void OnStart()
     {
         _miningBox = Info.id == ID.MiningBox;
         _baseScale = _miningBox ? MiningBoxScale : 1f;
         BlockPreview.Apply(gameObject, _miningBox ? ID.OverlayBlock : Info.id, _baseScale);
-    }
-
-    public override void OnStart()
-    {
         _pop.Cancel();
         _hitTime = HitPulseDuration;
         _lastHealth = Info.Health;

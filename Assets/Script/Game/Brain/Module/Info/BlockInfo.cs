@@ -40,16 +40,21 @@ public class BlockInfo : StructureInfo
     {
         _burstStep = 0;
         SpawnsRubble = false;
-        Terraform.PendingBlocks.Add(Coordinate);
         bool miningBox = id == ID.MiningBox;
-        Block block = miningBox ? Block.GetBlock(World.GetBlock(Coordinate)) : Block.GetBlock(id);
         operationType = miningBox ? OperationType.Mining : OperationType.Dismantling;
+        SfxHit = SfxID.HitMetal;
+        SfxDestroy = SfxID.HitMetal;
+        Block block = miningBox ? Block.GetBlock(World.GetBlock(Coordinate)) : Block.GetBlock(id);
+        if (block == null)
+        {
+            Destroy();
+            return;
+        }
+        Terraform.PendingBlocks.Add(Coordinate);
         if (miningBox) Loot = block.StringID;
         Health = block.BreakCost;
         MaxHealth = Health;
         threshold = block.BreakThreshold;
-        SfxHit = SfxID.HitMetal;
-        SfxDestroy = SfxID.HitMetal;
     }
 
     public override void OnHit(MobInfo info)
@@ -72,6 +77,21 @@ public class BlockInfo : StructureInfo
         Vector3 center = position + Vector3.up * 0.5f;
         Particle.Create(center, Particles.HitDust, false);
         Particle.Create(center, Particles.Spark, false);
+        Discard();
+    }
+
+    public static void ClearAt(Vector3Int cell)
+    {
+        foreach (Info info in Info.Dictionary.Values)
+        {
+            if (info is BlockInfo { Destroyed: false, id: ID.MiningBox } marker &&
+                Vector3Int.FloorToInt(marker.position) == cell)
+                marker.Discard();
+        }
+    }
+
+    private void Discard()
+    {
         BlockDamage.Clear(Coordinate);
         RemoveFromChunk();
         Destroy();
@@ -79,6 +99,7 @@ public class BlockInfo : StructureInfo
 
     public override void OnDestroy(MobInfo info)
     {
+        Destroy();
         bool mining = id == ID.MiningBox;
         bool revealBoulder = mining
             && Helper.IsHost()
