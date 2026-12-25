@@ -22,7 +22,7 @@ public partial class Item
         Loot loot;
   
         // Blocks
-        AddBlockDefinition(ID.BrickBlock, 8, 1, SfxID.HitMetal, description: "A heavy brick block used for durable structures.", materials: new Dictionary<ID, int> { { ID.Gravel, 3 } });
+        AddBlockDefinition(ID.BrickBlock, 8, 1, SfxID.HitMetal, description: "A heavy brick block used for durable structures.", materials: new Dictionary<ID, int> { { ID.Gravel, 3 }, { ID.Slag, 1 } });
         loot = new (ID.BrickBlock);
         loot.Add(1, 3, ID.Gravel);
         loot.Add(0.5f, 1, ID.Brick);
