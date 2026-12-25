@@ -25,8 +25,8 @@ public partial class Item
         AddBlockDefinition(ID.BrickBlock, 8, 1, SfxID.HitMetal, description: "A heavy brick block used for durable structures.", materials: new Dictionary<ID, int> { { ID.Gravel, 3 } });
         loot = new (ID.BrickBlock);
         loot.Add(1, 3, ID.Gravel);
-        loot.Add(0.5f, 1, ID.Slag);
         loot.Add(0.5f, 1, ID.Brick);
+        loot.Add(0.5f, 1, ID.Slag);
         loot.AddRare(0.06f, 1, ID.Geode);
         AddBlockDefinition(ID.MarbleBlock, 10, 1, SfxID.HitMetal, description: "Polished marble block with a pristine look.", materials: new Dictionary<ID, int> { { ID.Gravel, 1 }, { ID.Brick, 1 } }, craftStack: 2);
         loot = new (ID.MarbleBlock);
@@ -43,7 +43,7 @@ public partial class Item
         loot = new (ID.SandBlock);
         loot.Add(1, 3, ID.Sand);
         loot.Add(0.5f, 1, ID.Sand);
-        AddBlockDefinition(ID.BackroomBlock, 12, 2, SfxID.HitStone, description: "Mysterious block from the backroom; fragile to danger.", materials: new Dictionary<ID, int> { { ID.Mud, 1 } }, craftStack: 2);
+        AddBlockDefinition(ID.BackroomBlock, 12, 2, SfxID.HitStone, description: "Mysterious block from the backroom; fragile to danger.");
         loot = new (ID.BackroomBlock);
         loot.Add(1, 2, ID.Gravel);
         loot.Add(0.5f, 1, ID.Mud);
@@ -69,7 +69,7 @@ public partial class Item
         AddMaterialDefinition(ID.Bullet, "High-explosive bullet rounds for guns.", materials: new Dictionary<ID, int> { { ID.Gunpowder, 1 }, { ID.Casing, 1 }}, craftStack: 5, time:1500);
         AddMaterialDefinition(ID.Arrow, "A wooden shaft with a flint head. Ammunition for every bow.", materials: new Dictionary<ID, int> { { ID.Sticks, 1 }, { ID.Flint, 1 } }, craftStack: 6, stackSize: 80, worth: 1);
         AddMaterialDefinition(ID.Casing, "Empty shell casing for ammunition.", materials: new Dictionary<ID, int> { { ID.Lead, 2 }, { ID.Steel, 1 } });
-        AddMaterialDefinition(ID.Sulphur, "Powdered explosive component.", materials: new Dictionary<ID, int> { { ID.Slag, 3 }, { ID.Charcoal, 1 } });
+        AddMaterialDefinition(ID.Sulphur, "Powdered explosive component.", materials: new Dictionary<ID, int> { { ID.Brick, 3 }, { ID.Charcoal, 1 } });
         AddMaterialDefinition(ID.Gunpowder, "A volatile black powder of charcoal and sulphur. Pours the fire into bullets and landmines.", materials: new Dictionary<ID, int> { { ID.Charcoal, 1 }, { ID.Sulphur, 1 } }, craftStack: 4, time: 1000);
         AddMaterialDefinition(ID.IncendiaryBullet, "Incendiary bullet rounds that set targets on fire.", materials: new Dictionary<ID, int> { { ID.Gunpowder, 1 }, { ID.Cytoplasm, 1 }, { ID.Casing, 1 } }, craftStack: 5, time: 1500);
         AddMaterialDefinition(ID.ShotgunRound, "Fat shotgun shells packed with powder and shot. Only a shotgun can fire them.", materials: new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Casing, 1 }, { ID.Steel, 1 } }, craftStack: 4, time: 1500);
@@ -129,9 +129,9 @@ public partial class Item
         AddMaterialDefinition(ID.Copper, "A minted copper coin, the smallest denomination.", stackSize: CoinsPerTier, worth: CopperWorth);
         AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Wood, 1 } }, time:1000);
         AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
-        AddMaterialDefinition(ID.Brick, "Refined brick piece for sturdy construction.", materials: new Dictionary<ID, int> { { ID.Slag, 3 } }, time:1500);
+        AddMaterialDefinition(ID.Slag, "Crusty residue left behind when ore is smelted. Used as flux when forging.", worth: 4);
         AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Wood, 2 } }, burnResult: ID.Charcoal, time:1000);
-        AddMaterialDefinition(ID.Slag, "Molten industrial residue used in crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 2 }, {ID.Charcoal, 1} }, time:1500);
+        AddMaterialDefinition(ID.Brick, "A rough brick of smelted residue, used in construction and crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 2 }, {ID.Charcoal, 1} }, time:1500);
         AddMaterialDefinition(ID.Wood, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 4);
         AddMaterialDefinition(ID.MourningWood, "Eerie wood harvested from a tree mimic.", burnResult: ID.Charcoal, worth: 6);
         AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Wood, 3 } }, time:1000, burnResult: ID.Charcoal);
@@ -162,7 +162,7 @@ public partial class Item
         AddStructureDefinition(ID.Desk, new Dictionary<ID, int> { { ID.Sticks, 2 }, { ID.Flint, 2 }, { ID.Wood, 5 } }, 100, description: "A workbench to build other machines.");
         AddStructureDefinition(ID.Smelter, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Gravel, 6 } }, 100, description: "A dedicated smelter used to turn sand into glass.");
         AddStructureDefinition(ID.MasonryWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.Gravel, 8 } }, 100, description: "A masonry bench for building advanced stonework and powering anvils.");
-        AddStructureDefinition(ID.Workbench, new Dictionary<ID, int> { { ID.Lead, 5 }, { ID.Slag, 3 } , { ID.Stake, 3 } }, 100, description: "Crafts basic tools like spear, pickaxe and sledgehammer.");
+        AddStructureDefinition(ID.Workbench, new Dictionary<ID, int> { { ID.Lead, 5 }, { ID.Brick, 3 } , { ID.Stake, 3 } }, 100, description: "Crafts basic tools like spear, pickaxe and sledgehammer.");
         AddStructureDefinition(ID.CarpenterWorkbench, new Dictionary<ID, int> { { ID.Wood, 10 }, { ID.Plank, 5 } }, 100, description: "Crafts beds, looms and signs.");
         AddStructureDefinition(ID.Loom, new Dictionary<ID, int> { { ID.Plank, 6 }, { ID.Sticks, 2 } }, 100, description: "Weaves wool into fabric.");
         AddStructureDefinition(ID.Bed, new Dictionary<ID, int> { { ID.Fabric, 3 }, { ID.Plank, 3 } }, 100, description: "A place to sleep through the night.", burnResult: ID.Charcoal);
@@ -173,10 +173,10 @@ public partial class Item
         loot.Add(1, 3, ID.Mud);
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.5f, 1, ID.Sticks);
-        AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Slag, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into refined brick parts quickly.");
-        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Slag, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
+        AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Brick, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into bricks and brick blocks quickly.");
+        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Brick, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
         AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
-        AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts metal materials into slag and steel.");
+        AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts ore into metal and fires brick from gravel and charcoal.");
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
         AddStructureDefinition(ID.BlueprintStation, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Flint, 2 } }, 100, description: "Unlocks blueprint-based crafting options.");
         AddStructureDefinition(ID.FieldStation, new Dictionary<ID, int> { { ID.Wood, 8 }, { ID.Sticks, 4 } }, 100, description: "A lightweight station specialized for field planting tools.");
@@ -202,15 +202,15 @@ public partial class Item
         AddStructureDefinition(ID.Lockbox, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Lead, 1 } }, 100, description: "A sturdy coin box. Allies stash their money here for safekeeping.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
-        AddStructureDefinition(ID.MawDoor, new Dictionary<ID, int> { { ID.Gravel, 8 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
+        AddStructureDefinition(ID.MawDoor, null, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
         AddStructureDefinition(ID.Threshold, null, 200, furniture: true, description: "A shimmering threshold portal. Right-click to step back out into the Abyss.");
-        AddStructureDefinition(ID.MawPit, new Dictionary<ID, int> { { ID.Gravel, 6 }, { ID.Brick, 4 }, { ID.Steel, 2 } }, 100, furniture: true, description: "The Maw's collection pit — drop coins into its area to fill the daily quota.");
+        AddStructureDefinition(ID.MawPit, null, 100, furniture: true, description: "The Maw's collection pit — drop coins into its area to fill the daily quota.");
         AddStructureDefinition(ID.Pond, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Sand, 2 } }, 100, description: "A shallow pond of fresh water. Swing an empty bucket at it to fill it.");
         AddStructureDefinition(ID.Sprinkler, new Dictionary<ID, int> { { ID.Lead, 2 }, { ID.Steel, 2 }, { ID.Gravel, 3 } }, 100, description: "Automatically waters nearby planters.");
         AddStructureDefinition(ID.OldPot, null, 100, description: "A fragile old pot. Smash it for a surprise.");
         AddStructureDefinition(ID.FallenTree, null, 100, description: "A fallen tree lying in the woods. Chop it up for timber.");
         AddStructureDefinition(ID.MudPile, null, 100, description: "A mound of wet earth. Dig it out for mud.");
-        AddStructureDefinition(ID.OilBarrel, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Plank, 3 }, { ID.Slag, 2 } }, 150, description: "A barrel of oil. It explodes when it catches fire. Swing an empty bucket at it to collect the oil.");
+        AddStructureDefinition(ID.OilBarrel, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Plank, 3 }, { ID.Brick, 2 } }, 150, description: "A barrel of oil. It explodes when it catches fire. Swing an empty bucket at it to collect the oil.");
         AddStructureDefinition(ID.Barrel, new Dictionary<ID, int> { { ID.Plank, 4 }, { ID.Steel, 1 } }, 100, description: "A plain wooden barrel. Fill it with a liquid to store it, or swing an empty bucket at a filled barrel to collect its contents.");
         AddStructureDefinition(ID.WoodSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 4 }, { ID.Plank, 2 } }, 60, description: "A crude board of sharpened stakes. Enemies that step on it get hurt.", burnResult: ID.Charcoal);
         AddStructureDefinition(ID.MetalSpikeTrap, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Steel, 2 } }, 100, description: "A sturdier iron-spiked trap that hits enemies much harder than wood.");
@@ -607,7 +607,7 @@ public partial class Item
             ProjectileSpeed = 1.6f, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 1, Lunge = 2f, HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
             Description = "A swift rapier. Its strikes lunge you forward, and its crits leave a bleeding wound, but it only ever finds one target.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 1 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 1 }, { ID.Slag, 1 } },
             HoldoutOffset = new Vector2(0.6f, 0), RotationOffset = 45,
         },
         new ToolSpec {
@@ -615,7 +615,7 @@ public partial class Item
             Speed = 1.3f, Damage = 5, Knockback = 14, CritChance = 10,
             ProjectileSpeed = 1, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
             Description = "A sharp steel sword, balanced for battle.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 }, { ID.Slag, 1 } },
             HoldoutOffset = new Vector2(0.6f, 0),
         },
         new ToolSpec {
@@ -673,7 +673,7 @@ public partial class Item
             materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Plank, 2 }, { ID.Fabric, 1 } }),
         Bow(ID.Crossbow, drawSeconds: 1.5f, damage: 10, arrowSpeed: 42, knockback: 20, crit: 25, durability: 600,
             description: "A steel-armed crossbow. The longest reload there is, but nothing else throws an arrow as fast or as hard.",
-            materials: new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Plank, 3 }, { ID.Fabric, 1 } }),
+            materials: new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Plank, 3 }, { ID.Fabric, 1 }, { ID.Slag, 1 } }),
 
         new ToolSpec {
             Id = ID.Pistol,
@@ -750,7 +750,7 @@ public partial class Item
             Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 2, Operation = OperationType.Chopping,
             Description = "Axe forged from metal for tougher timber.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 }, { ID.Slag, 1 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
@@ -759,7 +759,7 @@ public partial class Item
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 3, Operation = OperationType.Mining,
             Targets = 1,
             Description = "A pickaxe forged from steel for tougher stone.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 }, { ID.Slag, 1 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
@@ -767,7 +767,7 @@ public partial class Item
             Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 4, Operation = OperationType.Chopping,
             Description = "A premium diamond axe for efficient cutting.",
-            Materials = new Dictionary<ID, int> { { ID.Brick, 1 }, { ID.Stake, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Slag, 1 }, { ID.Stake, 2 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {

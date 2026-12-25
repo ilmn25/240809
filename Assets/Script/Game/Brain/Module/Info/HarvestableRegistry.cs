@@ -106,7 +106,7 @@ public static class HarvestableRegistry
 
         Loot pot = new Loot(ID.OldPot);
         pot.Add(0.7f, 1, ID.Silver, ID.Copper);
-        pot.Add(0.4f, 1, ID.Steel, ID.Slag);
+        pot.Add(0.4f, 1, ID.Steel, ID.Brick);
         pot.Add(0.3f, 1, ID.Foul, ID.Bandages);
         Register(ID.OldPot, new HarvestableDefinition(pot));
 

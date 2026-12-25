@@ -10,7 +10,7 @@ public class PulverizerInfo : ConverterInfo
     {
         ID.Lead,
         ID.Steel,
-        ID.Slag,
+        ID.Brick,
         ID.Charcoal,
         ID.Fossil,
     };

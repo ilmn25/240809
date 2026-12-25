@@ -8,12 +8,16 @@ using Random = UnityEngine.Random;
 public class CraftInfo : SpriteStructureInfo
 {
     private const int QueuePreview = 2;
+    private const float SlagDropChance = 0.35f;
 private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe, ID.CrudeHatchet, ID.Spear, ID.Desk, ID.ConstructionStation, ID.Torch, ID.Campfire, ID.WoodenShield, ID.Shelf);
+
+    private static readonly HashSet<ID> Smelted =
+        new HashSet<ID> { ID.Lead, ID.Steel, ID.Casing, ID.Glass };
 
     private static readonly ID[] MaterialWants =
     {
         ID.LeadChunks, ID.IronChunks, ID.Meteorite, ID.Wood, ID.Plank, ID.Sticks, ID.Wool,
-        ID.Flint, ID.Gravel, ID.Sand, ID.Slag, ID.Charcoal, ID.Steel, ID.Lead, ID.Sulphur, ID.Casing,
+        ID.Flint, ID.Gravel, ID.Sand, ID.Brick, ID.Slag, ID.Charcoal, ID.Steel, ID.Lead, ID.Sulphur, ID.Casing,
         ID.Gunpowder, ID.Geode, ID.Fossil,
     };
 
@@ -31,7 +35,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.Lockbox, ID.Backpack, ID.WoodenBoots) },
 
         // Tier 2 — machines, bows and general building.
-        { ID.Workbench, new PoolDef(0, true, ID.WoodenBracers, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.ToolRack) },
+        { ID.Workbench, new PoolDef(0, true, ID.WoodenBracers, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Bucket) },
         { ID.CarpenterWorkbench, new PoolDef(0, true, ID.Bed, ID.Chair, ID.Sign, ID.Scarecrow, ID.ChickenNest, ID.Loom, ID.FieldStation, ID.Lamp, ID.ShortBow, ID.Arrow, ID.Carriage) },
         { ID.MasonryWorkbench, new PoolDef(0, true, ID.Stonecutter, ID.OwlStatue, ID.SteelBracers, ID.SteelBoots, ID.SteelShield) },
         { ID.FieldStation, new PoolDef(0, true, ID.ImprovisedPlanter, ID.CornSeed, ID.PumpkinSeed, ID.Sprinkler) },
@@ -39,9 +43,9 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         // Processing stations.
         { ID.Campfire, new PoolDef(0, true, ID.Charcoal, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
         { ID.CrockPot, new PoolDef(0, true, ID.CookedMeat, ID.CookedChicken, ID.CookedDeathcap) },
-        { ID.Furnace, new PoolDef(0, true, ID.Slag, ID.Lead, ID.Sulphur, ID.Gunpowder) },
+        { ID.Furnace, new PoolDef(0, true, ID.Brick, ID.Lead, ID.Sulphur, ID.Gunpowder) },
         { ID.Smelter, new PoolDef(0, true, ID.Glass, ID.Steel, ID.Casing) },
-        { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.WoodenCrate, ID.WoodSpikeTrap, ID.Lockbox, ID.WoodenBracers, ID.Bucket) },
+        { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.WoodenCrate, ID.WoodSpikeTrap, ID.Lockbox, ID.WoodenBracers, ID.ToolRack) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
         { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.Beanie, ID.FurHat, ID.Backpack, ID.LargeBackpack) },
         { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.MetalSpikeTrap) },
@@ -50,7 +54,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Nomad, new PoolDef(4, false, RelicWants, ID.DiamondAxe, ID.Rapier, ID.SteelAxe, ID.Spear, ID.Dagger, ID.Bandages, ID.Sulphur, ID.Casing, ID.Paper) },
 
         { ID.Exchanger, new PoolDef(0, false, ID.Silver, ID.Gold) },
-        { ID.Collector, new PoolDef(5, false, ID.Slag, ID.Charcoal, ID.LeadChunks, ID.Gravel, ID.Sand, ID.Flint, ID.Shell, ID.Mud, ID.Ash, ID.BirdShit, ID.SpiderWeb, ID.Sticks, ID.Cytoplasm, ID.Wool, ID.Cotton) },
+        { ID.Collector, new PoolDef(5, false, ID.Brick, ID.Slag, ID.Charcoal, ID.LeadChunks, ID.Gravel, ID.Sand, ID.Flint, ID.Shell, ID.Mud, ID.Ash, ID.BirdShit, ID.SpiderWeb, ID.Sticks, ID.Cytoplasm, ID.Wool, ID.Cotton) },
     };
 
     public readonly List<ID> Pending = new List<ID>();
@@ -102,6 +106,8 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
             Vector3 output = Machine.transform.position + OutputOffset();
             FloatingText.ShowItem(output + Vector3.up, crafted, false);
             Entity.SpawnItem(crafted, output, stackOnSpawn: false);
+            if (Smelted.Contains(Pending[0]) && Random.value < SlagDropChance)
+                Entity.SpawnItem(ID.Slag, output, stackOnSpawn: false);
             Tutorial.OnCraft(Pending[0]);
             Pending.RemoveAt(0);
             _counter = 0;
