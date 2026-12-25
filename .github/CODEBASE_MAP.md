@@ -152,6 +152,8 @@ Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
 `Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in.
+`Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
+tier 0 raid pool is Thrall then Risen (Slime starts at tier 1, wave 5); no wave-1 override.
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

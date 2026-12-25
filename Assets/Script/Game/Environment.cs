@@ -29,6 +29,7 @@ public static class Environment
 
     private const float TransitionDuration = 2f;
     private const float NewMoonChance = 0.1f;
+    private const int CalmDays = 3;
     private const float BaseCycle = 185f;
     private const float DuskLength = 15f;
 
@@ -51,6 +52,7 @@ public static class Environment
 
     internal static float NightCountdown { get; private set; }
     internal static float CycleLength => BaseCycle * Save.Inst.dayLength.Scale();
+    internal static bool IsCalmDay => Save.Inst != null && Save.Inst.day <= CalmDays;
 
     private static CoroutineTask _cycle;
     private static float _cycleStartFraction;
@@ -178,7 +180,7 @@ public static class Environment
 
             if (Save.Inst != world || !Helper.IsHost()) yield break;
             NightCountdown = 0f;
-            if (Random.value < NewMoonChance)
+            if (Save.Inst.day > CalmDays && Random.value < NewMoonChance)
             {
                 Save.Inst.weather = EnvironmentType.NewMoon;
                 BarkModule.Alarm("A new moon rises. The dark is absolute.");

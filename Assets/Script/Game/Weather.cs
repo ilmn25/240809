@@ -180,6 +180,8 @@ public static class Weather
         if (strongWind) next |= WeatherPhenomena.StrongWind;
         if (leaf) next |= WeatherPhenomena.Leaf;
 
+        if (Environment.IsCalmDay) next &= WeatherPhenomena.Leaf;
+
         if (next != Current)
             Set(next);
     }
