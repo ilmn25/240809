@@ -129,7 +129,7 @@ public partial class Item
         AddMaterialDefinition(ID.Copper, "A minted copper coin, the smallest denomination.", stackSize: CoinsPerTier, worth: CopperWorth);
         AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Wood, 1 } }, time:1000);
         AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
-        AddMaterialDefinition(ID.Slag, "Crusty residue left behind when ore is smelted. Used as flux when forging.", worth: 4);
+        AddMaterialDefinition(ID.Slag, "Crusty residue left behind when ore is smelted. Pressed into brick blocks.", worth: 4);
         AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Wood, 2 } }, burnResult: ID.Charcoal, time:1000);
         AddMaterialDefinition(ID.Brick, "A rough brick of smelted residue, used in construction and crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 2 }, {ID.Charcoal, 1} }, time:1500);
         AddMaterialDefinition(ID.Wood, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 4);
@@ -607,7 +607,7 @@ public partial class Item
             ProjectileSpeed = 1.6f, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 1, Lunge = 2f, HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
             Description = "A swift rapier. Its strikes lunge you forward, and its crits leave a bleeding wound, but it only ever finds one target.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 1 }, { ID.Slag, 1 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 1 } },
             HoldoutOffset = new Vector2(0.6f, 0), RotationOffset = 45,
         },
         new ToolSpec {
@@ -615,7 +615,7 @@ public partial class Item
             Speed = 1.3f, Damage = 5, Knockback = 14, CritChance = 10,
             ProjectileSpeed = 1, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
             Description = "A sharp steel sword, balanced for battle.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 }, { ID.Slag, 1 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 } },
             HoldoutOffset = new Vector2(0.6f, 0),
         },
         new ToolSpec {
@@ -673,7 +673,7 @@ public partial class Item
             materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Plank, 2 }, { ID.Fabric, 1 } }),
         Bow(ID.Crossbow, drawSeconds: 1.5f, damage: 10, arrowSpeed: 42, knockback: 20, crit: 25, durability: 600,
             description: "A steel-armed crossbow. The longest reload there is, but nothing else throws an arrow as fast or as hard.",
-            materials: new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Plank, 3 }, { ID.Fabric, 1 }, { ID.Slag, 1 } }),
+            materials: new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Plank, 3 }, { ID.Fabric, 1 } }),
 
         new ToolSpec {
             Id = ID.Pistol,
@@ -750,7 +750,7 @@ public partial class Item
             Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 2, Operation = OperationType.Chopping,
             Description = "Axe forged from metal for tougher timber.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 }, { ID.Slag, 1 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
@@ -759,7 +759,7 @@ public partial class Item
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 3, Operation = OperationType.Mining,
             Targets = 1,
             Description = "A pickaxe forged from steel for tougher stone.",
-            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 }, { ID.Slag, 1 } },
+            Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
@@ -767,7 +767,7 @@ public partial class Item
             Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 4, Operation = OperationType.Chopping,
             Description = "A premium diamond axe for efficient cutting.",
-            Materials = new Dictionary<ID, int> { { ID.Slag, 1 }, { ID.Stake, 2 } },
+            Materials = new Dictionary<ID, int> { { ID.Brick, 1 }, { ID.Stake, 2 } },
             HoldoutOffset = new Vector2(0.65f, 0),
         },
         new ToolSpec {
