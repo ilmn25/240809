@@ -10,6 +10,7 @@ public class CharredRubbleMachine : StructureMachine
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
             operationType = OperationType.Mining,
+            SpawnsRubble = false,
         };
     }
 }

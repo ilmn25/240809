@@ -74,7 +74,7 @@ Mining markers (`ID.MiningBox`, a `BlockMachine`/`BlockInfo` over the terrain bl
 blueprint selected (left-click a marker cell inside an active zone; the wireframe turns yellow whenever hovering a
 placed marker): `Terraform` finds the
 marker via `FindMarker` and calls `BlockInfo.CancelMining`, which rescues partial progress (heal text, dust/spark),
-clears `BlockDamage` and removes it from its chunk. Right-click on a marker also cancels (and right-click with the
+clears `BlockDamage` and removes it from its chunk. Mining markers set `SpawnsRubble = false` so mining a block leaves no `ID.Rubble` structure at the cell (rubble and charred rubble also set it so breaking rubble never spawns more rubble). Right-click on a marker also cancels (and right-click with the
 palette open closes the palette). Marker readability: `BlockMachine.LateUpdate` pulses the overlay scale
 (tighter/faster as `BlockInfo.MiningProgress` rises) plus a hit pulse on health drops and a `SwingIntoPlace` pop;
 `BlockInfo.OnHit` emits a Spark+Smoke burst per 25% step; `BlockInfo.WorldStatus` shows `Mining <Block> <n>%` while

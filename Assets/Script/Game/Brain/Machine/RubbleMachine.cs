@@ -10,6 +10,7 @@ public class RubbleMachine : StructureMachine
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
             operationType = OperationType.Mining,
+            SpawnsRubble = false,
         };
     }
 }
