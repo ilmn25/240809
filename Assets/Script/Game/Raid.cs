@@ -33,14 +33,18 @@ public static class Raid
         }
     }
 
-    private static readonly Pool[] WavePools =
+    private static readonly (ID id, int difficulty)[] Enemies =
     {
-        WeightedPool.Of((ID.Thrall, 1f), (ID.Risen, 0.5f)),
-        WeightedPool.Of((ID.Scavenger, 1f), (ID.ScavengerArcher, 0.6f), (ID.SnareFlea, 0.5f), (ID.Slime, 0.5f), (ID.Spider, 0.4f), (ID.Bloater, 0.4f)),
-        WeightedPool.Of((ID.Watchdog, 1f), (ID.Bear, 0.8f), (ID.Harpy, 0.6f), (ID.SnareFlea, 0.4f), (ID.Viper, 0.4f), (ID.Spider, 0.4f), (ID.GraveWorm, 0.4f)),
-        WeightedPool.Of((ID.Raider, 1f), (ID.RaiderGuard, 0.3f), (ID.Hornet, 0.5f), (ID.DemonEye, 0.4f), (ID.Slime, 0.4f), (ID.Bloater, 0.5f), (ID.GraveWorm, 0.5f), (ID.Risen, 0.5f), (ID.Visitor, 0.2f)),
-        WeightedPool.Of((ID.Congregant, 1f), (ID.Acolyte, 0.6f), (ID.Heretic, 0.6f), (ID.Cultist, 0.4f), (ID.Vampire, 0.3f), (ID.DemonEye, 0.3f), (ID.Bloater, 0.7f), (ID.GraveWorm, 0.7f), (ID.Risen, 0.7f)),
+        (ID.Thrall, 0), (ID.Risen, 1), (ID.Slime, 2), (ID.DemonEye, 3),
+        (ID.Scavenger, 4), (ID.ScavengerArcher, 5), (ID.SnareFlea, 6), (ID.Spider, 7), (ID.Bloater, 8),
+        (ID.Watchdog, 9), (ID.Harpy, 10), (ID.Bear, 11), (ID.Viper, 12), (ID.GraveWorm, 13),
+        (ID.Hornet, 14), (ID.Raider, 15), (ID.RaiderGuard, 16), (ID.Visitor, 17),
+        (ID.Congregant, 18), (ID.Acolyte, 19), (ID.Heretic, 20), (ID.Cultist, 21), (ID.Vampire, 22),
     };
+
+    private const float DaysPerDifficulty = 1.5f;
+    private const float WindowFalloff = 0.4f;
+    private const int WindowRadius = 2;
 
     private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.SegmentedWorm, 1f));
 
@@ -233,30 +237,20 @@ public static class Raid
         if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, Bosses);
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
-
-        int tier = TierOf(wave);
-        Pool mobs = WavePools[tier];
-        if (tier > 0)
-        {
-            int start = TierStartWave(tier);
-            int end = tier < WavePools.Length - 1 ? TierStartWave(tier + 1) : start + 16;
-            float progress = Mathf.Clamp01((wave - start) / (float)(end - start));
-            float newWeight = Mathf.Lerp(0.15f, 0.85f, progress);
-            mobs = WeightedPool.Of();
-            foreach (var (id, weight) in WavePools[tier - 1]) mobs.Add((id, weight * (1f - newWeight)));
-            foreach (var (id, weight) in WavePools[tier]) mobs.Add((id, weight * newWeight));
-        }
-        return new WaveRules(quota, interval, quota / 2, mobs);
+        return new WaveRules(quota, interval, quota / 2, PoolForDay());
     }
 
-    private static int TierStartWave(int tier) => tier switch
+    private static Pool PoolForDay()
     {
-        0 => 1,
-        1 => 5,
-        2 => 11,
-        3 => 19,
-        _ => 29,
-    };
+        float current = Mathf.Clamp((Save.Inst.day - 1) / DaysPerDifficulty, 0f, Enemies[^1].difficulty);
+        Pool pool = WeightedPool.Of();
+        foreach (var (id, difficulty) in Enemies)
+        {
+            float distance = Mathf.Abs(difficulty - current);
+            if (distance <= WindowRadius) pool.Add((id, Mathf.Pow(WindowFalloff, distance)));
+        }
+        return pool;
+    }
 
     private static int TierOf(int wave)
     {
