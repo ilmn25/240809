@@ -622,6 +622,7 @@ public partial class Item
             Id = ID.Femur,
             Speed = 1.3f, Damage = 3, Knockback = 12, CritChance = 10,
             ProjectileSpeed = 1.65f, Radius = 2.6f, Breaking = 1, Operation = OperationType.Cutting,
+            Durability = 75,
             Description = "A heavy leg bone from someone's remains. Slow to swing, but it sweeps through everything in front of it.",
             Materials = new Dictionary<ID, int> { { ID.Stake, 1 } },
             HoldoutOffset = new Vector2(0.6f, 0),
