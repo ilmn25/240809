@@ -43,8 +43,9 @@ public static class Raid
     };
 
     private const float DaysPerDifficulty = 1.5f;
-    private const float WindowFalloff = 0.4f;
-    private const int WindowRadius = 2;
+    private const float CurrentShare = 0.8f;
+    private const float EasierFalloff = 0.45f;
+    private const float HarderFalloff = 0.75f;
 
     private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.SegmentedWorm, 1f));
 
@@ -243,12 +244,23 @@ public static class Raid
     private static Pool PoolForDay()
     {
         float current = Mathf.Clamp((Save.Inst.day - 1) / DaysPerDifficulty, 0f, Enemies[^1].difficulty);
-        Pool pool = WeightedPool.Of();
+        Pool others = WeightedPool.Of();
+        float tail = 0f;
         foreach (var (id, difficulty) in Enemies)
         {
-            float distance = Mathf.Abs(difficulty - current);
-            if (distance <= WindowRadius) pool.Add((id, Mathf.Pow(WindowFalloff, distance)));
+            float delta = difficulty - current;
+            if (Mathf.Abs(delta) < 1f) continue;
+            float weight = Mathf.Pow(delta < 0f ? EasierFalloff : HarderFalloff, Mathf.Abs(delta));
+            others.Add((id, weight));
+            tail += weight;
         }
+
+        Pool pool = WeightedPool.Of();
+        foreach (var (id, difficulty) in Enemies)
+            if (Mathf.Abs(difficulty - current) < 1f) pool.Add((id, 1f));
+        if (tail <= 0f) return pool;
+        float rest = CurrentShare < 1f ? (1f - CurrentShare) / tail : 0f;
+        foreach (var (id, weight) in others) pool.Add((id, weight * rest));
         return pool;
     }
 

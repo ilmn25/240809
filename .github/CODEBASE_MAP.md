@@ -157,7 +157,7 @@ Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
 `Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in.
 `Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
-raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22) and weights peak on the index matching `(day - 1) / DaysPerDifficulty`, falling off by `WindowFalloff` within `WindowRadius` (a sliding window over days); raid names still band by wave (`TierOf`).
+raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and all others share the rest with a right-skewed falloff (`EasierFalloff` 0.45, `HarderFalloff` 0.75) so harder mobs stay a rare tail; raid names still band by wave (`TierOf`).
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
