@@ -16,6 +16,8 @@ public static class Raid
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
     private const float ImpatienceInterval = 14f;
+    private const float DaySpawnMinInterval = 45f;
+    private const float DaySpawnMaxInterval = 120f;
 
     private readonly struct WaveRules
     {
@@ -66,7 +68,7 @@ public static class Raid
     private static int _spawned;
     private static int _bonusQuota;
     private static float _lastKillTime;
-    private static readonly List<Info> _caches = new();
+    private static float _nextDaySpawn;
 
     public static int Wave => Save.Inst != null ? Save.Inst.wave : 0;
     internal static bool Active => _active;
@@ -88,7 +90,7 @@ public static class Raid
         _spawned = 0;
         _bonusQuota = 0;
         _name = null;
-        _caches.Clear();
+        _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
 
         if (!RaidsDisabled)
         {
@@ -113,6 +115,7 @@ public static class Raid
 
             if (!Environment.IsNight(Save.Inst.weather))
             {
+                TrySpawnDayRaider();
                 yield return null;
                 continue;
             }
@@ -155,7 +158,6 @@ public static class Raid
 
     private static void BeginRaid()
     {
-        ClearUpgradeCaches();
         _active = true;
         Save.Inst.wave++;
         _kills = 0;
@@ -180,9 +182,20 @@ public static class Raid
     private static void EndRaid()
     {
         _active = false;
-        int caches = IsBossWave(Wave) ? 3 : 1;
-        for (int i = 0; i < caches; i++) SpawnUpgradeCache();
+        _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
         BarkModule.Notify($"Wave {Wave} down. We held.", BarkModule.RaidWarnColor);
+    }
+
+    private static void TrySpawnDayRaider()
+    {
+        if (Time.time < _nextDaySpawn) return;
+        if (EntityDynamicLoad.RandomReadyPlayer() is not PlayerInfo player) return;
+        foreach (EntityMachine entity in EntityDynamicLoad.ActiveEntities)
+            if (entity.Info is EnemyInfo { Relentless: true }) return;
+
+        _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
+        ID id = WeightedPool.Pick(PoolForDay());
+        RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
     }
 
     private static bool TrySpawnPack(float elapsed)
@@ -271,36 +284,6 @@ public static class Raid
         if (wave <= 18) return 2;
         if (wave <= 28) return 3;
         return 4;
-    }
-
-    private static void SpawnUpgradeCache()
-    {
-        PlayerInfo player = EntityDynamicLoad.RandomReadyPlayer();
-        if (player == null) return;
-
-        Vector3 origin = player.Machine.transform.position;
-        int floor = Mathf.FloorToInt(origin.y);
-        for (int attempt = 0; attempt < 16; attempt++)
-        {
-            float angle = Random.Range(0f, Mathf.PI * 2f);
-            Vector3 point = origin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Random.Range(4f, 9f);
-            Vector3Int cell = Vector3Int.FloorToInt(point);
-            if (!NavMap.TryFindSurface(ref cell)) continue;
-            if (Mathf.Abs(cell.y - floor) > 1) continue;
-            if (NavMap.IsBlocked(new Vector3(cell.x + 0.5f, cell.y, cell.z + 0.5f))) continue;
-
-            Info cache = Entity.Spawn(ID.UpgradeCache, cell);
-            if (cache == null) continue;
-            _caches.Add(cache);
-            return;
-        }
-    }
-
-    private static void ClearUpgradeCaches()
-    {
-        foreach (Info cache in _caches)
-            if (cache.Machine != null && !cache.Destroyed) cache.Destroy();
-        _caches.Clear();
     }
 
 }
