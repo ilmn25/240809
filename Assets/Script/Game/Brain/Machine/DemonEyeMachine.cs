@@ -4,7 +4,7 @@ using UnityEngine;
 public class DemonEyeMachine : FlyingEnemyMachine
 {
     private static readonly ProjectileInfo TouchProjectile = new ContactDamageProjectileInfo {
-        Damage = 3,
+        Damage = 1,
         Knockback = 8,
         CritChance = 10,
         Radius = 0.8f,
