@@ -164,7 +164,7 @@ scans for player intruders and interposes (`MobInterpose`) or attacks when the p
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
 `Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in.
 `Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
-raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and all others share the rest with a right-skewed falloff (`EasierFalloff` 0.45, `HarderFalloff` 0.75) so harder mobs stay a rare tail; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns at most one relentless raider every 45–120s from the same pool (no kill quota); `EndRaid` no longer spawns `UpgradeCache` structures.
+raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota); `EndRaid` no longer spawns `UpgradeCache` structures.
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

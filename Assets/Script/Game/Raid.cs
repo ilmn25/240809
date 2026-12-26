@@ -47,7 +47,6 @@ public static class Raid
     private const float DaysPerDifficulty = 1.5f;
     private const float CurrentShare = 0.8f;
     private const float EasierFalloff = 0.45f;
-    private const float HarderFalloff = 0.75f;
 
     private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.SegmentedWorm, 1f));
 
@@ -190,12 +189,15 @@ public static class Raid
     {
         if (Time.time < _nextDaySpawn) return;
         if (EntityDynamicLoad.RandomReadyPlayer() is not PlayerInfo player) return;
-        foreach (EntityMachine entity in EntityDynamicLoad.ActiveEntities)
-            if (entity.Info is EnemyInfo { Relentless: true }) return;
 
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
-        ID id = WeightedPool.Pick(PoolForDay());
-        RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
+        Pool pool = PoolForDay();
+        int pack = Mathf.Min(4, 1 + Save.Inst.day / 3);
+        for (int i = 0; i < pack; i++)
+        {
+            ID id = WeightedPool.Pick(pool);
+            RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
+        }
     }
 
     private static bool TrySpawnPack(float elapsed)
@@ -262,8 +264,8 @@ public static class Raid
         foreach (var (id, difficulty) in Enemies)
         {
             float delta = difficulty - current;
-            if (Mathf.Abs(delta) < 1f) continue;
-            float weight = Mathf.Pow(delta < 0f ? EasierFalloff : HarderFalloff, Mathf.Abs(delta));
+            if (delta > -1f) continue;
+            float weight = Mathf.Pow(EasierFalloff, -delta);
             others.Add((id, weight));
             tail += weight;
         }
