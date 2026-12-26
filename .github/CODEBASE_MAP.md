@@ -151,6 +151,13 @@ Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles
 `PlanterInfo` + `PlanterSync` replicate planted/watered/grown state; attachment shows Seedling then crop sprite;
 `StructureInfo.WorldStatus` floats status labels like furnace crafting; grown planters harvest on hit via `PlanterInfo.OnHitInternal`.
 
+**Chicken flock**
+`ChickenNestMachine` spawns Rooster, Hens, Chicks and pins them with `INestDweller.SetNest`;
+`NestDwellerMachine` owns the shared nest anchor, leash and `AttackOrChase`. Only `RoosterMachine`
+scans for player intruders and interposes (`MobInterpose`) or attacks when the player nears the nest.
+`HenMachine` roams its nest and only retaliates when attacked (`Info.Target` set, disengages past `DistDisengage`);
+`ChickMachine` follows hens and never attacks, though `ChickInfo.OnHit` rallies nearby hens and roosters.
+
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.

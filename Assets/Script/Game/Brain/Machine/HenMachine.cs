@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class HenMachine : NestGuardMachine
+public class HenMachine : NestDwellerMachine
 {
     // Random wait between eggs, in frames: half a day to a day and a half.
     private const int MinLayInterval = 17280;
@@ -28,8 +28,6 @@ public class HenMachine : NestGuardMachine
     {
         _nextLayIn = Random.Range(MinLayInterval, MaxLayInterval);
         base.OnStart();
-
-        AddState(new MobEscapeFight<MobAttackPounce>());
     }
 
     public override void OnUpdate()
@@ -42,6 +40,18 @@ public class HenMachine : NestGuardMachine
         else
             _nextLayIn--;
 
-        GuardNest();
+        if (IsCurrentState<MobHit>()) return;
+
+        if (Info.Target != null)
+        {
+            if (Vector3.Distance(Info.Target.position, transform.position) > Info.DistDisengage)
+                Info.CancelTarget();
+            else if (IsCurrentState<DefaultState>())
+                AttackOrChase();
+            return;
+        }
+
+        if (!IsCurrentState<DefaultState>()) return;
+        if (!ReturnToNest()) RoamOrIdle();
     }
 }

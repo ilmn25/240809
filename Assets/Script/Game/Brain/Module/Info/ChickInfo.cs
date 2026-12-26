@@ -18,7 +18,7 @@ public class ChickInfo : PassiveInfo
         int count = Physics.OverlapSphereNonAlloc(Machine.transform.position, DistAlert, RallyScanBuffer, Main.MaskEntity);
         for (int i = 0; i < count; i++)
         {
-            if (RallyScanBuffer[i].TryGetComponent(out NestGuardMachine guard) && guard.Info.Target is not PlayerInfo)
+            if (RallyScanBuffer[i].TryGetComponent(out NestDwellerMachine guard) && guard.Info.Target is not PlayerInfo)
                 guard.Chase(player);
         }
     }
