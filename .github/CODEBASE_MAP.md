@@ -176,6 +176,7 @@ Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`;
 
 - **block**: grid cube stored in `World` chunks; rendered in chunk meshes.
 - **structure**: static entity with `StructureInfo` + `StructureMachine`; rendered as sprite.
+- **natural structure**: `StructureInfo` with `PlayerBuilt == false` (worldgen trees, fallen logs, boulders, nests, dungeon doors). Enemies must never damage it: contact-damage projectiles are rejected in `StructureInfo.OnHitInternal`, enemy weapon swings require `!Natural` in `CanBreak`, and `ApplyEnvironmentalDamage` ignores enemy attackers on natural structures (so `DoorBashModule` and enemy explosions can't hurt them; `DoorBashModule` also skips natural targets). Player-built structures and `DoorMachine` remain enemy-damageable.
 - **swing**: damped rotation wobble + scale pop-in (see `PlacementEffect` and `StructureMachine.SwingIntoPlace`).
 - **machine**: behavior component on an entity; **info**: replicated entity data.
 - **ally brain**: `PlayerMachine.UpdateAllyBrain`; unmatched actions fall through to `FollowLeader`. Never gate `TryAcquireLootTarget` on `Info.IsTired` — chopping drains stamina to 0, so a tired gate makes allies walk back to the leader before looting.

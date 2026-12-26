@@ -27,6 +27,7 @@ public class StructureInfo : Info
     public bool GlowOn;
     public bool Spent;
     public bool PlayerBuilt;
+    public bool Natural => !PlayerBuilt;
     public ID KeyId = ID.Null;
     [NonSerialized] public SpriteRenderer SpriteRenderer; 
 
@@ -57,7 +58,7 @@ public class StructureInfo : Info
 
     private bool CanBreak(MobInfo attacker)
     {
-        if (attacker.HitboxType == HitboxType.Enemy) return true;
+        if (attacker.HitboxType == HitboxType.Enemy) return !Natural;
         if (attacker.IsNPC || attacker.Equipment == null) return false;
         ProjectileInfo tool = attacker.Equipment.Info.ProjectileInfo;
         return tool.OperationType == operationType && tool.Breaking >= threshold;
@@ -236,7 +237,11 @@ public class StructureInfo : Info
     public virtual void OnHit(MobInfo info) { }
     public virtual void OnDestroy(MobInfo info) { }
 
-    public void ApplyEnvironmentalDamage(int damage, bool crit = false) => Damage(damage, null, crit);
+    public void ApplyEnvironmentalDamage(int damage, bool crit = false, MobInfo attacker = null)
+    {
+        if (attacker?.HitboxType == HitboxType.Enemy && Natural && Machine is not DoorMachine) return;
+        Damage(damage, null, crit);
+    }
 
     protected void RemoveFromChunk()
     {

@@ -60,7 +60,7 @@ public class DoorBashModule : MobModule
             return;
         }
         _swingCooldown = BashInterval;
-        _door.ApplyEnvironmentalDamage(EnemyBashDamage);
+        _door.ApplyEnvironmentalDamage(EnemyBashDamage, false, Info);
     }
 
     private void UpdateBlockBash()
@@ -182,6 +182,7 @@ public class DoorBashModule : MobModule
             if (!BashBuffer[i].TryGetComponent(out EntityMachine em)) continue;
             if (em.Info is not StructureInfo si || si.Destroyed) continue;
             if (doorOnly && em is not DoorMachine) continue;
+            if (si.Natural && em is not DoorMachine) continue;
             return si;
         }
         return null;

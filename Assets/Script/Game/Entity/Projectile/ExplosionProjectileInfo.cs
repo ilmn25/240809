@@ -43,7 +43,7 @@ public class ExplosionProjectileInfo : ProjectileInfo
                 if (info is StructureInfo structure)
                 {
                     int damage = projectile.GetDamage(out bool crit);
-                    structure.ApplyEnvironmentalDamage(damage, crit);
+                    structure.ApplyEnvironmentalDamage(damage, crit, projectile.SourceInfo);
                 }
                 else
                     info.OnHitInternal(projectile);
