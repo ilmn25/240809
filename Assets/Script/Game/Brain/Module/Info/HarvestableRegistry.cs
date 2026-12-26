@@ -113,7 +113,7 @@ public static class HarvestableRegistry
         Loot fallenTree = new Loot(ID.FallenTree);
         fallenTree.Add(1f, 1, ID.Wood);
         fallenTree.Add(0.5f, 1, ID.Wood);
-        fallenTree.Add(0.7f, 2, ID.Sticks);
+        fallenTree.Add(0.5f, 1, ID.Sticks);
         fallenTree.Add(0.25f, 1, ID.Acorn);
         Register(ID.FallenTree, new HarvestableDefinition(fallenTree, requiredTool: OperationType.Chopping));
 
