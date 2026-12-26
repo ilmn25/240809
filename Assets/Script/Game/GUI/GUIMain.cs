@@ -95,7 +95,7 @@ public static class GUIMain
             Storage = storage,
             DefaultStorage = storage,
             RowAmount = 2,
-            SlotAmount = 9,
+            SlotAmount = 6,
             Position = new Vector2(300, 205), 
             SlideOnShow = true,
             SlideFromTop = true,

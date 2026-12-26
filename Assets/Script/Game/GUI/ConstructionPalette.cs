@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class ConstructionPalette
 {
-    private const int SlotCount = 18;
+    private const int SlotCount = 12;
     public static readonly Storage Palette = new (SlotCount) { SuppressSync = true };
     private static readonly ID[] BlockTierOrder = { ID.MulchBlock, ID.BrickBlock, ID.MarbleBlock };
     private static readonly HashSet<ID> Excluded = new () { ID.BackroomBlock, ID.SandBlock };

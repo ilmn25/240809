@@ -1,8 +1,14 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GUICraft : GUIStorage
 {
     protected override string PanelSprite => Mode == TradeMode.Shop ? "GUI/Shop" : "GUI/Crafting";
+
+    protected override void LayoutPanel(Image panel)
+    {
+        if (Mode != TradeMode.Shop) FitPanelToArt(panel);
+    }
 
     public Storage DefaultStorage;
     public CraftInfo ActiveCraftInfo { get; private set; }

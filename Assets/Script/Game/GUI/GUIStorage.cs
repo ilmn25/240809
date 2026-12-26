@@ -98,8 +98,22 @@ public abstract class GUIStorage : GUI
 
     private void RefreshPanel()
     {
-        GameObject.transform.Find("Panel").GetComponent<Image>().sprite =
-            Cache.LoadSprite(PanelSprite);
+        Image panel = GameObject.transform.Find("Panel").GetComponent<Image>();
+        panel.sprite = Cache.LoadSprite(PanelSprite);
+        LayoutPanel(panel);
+    }
+
+    protected virtual void LayoutPanel(Image panel) { }
+
+    // Panel rect units per art pixel, so every window's art renders at the same density
+    // as the inventory art the shared prefab panel rect was authored for (301.3 / 188).
+    private const float PanelArtDensity = 301.3f / 188f;
+
+    protected void FitPanelToArt(Image panel)
+    {
+        RectTransform rect = panel.rectTransform;
+        rect.sizeDelta = panel.sprite.rect.size * PanelArtDensity;
+        rect.anchoredPosition = new Vector2(0, -(RowAmount - 1) * (SlotSize + _margin.y) * 0.5f);
     }
 
     public void RefreshSlots()

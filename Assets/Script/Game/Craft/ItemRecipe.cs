@@ -27,7 +27,7 @@ public partial class ItemRecipe
         });
     }
 
-    public const float Reach = 4f;
+    public const float Reach = 6f;
 
     public static List<Storage> Sources()
     {
