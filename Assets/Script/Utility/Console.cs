@@ -23,14 +23,15 @@ public class Console : MonoBehaviour
     private const int MaxSuggestionLine = 16;
     private static readonly string[] CommandNames =
     {
-        "air", "carriage", "day", "delver", "e", "edit", "flat", "fly", "fps", "h", "horse", "i",
-        "ip", "j", "pet", "save", "set", "shake", "skip", "t", "time", "tp", "unhost", "weather", "world"
+        "air", "carriage", "day", "delver", "edit", "flat", "fly", "fps", "horse",
+        "ip", "pet", "save", "set", "shake", "skip", "t", "time", "tp", "weather", "world"
     };
     private static readonly string[] WeatherNames = BuildWeatherNames();
     private static readonly string[] TimeNames = BuildTimeNames();
     private static readonly string[] SetCommands = { "1", "2", "move", "move1", "move2", "copy", "save", "paste", "fill" };
     private static readonly string[] PasteFlags = { "c" };
-    private static readonly string[] IdNames = Without(Enum.GetNames(typeof(ID)), "Null");
+    private static string[] _idNames;
+    private static string[] IdNames => _idNames ??= BuildIdNames();
     private static readonly string[] GenNames = Enum.GetNames(typeof(GenType));
     private static readonly List<string> _addedSetPieceNames = new ();
     private static string[] _setPieceNames;
@@ -182,7 +183,7 @@ public class Console : MonoBehaviour
             HideConsoleText();
         }
 
-        if (Input.GetKeyDown(KeyCode.Slash))
+        if (Input.GetKeyDown(KeyCode.F1))
         {
             IsTyping = true;
             _input = "";
@@ -190,7 +191,7 @@ public class Console : MonoBehaviour
             ResetCompletion();
         }
 
-        if (Input.GetKeyDown(KeyCode.F1)) _showInfo = !_showInfo;
+        if (Input.GetKeyDown(KeyCode.F2)) _showInfo = !_showInfo;
 
         UpdateSetPieceLines();
     }
@@ -268,11 +269,11 @@ public class Console : MonoBehaviour
         StringBuilder line = new StringBuilder();
         for (int i = start; i < end; i++)
         {
-            if (i > start) line.Append("  ");
+            if (i > start) line.Append('\n');
             if (i == selected) line.Append('[').Append(matches[i]).Append(']');
             else line.Append(matches[i]);
         }
-        if (end < matches.Count) line.Append("  ...");
+        if (end < matches.Count) line.Append("\n...");
         line.Append('\n');
         return line.ToString();
     }
@@ -317,9 +318,6 @@ public class Console : MonoBehaviour
     {
         switch (command)
         {
-            case "e":
-            case "i":
-                return argIndex == 0 ? IdNames : null;
             case "weather":
                 return WeatherNames;
             case "time":
@@ -389,12 +387,15 @@ public class Console : MonoBehaviour
         _setPieceNames = null;
     }
 
-    private static string[] Without(string[] values, string excluded)
+    private static string[] BuildIdNames()
     {
-        List<string> result = new List<string>(values.Length);
-        foreach (string value in values)
-            if (value != excluded) result.Add(value);
-        return result.ToArray();
+        List<string> names = new List<string>();
+        foreach (string name in Enum.GetNames(typeof(ID)))
+        {
+            if (!Enum.TryParse(name, out ID id)) continue;
+            if (Entity.Dictionary.ContainsKey(id) || Item.GetItem(id) != null) names.Add(name);
+        }
+        return names.ToArray();
     }
 
     private static string[] BuildWeatherNames()
@@ -454,10 +455,6 @@ public class Console : MonoBehaviour
         Audio.PlaySFX(SfxID.Notification);
         switch (_command[0])
         {
-            case "e":
-            case "i":
-                SpawnEntityOrItem();
-                break; 
             case "tp":
                 Teleport();
                 break; 
@@ -533,15 +530,6 @@ public class Console : MonoBehaviour
                 break;
             case "carriage":
                 SpawnCarriage();
-                break;
-            case "j":
-                _ = new CoroutineTask(Server.StartClient(_command.Length > 1 ? _command[1] : null));
-                break;
-            case "h":
-                Host();
-                break;
-            case "unhost":
-                Server.StopHost();
                 break;
             case "ip":
                 PrintIP();
@@ -674,12 +662,6 @@ public class Console : MonoBehaviour
         Print("time: " + type);
     }
 
-    private static void Host()
-    {
-        _ = new CoroutineTask(Server.StartHost());
-        PrintIP();
-    }
-
     private static void PrintIP()
     { 
         string ip = null;
@@ -720,17 +702,12 @@ public class Console : MonoBehaviour
     
     private static void SpawnEntityOrItem()
     {
-        bool explicitCommand = _command[0] == "i" || _command[0] == "e";
-        int idIndex = explicitCommand ? 1 : 0;
-        if (_command.Length <= idIndex || !Enum.TryParse(_command[idIndex], true, out ID id)) return;
-
-        int countIndex = idIndex + 1;
+        if (!Enum.TryParse(_command[0], true, out ID id)) return;
         int count;
-        if (_command.Length <= countIndex) count = 1;
-        else if (!int.TryParse(_command[countIndex], out count)) return;
+        if (_command.Length <= 1) count = 1;
+        else if (!int.TryParse(_command[1], out count)) return;
 
-        bool toInventory = explicitCommand ? _command[0] == "i" : !Entity.Dictionary.ContainsKey(id);
-        if (toInventory)
+        if (!Entity.Dictionary.ContainsKey(id))
         {
             Main.PlayerInfo.Storage.CreateAndAddItem(id, count);
             Inventory.RefreshInventory();
@@ -738,14 +715,7 @@ public class Console : MonoBehaviour
         }
 
         for (int i = 0; i < count; i++)
-        {
-            // Items (Spear, logs, ...) aren't registered as world entities, so
-            // spawn them as dropped items instead of crashing on a missing key.
-            if (!Entity.Dictionary.ContainsKey(id))
-                Entity.SpawnItem(id, Main.PlayerInfo.position);
-            else
-                Entity.Spawn(id, Vector3Int.FloorToInt(Main.PlayerInfo.position));
-        }
+            Entity.Spawn(id, Vector3Int.FloorToInt(Main.PlayerInfo.position));
     }
 
     /// <summary>Spawns an AI-only "delver" (a player-like entity that is never
