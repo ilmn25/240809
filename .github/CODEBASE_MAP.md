@@ -172,7 +172,7 @@ world where the shot lands); unarmed and on foot it walks to any loose collectib
 `IItemThief` (its bite can disarm the player) that binds itself to the nearest gnome within `BindRange`
 and fetches loose items, carrying them to the gnome (`PickUp` → `GnomeMachine.Receive` within
 `DeliverDistance`) for the gnome to throw; mounted, the pair has both abilities (bite to drop, grab,
-throw). Gnomes and rat packs both spawn from `Wildlife` at night. The pair is two entities, not a rider
+throw) and shares damage — a hit on a ridden rat also lands on the gnome (`RatInfo.OnHitInternal`). Gnomes and rat packs both spawn from `Wildlife` at night. The pair is two entities, not a rider
 entity: the rat's death leaves the gnome standing and it claims another rat, and a rat outliving its gnome
 hunts on its own. The gnome drops its held item on death (`GnomeInfo.DropHeld`).
 

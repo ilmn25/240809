@@ -29,7 +29,7 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
 
     public static Info CreateInfo()
     {
-        return new EnemyInfo()
+        return new RatInfo()
         {
             HealthMax = 5,
             DistAttack = 2,
@@ -146,5 +146,19 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
         _carried = item.item.Clone();
         item.Destroy();
         Info.CancelTarget();
+    }
+}
+
+/// <summary>The mount is the exposed body of the pair: a hit on a ridden rat lands on the
+/// gnome riding it too, so the gnome cannot keep remounting unharmed.</summary>
+[System.Serializable]
+public class RatInfo : EnemyInfo
+{
+    public override bool OnHitInternal(Projectile projectile)
+    {
+        bool hit = base.OnHitInternal(projectile);
+        if (hit && Machine is RatMachine { Gnome: { } gnome } rat && rat.IsRiding)
+            gnome.Info.ApplyHit(projectile);
+        return hit;
     }
 }
