@@ -13,14 +13,12 @@ class MobBurrow : MobState
     private const float DustInterval = 0.12f;
 
     private readonly float _emergeTelegraph;
-    private readonly float _speed;
     private CoroutineTask _task;
     private Collider _collider;
 
-    public MobBurrow(float emergeTelegraph = 0f, float speed = 1f)
+    public MobBurrow(float emergeTelegraph = 0f)
     {
         _emergeTelegraph = emergeTelegraph;
-        _speed = Mathf.Max(0.1f, speed);
     }
 
     public override void OnEnterState()
@@ -54,10 +52,10 @@ class MobBurrow : MobState
         Vector3 buried = new Vector3(origin.x, origin.y - BurrowDepth, origin.z);
         Vector3 buriedDestination = new Vector3(destination.x, destination.y - BurrowDepth, destination.z);
 
-        yield return MoveTo(buried, SinkTime / _speed, false);
-        yield return MoveTo(buriedDestination, TravelTime / _speed, true);
+        yield return MoveTo(buried, SinkTime, false);
+        yield return MoveTo(buriedDestination, TravelTime, true);
         yield return Telegraph(destination);
-        yield return MoveTo(destination, PopTime / _speed, false);
+        yield return MoveTo(destination, PopTime, false);
 
         Particle.Create(destination, Particles.HitDust, true);
         Machine.SetState<DefaultState>();

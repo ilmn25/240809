@@ -163,9 +163,9 @@ at the target while running. `FlowerMimicMachine` (`ID.FlowerMimic`) disguises i
 sprite chosen from `Info.uid` (must match on host and client) and stays passive until `FlowerMimicInfo.OnHit`
 wakes it and every still-disguised `FlowerMimicInfo` within `RevealRadius` (flip to `HitboxType.Enemy` +
 `MarkHostile`, target the attacker). Revealed ones reuse the `MoleMachine` brain instead of melee: hold range,
-lob mud/seed `ThrownItemProjectileInfo` through `MobLob` (`SeedLob`), then `MobBurrow(speed: 1.4f)` away; any
-hit burrows them too (`FlowerMimicInfo.OnHitInternal`). `MobBurrow` takes an optional speed multiplier
-(`MobBurrow(emergeTelegraph, speed)`). `Wildlife.GroupSize` spawns flower mimics as a scattered patch.
+lob mud/seed `ThrownItemProjectileInfo` through `MobLob` (`SeedLob`) on a quick cooldown, then `MobBurrow` away;
+any hit burrows them too (`FlowerMimicInfo.OnHitInternal`). `Wildlife.GroupSize` spawns flower mimics as a
+scattered patch.
 
 **Chicken flock**
 `ChickenNestMachine` spawns Rooster, Hens, Chicks and pins them with `INestDweller.SetNest`;

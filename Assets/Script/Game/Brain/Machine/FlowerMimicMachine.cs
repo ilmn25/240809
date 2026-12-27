@@ -4,11 +4,10 @@ using Random = UnityEngine.Random;
 public class FlowerMimicMachine : GroundMobMachine
 {
     private const float DisguiseScale = 1.16f;
-    private const float FireCooldown = 1.5f;
-    private const float InitialCooldown = 0.4f;
+    private const float FireCooldown = 1.1f;
+    private const float InitialCooldown = 0.3f;
     private const float MaxRange = 13f;
     private const float ReburrowDelay = 1.8f;
-    private const float BurrowSpeed = 1.4f;
     private const int ShotsPerBurrow = 2;
 
     private static readonly ID[] Ammo =
@@ -57,7 +56,7 @@ public class FlowerMimicMachine : GroundMobMachine
         AddState(new MobRoam());
         AddState(new MobHit());
         AddState(new SeedLob());
-        AddState(new MobBurrow(speed: BurrowSpeed));
+        AddState(new MobBurrow());
         AddState(new EquipSelectState());
         _cooldown = InitialCooldown;
     }

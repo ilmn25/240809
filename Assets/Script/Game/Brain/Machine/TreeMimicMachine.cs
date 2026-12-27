@@ -14,7 +14,7 @@ public class TreeMimicMachine : GroundMobMachine
 
     private sealed class FleeThrow : MobFleeDespawn
     {
-        private const float ThrowInterval = 1.2f;
+        private const float ThrowInterval = 0.8f;
         private const float ThrowRange = 18f;
         private float _nextThrow;
 
