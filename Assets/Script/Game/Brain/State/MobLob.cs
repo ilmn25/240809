@@ -5,8 +5,8 @@ using UnityEngine;
 /// it winds up and fires, then returns it to its normal brain.</summary>
 class MobLob : MobState
 {
-    private const float TelegraphTime = 0.45f;
-    private const float SwingTimeout = 0.6f;
+    private const float TelegraphSpeed = 0.3f;
+    private const float PhaseTimeout = 3f;
 
     private readonly ProjectileInfo _projectile;
     private readonly bool _aimAtFeet;
@@ -24,26 +24,28 @@ class MobLob : MobState
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        Info.Animator.speed = TelegraphSpeed;
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
     }
 
     private IEnumerator Routine()
     {
-        yield return new WaitForSeconds(TelegraphTime);
-        Fire();
-        yield return WaitSwing();
+        yield return Phase("EquipSwingTelegraph");
+        Info.Animator.speed = 1f;
+        yield return Phase("EquipSwing", Fire);
+        yield return Phase("EquipSwingCooldown");
         Finish();
     }
 
-    private IEnumerator WaitSwing()
+    private IEnumerator Phase(string name, System.Action onStart = null)
     {
+        Info.Animator.Play(name, 0, 0f);
+        onStart?.Invoke();
         yield return null;
-        float remaining = SwingTimeout;
+        float remaining = PhaseTimeout;
         AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        while (remaining > 0f && (!state.IsName("EquipSwing") || state.normalizedTime < 1f))
+        while (remaining > 0f && (!state.IsName(name) || state.normalizedTime < 1f))
         {
             remaining -= Time.deltaTime;
             yield return null;
@@ -60,13 +62,13 @@ class MobLob : MobState
 
         Vector3 origin = Info.SpriteToolTrack.position;
         Vector3 destination = _aimAtFeet ? Info.Target.position : Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
-        Info.Animator.Play("EquipSwing", 0, 0f);
         Projectile.Spawn(origin, destination, shot, Info.targetHitboxType, Info);
         Audio.PlaySFX(SfxID.Noise, origin);
     }
 
     private void Finish()
     {
+        Info.Animator.speed = 1f;
         Info.Animator.Play("EquipIdle", 0, 0f);
         Machine.SetState<DefaultState>();
     }
