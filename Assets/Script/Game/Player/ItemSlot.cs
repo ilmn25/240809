@@ -225,6 +225,7 @@ public class ItemSlot
         Stack = Stack,
         Durability = Durability,
         Modifier = Modifier,
+        Locked = Locked,
     };
 
     public void clear()

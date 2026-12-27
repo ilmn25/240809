@@ -9,8 +9,7 @@ class MobThrowItem : MobLob
     protected override ProjectileInfo TakeShot()
     {
         if (Info.Equipment is not { Stack: > 0 } held) return null;
-        var slot = new ItemSlot { ID = held.ID, Stack = held.Stack, Durability = held.Durability, Modifier = held.Modifier };
         Info.SetEquipment(null);
-        return new ThrownItemProjectileInfo(slot);
+        return new ThrownItemProjectileInfo(held.Clone());
     }
 }

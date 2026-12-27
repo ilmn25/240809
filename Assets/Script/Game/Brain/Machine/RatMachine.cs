@@ -63,10 +63,15 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
         if (TryDeliver()) return;
         if (TryFetch()) return;
 
-        if (IsRiding)
-            UpdateRiding();
-        else
-            UpdateLoose();
+        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position,
+            IsRiding ? Gnome.Info.DistAlert : Info.DistAlert, p => p.Health > 0);
+        if (player != null)
+        {
+            AttackOrChase(player);
+            return;
+        }
+
+        if (!IsRiding) FollowGnome();
     }
 
     private bool TryDeliver()
@@ -97,30 +102,11 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
         return true;
     }
 
-    private void UpdateRiding()
-    {
-        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Gnome.Info.DistAlert, p => p.Health > 0);
-        if (player != null)
-            AttackOrChase(player);
-    }
-
-    private void UpdateLoose()
-    {
-        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.Health > 0);
-        if (player == null)
-        {
-            FollowGnome();
-            return;
-        }
-
-        AttackOrChase(player);
-    }
-
     private void AttackOrChase(PlayerInfo player)
     {
-        Info.Target = player;
         if (Vector3.Distance(player.position, transform.position) < Info.DistAttack)
         {
+            Info.Target = player;
             Info.AimPosition = player.position;
             SetState<MobAttackSwing>();
             return;

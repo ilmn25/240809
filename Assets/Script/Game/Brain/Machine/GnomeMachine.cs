@@ -36,7 +36,6 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     {
         base.OnStart();
 
-        AddState(new MobIdle());
         AddState(new MobChase());
         AddState(new MobRoam());
         AddState(new MobHit());
@@ -67,8 +66,8 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
 
         if (Riding != null)
         {
-            if (HasRobTarget() || FindDroppedItem() != null) return;
-            Riding = null;
+            if (FindRobTarget() != null || FindDroppedItem() != null) return;
+            Dismount();
         }
 
         if (TryFetchItem()) return;
@@ -82,6 +81,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         if (Riding.Info == null || Riding.Info.Destroyed)
         {
             Riding = null;
+            Info.IsGrounded = false;
             return;
         }
 
@@ -99,7 +99,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.Health > 0);
         if (player == null)
         {
-            Riding = null;
+            Dismount();
             SetState<MobRoam>();
             return;
         }
@@ -117,8 +117,15 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         SetState<MobChase>();
     }
 
-    private bool HasRobTarget() =>
-        EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed) != null;
+    private PlayerInfo FindRobTarget() =>
+        EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed);
+
+    private void Dismount()
+    {
+        Riding = null;
+        Info.IsGrounded = false;
+        Info.CancelTarget();
+    }
 
     private bool TryFetchItem()
     {
@@ -133,7 +140,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
 
     private bool TryMount()
     {
-        PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed);
+        PlayerInfo player = FindRobTarget();
         if (player == null) return false;
 
         if (EntityScan.FindNearest(transform.position, MountRange, IsFreeRat)?.Machine is not RatMachine rat) return false;
