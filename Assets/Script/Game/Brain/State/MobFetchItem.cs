@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class MobStealItem : MobState
+public class MobFetchItem : MobState
 {
     private const float PickupRadius = 1.2f;
 
@@ -11,16 +11,16 @@ public class MobStealItem : MobState
 
     public override void OnUpdateState()
     {
-        if (Info.Target == null || Info.Target.Destroyed)
+        if (Info.Target is not ItemInfo item || item.Destroyed)
         {
             Info.CancelTarget();
             return;
         }
 
-        if (Vector3.Distance(Machine.transform.position, Info.Target.position) <= PickupRadius)
+        if (Vector3.Distance(Machine.transform.position, item.position) <= PickupRadius)
         {
-            if (Machine is GnomeMachine gnome)
-                gnome.Grab();
+            if (Machine is IItemFetcher fetcher)
+                fetcher.PickUp(item);
             return;
         }
 

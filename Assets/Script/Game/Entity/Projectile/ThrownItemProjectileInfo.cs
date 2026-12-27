@@ -1,0 +1,31 @@
+using UnityEngine;
+
+/// <summary>An item lobbed at a player: it hits like a thrown rock and drops back
+/// onto the ground where it lands, stack and wear intact.</summary>
+public class ThrownItemProjectileInfo : RangedProjectileInfo
+{
+    private readonly ItemSlot _item;
+
+    public ThrownItemProjectileInfo(ItemSlot item)
+    {
+        _item = item;
+        Sprite = item.ID;
+        Damage = 2;
+        Knockback = 6;
+        CritChance = 5;
+        Radius = 0.35f;
+        Speed = 16f;
+        Gravity = -20f;
+        LifeSpan = 400;
+        HighArc = true;
+        Class = ProjectileClass.Ranged;
+    }
+
+    protected override void Land(Projectile projectile, Vector3 position)
+    {
+        SpriteDebris.Spawn(projectile.spriteRenderer, ShardGrid);
+        if (Helper.IsHost())
+            Entity.SpawnItem(_item, position, stackOnSpawn: false);
+        projectile.Delete();
+    }
+}

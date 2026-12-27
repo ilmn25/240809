@@ -18,6 +18,9 @@ class MobLob : MobState
         _aimAtFeet = aimAtFeet;
     }
 
+    /// <summary>What to fire at the moment of release; null cancels the shot.</summary>
+    protected virtual ProjectileInfo TakeShot() => _projectile;
+
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
@@ -39,10 +42,13 @@ class MobLob : MobState
     {
         if (Info.Target == null || Info.Target.Destroyed) return;
 
+        ProjectileInfo shot = TakeShot();
+        if (shot == null) return;
+
         Vector3 origin = Info.SpriteToolTrack.position;
         Vector3 destination = _aimAtFeet ? Info.Target.position : Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
         Info.Animator.Play("EquipSwing", 0, 0f);
-        Projectile.Spawn(origin, destination, _projectile, Info.targetHitboxType, Info);
+        Projectile.Spawn(origin, destination, shot, Info.targetHitboxType, Info);
         Audio.PlaySFX(SfxID.Noise, origin);
     }
 

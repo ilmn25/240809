@@ -726,7 +726,7 @@ public class Entity
                 loot.Add(0.4f, 1, ID.Foul);
 
                 AddMob<GnomeMachine>(ID.Gnome);
-                loot = new (ID.Gnome); // the gnome drops its stolen items on death
+                loot = new (ID.Gnome); // the gnome drops the item it carries on death
 
                 AddMob<RatMachine>(ID.Rat);
                 loot = new (ID.Rat); // the rat drops nothing

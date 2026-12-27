@@ -26,7 +26,7 @@ public class RangedProjectileInfo : ProjectileInfo
             : Ballistics.Launch(projectile.transform.position, projectile.Destination, Speed, Gravity, HighArc);
     }
 
-    private void Land(Projectile projectile, Vector3 position)
+    protected virtual void Land(Projectile projectile, Vector3 position)
     {
         SpriteDebris.Spawn(projectile.spriteRenderer, ShardGrid);
         if (Helper.IsHost() && Ammo != ID.Null && DropsAmmo) Entity.SpawnItem(Ammo, position);

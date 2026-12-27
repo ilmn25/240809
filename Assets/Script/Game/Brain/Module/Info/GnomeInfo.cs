@@ -1,24 +1,19 @@
-using System;
-
-/// <summary>Info for the gnome. It carries a storage of stolen items. On death it
-/// drops everything it stole back onto the ground.</summary>
+/// <summary>Info for the gnome. It holds the item it is about to throw; on death the
+/// held item drops back onto the ground.</summary>
 [System.Serializable]
 public class GnomeInfo : EnemyInfo
 {
-    /// <summary>Items the gnome has stolen from the ground.</summary>
-    public Storage Stolen = new Storage(8);
-
     protected override void OnUpdate()
     {
+        if (Health <= 0) DropHeld();
         base.OnUpdate();
-        if (Health <= 0)
-            DropStolen();
     }
 
-    /// <summary>Drop all stolen items back onto the ground.</summary>
-    public void DropStolen()
+    private void DropHeld()
     {
-        Stolen?.DropAll(Machine.transform.position, stackOnSpawn: false);
-        Stolen = null;
+        if (Equipment is not { Stack: > 0 }) return;
+        ItemSlot held = Equipment;
+        SetEquipment(null);
+        Entity.SpawnItem(held, Machine.transform.position, stackOnSpawn: false);
     }
 }

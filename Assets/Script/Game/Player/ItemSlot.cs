@@ -218,6 +218,15 @@ public class ItemSlot
             yield return "ammo " + (AmmoRegistry.DescribeForGun(ID) ?? Helper.ToDisplayName(projectile.Ammo, lowercase: true));
     }
 
+    /// <summary>Copy of these contents, leaving the source slot untouched.</summary>
+    public ItemSlot Clone() => new ItemSlot
+    {
+        ID = ID,
+        Stack = Stack,
+        Durability = Durability,
+        Modifier = Modifier,
+    };
+
     public void clear()
     {
         Stack = 0;

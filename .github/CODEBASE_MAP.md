@@ -162,6 +162,17 @@ scans for player intruders and interposes (`MobInterpose`) or attacks when the p
 `HenMachine` roams its nest and only retaliates when attacked (`Info.Target` set, disengages past `DistDisengage`);
 `ChickMachine` follows hens and never attacks, though `ChickInfo.OnHit` rallies nearby hens and roosters.
 
+**Gnome and rats**
+`GnomeMachine` throws instead of stealing or fleeing. Armed (`Info.Equipment`) it lobs the held item at
+the nearest player (`MobThrowItem` → `MobLob` → `ThrownItemProjectileInfo`, which drops the item back
+into the world where the shot lands); unarmed it walks to the item a rat knocked out of a player's hand
+(`GnomeMachine.FindDroppedItem` reads `PlayerInfo.DroppedItem`) through `MobFetchItem`/`IItemFetcher.PickUp`,
+or mounts a free rat (`GnomeMachine.Riding`: the gnome's seat follows the rat and the rat's brain chases
+and bites). `RatMachine` is the `IItemThief` (its bite can disarm the player) and fetches that drop,
+carrying it to the gnome (`PickUp` → `GnomeMachine.Receive` within `DeliverDistance`) for the gnome to
+throw; mounted, the pair has both abilities (bite to drop, grab, throw). The gnome drops its held item on
+death (`GnomeInfo.DropHeld`); `OnStart` spawns the rats host-side only.
+
 **Mortar / burrower enemies**
 `MobLob` is the arcing "mortar" attack state (telegraphed lob, `RangedProjectileInfo` with `Gravity`);
 `ArtilleryMachine` (`ID.Acolyte`) is the pure artillery brain, holding the 4–14 range band and firing on a cooldown.
