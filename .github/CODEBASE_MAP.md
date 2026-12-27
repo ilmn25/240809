@@ -158,12 +158,12 @@ Station recipe lists are the `PoolDefs` entries in `CraftInfo`: `Campfire` cooks
 **Mimics**
 `Wildlife` spawns both mimics in Grass/Forest, day or night: `TreeMimicMachine` (`ID.TreeMimic`) roots in
 `MobIdle` during the day (passing for a tree) and stalks at night; a hit starts its `FleeThrow` `MobFleeDespawn`
-(loot on startle), which lobs `ThrownItemProjectileInfo` sticks/wood/acorns (thrown items drop back as pickups)
-at the target while running. `FlowerMimicMachine` (`ID.FlowerMimic`) disguises itself as an Orchids/Tulips/Daisies
+(loot on startle), which lobs `ThrownItemProjectileInfo(drop: false)` sticks/wood/acorns at the target while
+running. `FlowerMimicMachine` (`ID.FlowerMimic`) disguises itself as an Orchids/Tulips/Daisies
 sprite chosen from `Info.uid` (must match on host and client) and stays passive until `FlowerMimicInfo.OnHit`
 wakes it and every still-disguised `FlowerMimicInfo` within `RevealRadius` (flip to `HitboxType.Enemy` +
 `MarkHostile`, target the attacker). Revealed ones reuse the `MoleMachine` brain instead of melee: hold range,
-lob mud/seed `ThrownItemProjectileInfo` through `MobLob` (`SeedLob`) on a quick cooldown, then `MobBurrow` away;
+lob mud/seed `ThrownItemProjectileInfo(drop: false)` through `MobLob` (`SeedLob`) on a quick cooldown, then `MobBurrow` away;
 any hit burrows them too (`FlowerMimicInfo.OnHitInternal`). `Wildlife.GroupSize` spawns flower mimics as a
 scattered patch.
 

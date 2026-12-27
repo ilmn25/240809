@@ -20,7 +20,7 @@ public class FlowerMimicMachine : GroundMobMachine
         public SeedLob() : base(null, aimAtFeet: true) { }
 
         protected override ProjectileInfo TakeShot() =>
-            new ThrownItemProjectileInfo(new ItemSlot(Ammo[Random.Range(0, Ammo.Length)]));
+            new ThrownItemProjectileInfo(new ItemSlot(Ammo[Random.Range(0, Ammo.Length)]), drop: false);
     }
 
     private FlowerMimicInfo Mimic => (FlowerMimicInfo)Info;

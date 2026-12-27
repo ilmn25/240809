@@ -5,10 +5,12 @@ using UnityEngine;
 public class ThrownItemProjectileInfo : RangedProjectileInfo
 {
     private readonly ItemSlot _item;
+    private readonly bool _drop;
 
-    public ThrownItemProjectileInfo(ItemSlot item)
+    public ThrownItemProjectileInfo(ItemSlot item, bool drop = true)
     {
         _item = item;
+        _drop = drop;
         Sprite = item.ID;
         Damage = 2;
         Knockback = 6;
@@ -24,7 +26,7 @@ public class ThrownItemProjectileInfo : RangedProjectileInfo
     protected override void Land(Projectile projectile, Vector3 position)
     {
         SpriteDebris.Spawn(projectile.spriteRenderer, ShardGrid);
-        if (Helper.IsHost())
+        if (_drop && Helper.IsHost())
             Entity.SpawnItem(_item, position, stackOnSpawn: false);
         projectile.Delete();
     }

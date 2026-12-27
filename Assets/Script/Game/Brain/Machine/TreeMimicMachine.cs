@@ -76,7 +76,7 @@ public class TreeMimicMachine : GroundMobMachine
             if (Info.Target == null || Info.Target.Destroyed) return;
             Projectile.Spawn(Info.SpriteToolTrack.position,
                 Info.Target.position + Vector3.up * MobInfo.AimBodyHeight,
-                new ThrownItemProjectileInfo(new ItemSlot(FleeAmmo[Random.Range(0, FleeAmmo.Length)])),
+                new ThrownItemProjectileInfo(new ItemSlot(FleeAmmo[Random.Range(0, FleeAmmo.Length)]), drop: false),
                 Info.targetHitboxType, Info);
         }
 
