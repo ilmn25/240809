@@ -21,25 +21,9 @@ public class RangedProjectileInfo : ProjectileInfo
 
     public override void OnSpawn(Projectile projectile)
     {
-        projectile.Velocity = Gravity == 0f ? projectile.Direction * Speed : LaunchVelocity(projectile);
-    }
-
-    private Vector3 LaunchVelocity(Projectile projectile)
-    {
-        Vector3 delta = projectile.Destination - projectile.transform.position;
-        Vector3 horizontal = new Vector3(delta.x, 0f, delta.z);
-        float distance = horizontal.magnitude;
-        if (distance < 0.5f) return projectile.Direction * Speed;
-
-        float g = Mathf.Abs(Gravity);
-        float speedSqr = Speed * Speed;
-        float discriminant = speedSqr * speedSqr - g * (g * distance * distance + 2f * delta.y * speedSqr);
-        float root = discriminant >= 0f ? Mathf.Sqrt(discriminant) : 0f;
-        float angle = Mathf.Atan(discriminant < 0f
-            ? 1f
-            : (HighArc ? speedSqr + root : speedSqr - root) / (g * distance));
-
-        return (horizontal / distance * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)) * Speed;
+        projectile.Velocity = Gravity == 0f
+            ? projectile.Direction * Speed
+            : Ballistics.Launch(projectile.transform.position, projectile.Destination, Speed, Gravity, HighArc);
     }
 
     private void Land(Projectile projectile, Vector3 position)

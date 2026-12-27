@@ -42,7 +42,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 | Camera | `Game/ViewPort.cs` | Orbit rotation, `CurrentRotation` |
 | Items | `Game/Item/Item.cs`, `ItemData.cs`, `ID.cs`, `Storage.cs`, `Loot.cs` | Item data, IDs, storage, drops |
 | Inventory | `Game/Player/Inventory.cs`, `ItemSlot.cs` | Held item, inventory UI state |
-| Shared | `Utility/Helper.cs`, `Utility/ScalePop.cs`, `Game/Cache.cs`, `Audio.cs`, `Scene.cs`, `Session.cs`, `Event.cs` | Helpers (`Helper.EaseOutBack`), scale pop-in (`ScalePop`), global services |
+| Shared | `Utility/Helper.cs`, `Utility/ScalePop.cs`, `Utility/Ballistics.cs`, `Game/Cache.cs`, `Audio.cs`, `Scene.cs`, `Session.cs`, `Event.cs` | Helpers (`Helper.EaseOutBack`), scale pop-in (`ScalePop`), ballistic arcs (`Ballistics.Launch`/`LaunchAtAngle`/`SolveAngle` — `RangedProjectileInfo.OnSpawn` uses it), global services |
 
 ## Reusable flows
 
