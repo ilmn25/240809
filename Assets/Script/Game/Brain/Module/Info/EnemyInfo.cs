@@ -113,6 +113,7 @@ public class EnemyInfo : MobInfo
 
     protected override void OnHit(Projectile projectile)
     {
+        if (Machine is ILatcher { IsLatched: true }) return;
         if (Boss)
         {
             if (Target == null || Target.Destroyed) Target = projectile.SourceInfo;

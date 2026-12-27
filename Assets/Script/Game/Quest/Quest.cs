@@ -264,7 +264,7 @@ public static class Questmaster
 
     private static int Tier => _completed + (Save.Inst != null ? Save.Inst.day / 4 : 0);
 
-    private static readonly ID[] KillPool = { ID.SnareFlea, ID.Slime, ID.Harpy, ID.Raider, ID.Lich };
+    private static readonly ID[] KillPool = { ID.Latcher, ID.Slime, ID.Harpy, ID.Raider, ID.Lich };
 
     private static Quest CreateKillQuest()
     {

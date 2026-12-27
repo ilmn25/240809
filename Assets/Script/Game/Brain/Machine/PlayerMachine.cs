@@ -230,6 +230,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             HandleInput();
             if (!IsCurrentState<DefaultState>()) return;
 
+            if (Info.IsLatched)
+            {
+                if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
+                    Attack();
+                return;
+            }
+
             if (Info.Target != null && Info.ActionType.IsPickUpOrInteract())
             {
                 SetState<MobChaseAction>();
@@ -291,7 +298,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     protected void UpdateAllyBrain()
     {
-        if (Info.PlayerStatus == PlayerStatus.Incapacitated) return;
+        if (Info.PlayerStatus == PlayerStatus.Incapacitated || Info.IsLatched) return;
         if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChaseAction>()) return;
 
         if (TryKeepAction())
@@ -936,6 +943,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     public override void Attack()
     {
+        if (Info.IsLatched && Info.CanAttack) Info.SwingOffLatches();
+
         if (Main.PlayerInfo != Info && !PlayerSync.IsClaimedByRemoteClient(Info.uid))
         {
             if (!EnsureToolForTarget()) return;

@@ -1,9 +1,15 @@
  
 using UnityEngine;
 
-public class BugMachine : GroundMobMachine
+public class LatcherMachine : GroundMobMachine, ILatcher
 {
     protected override bool UsesDoorBash => true;
+
+    private static readonly Vector3 AttachOffset = new Vector3(0f, 0.6f, 0f);
+    private const float LatchCooldownTime = 1.5f;
+    private float _latchCooldown;
+
+    public bool IsLatched => IsCurrentState<MobLatched>();
 
     public static Info CreateInfo()
     {
@@ -28,13 +34,22 @@ public class BugMachine : GroundMobMachine
         AddState(new MobStrafe());
         AddState(new MobRoam());
         AddState(new MobHit());
-        AddState(new MobAttackPounce(5));
+        AddState(new MobLatchPounce());
+        AddState(new MobLatched(AttachOffset));
         AddState(new MobEscape());
     }
 
     public override void OnUpdate()
-    { 
-        UpdateAggro();
+    {
+        if (_latchCooldown > 0f)
+        {
+            _latchCooldown -= Time.deltaTime;
+            if (Info.Target == null) return;
+            if (IsCurrentState<DefaultState>()) SetState<MobEscape>();
+            return;
+        }
+
+        UpdatePlayerAggro();
 
         if (!IsCurrentState<DefaultState>()) return;
 
@@ -63,7 +78,7 @@ public class BugMachine : GroundMobMachine
             else
             {
                 Info.AimPosition = Info.Target.position;
-                SetState<MobAttackPounce>();
+                SetState<MobLatchPounce>();
             }
         }
         else if (Info.PathingStatus == PathingStatus.Stuck)
@@ -74,5 +89,22 @@ public class BugMachine : GroundMobMachine
         {
             SetState<MobChase>();
         }
+    }
+
+    public bool Latch(PlayerInfo target)
+    {
+        if (!Helper.IsHost() || IsLatched || target == null) return false;
+        if (!target.AttachLatcher(Info)) return false;
+
+        Info.Target = target;
+        SetState<MobLatched>();
+        return true;
+    }
+
+    public void Release()
+    {
+        if (!IsLatched) return;
+        _latchCooldown = LatchCooldownTime;
+        SetState<DefaultState>();
     }
 }

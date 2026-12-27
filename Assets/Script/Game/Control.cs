@@ -219,7 +219,7 @@ public class Control
 
     private static void HandleActionButton(IActionSecondary near)
     {
-        if (GUIMain.CursorActive) return;
+        if (GUIMain.CursorActive || PlayerLatched) return;
         if (!Helper.IsHost() && NetworkClient.isConnected &&
             Main.PlayerInfo != null &&
             !PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid))
@@ -278,8 +278,11 @@ public class Control
         return nearTarget;
     }
 
+    private static bool PlayerLatched => Main.PlayerInfo is { IsLatched: true };
+
     private static void HandleScroll()
     {
+        if (PlayerLatched) return;
         float scroll = Input.GetAxis("Mouse ScrollWheel"); 
         if (scroll == 0) return;
 
@@ -311,7 +314,7 @@ public class Control
         HoverEntity = !Dialogue.Showing && IsHoverEntity(MouseTarget);
         FloatingText.SetHover(HoveredInfo());
 
-        if (clicked && HoveringWorld() && Main.PlayerInfo.Machine != null)
+        if (clicked && HoveringWorld() && Main.PlayerInfo.Machine != null && !PlayerLatched)
             RunInteract(MouseTarget);
     }
 
@@ -347,6 +350,7 @@ public class Control
 
     private static void RunInteract(Transform target, bool queued = false)
     {
+        if (PlayerLatched) return;
         if (!target.TryGetComponent<IActionSecondary>(out var action)) return;
 
         if (action is IActionSecondaryPickUp && action is EntityMachine { Info: ItemInfo itemInfo })

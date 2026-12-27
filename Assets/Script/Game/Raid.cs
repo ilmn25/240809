@@ -38,7 +38,7 @@ public static class Raid
     private static readonly (ID id, int difficulty)[] Enemies =
     {
         (ID.Thrall, 0), (ID.Corpse, 0), (ID.Risen, 1), (ID.Slime, 2), (ID.DemonEye, 3),
-        (ID.Scavenger, 4), (ID.ScavengerArcher, 5), (ID.SnareFlea, 6), (ID.Spider, 7), (ID.Witnessed, 8),
+        (ID.Scavenger, 4), (ID.ScavengerArcher, 5), (ID.Latcher, 6), (ID.Spider, 7), (ID.Witnessed, 8),
         (ID.Bloater, 9),
         (ID.Watchdog, 9), (ID.Harpy, 10), (ID.Bear, 11), (ID.Viper, 12), (ID.Mole, 13),
         (ID.Hornet, 14), (ID.Raider, 15), (ID.RaiderGuard, 16), (ID.Visitor, 17),

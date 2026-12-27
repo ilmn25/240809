@@ -49,6 +49,13 @@ public static class Terraform
     
     public static void Update()
     {
+        if (Main.PlayerInfo is { IsLatched: true })
+        {
+            HidePreview();
+            ClearClick();
+            return;
+        }
+
         bool heldDown = Control.Inst.ActionPrimary.Key();
         if (!heldDown) _clickConsumed = false;
 

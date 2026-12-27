@@ -507,8 +507,8 @@ public class Entity
                 loot.Add(1, 2, ID.Meat);
                 loot.Add(0.5f, 1, ID.Meat);
                 
-                AddMob<BugMachine>(ID.SnareFlea); 
-                loot = new (ID.SnareFlea);
+                AddMob<LatcherMachine>(ID.Latcher);
+                loot = new (ID.Latcher);
                 loot.Add(0.5f, 6, ID.Sticks); 
                 
                 AddMob<ChargerMachine>(ID.Raider,

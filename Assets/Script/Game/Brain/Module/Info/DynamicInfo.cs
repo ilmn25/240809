@@ -172,7 +172,7 @@ public class DynamicInfo : Info
     protected virtual bool TryEvade() => false;
 
     /// <summary>The single health-loss path: applies the change and floats its marker.</summary>
-    public void ApplyDamage(int amount, bool crit = false)
+    public virtual void ApplyDamage(int amount, bool crit = false)
     {
         if (amount <= 0) return;
         Health -= amount;

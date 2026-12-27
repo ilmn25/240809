@@ -45,6 +45,7 @@ public struct PlayerSyncMessage : NetworkMessage
 
     public int animTrigger;
     public float animNormalizedTime;
+    public bool latched;
 }
 
 public struct YourConnectionIdMessage : NetworkMessage
@@ -75,6 +76,12 @@ public struct ClientToServerPlayerMessage : NetworkMessage
 
 /// <summary>Client asks the host to cancel a player's current task.</summary>
 public struct PlayerCancelTaskMessage : NetworkMessage
+{
+    public string uid;
+}
+
+/// <summary>Client tells the host it swung a weapon to break a latch on its player.</summary>
+public struct PlayerLatchSwingMessage : NetworkMessage
 {
     public string uid;
 }
@@ -180,6 +187,7 @@ public static class PlayerSync
         NetworkClient.ReplaceHandler<PlayerSyncMessage>(OnPlayerSyncMessageReceived, false);
         NetworkServer.ReplaceHandler<ClientToServerPlayerMessage>(OnClientToServerPlayerMessageReceived, false);
         NetworkServer.ReplaceHandler<PlayerCancelTaskMessage>(OnPlayerCancelTaskMessageReceived, false);
+        NetworkServer.ReplaceHandler<PlayerLatchSwingMessage>(OnPlayerLatchSwingMessageReceived, false);
         NetworkClient.ReplaceHandler<YourConnectionIdMessage>(OnYourConnectionIdReceived, false);
     }
 
@@ -274,7 +282,8 @@ public static class PlayerSync
             equipmentId = player.Equipment != null ? (int)player.Equipment.ID : 0,
             equipmentDurability = player.Equipment?.Durability ?? 0,
             animTrigger = animTrigger,
-            animNormalizedTime = animNormalizedTime
+            animNormalizedTime = animNormalizedTime,
+            latched = player.IsLatched
         };
     }
 
@@ -336,6 +345,12 @@ public static class PlayerSync
     {
         if (Helper.IsHost() || !NetworkClient.isConnected || string.IsNullOrEmpty(uid)) return;
         NetworkClient.Send(new PlayerCancelTaskMessage { uid = uid });
+    }
+
+    public static void SendLatchSwing(string uid)
+    {
+        if (Helper.IsHost() || !NetworkClient.isConnected || string.IsNullOrEmpty(uid)) return;
+        NetworkClient.Send(new PlayerLatchSwingMessage { uid = uid });
     }
 
     public static void SendClientPlayerBatch()
@@ -455,6 +470,7 @@ public static class PlayerSync
             pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
             pi.IsTired = msg.tired;
             pi.CharSprite = (ID)msg.charSprite;
+            pi.Latched = msg.latched;
         }
         else
         {
@@ -543,6 +559,13 @@ public static class PlayerSync
         if (!NetworkServer.active || Save.Inst == null) return;
         if (!Info.Dictionary.TryGetValue(msg.uid, out Info info) || info is not PlayerInfo pi) return;
         pi.CancelTask();
+    }
+
+    private static void OnPlayerLatchSwingMessageReceived(NetworkConnectionToClient _, PlayerLatchSwingMessage msg)
+    {
+        if (!NetworkServer.active || Save.Inst == null) return;
+        if (Info.Dictionary.TryGetValue(msg.uid, out Info info) && info is PlayerInfo player)
+            player.ReleaseLatches();
     }
 
     /// <summary>If the host's current player is unclaimed, claim it so clients don't think it's free.</summary>
@@ -640,6 +663,7 @@ public static class PlayerSync
         pi.UpgradeSpeedBonus = msg.speedBonus;
         pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
         pi.IsTired = msg.tired;
+        pi.Latched = msg.latched;
         pi.Direction = msg.direction; pi.IsGrounded = msg.isGrounded;
         pi.SpeedCurrent = msg.speedCurrent; pi.SpeedTarget = msg.speedTarget;
         pi.FaceTarget = msg.faceTarget; pi.TargetScreenDir = WorldAlignedToScreen(msg.targetScreenDir);

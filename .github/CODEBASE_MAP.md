@@ -155,6 +155,15 @@ Station recipe lists are the `PoolDefs` entries in `CraftInfo`: `Campfire` cooks
 `PlanterInfo` + `PlanterSync` replicate planted/watered/grown state; attachment shows Seedling then crop sprite;
 `StructureInfo.WorldStatus` floats status labels like furnace crafting; grown planters harvest on hit via `PlanterInfo.OnHitInternal`.
 
+**Mimics**
+`Wildlife` spawns both mimics in Grass/Forest, day or night: `TreeMimicMachine` (`ID.TreeMimic`) roots in
+`MobIdle` during the day (passing for a tree) and stalks at night; a hit starts `MobFleeDespawn` (loot on
+startle). `FlowerMimicMachine` (`ID.FlowerMimic`) disguises itself as an Orchids/Tulips/Daisies sprite chosen
+from `Info.uid` (must match on host and client) and stays passive until `FlowerMimicInfo.OnHit` wakes it and
+every still-disguised `FlowerMimicInfo` within `RevealRadius` (flip to `HitboxType.Enemy` + `MarkHostile`,
+target the attacker) — revealed ones chase and bite via `MobAttackSwing`; `Wildlife.GroupSize` spawns them as
+a scattered patch.
+
 **Chicken flock**
 `ChickenNestMachine` spawns Rooster, Hens, Chicks and pins them with `INestDweller.SetNest`;
 `NestDwellerMachine` owns the shared nest anchor, leash and `AttackOrChase`. Only `RoosterMachine`
@@ -205,6 +214,17 @@ variant: no fire particles, `SplashParticle = Particles.Acid`, and `HitEffect = 
 `ParticleAcid.png` sheet live under `Resources/Texture`; `Sprite/Witnessed.png` and the green
 `Sprite/Bloater.png` are separate sprites.
 
+**Latching**
+`ILatcher` is the enemy-side contract (`LatcherMachine`, formerly `BugMachine`/`ID.SnareFlea`, implements it); `PlayerInfo`
+owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched` flag (`PlayerSyncMessage.latched`),
+and the removal rules: swinging a weapon (`PlayerMachine.Attack` → `PlayerInfo.SwingOffLatches`; remote clients send
+`PlayerLatchSwingMessage`) or taking damage (override of `DynamicInfo.ApplyDamage`). While latched the player loses control
+(`PlayerInfo.OnUpdate` freezes movement, `Control`/`Terraform`/`Inventory` gate interactions, `PlayerMachine.OnUpdate` only
+allows the escape swing, `PlayerMachine.UpdateAllyBrain` idles) and `AttachLatcher` cancels its AI target. `MobLatched` is the
+reusable riding state (follows `Info.Target`, zeros knockback, detaches on exit); `MobLatchPounce` is the leap-and-latch
+attack that calls `ILatcher.Latch` on contact. A latched `EnemyInfo` skips `Retaliate` so other players can damage it without
+knocking it off; death/unload exits `MobLatched` and clears the victim. `LatcherMachine.Release` flees for a short cooldown.
+
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.
@@ -227,3 +247,4 @@ Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`;
 - **swing**: damped rotation wobble + scale pop-in (see `PlacementEffect` and `StructureMachine.SwingIntoPlace`).
 - **machine**: behavior component on an entity; **info**: replicated entity data.
 - **ally brain**: `PlayerMachine.UpdateAllyBrain`; unmatched actions fall through to `FollowLeader`. Never gate `TryAcquireLootTarget` on `Info.IsTired` — chopping drains stamina to 0, so a tired gate makes allies walk back to the leader before looting.
+- **latcher**: enemy that attaches to a player (`ILatcher`); the `ID`/sprite/class previously named `SnareFlea`/`BugMachine`.

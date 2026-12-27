@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum PlayerStatus {
@@ -126,6 +127,11 @@ public class PlayerInfo : MobInfo
     private float _coyoteTimer;
     public PlayerStatus PlayerStatus = PlayerStatus.Respawn;
 
+    [NonSerialized] private readonly List<MobInfo> _latchers = new();
+    [NonSerialized] public bool Latched;
+
+    public bool IsLatched => Latched;
+
     /// <summary>Puts the player into spawn protection (invulnerable, no control)
     /// for a generous number of frames. Used during world switches so a player
     /// whose transform is still at stale coordinates can't fall to their death
@@ -147,6 +153,8 @@ public class PlayerInfo : MobInfo
     public override void Initialize()
     { 
         base.Initialize(); 
+        _latchers.Clear();
+        Latched = false;
         IframesCurrent = 150;
         Storage.info = this;
         if (Backpack == null) Backpack = new Storage(18) { Limited = true };
@@ -186,6 +194,43 @@ public class PlayerInfo : MobInfo
             }
         }
         _ = new CoroutineTask(TorchClock());
+    }
+
+    public bool AttachLatcher(MobInfo latcher)
+    {
+        if (!Helper.IsHost() || latcher == null || latcher.Destroyed || Machine == null) return false;
+        if (PlayerStatus != PlayerStatus.Active || Health <= 0) return false;
+        if (!_latchers.Contains(latcher)) _latchers.Add(latcher);
+        if (!Latched)
+        {
+            Latched = true;
+            CancelTarget();
+        }
+        return true;
+    }
+
+    public void DetachLatcher(MobInfo latcher)
+    {
+        if (!Helper.IsHost() || latcher == null) return;
+        if (!_latchers.Remove(latcher)) return;
+        Latched = _latchers.Count > 0;
+    }
+
+    public void ReleaseLatches()
+    {
+        if (!Helper.IsHost() || !Latched) return;
+        MobInfo[] latchers = _latchers.ToArray();
+        _latchers.Clear();
+        Latched = false;
+        foreach (MobInfo latcher in latchers)
+            (latcher?.Machine as ILatcher)?.Release();
+    }
+
+    public void SwingOffLatches()
+    {
+        if (!IsLatched) return;
+        if (Helper.IsHost()) ReleaseLatches();
+        else PlayerSync.SendLatchSwing(uid);
     }
 
     protected override void OnHit(Projectile projectile)
@@ -315,13 +360,24 @@ public class PlayerInfo : MobInfo
         bool isSelected = Main.PlayerInfo == this;
         bool blockedByOther = PlayerSync.IsClaimedByRemoteClient(uid);
         bool claimedByOtherClient = !Helper.IsHost() && !PlayerSync.CanLocalClientControl(uid);
+        bool canControl = isSelected && !blockedByOther && !claimedByOtherClient;
 
-        if (isSelected && !blockedByOther && !claimedByOtherClient && (Target == null || !ActionType.IsPickUpOrInteract()))
+        if (canControl)
         {
             TargetScreenDir = (Input.mousePosition - new Vector3(Screen.width / 2f, Screen.height / 2f, 0)).normalized;
             AimPosition = Control.MouseTarget ?
                 Control.MouseTarget.transform.position + Vector3.up * 0.55f :
                 Control.MousePosition + Vector3.up * 0.15f;
+        }
+
+        if (IsLatched)
+        {
+            Direction = Vector3.zero;
+            SpeedTarget = 0f;
+            Velocity = new Vector3(0f, Velocity.y, 0f);
+        }
+        else if (canControl && (Target == null || !ActionType.IsPickUpOrInteract()))
+        {
             if (!IsInRenderRange) return;
             SpeedTarget = (Control.Inst.Sprint.Key() ? SpeedAir : SpeedGround) * HungerScale;
             HandleMovement();
@@ -351,6 +407,7 @@ public class PlayerInfo : MobInfo
 
     private void Die()
     {
+        ReleaseLatches();
         Audio.PlaySFX(DeathSfx, position);
         bool wasControlled = Main.PlayerInfo == this;
 
@@ -384,6 +441,7 @@ public class PlayerInfo : MobInfo
     {
         // A revived player starts clean: drop lingering debuffs (and their
         // max-health penalties) instead of waking up still on fire.
+        ReleaseLatches();
         Machine?.GetModule<StatusEffectModule>()?.RemoveAll();
         Hunger = HungerMax;
         Health = HealthMax;
@@ -398,6 +456,13 @@ public class PlayerInfo : MobInfo
         }
         Inventory.RefreshInventory();
         Machine.SetState<DefaultState>();
+    }
+
+    public override void ApplyDamage(int amount, bool crit = false)
+    {
+        int before = Health;
+        base.ApplyDamage(amount, crit);
+        if (Health < before) ReleaseLatches();
     }
 
     protected override int AbsorbDamage(int damage)

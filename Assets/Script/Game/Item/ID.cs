@@ -41,7 +41,7 @@ public enum ID
     PineTree, 
     Raider,
     Chito,
-    SnareFlea,
+    Latcher,
     Yuuri,
     BreakBlock,
     Block,
