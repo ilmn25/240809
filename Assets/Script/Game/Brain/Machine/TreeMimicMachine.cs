@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -17,81 +18,48 @@ public class TreeMimicMachine : GroundMobMachine
         private const float ThrowInterval = 1.1f;
         private const float ThrowRange = 18f;
         private const float TelegraphSpeed = 0.3f;
-        private const float WindupTime = 0.34f;
-        private const float SwingTime = 0.17f;
-        private const float CooldownTime = 0.5f;
-        private float _nextThrow;
-        private float _stepAt;
-        private int _step;
+        private CoroutineTask _task;
 
         public FleeThrow(float fleeDistance) : base(fleeDistance) { }
 
         public override void OnEnterState()
         {
             base.OnEnterState();
-            _nextThrow = Time.time + 0.5f;
+            _task = new CoroutineTask(ThrowRoutine());
         }
 
         public override void OnExitState()
         {
             base.OnExitState();
-            _step = 0;
-            _stepAt = 0f;
-            Info.Animator.speed = 1f;
-            Info.Animator.Play("EquipIdle", 0, 0f);
+            _task?.Stop();
+            _task = null;
+            MobAnim.Idle(Info.Animator);
         }
 
-        public override void OnUpdateState()
+        private IEnumerator ThrowRoutine()
         {
-            base.OnUpdateState();
-            if (!Helper.IsHost() || Info.Destroyed || Info.Target == null) return;
-
-            switch (_step)
+            yield return new WaitForSeconds(0.5f);
+            while (Info.Target != null && !Info.Target.Destroyed)
             {
-                case 1:
-                    if (Time.time >= _stepAt) Release();
-                    return;
-                case 2:
-                    if (Time.time >= _stepAt) StartCooldown();
-                    return;
-                case 3:
-                    if (Time.time >= _stepAt) EndThrow();
-                    return;
+                yield return new WaitForSeconds(ThrowInterval);
+                if (Info.Target == null || Info.Target.Destroyed) break;
+                if (Vector3.Distance(Machine.transform.position, Info.Target.position) > ThrowRange) continue;
+                Info.Animator.speed = TelegraphSpeed;
+                yield return MobAnim.Wait(Info.Animator, MobAnim.SwingTelegraphClip);
+                Info.Animator.speed = 1f;
+                yield return MobAnim.Wait(Info.Animator, MobAnim.SwingClip, Throw);
+                yield return MobAnim.Wait(Info.Animator, MobAnim.SwingCooldownClip);
+                MobAnim.Idle(Info.Animator);
             }
-
-            if (Time.time < _nextThrow) return;
-            if (Vector3.Distance(Machine.transform.position, Info.Target.position) > ThrowRange) return;
-            _step = 1;
-            _stepAt = Time.time + WindupTime;
-            Info.Animator.speed = TelegraphSpeed;
-            Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
         }
 
-        private void Release()
+        private void Throw()
         {
-            _step = 2;
-            _stepAt = Time.time + SwingTime;
-            Info.Animator.speed = 1f;
-            Info.Animator.Play("EquipSwing", 0, 0f);
             if (Info.Target == null || Info.Target.Destroyed) return;
             Projectile.Spawn(Info.SpriteToolTrack.position,
                 Info.Target.position + Vector3.up * MobInfo.AimBodyHeight,
                 new ThrownItemProjectileInfo(new ItemSlot(FleeAmmo[Random.Range(0, FleeAmmo.Length)]), drop: false),
                 Info.targetHitboxType, Info);
-        }
-
-        private void StartCooldown()
-        {
-            _step = 3;
-            _stepAt = Time.time + CooldownTime;
-            Info.Animator.Play("EquipSwingCooldown", 0, 0.5f);
-        }
-
-        private void EndThrow()
-        {
-            _step = 0;
-            _nextThrow = Time.time + ThrowInterval;
-            Info.Animator.Play("EquipIdle", 0, 0f);
         }
     }
 

@@ -26,8 +26,7 @@ class BaelHellfire : MobState
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipShoot", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.ShootClip);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
     }
@@ -61,7 +60,7 @@ class BaelHellfire : MobState
 
     private void Finish()
     {
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -93,8 +92,7 @@ class BaelCharge : MobState
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.SwingTelegraphClip);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
     }
@@ -114,7 +112,7 @@ class BaelCharge : MobState
         else direction.Normalize();
 
         Module<PathingModule>().SetTarget(PathingTarget.None);
-        Info.Animator.Play("EquipSwing", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.SwingClip);
         Info.SpeedModifier = 1f;
         Audio.PlaySFX(SfxID.Noise, Machine.transform.position);
 
@@ -138,7 +136,7 @@ class BaelCharge : MobState
     {
         Info.Direction = Vector3.zero;
         Info.SpeedCurrent = 0f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -169,8 +167,7 @@ class BaelNova : MobState
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.SwingTelegraphClip);
         Audio.PlaySFX(SfxID.Thunder, Machine.transform.position);
         Particle.CreateAttached((EntityMachine)Machine, Vector3.up * 0.5f, Particles.Fire, false);
         if (Helper.IsHost() || Info.IsOwner())
@@ -199,7 +196,7 @@ class BaelNova : MobState
 
     private void Finish()
     {
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -222,8 +219,7 @@ class BaelSummon : MobState
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipCraft", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.CraftClip);
         Audio.PlaySFX(SfxID.Notification, Machine.transform.position);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
@@ -255,7 +251,7 @@ class BaelSummon : MobState
 
     private void Finish()
     {
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 

@@ -6,7 +6,6 @@ using UnityEngine;
 class MobLob : MobState
 {
     private const float TelegraphSpeed = 0.3f;
-    private const float PhaseTimeout = 3f;
 
     private readonly ProjectileInfo _projectile;
     private readonly bool _aimAtFeet;
@@ -31,26 +30,11 @@ class MobLob : MobState
 
     private IEnumerator Routine()
     {
-        yield return Phase("EquipSwingTelegraph");
+        yield return MobAnim.Wait(Info.Animator, MobAnim.SwingTelegraphClip);
         Info.Animator.speed = 1f;
-        yield return Phase("EquipSwing", Fire);
-        yield return Phase("EquipSwingCooldown");
+        yield return MobAnim.Wait(Info.Animator, MobAnim.SwingClip, Fire);
+        yield return MobAnim.Wait(Info.Animator, MobAnim.SwingCooldownClip);
         Finish();
-    }
-
-    private IEnumerator Phase(string name, System.Action onStart = null)
-    {
-        Info.Animator.Play(name, 0, 0f);
-        onStart?.Invoke();
-        yield return null;
-        float remaining = PhaseTimeout;
-        AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        while (remaining > 0f && (!state.IsName(name) || state.normalizedTime < 1f))
-        {
-            remaining -= Time.deltaTime;
-            yield return null;
-            state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        }
     }
 
     private void Fire()
@@ -68,8 +52,7 @@ class MobLob : MobState
 
     private void Finish()
     {
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -78,7 +61,6 @@ class MobLob : MobState
         _task?.Stop();
         _task = null;
         Info.SpeedModifier = 1f;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
     }
 }

@@ -51,7 +51,7 @@ public class ShielderMachine : HostileMeleeMachine
         Info.Defense = _defenseBefore + BraceDefense;
         Info.KnockBackResistance = BraceKnockbackResistance;
         Info.SpeedModifier = 0f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.SwingTelegraphClip);
         Particle.Create(transform.position + Vector3.up * 0.5f, Particles.Spark, false);
     }
 
@@ -62,6 +62,6 @@ public class ShielderMachine : HostileMeleeMachine
         Info.Defense = _defenseBefore;
         Info.KnockBackResistance = _resistanceBefore;
         Info.SpeedModifier = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
     }
 }

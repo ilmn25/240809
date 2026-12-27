@@ -24,8 +24,7 @@ class MobLunge : MobState
     {
         Info.SpeedModifier = 0f;
         Info.PathingStatus = PathingStatus.Reached;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.SwingTelegraphClip);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
     }
@@ -45,7 +44,7 @@ class MobLunge : MobState
         else direction.Normalize();
 
         Module<PathingModule>().SetTarget(PathingTarget.None);
-        Info.Animator.Play("EquipSwing", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.SwingClip);
         Info.SpeedModifier = 1f;
         Audio.PlaySFX(SfxID.Noise, Machine.transform.position);
 
@@ -69,7 +68,7 @@ class MobLunge : MobState
     {
         Info.Direction = Vector3.zero;
         Info.SpeedCurrent = 0f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 

@@ -32,23 +32,6 @@ class MobAttackSwing : MobState {
     /// weapon and has no item with a swing of its own equipped.</summary>
     private bool UsesNaturalWeapon => NaturalWeapon != null && Info.Equipment?.Info.ProjectileInfo == null;
 
-    private IEnumerator Phase(string name, System.Action onStart = null)
-    {
-        Info.Animator.Play(name, 0, 0f);
-        onStart?.Invoke();
-        // Wait for the animator to actually enter this clip and play it through. A single
-        // AnimatorStateInfo sample right after Play can still report the previous state
-        // (the looping idle), whose length would be waited instead of this clip's — a long
-        // dead pause between the telegraph and the swing.
-        yield return null;
-        AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        while (!state.IsName(name) || state.normalizedTime < 1f)
-        {
-            yield return null;
-            state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        }
-    }
-
     private Vector3 AimPoint =>
         Main.PlayerInfo == Info || Info.Target == null
             ? Info.AimPosition
@@ -128,16 +111,15 @@ class MobAttackSwing : MobState {
 
     private IEnumerator AttackRoutine()
     {
-        yield return Phase(TelegraphAnim);
+        yield return MobAnim.Wait(Info.Animator, TelegraphAnim);
         Info.Animator.speed = Haste;
-        yield return Phase(Anim, Attack);
+        yield return MobAnim.Wait(Info.Animator, Anim, Attack);
         ShowMissIfNoHit();
         Audio.PlaySFX(_equipment?.Sfx ?? SfxID.HitMob, Info.position);
         Info.Animator.speed = (Main.CreativeMode ? 70f : (_equipment?.Speed ?? 1f) * ItemAffixes.SpeedOf(Info.Equipment?.Modifier)) * Haste / Info.AttackCooldownMultiplier;
         Info.SpeedModifier = UsesNaturalWeapon ? 0f : 0.8f;
-        yield return Phase(CooldownAnim);
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        yield return MobAnim.Wait(Info.Animator, CooldownAnim);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -145,8 +127,7 @@ class MobAttackSwing : MobState {
     {
         _task?.Stop();
         _task = null;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Info.SpeedModifier = 1f;
     }
 }

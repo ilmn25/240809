@@ -13,19 +13,18 @@ class MobConsume : MobState
         Info.SpriteToolEffect.localPosition = new Vector3(0.8f, -0.3f, 0);
         _consumable = Info.Equipment?.Info;
         Info.SpeedModifier = 0.25f;
-        Info.Animator.Play("EquipConsume", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.ConsumeClip);
     }
 
     public override void OnUpdateState()
     {
         // Host processes consuming for all entities; client only for owned entities.
         if (!Helper.IsHost() && !Info.IsOwner()) return;
-        AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
-        if (!state.IsName("EquipConsume") || state.normalizedTime < 1f) return;
+        if (!MobAnim.IsDone(Info.Animator, MobAnim.ConsumeClip)) return;
 
         Audio.PlaySFX(SfxID.Item, Info.position);
         Consume();
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -85,8 +84,7 @@ class MobConsume : MobState
 
     public override void OnExitState()
     {
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(Info.Animator);
         Info.SpeedModifier = 1f;
     }
 }

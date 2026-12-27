@@ -5,23 +5,21 @@ class MobHit : MobState {
 
     public MobHit() { updateMode = global::Module.UpdateMode.Everyone; }
     private CoroutineTask _task;
-    private const float HitTime = 1.267f;
+    private const float HitSpeed = 3f;
     
     public override void OnEnterState()
     { 
         _task?.Stop();
         _task = null;
-        Info.Animator.speed = 3f;  
-        Info.Animator.Play("Hit", 0, 0f);   
+        Info.Animator.speed = HitSpeed;
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(HitRoutine());
     }
     
     private IEnumerator HitRoutine()
     {
-        yield return new WaitForSeconds(HitTime / Info.Animator.speed);
-        Info.Animator.speed = 1f;  
-        Info.Animator.Play("EquipIdle", 0, 0f);
+        yield return MobAnim.Wait(Info.Animator, MobAnim.HitClip);
+        MobAnim.Idle(Info.Animator);
         Machine.SetState<DefaultState>();
     }
 
@@ -29,7 +27,6 @@ class MobHit : MobState {
     {
         _task?.Stop();
         _task = null;
-        Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipIdle", 0, 0f); 
+        MobAnim.Idle(Info.Animator);
     }
 }

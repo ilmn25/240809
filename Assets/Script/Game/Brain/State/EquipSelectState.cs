@@ -4,16 +4,15 @@ public class EquipSelectState : MobState
 
     public override void OnEnterState()
     {
-        Info.Animator.speed = 1f;
-        Info.Animator.Play(ClipName, 0, 0f);
+        MobAnim.Play(Info.Animator, ClipName);
     }
     
     public override void OnUpdateState()
     {  
-        if (Info.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f)
+        if (MobAnim.IsDone(Info.Animator, ClipName))
         {
             Machine.SetState<DefaultState>();
-            Info.Animator.Play("EquipIdle", 0, 0f); 
+            MobAnim.Idle(Info.Animator); 
         } 
     }
 }

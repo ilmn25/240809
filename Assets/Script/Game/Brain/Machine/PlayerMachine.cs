@@ -154,7 +154,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         Animator animator = Info.Animator;
         animator.speed = PlaceSwingTelegraphSpeed;
-        yield return PlayEquipClip(animator, "EquipSwingTelegraph");
+        yield return PlayEquipClip(animator, MobAnim.SwingTelegraphClip);
         if (!IsCurrentState<DefaultState>())
         {
             RestoreSwingSpeed(animator);
@@ -162,7 +162,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             yield break;
         }
         animator.speed = 1f;
-        yield return PlayEquipClip(animator, "EquipSwing");
+        yield return PlayEquipClip(animator, MobAnim.SwingClip);
         if (!IsCurrentState<DefaultState>())
         {
             RestoreSwingSpeed(animator);
@@ -170,15 +170,14 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             yield break;
         }
         animator.speed = PlaceSwingCooldownSpeed;
-        yield return PlayEquipClip(animator, "EquipSwingCooldown");
+        yield return PlayEquipClip(animator, MobAnim.SwingCooldownClip);
         _placeSwing = null;
         if (!IsCurrentState<DefaultState>())
         {
             RestoreSwingSpeed(animator);
             yield break;
         }
-        animator.speed = 1f;
-        animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(animator);
     }
 
     private static void RestoreSwingSpeed(Animator animator)
@@ -187,17 +186,8 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             animator.speed = 1f;
     }
 
-    private static IEnumerator PlayEquipClip(Animator animator, string clip)
-    {
-        animator.Play(clip, 0, 0f);
-        yield return null;
-        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
-        while (state.IsName(clip) && state.normalizedTime < 1f)
-        {
-            yield return null;
-            state = animator.GetCurrentAnimatorStateInfo(0);
-        }
-    }
+    private static IEnumerator PlayEquipClip(Animator animator, string clip) =>
+        MobAnim.Wait(animator, clip, cancelIfInterrupted: true);
 
     private void HandleInput()
     {

@@ -13,18 +13,16 @@ public class MobAttackShoot : MobState
         }
 
         Info.SpriteToolEffect.localPosition = Vector3.right * equipment.ProjectileOffset;
-        Info.Animator.speed = equipment.Speed * ItemAffixes.SpeedOf(Info.Equipment.Modifier);
-        Info.Animator.Play("EquipShoot", 0, 0f);
+        MobAnim.Play(Info.Animator, MobAnim.ShootClip, equipment.Speed * ItemAffixes.SpeedOf(Info.Equipment.Modifier));
 
         Info.SpeedModifier = 0.3f;
     }
 
     public override void OnUpdateState()
     {
-        if (Info.Animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f)
+        if (MobAnim.IsDone(Info.Animator, MobAnim.ShootClip))
         {
-            Info.Animator.speed = 1f;
-            Info.Animator.Play("EquipIdle", 0, 0f);
+            MobAnim.Idle(Info.Animator);
             Info.SpriteToolEffect.localPosition = Vector3.zero;
             Machine.SetState<DefaultState>();
         } 

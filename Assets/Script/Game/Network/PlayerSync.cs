@@ -708,8 +708,7 @@ public static class PlayerSync
             pi.Machine.SetState<DefaultState>();
             return;
         }
-        pi.Animator.speed = 1f;
-        pi.Animator.Play("EquipIdle", 0, 0f);
+        MobAnim.Idle(pi.Animator);
     }
 
     #endregion

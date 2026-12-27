@@ -246,6 +246,7 @@ raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
+Mob animation clips go through `MobAnim` (`Play`, `Idle`, `IsDone`, `Wait`, clip-name consts) — play/telegraph/swing/cooldown/hit/shoot/reload/consume states all use it instead of inline `Animator.Play` + `normalizedTime` loops.
 
 **Net mutation**
 Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`; replication goes through the owning sync system. Host also applies locally.
