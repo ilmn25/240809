@@ -140,7 +140,6 @@ public enum ID
     ScavTent,
     Watchdog,
     RaiderGuard,
-    ScoutGuard,
     Visitor,
     Vampire,
     Pigeon,
@@ -329,5 +328,11 @@ public enum ID
     Bloater,
     Acid,
     FlowerMimic,
-    Tick
+    Tick,
+    Screamer,
+    AllyLatcher,
+    LootMimic,
+    Thief,
+    HealerTotem,
+    ScavengerScout
 }

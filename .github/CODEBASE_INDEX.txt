@@ -160,7 +160,6 @@ Game/Brain/Machine/SawmillMachine.cs:1 SawmillMachine | CreateInfo:3
 Game/Brain/Machine/ScarecrowMachine.cs:6 ScarecrowMachine | CreateInfo:8
 Game/Brain/Machine/ScavengerArcherMachine.cs:3 ScavengerArcherMachine | CreateInfo:9
 Game/Brain/Machine/ScavTentMachine.cs:7 ScavTentMachine | CreateInfo:14, SpawnUnit:16
-Game/Brain/Machine/ScoutGuardMachine.cs:1 ScoutGuardMachine | CreateInfo:5
 Game/Brain/Machine/ScoutMachine.cs:4 ScoutMachine | CreateInfo:6, OnStart:22, OnUpdate:38
 Game/Brain/Machine/ScrapTinkerMachine.cs:2 ScrapTinkerMachine | CreateInfo:4
 Game/Brain/Machine/SheepMachine.cs:4 SheepMachine | CreateInfo:8, OnStart:24, OnUpdate:32, FleeFrom:54, HerdUp:68

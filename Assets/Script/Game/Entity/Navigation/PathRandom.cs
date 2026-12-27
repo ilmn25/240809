@@ -25,7 +25,9 @@ public class PathRandom
             scanCount = agent.PathingTarget == PathingTarget.Evade ? agent.Info.DistStrafe : agent.Info.DistEscape;
             
             Vector3 dest = agent.Machine.transform.position - agent.Info.Target.position;
-            dest.y = agent.Info.position.y - 10;
+            // Escape runs flat away from the target. A vertical term here biases the search
+            // uphill, which turns every escape into a chain of jumps.
+            dest.y = 0f;
             offset = Vector3Int.FloorToInt(dest.normalized) * (scanCount + 1); 
         }
  

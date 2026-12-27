@@ -41,6 +41,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 | Other sync | `ItemSync.cs`, `PlayerSync.cs`, `SaveSync.cs`, `NavMapSync.cs`, `NetTick.cs` | Per-subsystem replication |
 | Effects | `Game/Particle.cs`, `ParticleComponent.cs`, `SpriteDebris.cs`, `FloatingText.cs`, `ScreenShake.cs`, `HitStop.cs`, `Lightning.cs`, `EnvParticle.cs`, `Wind.cs` | Visual/audio feedback |
 | Camera | `Game/ViewPort.cs` | Orbit rotation, `CurrentRotation` |
+| Console | `Utility/Console.cs` | In-game command console: F1 opens, F2 toggles FPS/pos info, Tab completion over commands and spawnable IDs (Entity/Item registries) |
 | Items | `Game/Item/Item.cs`, `ItemData.cs`, `ID.cs`, `Storage.cs`, `Loot.cs` | Item data, IDs, storage, drops |
 | Inventory | `Game/Player/Inventory.cs`, `ItemSlot.cs` | Held item, inventory UI state |
 | Shared | `Utility/Helper.cs`, `Utility/ScalePop.cs`, `Utility/Ballistics.cs`, `Game/Cache.cs`, `Audio.cs`, `Scene.cs`, `Session.cs`, `Event.cs` | Helpers (`Helper.EaseOutBack`), scale pop-in (`ScalePop`), ballistic arcs (`Ballistics.Launch`/`LaunchAtAngle`/`SolveAngle` — `RangedProjectileInfo.OnSpawn` uses it), global services |
@@ -237,6 +238,38 @@ leap-and-latch attack that calls `ILatcher.Latch` on contact. A latched `EnemyIn
 damage it without knocking it off; death/unload exits `MobLatched` and clears the victim. `LatchingMachine.Release` flees for
 a short cooldown; `TickMachine` drains 1 HP/s while latched without restraining. Both spawn ambiently at night via `Wildlife`
 and in raids via `Raid.Enemies` (difficulty 6); Tick uses `Maggot.png` copied as `Tick.png` as a placeholder sprite.
+
+**Squad-pressure enemies**
+These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small machine.
+- **Panic** (`PlayerInfo.Panic`/`IsPanicked`/`PanicUntil`, host-only, `[NonSerialized]`): the ally brain
+  (`PlayerMachine.UpdateAllyBrain`) hands over to `MobPanic`, which re-rolls `PathingTarget.Roam` every 0.8s
+  (random running) until `PanicUntil`; any damage clears it in `PlayerInfo.ApplyDamage` and `MobHit` takes over.
+  `ScreamerMachine` (`ID.Screamer`, no attack) panics every AI player (`PlayerInfo` with a `PlayerMachine`,
+  never `Main.PlayerInfo`/delvers) inside `ScreamRadius` on a 6s cooldown. Panic ignores `IsRestrained` victims.
+- `AllyLatcherMachine` (`ID.AllyLatcher`): `LatchingMachine.UpdateLatchTarget()` is the target hook — default is
+  the nearest player, this one only accepts `PlayerInfo != Main.PlayerInfo && !IsDelver`. Latch rules are the
+  shared ones, so the leader frees the ally by killing/hitting the latcher or the ally.
+- `LootMimicMachine`/`LootMimicInfo` (`ID.LootMimic`, `IndexNoCollide`): a
+  `HostileMeleeMachine` that starts `HitboxType.Passive` and only `Reveal`s when a player comes within
+  `AmbushRadius` or it takes a hit; then it is a normal Enemy + `HostileToPlayers`.
+- `PocketThiefMachine`/`PocketThiefInfo` (`ID.Thief`): walks to the nearest AI ally, steals a whole stack out of
+  their `Storage` (`slot.Clone()` then `slot.clear()`), holds it in `Equipment` so `PocketThiefInfo` drops it on
+  death, and flees via `MobFleeDespawn`; getting away destroys the stack.
+- `ScavengerScoutMachine` (`ID.ScavengerScout`): phases `Roaming → Fleeing → Waiting → Fighting`.
+  Roaming: spots a player inside `SpotRadius`, barks (`FloatingText.Say`) and runs (`MobEscape
+  { StopDistance = OffscreenDistance }`, re-entered while closer than that). Waiting: off screen,
+  counts `SummonDelay` (a player coming back inside `SpotRadius` restarts the flight). Fighting:
+  `CallPack` spawns the pack with `RaidArchetypes.Spawn` around the player (scavengers only, size
+  `MinPack + Raid.Wave / 4`, cap 6), `EnemyInfo.Hunt`
+  makes the scout itself come back and pelt the party with `JunkThrow` (`MobLob` +
+  `ThrownItemProjectileInfo(drop: false)`, sticks/flint/acorn/shell, no melee). Killed before the call = no summon. It is slower than
+  a player on foot (`SpeedGround 5`) so the party can run it down. `PathRandom`'s escape target is
+  flat (`dest.y = 0`); a vertical term there made every Escape path climb and hop.
+- `HealerTotemMachine` (`ID.HealerTotem`, `StructureInfo`, `OperationType.Chopping`, threshold 1,
+  `SpawnsRubble = false`): heals `EnemyInfo` in radius every 2s. Allies never target structures, so only the
+  player chops it; it removes itself from the chunk's `StaticEntity` and `Destroy()`s at daybreak. Raids spawn it
+  through `RaidArchetype.Structure` (`RaidArchetypes` places it on a surface — `SpawnPlacement.OffScreen` is
+  mid-air and structures do not fall).
 
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`

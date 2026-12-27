@@ -128,6 +128,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         AddState(new MobChaseAction());
         AddState(new MobHit());
         AddState(new MobEscape());
+        AddState(new MobPanic());
         AddState(new EquipSelectState());
         AddState(new MobCraftState());
 
@@ -289,6 +290,11 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     protected void UpdateAllyBrain()
     {
         if (Info.PlayerStatus == PlayerStatus.Incapacitated || Info.IsRestrained) return;
+        if (Info.IsPanicked)
+        {
+            if (!IsCurrentState<MobPanic>() && !IsCurrentState<MobHit>()) SetState<MobPanic>();
+            return;
+        }
         if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChaseAction>()) return;
 
         if (TryKeepAction())

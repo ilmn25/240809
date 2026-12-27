@@ -444,12 +444,6 @@ public class Entity
                 loot.Add(0.4f, 2, ID.Gunpowder);  
                 loot.Add(ToolDropChance, 1, ID.Pistol);  
 
-                AddMob<ScoutGuardMachine>(ID.ScoutGuard);
-                loot = new (ID.ScoutGuard);
-                loot.Add(0.7f, 5, ID.Arrow);
-                loot.Add(0.4f, 2, ID.Sticks);
-                loot.Add(ToolDropChance, 1, ID.LongBow);
-                
                 AddMob<SheepMachine>(ID.Sheep);
                 loot = new (ID.Sheep);
                 loot.Add(1, 1, ID.Meat);  
@@ -513,7 +507,41 @@ public class Entity
 
                 AddMob<TickMachine>(ID.Tick);
                 loot = new (ID.Tick);
-                
+
+                AddMob<ScreamerMachine>(ID.Screamer);
+                loot = new (ID.Screamer); // the screamer drops nothing
+
+                AddMob<AllyLatcherMachine>(ID.AllyLatcher,
+                        () => new EnemyInfo
+                        {
+                                HealthMax = 24, DistAttack = 8, DistAlert = 12, PathJump = 2, PathAir = 6,
+                                SpeedGround = 12, SpeedAir = 9, JumpVelocity = 12,
+                        });
+                loot = new (ID.AllyLatcher);
+                loot.Add(0.5f, 6, ID.Sticks);
+
+                AddMob<LootMimicMachine>(ID.LootMimic,
+                        LootMimicMachine.CreateInfo,
+                        new MeleeEnemy
+                        {
+                                Projectile = new ContactDamageProjectileInfo
+                                {
+                                        Damage = 3, Knockback = 10, CritChance = 10, Radius = 0.8f,
+                                },
+                        });
+                Dictionary[ID.LootMimic].Collision = Main.IndexNoCollide;
+                loot = new (ID.LootMimic);
+                loot.Add(1, 1, ID.Heart);
+
+                AddMob<PocketThiefMachine>(ID.Thief);
+                loot = new (ID.Thief);
+                loot.Add(0.5f, 2, ID.Sticks);
+
+                AddStructure<HealerTotemMachine>(ID.HealerTotem, Vector3Int.one, Main.IndexCollide);
+
+                AddMob<ScavengerScoutMachine>(ID.ScavengerScout);
+                loot = new (ID.ScavengerScout); // the scout drops nothing
+
                 AddMob<ChargerMachine>(ID.Raider,
                         () => new EnemyInfo { HealthMax = 32, DistRoam = 7, DistAlert = 12, DistDisengage = 18 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });

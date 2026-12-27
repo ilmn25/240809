@@ -130,9 +130,11 @@ public class PlayerInfo : MobInfo
     [NonSerialized] private readonly List<MobInfo> _latchers = new();
     [NonSerialized] public bool Latched;
     [NonSerialized] public bool Restrained;
+    [NonSerialized] public float PanicUntil;
 
     public bool IsLatched => Latched;
     public bool IsRestrained => Restrained;
+    public bool IsPanicked => Time.time < PanicUntil;
 
     /// <summary>Puts the player into spawn protection (invulnerable, no control)
     /// for a generous number of frames. Used during world switches so a player
@@ -158,6 +160,7 @@ public class PlayerInfo : MobInfo
         _latchers.Clear();
         Latched = false;
         Restrained = false;
+        PanicUntil = 0f;
         IframesCurrent = 150;
         Storage.info = this;
         if (Backpack == null) Backpack = new Storage(18) { Limited = true };
@@ -241,6 +244,17 @@ public class PlayerInfo : MobInfo
         if (!Helper.IsHost()) return;
         base.ApplyDamage(amount);
     }
+
+    /// <summary>Host-side: makes an AI party member bolt in a random direction for a while.
+    /// Any damage ends the panic early (see ApplyDamage).</summary>
+    public void Panic(float duration)
+    {
+        if (!Helper.IsHost()) return;
+        if (PlayerStatus != PlayerStatus.Active || Health <= 0) return;
+        PanicUntil = Mathf.Max(PanicUntil, Time.time + duration);
+    }
+
+    public void ClearPanic() => PanicUntil = 0f;
 
     private void RefreshLatchState()
     {
@@ -457,6 +471,7 @@ public class PlayerInfo : MobInfo
         // A revived player starts clean: drop lingering debuffs (and their
         // max-health penalties) instead of waking up still on fire.
         ReleaseLatches();
+        ClearPanic();
         Machine?.GetModule<StatusEffectModule>()?.RemoveAll();
         Hunger = HungerMax;
         Health = HealthMax;
@@ -477,7 +492,11 @@ public class PlayerInfo : MobInfo
     {
         int before = Health;
         base.ApplyDamage(amount, crit);
-        if (Health < before) ReleaseLatches();
+        if (Health < before)
+        {
+            ReleaseLatches();
+            ClearPanic();
+        }
     }
 
     protected override int AbsorbDamage(int damage)

@@ -47,6 +47,9 @@ public abstract class LatchingMachine : GroundMobMachine, ILatcher
 
     protected virtual void OnReleased() { }
 
+    /// <summary>Who the latcher hunts. Defaults to the nearest player of any kind.</summary>
+    protected virtual void UpdateLatchTarget() => UpdatePlayerAggro();
+
     /// <summary>Shared latch AI: flee briefly after being dislodged, aggro on sight,
     /// otherwise hop at the target to latch again.</summary>
     protected void UpdateLatchBrain()
@@ -59,7 +62,7 @@ public abstract class LatchingMachine : GroundMobMachine, ILatcher
             return;
         }
 
-        UpdatePlayerAggro();
+        UpdateLatchTarget();
 
         if (!IsCurrentState<DefaultState>()) return;
 

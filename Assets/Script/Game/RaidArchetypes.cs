@@ -1,7 +1,7 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public enum RaidArchetype { Fighter, Flyer, Burrower, Worm, Kamikaze }
+public enum RaidArchetype { Fighter, Flyer, Burrower, Worm, Kamikaze, Structure }
 
 public static class RaidArchetypes
 {
@@ -18,6 +18,7 @@ public static class RaidArchetypes
         ID.Risen or ID.Undead or ID.Mole => RaidArchetype.Burrower,
         ID.GiantWorm => RaidArchetype.Worm,
         ID.Witnessed or ID.Bloater => RaidArchetype.Kamikaze,
+        ID.HealerTotem => RaidArchetype.Structure,
         _ => RaidArchetype.Fighter,
     };
 
@@ -36,6 +37,9 @@ public static class RaidArchetypes
     private static Vector3Int Placement(RaidArchetype archetype, Vector3 origin, float angle)
     {
         if (archetype is RaidArchetype.Burrower or RaidArchetype.Worm)
+            return BurrowPoint(origin, angle);
+        // Structures stand on the ground: the off-screen spawn point is in the air.
+        if (archetype is RaidArchetype.Structure)
             return BurrowPoint(origin, angle);
         return SpawnPlacement.OffScreen(origin, angle);
     }
