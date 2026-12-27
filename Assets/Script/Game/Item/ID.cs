@@ -319,5 +319,10 @@ public enum ID
     ChickenNest,
     ToolRack,
     SegmentedWorm,
-    ConstructionStation
+    ConstructionStation,
+    Grill,
+    MeatSkewer,
+    VeggieSkewer,
+    MixedSkewer,
+    ChickenSkewer
 }

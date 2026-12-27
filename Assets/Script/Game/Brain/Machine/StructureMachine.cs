@@ -8,6 +8,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
     private static readonly Dictionary<ID, Particles[]> ConvertParticles = new()
     {
         [ID.Campfire] = new[] { Particles.Fire, Particles.Smoke },
+        [ID.Grill] = new[] { Particles.Fire, Particles.Smoke },
         [ID.Furnace] = new[] { Particles.Fire },
         [ID.Smelter] = new[] { Particles.Fire },
         [ID.Refinery] = new[] { Particles.Fire, Particles.Smoke },

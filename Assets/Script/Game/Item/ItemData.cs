@@ -75,8 +75,12 @@ public partial class Item
         AddMaterialDefinition(ID.ShotgunRound, "Fat shotgun shells packed with powder and shot. Only a shotgun can fire them.", materials: new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Casing, 1 }, { ID.Steel, 1 } }, craftStack: 4, time: 1500);
         AddConsumableDefinition(ID.Foul, 3, "Fresh poultry meat from wild fowl.");
         AddConsumableDefinition(ID.Meat, 4, "Raw meat, can be cooked for better healing.", worth: 3);
-        AddConsumableDefinition(ID.CookedMeat, 8, "Cooked meat, restores more health than raw.", materials: new Dictionary<ID, int> { { ID.Meat, 1 } }, time:2000);
-        AddConsumableDefinition(ID.CookedChicken, 8, "Cooked chicken, restores more health than raw.", materials: new Dictionary<ID, int> { { ID.Foul, 1 } }, time:2000);
+        AddConsumableDefinition(ID.CookedMeat, 10, "A hearty grilled steak, far better than a skewer.", materials: new Dictionary<ID, int> { { ID.Meat, 1 } }, time:2000);
+        AddConsumableDefinition(ID.CookedChicken, 10, "A hearty grilled chicken, far better than a skewer.", materials: new Dictionary<ID, int> { { ID.Foul, 1 } }, time:2000);
+        AddConsumableDefinition(ID.MeatSkewer, 6, "Chunks of meat roasted on a stick over a campfire.", materials: new Dictionary<ID, int> { { ID.Meat, 1 }, { ID.Sticks, 1 } }, time: 1500, worth: 4);
+        AddConsumableDefinition(ID.VeggieSkewer, 5, "Corn and pumpkin roasted on a stick over a campfire.", materials: new Dictionary<ID, int> { { ID.Corn, 1 }, { ID.Pumpkin, 1 }, { ID.Sticks, 1 } }, time: 1500, worth: 4);
+        AddConsumableDefinition(ID.MixedSkewer, 7, "Meat and corn roasted together on a stick over a campfire.", materials: new Dictionary<ID, int> { { ID.Meat, 1 }, { ID.Corn, 1 }, { ID.Sticks, 1 } }, time: 1500, worth: 5);
+        AddConsumableDefinition(ID.ChickenSkewer, 6, "Pieces of chicken roasted on a stick over a campfire.", materials: new Dictionary<ID, int> { { ID.Foul, 1 }, { ID.Sticks, 1 } }, time: 1500, worth: 4);
         AddConsumableDefinition(ID.Corn, 4, "A fresh ear of corn, hearty and filling.", stackSize: 40, worth: 3);
         AddConsumableDefinition(ID.Pumpkin, 5, "A plump pumpkin, substantial and filling.", stackSize: 20, worth: 3);
         AddConsumableDefinition(ID.CookedEgg, 5, "A cooked egg, warm and filling.", materials: new Dictionary<ID, int> { { ID.Egg, 1 } }, time: 2000, stackSize: 40);
@@ -175,7 +179,8 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Sticks);
         AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Brick, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into bricks and brick blocks quickly.");
         AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Brick, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
-        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks meat and creates charcoal while giving light.");
+        AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks skewers and creates charcoal while giving light.");
+        AddStructureDefinition(ID.Grill, new Dictionary<ID, int> { { ID.Gravel, 6 }, { ID.Lead, 2 }, { ID.Sticks, 3 } }, 150, description: "A stone-and-iron grill. Cooks hearty steaks that a campfire cannot.");
         AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts ore into metal and fires brick from gravel and charcoal.");
         AddStructureDefinition(ID.Anvil, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Sledgehammer, 1}}, 100, description: "Forges steel weapons and tools at higher quality.");
         AddStructureDefinition(ID.BlueprintStation, new Dictionary<ID, int> { { ID.Stake, 6 }, { ID.Flint, 2 } }, 100, description: "Unlocks blueprint-based crafting options.");

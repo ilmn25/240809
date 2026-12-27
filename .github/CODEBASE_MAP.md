@@ -146,6 +146,9 @@ request buyers.
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.
 
+**Cooking**
+Station recipe lists are the `PoolDefs` entries in `CraftInfo`: `Campfire` cooks charcoal, skewers (`MeatSkewer`/`VeggieSkewer`/`MixedSkewer`/`ChickenSkewer`) and `CookedDeathcap`; `Grill` (`GrillMachine`, crafted at the Workbench) is the only station listing `CookedMeat`/`CookedChicken`/`CookedEgg`; `CrockPot` runs batch dish recipes in `CrockPotInfo`. Skewer recipes live in `ItemData` and tutorial step 5 advances on eating any skewer.
+
 **Planter farm**
 `PlanterMachine.OnActionSecondary` plants seeds / harvests; `Water()` runs from water splash or sprinkler.
 `PlanterInfo` + `PlanterSync` replicate planted/watered/grown state; attachment shows Seedling then crop sprite;

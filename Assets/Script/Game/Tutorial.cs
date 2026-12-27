@@ -15,14 +15,14 @@ public static class Tutorial
     private static bool _plankCrafted;
     private static bool _shelfCrafted;
     private static bool _shelfPlaced;
-    private static bool _meatEaten;
+    private static bool _skewerEaten;
 
     public static void Reset()
     {
         _progress = 0;
         _stepFlash = 0f;
         _shieldCrafted = _furnaceCrafted = _furnacePlaced = false;
-        _plankCrafted = _shelfCrafted = _shelfPlaced = _meatEaten = false;
+        _plankCrafted = _shelfCrafted = _shelfPlaced = _skewerEaten = false;
     }
 
     public static void Update()
@@ -34,7 +34,7 @@ public static class Tutorial
         else if (_progress == 2 && _furnaceCrafted && _furnacePlaced) Advance(3);
         else if (_progress == 3 && _plankCrafted) Advance(4);
         else if (_progress == 4 && _shelfCrafted && _shelfPlaced) Advance(5);
-        else if (_progress == 5 && _meatEaten) Advance(6);
+        else if (_progress == 5 && _skewerEaten) Advance(6);
     }
 
     public static void OnCraft(ID id)
@@ -62,7 +62,8 @@ public static class Tutorial
 
     public static void OnConsume(ID id)
     {
-        if (Settings.Inst.TutorialEnabled && id == ID.CookedMeat) _meatEaten = true;
+        if (!Settings.Inst.TutorialEnabled) return;
+        if (id is ID.MeatSkewer or ID.VeggieSkewer or ID.MixedSkewer or ID.ChickenSkewer) _skewerEaten = true;
     }
 
     public static string BuildHudText()
@@ -87,7 +88,7 @@ public static class Tutorial
         2 => "craft and place a furnace from a desk",
         3 => "make planks from a sawmill",
         4 => "craft and place a shelf",
-        5 => "cook meat on a campfire and eat it",
+        5 => "cook a skewer on a campfire and eat it",
         _ => "",
     };
 
