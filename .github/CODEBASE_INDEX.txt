@@ -154,6 +154,7 @@ Game/Brain/Machine/ScoutGuardMachine.cs:1 ScoutGuardMachine | CreateInfo:5
 Game/Brain/Machine/ScoutMachine.cs:4 ScoutMachine | CreateInfo:6, OnStart:22, OnUpdate:38
 Game/Brain/Machine/ScrapTinkerMachine.cs:2 ScrapTinkerMachine | CreateInfo:4
 Game/Brain/Machine/GiantWormMachine.cs:5 GiantWormMachine | CreateInfo:50, OnStart:70
+Game/Brain/Machine/GiantWormSegmentMachine.cs:3 GiantWormSegmentMachine | CreateInfo:8, OnStart:19, SetOwner:25, SetVisible:29, Die:35
 Game/Brain/Machine/SheepMachine.cs:4 SheepMachine | CreateInfo:8, OnStart:24, OnUpdate:32, FleeFrom:54, HerdUp:68
 Game/Brain/Machine/ShelfMachine.cs:5 ShelfMachine | CreateInfo:10, LateUpdate:22, UpdateShelfSprite:30
 Game/Brain/Machine/ShielderMachine.cs:3 ShielderMachine | OnUpdate:16, BeginBrace:45, EndBrace:58
@@ -273,7 +274,7 @@ Game/Brain/Module/SpriteCullModule.cs:35 SpriteCullModule | Terminate:40, Handle
 Game/Brain/Module/SpriteOrbitModule.cs:3 SpriteOrbitModule | Initialize:12, Terminate:19, UpdateOrbit:24
 Game/Brain/Module/StatusEffectModule.cs:9 StatusEffectModule
 Game/Brain/Module/StatusEffectModule.cs:14 ActiveEffect | Update:26, UpdateVisual:60, Apply:74, Remove:99, RemoveAll:107, RemoveAt:113, Has:119, ActiveEffectsText:129, DisplayName:142, ApplyTick:148, UpdateSpeed:176, ApplyMaxHealthPenalty:201, RestoreMaxHealthPenalty:220
-Game/Brain/Module/WormBodyModule.cs:7 WormBodyModule | Initialize:26, Terminate:50, Update:57, UpdateTrail:76, Place:104, PointBehind:112, FlatDistance:127
+Game/Brain/Module/WormBodyModule.cs:7 WormBodyModule | Initialize:26, Terminate:35, Update:43, Adopt:75, OnSegmentKilled:90, SpawnSegment:120, Place:129, UpdateTrail:137, PointBehind:164
 Game/Brain/State/BaelAttacks.cs:4 BaelHellfire | OnEnterState:26, Routine:35, Fire:43, Finish:62, OnExitState:68
 Game/Brain/State/BaelAttacks.cs:76 BaelCharge | OnEnterState:93, Routine:102, Finish:137, OnExitState:145
 Game/Brain/State/BaelAttacks.cs:154 BaelNova | OnEnterState:169, Routine:180, Detonate:188, Finish:200, OnExitState:206

@@ -5,7 +5,6 @@ using UnityEngine;
 /// loose, the gnome grabs and throws it.</summary>
 public class GnomeMachine : GroundMobMachine, IItemFetcher
 {
-    private const int RatCount = 3;
     private const int AlertDistance = 16;
     private const int DisengageDistance = 24;
     private const float ThrowRange = 10f;
@@ -43,15 +42,6 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         AddState(new MobFetchItem());
         AddState(new MobThrowItem());
         AddState(new EquipSelectState());
-
-        if (!Helper.IsHost()) return;
-        Vector3Int here = Vector3Int.FloorToInt(transform.position);
-        for (int i = 0; i < RatCount; i++)
-        {
-            Info ratInfo = Entity.Spawn(ID.Rat, SpawnPlacement.Around(here, 2f));
-            if (ratInfo?.Machine is RatMachine rat)
-                rat.Gnome = this;
-        }
     }
 
     public override void OnUpdate()
@@ -148,6 +138,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         if (EntityScan.FindNearest(transform.position, MountRange, IsFreeRat)?.Machine is not RatMachine rat) return false;
 
         Riding = rat;
+        rat.Gnome = this;
         GetModule<PathingModule>().SetTarget(PathingTarget.None);
         Info.Target = player;
         Info.PathingStatus = PathingStatus.Pending;
@@ -155,7 +146,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     }
 
     private bool IsFreeRat(Info info) =>
-        info.Machine is RatMachine rat && rat.Gnome == this && !rat.IsCarrying && !rat.IsRiding;
+        info.Machine is RatMachine rat && !rat.IsCarrying && !rat.IsRiding;
 
     /// <summary>Nearest collectible item lying in the world, whatever dropped it.</summary>
     public static ItemInfo FindLooseItem(Vector3 origin) =>

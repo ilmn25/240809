@@ -323,5 +323,6 @@ public enum ID
     MeatSkewer,
     VeggieSkewer,
     MixedSkewer,
-    ChickenSkewer
+    ChickenSkewer,
+    GiantWormSegment
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Boss worm: a segmented body drags behind the head, so the whole chain dives
@@ -28,7 +29,7 @@ public class GiantWormMachine : GroundMobMachine
     {
         Damage = 3,
         Knockback = 18,
-        Radius = 1.6f,
+        Radius = 0.7f,
     };
 
     private bool _burrowed;
@@ -75,6 +76,11 @@ public class GiantWormMachine : GroundMobMachine
         AddModule(new WormBodyModule(BodySegments));
         SnapToSurface();
         EnterBurrow(null);
+    }
+
+    public void AdoptSegments(List<GiantWormSegmentMachine> segments, List<Vector3> trail)
+    {
+        GetModule<WormBodyModule>().Adopt(segments, trail);
     }
 
     public override void OnUpdate()

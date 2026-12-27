@@ -1,12 +1,14 @@
 using UnityEngine;
 
-/// <summary>Rat brain: bites players (disarming the item in hand), carries the dropped
-/// item to the gnome for the gnome to throw, and works as the gnome's mount when ridden.</summary>
+/// <summary>Rat brain: bites players (disarming the item in hand) and fetches loose items
+/// for the gnome it follows. Binds to the nearest gnome by itself and works as that gnome's
+/// mount when ridden; without a gnome it hunts on its own.</summary>
 public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
 {
     private const int FleeDistance = 30;
     private const float DisarmChance = 0.35f;
     private const float DeliverDistance = 2.5f;
+    private const float BindRange = 12f;
 
     public GnomeMachine Gnome;
 
@@ -51,32 +53,35 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
 
     public override void OnUpdate()
     {
-        if (Gnome == null || Gnome.Info == null || Gnome.Info.Destroyed)
-        {
-            Info.Destroy();
-            return;
-        }
-
         if (!IsCurrentState<DefaultState>())
             return;
+
+        if (Gnome == null || Gnome.Info == null || Gnome.Info.Destroyed)
+            Gnome = FindGnome();
 
         if (TryDeliver()) return;
         if (TryFetch()) return;
 
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position,
-            IsRiding ? Gnome.Info.DistAlert : Info.DistAlert, p => p.Health > 0);
+            Gnome != null ? Gnome.Info.DistAlert : Info.DistAlert, p => p.Health > 0);
         if (player != null)
         {
             AttackOrChase(player);
             return;
         }
 
-        if (!IsRiding) FollowGnome();
+        if (IsRiding) return;
+        if (Gnome != null) FollowGnome();
+        else SetState<MobRoam>();
     }
+
+    private GnomeMachine FindGnome() =>
+        EntityScan.FindNearest(transform.position, BindRange,
+            info => info is GnomeInfo { Destroyed: false })?.Machine as GnomeMachine;
 
     private bool TryDeliver()
     {
-        if (!IsCarrying || Gnome.Armed) return false;
+        if (Gnome == null || !IsCarrying || Gnome.Armed) return false;
 
         if (!IsRiding && Vector3.Distance(Gnome.transform.position, transform.position) > DeliverDistance)
         {
@@ -91,7 +96,7 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
 
     private bool TryFetch()
     {
-        if (IsCarrying || Gnome.Armed) return false;
+        if (Gnome == null || IsCarrying || Gnome.Armed) return false;
 
         ItemInfo item = GnomeMachine.FindLooseItem(transform.position);
         if (item == null) return false;
