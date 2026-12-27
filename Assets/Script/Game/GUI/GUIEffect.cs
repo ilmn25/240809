@@ -15,6 +15,10 @@ public class GUIEffect : MonoBehaviour
     private float _time;
     private float _duration;
     private bool _active;
+    private Image _fade;
+    private Color _startColor;
+    private bool _destroyOnComplete;
+    private static Sprite _burstSprite;
 
     public static void FlyItem(ID itemID, RectTransform from, RectTransform to, float duration = 0.2f)
     {
@@ -82,6 +86,73 @@ public class GUIEffect : MonoBehaviour
         rect.localScale = effect._fromScale;
     }
 
+    public static void Burst(RectTransform source, Color color, float fromScale = 0.7f, float toScale = 2.4f, float duration = 0.35f)
+    {
+        if (source == null) return;
+        RectTransform parent = source.parent as RectTransform;
+        if (parent == null) return;
+
+        GameObject go = new GameObject("GUIBurst", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.sprite = BurstSprite();
+        image.color = color;
+        image.raycastTarget = false;
+
+        RectTransform rect = (RectTransform)go.transform;
+        rect.anchorMin = source.anchorMin;
+        rect.anchorMax = source.anchorMax;
+        rect.pivot = source.pivot;
+        rect.anchoredPosition = source.anchoredPosition;
+        rect.sizeDelta = source.rect.size;
+        rect.localRotation = source.localRotation;
+        rect.SetAsLastSibling();
+
+        GUIEffect effect = go.AddComponent<GUIEffect>();
+        effect._icon = null;
+        effect._fade = image;
+        effect._startColor = color;
+        effect._rect = rect;
+        effect._fromScale = Vector3.one * fromScale;
+        effect._toScale = Vector3.one * toScale;
+        effect._duration = duration;
+        effect._time = 0f;
+        effect._active = true;
+        effect._destroyOnComplete = true;
+        rect.localScale = effect._fromScale;
+    }
+
+    private static Sprite BurstSprite()
+    {
+        if (_burstSprite != null) return _burstSprite;
+
+        const int size = 64;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f;
+                float dy = (y + 0.5f) / size * 2f - 1f;
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                float ring = Mathf.Exp(-Mathf.Pow((distance - 0.72f) * 8f, 2f));
+                float glow = Mathf.Max(0f, 1f - distance) * 0.35f;
+                pixels[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(ring + glow));
+            }
+        }
+        texture.SetPixels(pixels);
+        texture.Apply();
+        _burstSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
+        _burstSprite.hideFlags = HideFlags.HideAndDontSave;
+        return _burstSprite;
+    }
+
     private static Vector3 ScaleIn(Canvas root, RectTransform rect)
     {
         float rootScale = root.transform.lossyScale.x;
@@ -108,7 +179,17 @@ public class GUIEffect : MonoBehaviour
         {
             float eased = 1f - (1f - t) * (1f - t);
             _rect.localScale = Vector3.Lerp(_fromScale, _toScale, eased);
+            if (_fade != null)
+            {
+                Color color = _startColor;
+                color.a *= 1f - t;
+                _fade.color = color;
+            }
         }
-        if (t >= 1f) _active = false;
+        if (t >= 1f)
+        {
+            _active = false;
+            if (_destroyOnComplete) Destroy(gameObject);
+        }
     }
 }

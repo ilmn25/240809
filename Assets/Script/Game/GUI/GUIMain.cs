@@ -163,6 +163,7 @@ public static class GUIMain
         }
         ConstructionPalette.Update();
         PlayerList.Update();
+        GUIBar.Tick();
         UpdateHudText();
         CheckAllDowned();
 

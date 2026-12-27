@@ -128,6 +128,7 @@ holds an item) to `ContainerWindow.Toggle`, or `CancelTask` when the pointer is 
 when the pointer leaves all UI) so a disabled widget cannot leave the world placement preview stuck hidden. Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
+HP/hunger bars: `GUIBar.Tick` (from `GUIMain.Update`) drives the heartbeat pulse, faster low-health pulse, low-state shiver, damage jolt, and heal pop/ring burst; `GUIPlayerSlot` mirrors health changes with red/green flash + `GUIEffect.Burst`, and hovering its `Status` icon pulses/highlights it with a burst.
 Spending and crafting feedback: `ItemRecipe.RemoveFrom` and `Trade.TrySpend` aggregate what each player's
 storage/backpack actually lost and call `FloatingText.ShowSpentText` once per player (`-N <Item>` / `-<coins>`
 above them); non-player sources (containers, stations) stay silent.

@@ -9,9 +9,14 @@ using UnityEngine.UI;
 public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private static readonly Color HighlightGlow = new Color(1f, 0.84f, 0.35f, 0.55f);
+    private static readonly Color StatusHoverGlow = new Color(1f, 0.9f, 0.45f, 1f);
+    private static readonly Color HurtFlash = new Color(1f, 0.35f, 0.3f, 1f);
+    private static readonly Color HealFlash = new Color(0.55f, 1f, 0.65f, 1f);
     private const float GlowPulseSpeed = 4f;
     private const float GlowMinAlpha = 0.35f;
     private const float GlowMaxAlpha = 0.75f;
+    private const float FlashDuration = 0.28f;
+    private const float StatusPulseSpeed = 9f;
     private Image _image;
     private Image _panel;
     private Color _panelColor;
@@ -19,6 +24,10 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private TextMeshProUGUI _text;
     private string _statusIcon;
     private bool _hovered;
+    private bool _statusEffectActive;
+    private int _lastHealth;
+    private float _flashUntil;
+    private Color _flashColor = Color.white;
     public PlayerInfo Player;
     public GUIPlayerList GUIPlayerList;
 
@@ -38,6 +47,12 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     private void Update()
     {
+        if (_image != null)
+        {
+            float remaining = Mathf.Clamp01((_flashUntil - Time.unscaledTime) / FlashDuration);
+            _image.color = Color.Lerp(Color.white, _flashColor, remaining);
+        }
+        UpdateStatusHover();
         if (!_hovered || _panel == null) return;
         Color color = HighlightGlow;
         color.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha,
@@ -47,17 +62,83 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void Set(PlayerInfo player)
     {
-        Player = player;
         if (player == null)
         {
+            Player = null;
+            _lastHealth = 0;
+            _flashUntil = 0f;
+            ResetStatusEffect();
+            if (_image != null) _image.color = Color.white;
             gameObject.SetActive(false);
             return;
         }
+        bool changed = !ReferenceEquals(Player, player);
+        Player = player;
         gameObject.SetActive(true);
         _image.sprite = Cache.LoadSprite("Sprite/" + player.CharSprite);
-        _image.color = Color.white;
         _text.text = player.Health.ToString();
         SetStatus(player.GuiStatusIcon);
+        if (changed)
+        {
+            _lastHealth = player.Health;
+            _flashUntil = 0f;
+            _image.color = Color.white;
+            ResetStatusEffect();
+            return;
+        }
+        if (player.Health < _lastHealth) PlayHitEffect();
+        else if (player.Health > _lastHealth) PlayHealEffect();
+        _lastHealth = player.Health;
+    }
+
+    private void PlayHitEffect()
+    {
+        _flashColor = HurtFlash;
+        _flashUntil = Time.unscaledTime + FlashDuration;
+        if (_image == null) return;
+        GUIEffect.Punch(_image.rectTransform, 0.5f, 0.22f);
+        GUIEffect.Burst(_image.rectTransform, new Color(1f, 0.3f, 0.25f, 0.9f), 0.7f, 2.5f, 0.36f);
+    }
+
+    private void PlayHealEffect()
+    {
+        _flashColor = HealFlash;
+        _flashUntil = Time.unscaledTime + FlashDuration;
+        if (_image == null) return;
+        GUIEffect.Punch(_image.rectTransform, 0.35f, 0.22f);
+        GUIEffect.Burst(_image.rectTransform, new Color(0.45f, 1f, 0.55f, 0.9f), 0.65f, 2.4f, 0.4f);
+    }
+
+    private void UpdateStatusHover()
+    {
+        if (_status == null) return;
+        bool statusHovered = _status.gameObject.activeInHierarchy &&
+                             GUIMain.Showing && GUIPlayerList != null && GUIPlayerList.Showing &&
+                             Player != null && IsPointerOverStatus;
+        if (statusHovered && !_statusEffectActive)
+        {
+            _statusEffectActive = true;
+            Audio.PlaySFX(SfxID.Text);
+            GUIEffect.Burst(_status.rectTransform, StatusHoverGlow, 0.9f, 2.1f, 0.3f);
+        }
+        if (!statusHovered)
+        {
+            ResetStatusEffect();
+            return;
+        }
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * StatusPulseSpeed);
+        _status.rectTransform.localScale = Vector3.one * (1.12f + 0.12f * pulse);
+        _status.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.unscaledTime * StatusPulseSpeed * 1.3f) * 6f);
+        _status.color = Color.Lerp(Color.white, StatusHoverGlow, 0.6f + 0.4f * pulse);
+    }
+
+    private void ResetStatusEffect()
+    {
+        if (!_statusEffectActive || _status == null) return;
+        _statusEffectActive = false;
+        _status.rectTransform.localScale = Vector3.one;
+        _status.rectTransform.localRotation = Quaternion.identity;
+        _status.color = Color.white;
     }
 
     private void SetStatus(string icon)
@@ -98,6 +179,7 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         GUIMain.SetHover(this, false);
         ClearHover();
+        ResetStatusEffect();
         if (GUIPlayerList != null) GUIPlayerList.SetHovered(null);
     }
 
@@ -110,6 +192,8 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void PlayClickEffect()
     {
         if (_image != null) GUIEffect.Punch(_image.rectTransform, 0.3f, 0.15f);
+        if (_status != null && _statusEffectActive)
+            GUIEffect.Burst(_status.rectTransform, StatusHoverGlow, 0.9f, 2.1f, 0.3f);
     }
 
     private void ScaleSlot(float scale)
