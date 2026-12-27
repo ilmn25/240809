@@ -317,7 +317,7 @@ public enum ID
     TorchStand,
     ChickenNest,
     ToolRack,
-    SegmentedWorm,
+    GiantWorm,
     ConstructionStation,
     Grill,
     MeatSkewer,

@@ -819,8 +819,8 @@ public class Entity
                 loot.Add(0.4f, 1, ID.Meat);
                 loot.Add(0.3f, 1, ID.Foul);
 
-                AddMob<SegmentedWormMachine>(ID.SegmentedWorm);
-                loot = new (ID.SegmentedWorm);
+                AddMob<GiantWormMachine>(ID.GiantWorm);
+                loot = new (ID.GiantWorm);
                 loot.Add(1, 2, ID.Gold);
                 loot.Add(1, 2, ID.Meat);
                 loot.Add(0.5f, 1, ID.OrganIntestines);

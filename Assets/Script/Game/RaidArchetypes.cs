@@ -13,7 +13,7 @@ public static class RaidArchetypes
     {
         ID.DemonEye or ID.Harpy or ID.Hornet => RaidArchetype.Flyer,
         ID.Risen or ID.Mole => RaidArchetype.Burrower,
-        ID.SegmentedWorm => RaidArchetype.Worm,
+        ID.GiantWorm => RaidArchetype.Worm,
         ID.Bloater => RaidArchetype.Kamikaze,
         _ => RaidArchetype.Fighter,
     };

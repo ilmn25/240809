@@ -48,7 +48,7 @@ public static class Raid
     private const float CurrentShare = 0.8f;
     private const float EasierFalloff = 0.45f;
 
-    private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.SegmentedWorm, 1f));
+    private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.GiantWorm, 1f));
 
     private static readonly string[][] RaidNames =
     {

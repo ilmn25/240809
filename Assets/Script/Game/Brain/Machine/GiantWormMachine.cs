@@ -2,9 +2,10 @@ using UnityEngine;
 
 /// <summary>Boss worm: a segmented body drags behind the head, so the whole chain dives
 /// under and bursts back out with it. Too massive to be knocked back.</summary>
-public class SegmentedWormMachine : GroundMobMachine
+public class GiantWormMachine : GroundMobMachine
 {
     private const int BodySegments = 8;
+    private const int TrampleInterval = 4;
     private const float ParticleInterval = 0.15f;
     private const float MinBurrowTime = 1f;
     private const float BurrowDepth = 0.4f;
@@ -23,6 +24,13 @@ public class SegmentedWormMachine : GroundMobMachine
         Radius = 2f,
     };
 
+    private static readonly ProjectileInfo LeapTrample = new ContactDamageProjectileInfo
+    {
+        Damage = 3,
+        Knockback = 18,
+        Radius = 1.6f,
+    };
+
     private bool _burrowed;
     private float _burrowTimer;
     private float _particleTimer;
@@ -30,6 +38,8 @@ public class SegmentedWormMachine : GroundMobMachine
     private bool _leaping;
     private Vector3 _leapFrom;
     private Vector3 _leapTo;
+    private Vector3 _leapHeading;
+    private int _leapFrame;
     private float _leapElapsed;
     private float _leapDuration;
     private Info _prey;
@@ -48,8 +58,8 @@ public class SegmentedWormMachine : GroundMobMachine
             DistAlert = 48,
             DistDisengage = 72,
             DistRoam = 5,
-            SpeedGround = 8,
-            SpeedAir = 7,
+            SpeedGround = 8f / 3f,
+            SpeedAir = 7f / 3f,
             PathJump = 2,
             PathAir = 4,
             Defense = 1,
@@ -182,6 +192,8 @@ public class SegmentedWormMachine : GroundMobMachine
         _surfaceY = surfaceY;
         _leapFrom = position;
         _leapTo = position + heading * reach;
+        _leapHeading = heading;
+        _leapFrame = 0;
         Vector3Int landing = Vector3Int.FloorToInt(_leapTo);
         float landY = NavMap.TryFindSurface(ref landing) ? landing.y : surfaceY;
         _leapTo.y = landY - BurrowDepth;
@@ -199,6 +211,9 @@ public class SegmentedWormMachine : GroundMobMachine
             + Vector3.up * (LeapHeight * 4f * t * (1f - t));
         transform.position = position;
         Info.position = position;
+
+        if (Helper.IsHost() && _leapFrame++ % TrampleInterval == 0)
+            Projectile.Spawn(position, position + _leapHeading, LeapTrample, Info.targetHitboxType, Info);
 
         if (previous.y <= _surfaceY && position.y > _surfaceY)
             Burst(new Vector3(position.x, _surfaceY, position.z));

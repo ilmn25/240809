@@ -173,7 +173,7 @@ waits under a dust-warned spot before popping (`RisenMachine` passes 0.9s). `Ris
 `HostileMeleeMachine` brain plus a `MobRise` intro and re-burrows via `MobBurrow` after `SurfaceDuration` with a
 target. `BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
 rejecting spots too close to where it dug in, so burrowers never resurface at the same spot; the
-`SegmentedWormMachine` boss uses the same pick for its tunnel-then-leap. Both `Mole` and `Risen` map to
+`GiantWormMachine` boss uses the same pick for its tunnel-then-leap and tramples along its leap arc. Both `Mole` and `Risen` map to
 `RaidArchetype.Burrower`; `Mole` is the raid pool's index-13 burrower.
 
 **Ambient gameplay lifecycle**
