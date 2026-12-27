@@ -12,10 +12,8 @@ public static class RaidArchetypes
     private static RaidArchetype Of(ID id) => id switch
     {
         ID.DemonEye or ID.Harpy or ID.Hornet => RaidArchetype.Flyer,
-        ID.Risen => RaidArchetype.Burrower,
-        ID.GraveWorm => RaidArchetype.Worm,
+        ID.Risen or ID.Mole => RaidArchetype.Burrower,
         ID.SegmentedWorm => RaidArchetype.Worm,
-        ID.Mole => RaidArchetype.Burrower,
         ID.Bloater => RaidArchetype.Kamikaze,
         _ => RaidArchetype.Fighter,
     };

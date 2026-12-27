@@ -14,14 +14,14 @@ public static class Wildlife
 
     private static readonly Pool DefaultPool =
         WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f),
-            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f));
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Mole, 0.06f));
 
     private static readonly Dictionary<BiomeType, Pool> BiomePools = new()
     {
         [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f),
-            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Mole, 0.06f)),
         [BiomeType.Forest] = WeightedPool.Of((ID.Crow, 0.5f), (ID.MaggotEgg, 0.1f),
-            (ID.Risen, 0.08f), (ID.GraveWorm, 0.05f), (ID.Mole, 0.06f)),
+            (ID.Risen, 0.08f), (ID.Mole, 0.06f)),
     };
 
     private static float _nextPulse;
@@ -78,7 +78,7 @@ public static class Wildlife
     {
         if (!IsWorldEnemy(id)) return true;
         if (Save.Inst.difficulty == MobDifficulty.Peaceful || Raid.Active) return false;
-        return id == ID.MaggotEgg || Environment.IsNight(Save.Inst.weather);
+        return id is ID.MaggotEgg or ID.Mole || Environment.IsNight(Save.Inst.weather);
     }
 
     private static int GroupSize(ID id) => id switch
@@ -89,8 +89,8 @@ public static class Wildlife
     };
 
     private static bool IsWildlife(ID id) =>
-        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
+        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.Mole;
 
     private static bool IsWorldEnemy(ID id) =>
-        id is ID.MaggotEgg or ID.Risen or ID.GraveWorm or ID.Mole;
+        id is ID.MaggotEgg or ID.Risen or ID.Mole;
 }

@@ -1,11 +1,11 @@
 using UnityEngine;
 
-/// <summary>Keeps its distance and lobs burning shots: backs off when the target closes
-/// in, holds its ground in the middle band and fires on a cooldown.</summary>
+/// <summary>Holds its ground inside its firing band and lobs burning shots on a cooldown,
+/// closing the distance once the target is out of range.</summary>
 public class ArtilleryMachine : HostileMeleeMachine
 {
-    private const float FireCooldown = 3.5f;
-    private const float MinRange = 4f;
+    private const float FireCooldown = 3f;
+    private const float InitialCooldown = 0.5f;
     private const float MaxRange = 14f;
 
     private static readonly ProjectileInfo Lob = new RangedProjectileInfo
@@ -14,7 +14,7 @@ public class ArtilleryMachine : HostileMeleeMachine
         Knockback = 8,
         CritChance = 5,
         Radius = 0.3f,
-        Speed = 13f,
+        Speed = 18f,
         Gravity = -20f,
         LifeSpan = 300,
         Sprite = ID.FlameArrow,
@@ -29,30 +29,22 @@ public class ArtilleryMachine : HostileMeleeMachine
     {
         base.OnStart();
         AddState(new MobLob(Lob));
-        if (GetState<MobEvade>() == null) AddState(new MobEvade());
-        _cooldown = FireCooldown;
+        _cooldown = InitialCooldown;
     }
 
     public override void OnUpdate()
     {
         UpdateAggro();
-        if (!IsCurrentState<DefaultState>()) return;
+        if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChase>()) return;
 
         if (Info.Target == null)
         {
             _holding = false;
-            RoamOrIdle();
+            if (IsCurrentState<DefaultState>()) RoamOrIdle();
             return;
         }
 
-        float distance = Vector3.Distance(Info.Target.position, transform.position);
-        if (distance < MinRange)
-        {
-            _holding = false;
-            SetState<MobEvade>();
-            return;
-        }
-        if (distance > MaxRange)
+        if (Vector3.Distance(Info.Target.position, transform.position) > MaxRange)
         {
             _holding = false;
             EngageTarget();
@@ -62,6 +54,7 @@ public class ArtilleryMachine : HostileMeleeMachine
         if (!_holding)
         {
             _holding = true;
+            if (!IsCurrentState<DefaultState>()) SetState<DefaultState>();
             GetModule<PathingModule>().SetTarget(PathingTarget.None);
             Info.Direction = Vector3.zero;
         }

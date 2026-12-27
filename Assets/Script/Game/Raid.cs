@@ -39,7 +39,7 @@ public static class Raid
     {
         (ID.Thrall, 0), (ID.Risen, 1), (ID.Slime, 2), (ID.DemonEye, 3),
         (ID.Scavenger, 4), (ID.ScavengerArcher, 5), (ID.SnareFlea, 6), (ID.Spider, 7), (ID.Bloater, 8),
-        (ID.Watchdog, 9), (ID.Harpy, 10), (ID.Bear, 11), (ID.Viper, 12), (ID.GraveWorm, 13),
+        (ID.Watchdog, 9), (ID.Harpy, 10), (ID.Bear, 11), (ID.Viper, 12), (ID.Mole, 13),
         (ID.Hornet, 14), (ID.Raider, 15), (ID.RaiderGuard, 16), (ID.Visitor, 17),
         (ID.Congregant, 18), (ID.Acolyte, 19), (ID.Heretic, 20), (ID.Cultist, 21), (ID.Vampire, 22),
     };

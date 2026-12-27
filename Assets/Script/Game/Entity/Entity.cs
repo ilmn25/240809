@@ -787,7 +787,7 @@ public class Entity
                 AddMob<RisenMachine>(ID.Risen,
                         () => new EnemyInfo
                         {
-                                HealthMax = 22, DistAttack = 2, DistAlert = 64, DistDisengage = 96,
+                                HealthMax = 14, DistAttack = 2, DistAlert = 64, DistDisengage = 96,
                                 DistRoam = 5, SpeedGround = 4, SpeedAir = 5, PathJump = 1, PathAir = 3,
                         },
                         new MeleeEnemy
@@ -805,11 +805,6 @@ public class Entity
                 loot = new (ID.Bloater);
                 loot.Add(0.7f, 1, ID.Gunpowder);
                 loot.Add(0.4f, 1, ID.Foul);
-
-                AddMob<GraveWormMachine>(ID.GraveWorm);
-                loot = new (ID.GraveWorm);
-                loot.Add(0.6f, 1, ID.Meat);
-                loot.Add(0.3f, 1, ID.Foul);
 
                 AddMob<MaggotEggMachine>(ID.MaggotEgg);
                 loot = new (ID.MaggotEgg);

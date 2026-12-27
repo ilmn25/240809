@@ -9,18 +9,20 @@ class MobLob : MobState
     private const float RecoverTime = 0.3f;
 
     private readonly ProjectileInfo _projectile;
+    private readonly bool _aimAtFeet;
     private CoroutineTask _task;
 
-    public MobLob(ProjectileInfo projectile)
+    public MobLob(ProjectileInfo projectile, bool aimAtFeet = false)
     {
         _projectile = projectile;
+        _aimAtFeet = aimAtFeet;
     }
 
     public override void OnEnterState()
     {
         Info.SpeedModifier = 0f;
         Info.Animator.speed = 1f;
-        Info.Animator.Play("EquipShoot", 0, 0f);
+        Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
         if (Helper.IsHost() || Info.IsOwner())
             _task = new CoroutineTask(Routine());
     }
@@ -38,10 +40,10 @@ class MobLob : MobState
         if (Info.Target == null || Info.Target.Destroyed) return;
 
         Vector3 origin = Info.SpriteToolTrack.position;
-        Vector3 destination = Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
+        Vector3 destination = _aimAtFeet ? Info.Target.position : Info.Target.position + Vector3.up * MobInfo.AimBodyHeight;
+        Info.Animator.Play("EquipSwing", 0, 0f);
         Projectile.Spawn(origin, destination, _projectile, Info.targetHitboxType, Info);
         Audio.PlaySFX(SfxID.Noise, origin);
-        Particle.Create(origin, Particles.Fire, false);
     }
 
     private void Finish()

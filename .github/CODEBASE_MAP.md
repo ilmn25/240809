@@ -161,6 +161,20 @@ scans for player intruders and interposes (`MobInterpose`) or attacks when the p
 `HenMachine` roams its nest and only retaliates when attacked (`Info.Target` set, disengages past `DistDisengage`);
 `ChickMachine` follows hens and never attacks, though `ChickInfo.OnHit` rallies nearby hens and roosters.
 
+**Mortar / burrower enemies**
+`MobLob` is the arcing "mortar" attack state (telegraphed lob, `RangedProjectileInfo` with `Gravity`);
+`ArtilleryMachine` (`ID.Acolyte`) is the pure artillery brain, holding the 4–14 range band and firing on a cooldown.
+`MoleMachine` (`ID.Mole`) reuses `MobLob` and adds `MobBurrow`: `MoleInfo.OnHitInternal` calls `BurrowAway`
+on any damaging hit, which sinks the mole, tunnels to a fresh surface spot 4–8 blocks around its target and pops
+back out with dust. `MobBurrow` owns `SpriteCharRenderer.enabled`, the collider and `Info.Burrowing`
+(GroundMovementModule skips movement while true) and only moves on the host; its optional `emergeTelegraph`
+waits under a dust-warned spot before popping (`RisenMachine` passes 0.9s). `RisenMachine` (`ID.Risen`) keeps its
+`HostileMeleeMachine` brain plus a `MobRise` intro and re-burrows via `MobBurrow` after `SurfaceDuration` with a
+target. `BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
+rejecting spots too close to where it dug in, so burrowers never resurface at the same spot; the
+`SegmentedWormMachine` boss uses the same pick for its tunnel-then-leap. Both `Mole` and `Risen` map to
+`RaidArchetype.Burrower`; `Mole` is the raid pool's index-13 burrower.
+
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.

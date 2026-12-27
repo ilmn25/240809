@@ -310,7 +310,6 @@ public enum ID
     LargeBackpack,
     Risen,
     Bloater,
-    GraveWorm,
     MaggotEgg,
     Maggot,
     Mole,

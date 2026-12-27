@@ -5,6 +5,9 @@ public class RangedProjectileInfo : ProjectileInfo
     public int LifeSpan; 
     public int Penetration;
     public float Gravity;
+    /// <summary>Launch on the steep high-angle solution so the shot arcs up and drops back
+    /// down on the target instead of skimming straight at it.</summary>
+    public bool HighArc;
 
     protected virtual void OnHitTarget(Projectile projectile, Machine target) { }
 
@@ -27,9 +30,10 @@ public class RangedProjectileInfo : ProjectileInfo
         float g = Mathf.Abs(Gravity);
         float speedSqr = Speed * Speed;
         float discriminant = speedSqr * speedSqr - g * (g * distance * distance + 2f * delta.y * speedSqr);
-        float angle = Mathf.Atan(discriminant >= 0f
-            ? (speedSqr - Mathf.Sqrt(discriminant)) / (g * distance)
-            : 1f);
+        float root = discriminant >= 0f ? Mathf.Sqrt(discriminant) : 0f;
+        float angle = Mathf.Atan(discriminant < 0f
+            ? 1f
+            : (HighArc ? speedSqr + root : speedSqr - root) / (g * distance));
 
         return (horizontal / distance * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)) * Speed;
     }
