@@ -45,9 +45,10 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         AddState(new EquipSelectState());
 
         if (!Helper.IsHost()) return;
+        Vector3Int here = Vector3Int.FloorToInt(transform.position);
         for (int i = 0; i < RatCount; i++)
         {
-            Info ratInfo = Entity.Spawn(ID.Rat, Vector3Int.FloorToInt(transform.position));
+            Info ratInfo = Entity.Spawn(ID.Rat, SpawnPlacement.Around(here, 2f));
             if (ratInfo?.Machine is RatMachine rat)
                 rat.Gnome = this;
         }
