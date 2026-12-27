@@ -93,7 +93,7 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
     {
         if (IsCarrying || Gnome.Armed) return false;
 
-        ItemInfo item = GnomeMachine.FindDroppedItem();
+        ItemInfo item = GnomeMachine.FindLooseItem(transform.position);
         if (item == null) return false;
 
         Info.Target = item;

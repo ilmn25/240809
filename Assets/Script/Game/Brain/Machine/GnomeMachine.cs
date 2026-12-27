@@ -10,6 +10,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     private const int DisengageDistance = 24;
     private const float ThrowRange = 10f;
     private const float MountRange = 12f;
+    private const float FetchRange = 16f;
     private const float RideHeight = 0.45f;
 
     public RatMachine Riding;
@@ -66,7 +67,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
 
         if (Riding != null)
         {
-            if (FindRobTarget() != null || FindDroppedItem() != null) return;
+            if (FindRobTarget() != null || FindLooseItem(transform.position) != null) return;
             Dismount();
         }
 
@@ -129,7 +130,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
 
     private bool TryFetchItem()
     {
-        ItemInfo item = FindDroppedItem();
+        ItemInfo item = FindLooseItem(transform.position);
         if (item == null) return false;
 
         Info.Target = item;
@@ -155,17 +156,10 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     private bool IsFreeRat(Info info) =>
         info.Machine is RatMachine rat && rat.Gnome == this && !rat.IsCarrying && !rat.IsRiding;
 
-    /// <summary>The item a rat knocked out of a player's hand and dropped in the world.</summary>
-    public static ItemInfo FindDroppedItem()
-    {
-        if (Save.Inst?.players == null) return null;
-        foreach (PlayerInfo player in Save.Inst.players)
-        {
-            if (player == null || player.Destroyed) continue;
-            if (player.DroppedItem is { Destroyed: false } item) return item;
-        }
-        return null;
-    }
+    /// <summary>Nearest collectible item lying in the world, whatever dropped it.</summary>
+    public static ItemInfo FindLooseItem(Vector3 origin) =>
+        EntityScan.FindNearest(origin, FetchRange,
+            info => info is ItemInfo { Destroyed: false, CanPickUp: true }) as ItemInfo;
 
     public void PickUp(ItemInfo item)
     {

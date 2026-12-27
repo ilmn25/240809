@@ -165,13 +165,14 @@ scans for player intruders and interposes (`MobInterpose`) or attacks when the p
 **Gnome and rats**
 `GnomeMachine` throws instead of stealing or fleeing. Armed (`Info.Equipment`) it lobs the held item at
 the nearest player (`MobThrowItem` → `MobLob` → `ThrownItemProjectileInfo`, which drops the item back
-into the world where the shot lands); unarmed it walks to the item a rat knocked out of a player's hand
-(`GnomeMachine.FindDroppedItem` reads `PlayerInfo.DroppedItem`) through `MobFetchItem`/`IItemFetcher.PickUp`,
-or mounts a free rat (`GnomeMachine.Riding`: the gnome's seat follows the rat and the rat's brain chases
-and bites). `RatMachine` is the `IItemThief` (its bite can disarm the player) and fetches that drop,
-carrying it to the gnome (`PickUp` → `GnomeMachine.Receive` within `DeliverDistance`) for the gnome to
-throw; mounted, the pair has both abilities (bite to drop, grab, throw). The gnome drops its held item on
-death (`GnomeInfo.DropHeld`); `OnStart` spawns the rats host-side only.
+into the world where the shot lands); unarmed it walks to any loose collectible item
+(`GnomeMachine.FindLooseItem`) through `MobFetchItem`/`IItemFetcher.PickUp`, or mounts a free rat
+(`GnomeMachine.Riding`: the gnome's seat follows the rat and the rat's brain chases and bites). The pair
+is two entities, not a rider entity: when the rat dies the gnome is left standing and carries on.
+`RatMachine` is the `IItemThief` (its bite can disarm the player) and fetches loose items, carrying them
+to the gnome (`PickUp` → `GnomeMachine.Receive` within `DeliverDistance`) for the gnome to throw; mounted,
+the pair has both abilities (bite to drop, grab, throw). The gnome drops its held item on death
+(`GnomeInfo.DropHeld`); `OnStart` spawns the rats host-side only, and the rats die with their gnome.
 
 **Mortar / burrower enemies**
 `MobLob` is the arcing "mortar" attack state (telegraphed lob, `RangedProjectileInfo` with `Gravity`);

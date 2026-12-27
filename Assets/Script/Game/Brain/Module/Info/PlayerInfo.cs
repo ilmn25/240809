@@ -216,8 +216,6 @@ public class PlayerInfo : MobInfo
         PathingStatus = PathingStatus.Pending;
     }
 
-    [NonSerialized] public ItemInfo DroppedItem;
-
     /// <summary>True if the player is alive, active, and holding an item a thief
     /// can steal (gnome/rat check this before engaging).</summary>
     public bool CanBeRobbed =>
@@ -278,7 +276,7 @@ public class PlayerInfo : MobInfo
         ItemSlot held = HeldSlot;
         if (held == null || held.isEmpty() || Storage == null) return false;
 
-        DroppedItem = Inventory.DropToWorld(held, held.Stack, Storage, position);
+        Inventory.DropToWorld(held, held.Stack, Storage, position);
         return true;
     }
 
