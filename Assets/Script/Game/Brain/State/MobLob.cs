@@ -6,7 +6,7 @@ using UnityEngine;
 class MobLob : MobState
 {
     private const float TelegraphTime = 0.45f;
-    private const float RecoverTime = 0.3f;
+    private const float SwingTimeout = 0.6f;
 
     private readonly ProjectileInfo _projectile;
     private readonly bool _aimAtFeet;
@@ -34,8 +34,21 @@ class MobLob : MobState
     {
         yield return new WaitForSeconds(TelegraphTime);
         Fire();
-        yield return new WaitForSeconds(RecoverTime);
+        yield return WaitSwing();
         Finish();
+    }
+
+    private IEnumerator WaitSwing()
+    {
+        yield return null;
+        float remaining = SwingTimeout;
+        AnimatorStateInfo state = Info.Animator.GetCurrentAnimatorStateInfo(0);
+        while (remaining > 0f && (!state.IsName("EquipSwing") || state.normalizedTime < 1f))
+        {
+            remaining -= Time.deltaTime;
+            yield return null;
+            state = Info.Animator.GetCurrentAnimatorStateInfo(0);
+        }
     }
 
     private void Fire()
@@ -63,5 +76,7 @@ class MobLob : MobState
         _task?.Stop();
         _task = null;
         Info.SpeedModifier = 1f;
+        Info.Animator.speed = 1f;
+        Info.Animator.Play("EquipIdle", 0, 0f);
     }
 }

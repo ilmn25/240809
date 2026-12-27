@@ -190,6 +190,9 @@ hunts on its own. The gnome drops its held item on death (`GnomeInfo.DropHeld`).
 
 **Mortar / burrower enemies**
 `MobLob` is the arcing "mortar" attack state (telegraphed lob, `RangedProjectileInfo` with `Gravity`);
+it waits out the `EquipSwing` clip before finishing and resets `EquipIdle` in `OnExitState` (every throwing mob
+— mole, gnome, flower mimic, tree mimic — must go through it or reset the animator itself, or the sprite sticks
+in the rotated swing pose);
 `ArtilleryMachine` (`ID.Acolyte`) is the pure artillery brain, holding the 4–14 range band and firing on a cooldown.
 `MoleMachine` (`ID.Mole`) reuses `MobLob` and adds `MobBurrow`: `MoleInfo.OnHitInternal` calls `BurrowAway`
 on any damaging hit, which sinks the mole, tunnels to a fresh surface spot 4–8 blocks around its target and pops

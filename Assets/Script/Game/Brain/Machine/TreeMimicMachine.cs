@@ -16,7 +16,11 @@ public class TreeMimicMachine : GroundMobMachine
     {
         private const float ThrowInterval = 0.8f;
         private const float ThrowRange = 18f;
+        private const float WindupTime = 0.2f;
+        private const float SwingTime = 0.17f;
         private float _nextThrow;
+        private float _releaseAt;
+        private float _idleAt;
 
         public FleeThrow(float fleeDistance) : base(fleeDistance) { }
 
@@ -26,16 +30,43 @@ public class TreeMimicMachine : GroundMobMachine
             _nextThrow = Time.time + 0.5f;
         }
 
+        public override void OnExitState()
+        {
+            base.OnExitState();
+            _releaseAt = 0f;
+            _idleAt = 0f;
+            Info.Animator.Play("EquipIdle", 0, 0f);
+        }
+
         public override void OnUpdateState()
         {
             base.OnUpdateState();
-            if (!Helper.IsHost() || Info.Destroyed || Info.Target == null || Time.time < _nextThrow) return;
+            if (!Helper.IsHost() || Info.Destroyed || Info.Target == null) return;
+
+            if (_releaseAt > 0f && Time.time >= _releaseAt) Release();
+            if (_idleAt > 0f && Time.time >= _idleAt)
+            {
+                _idleAt = 0f;
+                Info.Animator.Play("EquipIdle", 0, 0f);
+            }
+
+            if (Time.time < _nextThrow || _releaseAt > 0f) return;
             if (Vector3.Distance(Machine.transform.position, Info.Target.position) > ThrowRange) return;
             _nextThrow = Time.time + ThrowInterval;
+            _releaseAt = Time.time + WindupTime;
+            Info.Animator.Play("EquipSwingTelegraph", 0, 0f);
+        }
+
+        private void Release()
+        {
+            _releaseAt = 0f;
+            Info.Animator.Play("EquipSwing", 0, 0f);
+            if (Info.Target == null || Info.Target.Destroyed) return;
             Projectile.Spawn(Info.SpriteToolTrack.position,
                 Info.Target.position + Vector3.up * MobInfo.AimBodyHeight,
                 new ThrownItemProjectileInfo(new ItemSlot(FleeAmmo[Random.Range(0, FleeAmmo.Length)])),
                 Info.targetHitboxType, Info);
+            _idleAt = Time.time + SwingTime;
         }
     }
 
