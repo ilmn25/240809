@@ -295,6 +295,10 @@ public class Console : MonoBehaviour
         if (previous.Length == 0)
         {
             AddMatches(matches, CommandNames, prefix);
+            foreach (string name in IdNames)
+                if (!matches.Exists(m => m.Equals(name, StringComparison.OrdinalIgnoreCase)) &&
+                    name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    matches.Add(name);
             return matches;
         }
 
@@ -440,7 +444,13 @@ public class Console : MonoBehaviour
             _historyIndex = -1;
         }
 
-        _command = _input.Split(' '); 
+        _command = _input.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (_command.Length == 0)
+        {
+            _input = string.Empty;
+            _cursorPos = 0;
+            return;
+        }
         Audio.PlaySFX(SfxID.Notification);
         switch (_command[0])
         {
@@ -541,8 +551,8 @@ public class Console : MonoBehaviour
                 Saves.SaveGame(); 
                 break;     
             default: 
-                if (string.IsNullOrWhiteSpace(_input)) return;
-                SendNetworkMessage();
+                if (Enum.TryParse(_command[0], true, out ID _)) SpawnEntityOrItem();
+                else SendNetworkMessage();
                 break;  
         } 
 
@@ -710,28 +720,31 @@ public class Console : MonoBehaviour
     
     private static void SpawnEntityOrItem()
     {
-        if (_command.Length < 2 || !Enum.TryParse(_command[1], true, out ID id)) return;
-        
-        int count;
-        if (_command.Length < 3) count = 1;
-        else if (!int.TryParse(_command[2], out count)) return;
+        bool explicitCommand = _command[0] == "i" || _command[0] == "e";
+        int idIndex = explicitCommand ? 1 : 0;
+        if (_command.Length <= idIndex || !Enum.TryParse(_command[idIndex], true, out ID id)) return;
 
-        if (_command[0] == "i")
+        int countIndex = idIndex + 1;
+        int count;
+        if (_command.Length <= countIndex) count = 1;
+        else if (!int.TryParse(_command[countIndex], out count)) return;
+
+        bool toInventory = explicitCommand ? _command[0] == "i" : !Entity.Dictionary.ContainsKey(id);
+        if (toInventory)
         {
             Main.PlayerInfo.Storage.CreateAndAddItem(id, count);
-            Inventory.RefreshInventory(); 
+            Inventory.RefreshInventory();
+            return;
         }
-        else
+
+        for (int i = 0; i < count; i++)
         {
-            for (int i = 0; i < count; i++)
-            {
-                // Items (Spear, logs, ...) aren't registered as world entities, so
-                // spawn them as dropped items instead of crashing on a missing key.
-                if (!Entity.Dictionary.ContainsKey(id))
-                    Entity.SpawnItem(id, Main.PlayerInfo.position);
-                else
-                    Entity.Spawn(id, Vector3Int.FloorToInt(Main.PlayerInfo.position));
-            } 
+            // Items (Spear, logs, ...) aren't registered as world entities, so
+            // spawn them as dropped items instead of crashing on a missing key.
+            if (!Entity.Dictionary.ContainsKey(id))
+                Entity.SpawnItem(id, Main.PlayerInfo.position);
+            else
+                Entity.Spawn(id, Vector3Int.FloorToInt(Main.PlayerInfo.position));
         }
     }
 
