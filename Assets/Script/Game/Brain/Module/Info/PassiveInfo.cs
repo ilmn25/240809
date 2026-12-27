@@ -8,7 +8,7 @@ public class PassiveInfo : MobInfo
     /// sprite or combat reach on top.</summary>
     public static PassiveInfo CreateNpc() => new PassiveInfo()
     {
-        HealthMax = 50,
+        HealthMax = 100,
         SpeedGround = 5,
         SpeedAir = 6,
         DistRoam = 3,

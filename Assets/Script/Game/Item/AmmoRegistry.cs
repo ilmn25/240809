@@ -15,12 +15,12 @@ public static class AmmoRegistry
     {
         { ID.Bullet, new RangedProjectileInfo {
             Sprite = ID.BulletProjectile,
-            Damage = 5, Knockback = 6, CritChance = 10,
+            Damage = 10, Knockback = 6, CritChance = 10,
             LifeSpan = 10000, Speed = 60, Radius = 0.1f, Penetration = 1,
         } },
         { ID.IncendiaryBullet, new FlameProjectile {
             Sprite = ID.BulletProjectile,
-            Damage = 2, Knockback = 5, CritChance = 10,
+            Damage = 4, Knockback = 5, CritChance = 10,
             LifeSpan = 10000, Speed = 60, Radius = 0.1f, Penetration = 1,
         } },
         { ID.ShotgunRound, new ShotgunProjectileInfo {
@@ -28,7 +28,7 @@ public static class AmmoRegistry
             Pellets = 6, SpreadAngle = 10f,
             Pellet = new RangedProjectileInfo {
                 Sprite = ID.BulletProjectile,
-                Damage = 3, Knockback = 4, CritChance = 5,
+                Damage = 6, Knockback = 4, CritChance = 5,
                 LifeSpan = 10000, Speed = 60, Radius = 0.1f,
             },
         } },

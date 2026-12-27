@@ -6,7 +6,7 @@ public class PetMachine : GroundMobMachine
 {
     private static readonly ProjectileInfo Bite = new ContactDamageProjectileInfo
     {
-        Damage = 2,
+        Damage = 4,
         Knockback = 12,
         CritChance = 10,
         Radius = 0.9f,
@@ -34,7 +34,7 @@ public class PetMachine : GroundMobMachine
     {
         return new PassiveInfo
         {
-            HealthMax = 20,
+            HealthMax = 40,
             SpeedGround = 10,
             SpeedAir = 10,
             DistAttack = 2,

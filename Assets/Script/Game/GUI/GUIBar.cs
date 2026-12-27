@@ -44,27 +44,34 @@ public abstract class GUIBar
 
         private void ContinueAfter(GUIBar lead)
         {
-                int icons = Mathf.Clamp(lead.Max, 0, lead.Bar.Count);
+                int icons = Mathf.Clamp((lead.Max + lead.UnitsPerIcon - 1) / lead.UnitsPerIcon, 0, lead.Bar.Count);
                 float x = lead._rect.localPosition.x + icons * IconSpacing;
                 _rect.localPosition = new Vector3(x, lead._rect.localPosition.y, 0);
         }
 
         protected abstract int Max { get; }
         protected abstract int Current { get; }
+        protected virtual int UnitsPerIcon => 1;
         protected abstract string FullIcon { get; }
         protected abstract string EmptyIcon { get; }
+        protected virtual string HalfIcon => null;
 
         private void Logic()
         {
                 for (int i = 0; i < Bar.Count; i += 1)
                 {
-                        if (i >= Max)
+                        int target = (i + 1) * UnitsPerIcon;
+                        if (target > Max)
                         {
                                 Bar[i].sprite = Cache.LoadSprite("GUI/Null");
                         }
-                        else if (i < Current)
+                        else if (target <= Current)
                         {
                                 Bar[i].sprite = Cache.LoadSprite(FullIcon);
+                        }
+                        else if (HalfIcon != null && target - UnitsPerIcon / 2 <= Current)
+                        {
+                                Bar[i].sprite = Cache.LoadSprite(HalfIcon);
                         }
                         else
                         {
@@ -80,8 +87,10 @@ public class GUIHealthBar : GUIBar
 
         protected override int Max => Main.PlayerInfo.HealthMax;
         protected override int Current => Main.PlayerInfo.Health;
+        protected override int UnitsPerIcon => 2;
         protected override string FullIcon => "GUI/GUIHeartFull";
         protected override string EmptyIcon => "GUI/GUIHeartEmpty";
+        protected override string HalfIcon => "GUI/GUIHeartHalf";
 }
 
 public class GUIHungerBar : GUIBar

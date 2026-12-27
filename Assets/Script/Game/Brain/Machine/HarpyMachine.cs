@@ -13,7 +13,7 @@ public class HarpyMachine : GroundMobMachine
     private bool _committed;               // latched once grouped — keeps them attacking
 
     private static readonly ProjectileInfo TalonProjectile = new ContactDamageProjectileInfo {
-        Damage = 3,
+        Damage = 6,
         Knockback = 9,
         CritChance = 10,
         Radius = 0.8f,
@@ -23,7 +23,7 @@ public class HarpyMachine : GroundMobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 16,
+            HealthMax = 32,
             DistAttack = 2,
             DistAlert = 16,
             DistDisengage = 26,

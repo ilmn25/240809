@@ -17,7 +17,7 @@ public class CaravanMachine : GroundMobMachine
     {
         return new PassiveInfo()
         {
-            HealthMax = 100,
+            HealthMax = 200,
             SpeedGround = 0,
             SpeedAir = 7,
             IsNPC = true,

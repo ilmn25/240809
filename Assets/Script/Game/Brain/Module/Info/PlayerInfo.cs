@@ -92,7 +92,7 @@ public class PlayerInfo : MobInfo
     private const float MoveHungerInterval = 45f;
     private float _moveHungerAccumulator;
     private static readonly StatusEffect WellFed = new StatusEffect(
-        ID.WellFed, EffectType.Heal, duration: 120f, tickInterval: 10f, amountPerTick: 1, name: "Well Fed");
+        ID.WellFed, EffectType.Heal, duration: 120f, tickInterval: 10f, amountPerTick: 2, name: "Well Fed");
 
     public int BaseHealthMax;
     private enum HungerStage { None, I, II, III, IV, V }
@@ -171,7 +171,7 @@ public class PlayerInfo : MobInfo
                 yield return new WaitForSeconds(120);
                 if (Hunger <= 0)  
                 {
-                    ApplyDamage(1);
+                    ApplyDamage(2);
                     Audio.PlaySFX(SfxID.HitPlayer, position);
                 }
                 else Hunger--; 
@@ -411,7 +411,7 @@ public class PlayerInfo : MobInfo
         else {
             if (AirTime > 75)
             {
-                int change = (int)(Velocity.y * 3 / Gravity);
+                int change = (int)(Velocity.y * 6 / Gravity);
                 if (change > 0) ApplyHeal(change);
                 else ApplyDamage(-change);
                 Audio.PlaySFX(SfxID.HitPlayer, position);

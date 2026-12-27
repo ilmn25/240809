@@ -19,7 +19,7 @@ public class CowMachine : AnimalMachine
     {
         return new CowInfo()
         {
-            HealthMax = 20,
+            HealthMax = 40,
             SpeedGround = 5,
             SpeedAir = 5,
             PathAir = 3,

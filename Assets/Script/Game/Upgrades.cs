@@ -6,7 +6,7 @@ public enum UpgradeId { MaxHealth, MaxStamina, MoveSpeed, MaxHunger, StaminaRege
 public static class Upgrades
 {
     public const int BasePrice = 80;
-    public const int MaxHealthBonus = 1;
+    public const int MaxHealthBonus = 2;
     public const float MaxStaminaBonus = 10f;
     public const float MoveSpeedBonus = 0.03f;
     public const float MoveSpeedBonusCap = 0.15f;

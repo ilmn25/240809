@@ -14,7 +14,7 @@ public class HornetMachine : GroundMobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 3,
+            HealthMax = 6,
             DistAttack = 2,
             DistAlert = 7,
             DistDisengage = 7,

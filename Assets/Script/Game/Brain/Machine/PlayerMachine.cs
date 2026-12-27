@@ -91,7 +91,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             targetHitboxType = HitboxType.Passive,
             Storage = new Storage(9),
             Backpack = new Storage(18) { Limited = true },
-            HealthMax = 8,
+            HealthMax = 16,
             Mana = 100,
             Sanity = 100,
             Stamina = PlayerInfo.StaminaMax,

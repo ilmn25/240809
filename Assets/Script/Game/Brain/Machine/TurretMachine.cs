@@ -13,7 +13,7 @@ public class TurretMachine : MobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 20,
+            HealthMax = 40,
             DistAttack = 18,
             DistAlert = 20,
             CharSprite = ID.Turret,

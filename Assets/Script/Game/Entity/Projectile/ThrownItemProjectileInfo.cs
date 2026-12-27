@@ -12,7 +12,7 @@ public class ThrownItemProjectileInfo : RangedProjectileInfo
         _item = item;
         _drop = drop;
         Sprite = item.ID;
-        Damage = 2;
+        Damage = 4;
         Knockback = 6;
         CritChance = 5;
         Radius = 0.35f;

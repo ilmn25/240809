@@ -9,7 +9,7 @@ public class LatcherMachine : LatchingMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 15,
+            HealthMax = 30,
             DistAttack = 8,
             DistAlert = 10,
             PathJump = 2,

@@ -10,7 +10,7 @@ public class ArtilleryMachine : HostileMeleeMachine
 
     private static readonly ProjectileInfo Lob = new RangedProjectileInfo
     {
-        Damage = 4,
+        Damage = 8,
         Knockback = 8,
         CritChance = 5,
         Radius = 0.3f,

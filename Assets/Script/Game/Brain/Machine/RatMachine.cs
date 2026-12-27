@@ -31,7 +31,7 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
     {
         return new RatInfo()
         {
-            HealthMax = 5,
+            HealthMax = 10,
             DistAttack = 2,
             DistAlert = 12,
             DistDisengage = FleeDistance,

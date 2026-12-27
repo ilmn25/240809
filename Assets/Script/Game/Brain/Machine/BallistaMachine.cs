@@ -12,7 +12,7 @@ public class BallistaMachine : MobMachine
 
     private static readonly FlameProjectile Bolt = new FlameProjectile {
         Sprite = ID.FlameArrow,
-        Damage = 3,
+        Damage = 6,
         Knockback = 6,
         CritChance = 5,
         LifeSpan = 200,
@@ -27,7 +27,7 @@ public class BallistaMachine : MobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 60,
+            HealthMax = 120,
             CharSprite = ID.Ballista,
             DistDisengage = 20,
         };

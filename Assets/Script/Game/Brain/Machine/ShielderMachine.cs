@@ -5,7 +5,7 @@ public class ShielderMachine : HostileMeleeMachine
     private const float BraceRange = 3.5f;
     private const float BraceTime = 1.2f;
     private const float BraceCooldown = 3.5f;
-    private const int BraceDefense = 2;
+    private const int BraceDefense = 4;
     private const float BraceKnockbackResistance = 0.2f;
 
     private float _timer;

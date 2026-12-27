@@ -20,7 +20,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     {
         return new GnomeInfo
         {
-            HealthMax = 5,
+            HealthMax = 10,
             DistAttack = 1,
             DistAlert = AlertDistance,
             DistDisengage = DisengageDistance,

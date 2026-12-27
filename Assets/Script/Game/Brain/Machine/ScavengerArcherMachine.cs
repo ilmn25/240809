@@ -10,7 +10,7 @@ public class ScavengerArcherMachine : ScoutMachine
     {
         return new EnemyInfo
         {
-            HealthMax = 6,
+            HealthMax = 12,
             SpeedGround = 4,
             DistAttack = 9,
             DistAlert = 6,

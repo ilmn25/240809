@@ -91,10 +91,10 @@ public partial class Item
         AddConsumableDefinition(ID.AbyssDelicacy, 14, "A layered delicacy of deep-abyss ingredients, deeply filling.", stackSize: 20);
         AddConsumableDefinition(ID.CrimsonSoup, 12, "A rich crimson soup, warming and restorative.", stackSize: 20);
         AddConsumableDefinition(ID.Berries, 2, "A small handful of wild berries, edible for a little hunger.", stackSize: 40, worth: 2);
-        AddConsumableDefinition(ID.CookedDeathcap, 0, "A cooked mushroom that restores health.", materials: new Dictionary<ID, int> { { ID.Deathcap, 1 } }, time: 2000, healValue: 6);
-        AddConsumableDefinition(ID.Bandages, 0, "Clean bandages that patch up wounds.", materials: new Dictionary<ID, int> { { ID.Fabric, 1 } }, healValue: 6);
+        AddConsumableDefinition(ID.CookedDeathcap, 0, "A cooked mushroom that restores health.", materials: new Dictionary<ID, int> { { ID.Deathcap, 1 } }, time: 2000, healValue: 12);
+        AddConsumableDefinition(ID.Bandages, 0, "Clean bandages that patch up wounds.", materials: new Dictionary<ID, int> { { ID.Fabric, 1 } }, healValue: 12);
         Item heart = Make(ID.Heart, ItemType.Consumable, "A still-warm heart that mends wounds when picked up.", 1);
-        heart.HealValue = 4;
+        heart.HealValue = 8;
         heart.HealOnPickup = true;
         heart.DespawnTime = 20f;
         Register(heart);
@@ -139,9 +139,9 @@ public partial class Item
         AddMaterialDefinition(ID.Wood, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 4);
         AddMaterialDefinition(ID.MourningWood, "Eerie wood harvested from a tree mimic.", burnResult: ID.Charcoal, worth: 6);
         AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Wood, 3 } }, time:1000, burnResult: ID.Charcoal);
-        AddConsumableDefinition(ID.Deathcap, 2, "A rare poisonous mushroom. Eating it raw hurts.", damageValue: 2, worth: 4);
+        AddConsumableDefinition(ID.Deathcap, 2, "A rare poisonous mushroom. Eating it raw hurts.", damageValue: 4, worth: 4);
         AddConsumableDefinition(ID.OysterShrooms, 3, "A cluster of oyster mushrooms, tender and savoury.", worth: 4);
-        AddConsumableDefinition(ID.Toadstool, 2, "A spotted toadstool. Eating it raw hurts.", damageValue: 2, worth: 4);
+        AddConsumableDefinition(ID.Toadstool, 2, "A spotted toadstool. Eating it raw hurts.", damageValue: 4, worth: 4);
         AddMaterialDefinition(ID.Orchids, "A delicate wild orchid that grows in grassy meadows.", worth: 2);
         AddMaterialDefinition(ID.Cotton, "Fluffy cotton bolls, spun into thread and cloth.", burnResult: ID.Ash, worth: 3);
         AddMaterialDefinition(ID.Tulips, "A bright tulips that blooms in sunny meadows.", worth: 2);
@@ -153,7 +153,7 @@ public partial class Item
         AddMaterialDefinition(ID.Gold, "A gleaming gold coin, the largest denomination.", materials: new Dictionary<ID, int> { { ID.Silver, CoinsPerTier } }, stackSize: CoinsPerTier, worth: GoldWorth);
         AddMaterialDefinition(ID.Silver, "A polished silver coin, worth forty copper.", materials: new Dictionary<ID, int> { { ID.Copper, CoinsPerTier } }, stackSize: CoinsPerTier, worth: SilverWorth);
         AddMaterialDefinition(ID.PetrifiedDelver, "The calcified or crystallized remains of an explorer from a bygone era. Their body has fused with the environment, and the relic is lodged in their chest or hands like a heart.", worth: 3 * GoldWorth);
-        AddConsumableDefinition(ID.CradleOfBlood, 0, "A dark cradle brimming with vital blood. Consuming it permanently increases your max health.", stackSize: 10, maxHpBonus: 2, worth: 5 * GoldWorth);
+        AddConsumableDefinition(ID.CradleOfBlood, 0, "A dark cradle brimming with vital blood. Consuming it permanently increases your max health.", stackSize: 10, maxHpBonus: 4, worth: 5 * GoldWorth);
         AddRelicDefinition(ID.StarCompass, "A relic of the Abyss that always points the way to the deepest treasures, no matter how far the descent.", ItemRarity.Epic, worth: 8 * GoldWorth);
         AddRelicDefinition(ID.UnheardBell, "A relic of the Abyss that rings only in silence, its tone said to reveal what lies hidden in the dark.", ItemRarity.Epic, worth: 8 * GoldWorth);
         AddRelicDefinition(ID.BlazeReap, "A relic of the Abyss that draws the fire of the deep, ready to rain destruction from on high.", ItemRarity.Legendary, worth: 15 * GoldWorth);
@@ -274,7 +274,7 @@ public partial class Item
             range: 1,
             projectileInfo: new EggProjectileInfo {
                 Sprite = ID.Egg,
-                Damage = 1,
+                Damage = 2,
                 Knockback = 6,
                 CritChance = 5,
                 Spread = 1.5f,
@@ -428,7 +428,7 @@ public partial class Item
                 FuseAfterLanding = 1.5f,
                 Ammo = ID.Grenade,
                 Blast = new ExplosionProjectileInfo {
-                    Damage = 12,
+                    Damage = 24,
                     Knockback = 12,
                     Radius = 3f,
                     Sprite = ID.BulletProjectile,
@@ -463,7 +463,7 @@ public partial class Item
                 FuseAfterLanding = 2f,
                 Ammo = ID.PipeBomb,
                 Blast = new ExplosionProjectileInfo {
-                    Damage = 34,
+                    Damage = 68,
                     Knockback = 20,
                     Radius = 3.5f,
                     Sprite = ID.BulletProjectile,
@@ -515,7 +515,7 @@ public partial class Item
             sfx: SfxID.Pistol,
             projectileInfo: new FlameProjectile {
                 Sprite = ID.BulletProjectile,
-                Damage = 2,
+                Damage = 4,
                 Knockback = 9,
                 CritChance = 10,
                 Spread = 1.5f, Recoil = 7f,
@@ -598,7 +598,7 @@ public partial class Item
     {
         new ToolSpec {
             Id = ID.Dagger,
-            Speed = 2.0f, Damage = 2, Knockback = 6, CritChance = 15,
+            Speed = 2.0f, Damage = 4, Knockback = 6, CritChance = 15,
             ProjectileSpeed = 2, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 1, Durability = 300,
             Description = "A quick, short-bladed dagger. The fastest strike there is, but it only ever finds one target.",
@@ -607,7 +607,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.Rapier,
-            Speed = 1.8f, Damage = 3, Knockback = 8, CritChance = 20,
+            Speed = 1.8f, Damage = 6, Knockback = 8, CritChance = 20,
             Gesture = ItemGesture.Thrust,
             ProjectileSpeed = 1.6f, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 1, Lunge = 2f, HitEffect = WeaponEffects.Bleeding, HitEffectOnCrit = true,
@@ -617,7 +617,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.SteelSword,
-            Speed = 1.3f, Damage = 5, Knockback = 14, CritChance = 10,
+            Speed = 1.3f, Damage = 10, Knockback = 14, CritChance = 10,
             ProjectileSpeed = 1, Radius = 1.5f, Breaking = 1, Operation = OperationType.Cutting,
             Description = "A sharp steel sword, balanced for battle.",
             Materials = new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Stake, 2 } },
@@ -625,7 +625,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.Femur,
-            Speed = 1.3f, Damage = 3, Knockback = 12, CritChance = 10,
+            Speed = 1.3f, Damage = 6, Knockback = 12, CritChance = 10,
             ProjectileSpeed = 1.65f, Radius = 2.6f, Breaking = 1, Operation = OperationType.Cutting,
             Durability = 75,
             Description = "A heavy leg bone from someone's remains. Slow to swing, but it sweeps through everything in front of it.",
@@ -634,7 +634,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.Sledgehammer,
-            Speed = 0.6f, Damage = 3, Knockback = 20, CritChance = 5,
+            Speed = 0.6f, Damage = 6, Knockback = 20, CritChance = 5,
             ProjectileSpeed = 1.2f, Radius = 2f, Breaking = 1, Operation = OperationType.Cutting,
             HitEffect = WeaponEffects.Stagger, HitEffectOnCrit = true,
             Description = "A heavy sledgehammer. The slowest weapon there is, but its crits stagger everything in its arc.",
@@ -645,7 +645,7 @@ public partial class Item
         new ToolSpec {
             Id = ID.Javelin,
             Gesture = ItemGesture.Shoot,
-            Speed = 0.8f, Damage = 2, Knockback = 20, CritChance = 15,
+            Speed = 0.8f, Damage = 4, Knockback = 20, CritChance = 15,
             Spread = 1.5f,
             ProjectileSpeed = 20, Radius = 0.3f, Ammo = ID.Javelin, Sprite = ID.Javelin, Penetration = 1,
             LifeSpan = 10000, Gravity = -22f,
@@ -659,7 +659,7 @@ public partial class Item
         new ToolSpec {
             Id = ID.Spear,
             Gesture = ItemGesture.Thrust,
-            Speed = 1.1f, Damage = 3, Knockback = 12, CritChance = 10,
+            Speed = 1.1f, Damage = 6, Knockback = 12, CritChance = 10,
             ProjectileSpeed = 1.1f, Radius = 2.2f, Breaking = 1, Operation = OperationType.Cutting,
             Targets = 0, Lunge = 1f,
             Description = "A long thrusting spear. Its reach skewers everything in front of you.",
@@ -668,23 +668,23 @@ public partial class Item
         },
 
         // Bows trade rate of fire for reach and punch.
-        Bow(ID.ShortBow, drawSeconds: 0.45f, damage: 3, arrowSpeed: 24, knockback: 8, crit: 10, durability: 300,
+        Bow(ID.ShortBow, drawSeconds: 0.45f, damage: 6, arrowSpeed: 24, knockback: 8, crit: 10, durability: 300,
             description: "A short, quick-drawing bow. Light arrows fly a little slow, but they hit like a mule's kick.",
             materials: new Dictionary<ID, int> { { ID.Sticks, 4 }, { ID.Fabric, 1 } }),
-        Bow(ID.LongBow, drawSeconds: 0.85f, damage: 6, arrowSpeed: 30, knockback: 12, crit: 15, durability: 400,
+        Bow(ID.LongBow, drawSeconds: 0.85f, damage: 12, arrowSpeed: 30, knockback: 12, crit: 15, durability: 400,
             description: "A tall bow of seasoned wood. Slow to draw, but the arrow flies further and hits far harder.",
             materials: new Dictionary<ID, int> { { ID.Sticks, 8 }, { ID.Fabric, 2 } }),
-        Bow(ID.CompoundBow, drawSeconds: 1.15f, damage: 8, arrowSpeed: 36, knockback: 16, crit: 20, durability: 500,
+        Bow(ID.CompoundBow, drawSeconds: 1.15f, damage: 16, arrowSpeed: 36, knockback: 16, crit: 20, durability: 500,
             description: "Pulleys and steel limbs store the draw for you. Every arrow leaves flat, fast, and with a wicked bite.",
             materials: new Dictionary<ID, int> { { ID.Steel, 3 }, { ID.Plank, 2 }, { ID.Fabric, 1 } }),
-        Bow(ID.Crossbow, drawSeconds: 1.5f, damage: 10, arrowSpeed: 42, knockback: 20, crit: 25, durability: 600,
+        Bow(ID.Crossbow, drawSeconds: 1.5f, damage: 20, arrowSpeed: 42, knockback: 20, crit: 25, durability: 600,
             description: "A steel-armed crossbow. The longest reload there is, but nothing else throws an arrow as fast or as hard.",
             materials: new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Plank, 3 }, { ID.Fabric, 1 } }),
 
         new ToolSpec {
             Id = ID.Pistol,
             Gesture = ItemGesture.Shoot, Sfx = SfxID.Pistol,
-            Speed = 0.6f, Damage = 5, Knockback = 10, CritChance = 10,
+            Speed = 0.6f, Damage = 10, Knockback = 10, CritChance = 10,
             Spread = 1.2f, Recoil = 7f,
             ProjectileSpeed = 60, Radius = 0.1f, Ammo = ID.Bullet, Sprite = ID.BulletProjectile,
             Penetration = 1, LifeSpan = 10000, ProjectileOffset = 1.016f,
@@ -695,7 +695,7 @@ public partial class Item
         new ToolSpec {
             Id = ID.Shotgun,
             Gesture = ItemGesture.Shoot, Sfx = SfxID.Pistol,
-            Speed = 0.7f, Damage = 3, Knockback = 10, CritChance = 5,
+            Speed = 0.7f, Damage = 6, Knockback = 10, CritChance = 5,
             Recoil = 14f,
             ProjectileSpeed = 60, Radius = 0.1f, Ammo = ID.ShotgunRound, Sprite = ID.BulletProjectile,
             LifeSpan = 10000, ProjectileOffset = 1.4f,
@@ -706,7 +706,7 @@ public partial class Item
         new ToolSpec {
             Id = ID.Minigun,
             Gesture = ItemGesture.Shoot, Sfx = SfxID.Minigun,
-            Speed = 2f, Damage = 3, Knockback = 7, CritChance = 10,
+            Speed = 2f, Damage = 6, Knockback = 7, CritChance = 10,
             Spread = 2.5f, Recoil = 5f,
             ProjectileSpeed = 60, Radius = 0.1f, Ammo = ID.Bullet, Sprite = ID.BulletProjectile,
             Penetration = 1, LifeSpan = 10000, ProjectileOffset = 1.4f, Durability = -1,
@@ -717,7 +717,7 @@ public partial class Item
 
         new ToolSpec {
             Id = ID.CrudePickaxe,
-            Speed = 2.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 2.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 4, Radius = 2, Breaking = 1, Operation = OperationType.Mining,
             Targets = 1, Durability = 150,
             Description = "A rough pickaxe for early mining.",
@@ -726,7 +726,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.LeadPickaxe,
-            Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 1.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 2, Operation = OperationType.Mining,
             Targets = 1,
             Description = "Basic pickaxe for gathering stone and ores.",
@@ -735,7 +735,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.CrudeHatchet,
-            Speed = 2.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 2.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 1, Operation = OperationType.Chopping,
             Targets = 1, Durability = 300,
             Description = "A rough hatchet for early woodcutting.",
@@ -744,7 +744,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.LeadHatchet,
-            Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 1.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 1, Operation = OperationType.Chopping,
             Targets = 1,
             Description = "Stone hatchet for chopping wood.",
@@ -753,7 +753,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.SteelAxe,
-            Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 1.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 2, Operation = OperationType.Chopping,
             Description = "Axe forged from metal for tougher timber.",
             Materials = new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Stake, 5 } },
@@ -761,7 +761,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.SteelPickaxe,
-            Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 1.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2.5f, Radius = 2, Breaking = 3, Operation = OperationType.Mining,
             Targets = 1,
             Description = "A pickaxe forged from steel for tougher stone.",
@@ -770,7 +770,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.DiamondAxe,
-            Speed = 1.4f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 1.4f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 4, Operation = OperationType.Chopping,
             Description = "A premium diamond axe for efficient cutting.",
             Materials = new Dictionary<ID, int> { { ID.Brick, 1 }, { ID.Stake, 2 } },
@@ -778,7 +778,7 @@ public partial class Item
         },
         new ToolSpec {
             Id = ID.Hammer,
-            Speed = 2.8f, Damage = 1, Knockback = 10, CritChance = 10,
+            Speed = 2.8f, Damage = 2, Knockback = 10, CritChance = 10,
             ProjectileSpeed = 2, Radius = 2, Breaking = 3, Operation = OperationType.Dismantling,
             Description = "A rough mallet. The only tool that takes a placed structure apart intact.",
             Materials = new Dictionary<ID, int> { { ID.Flint, 1 }, { ID.Sticks, 2 } },

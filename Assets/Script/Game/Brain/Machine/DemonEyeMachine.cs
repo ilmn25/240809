@@ -14,7 +14,7 @@ public class DemonEyeMachine : FlyingEnemyMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 24,
+            HealthMax = 48,
             DistAttack = 1,
             DistAlert = 7,
             DistDisengage = 10,

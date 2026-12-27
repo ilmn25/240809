@@ -18,7 +18,7 @@ public class CultistMachine : GroundMobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 30,
+            HealthMax = 60,
             DistAlert = 16,
             DistDisengage = 20,
             DistRoam = 5,

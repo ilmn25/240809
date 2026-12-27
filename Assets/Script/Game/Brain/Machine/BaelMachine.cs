@@ -10,7 +10,7 @@ public class BaelMachine : GroundMobMachine
 
     private static readonly ProjectileInfo Claw = new ContactDamageProjectileInfo
     {
-        Damage = 6,
+        Damage = 12,
         Knockback = 14,
         CritChance = 10,
         Radius = 1.1f,
@@ -26,7 +26,7 @@ public class BaelMachine : GroundMobMachine
         {
             Boss = true,
             KnockBackResistance = 0.15f,
-            HealthMax = 300,
+            HealthMax = 600,
             DistAttack = 2,
             DistAlert = 12,
             DistDisengage = 20,
@@ -36,7 +36,7 @@ public class BaelMachine : GroundMobMachine
             SpeedLogic = 3f,
             PathJump = 1,
             PathAir = 3,
-            Defense = 1,
+            Defense = 2,
             DeathSfx = SfxID.Thunder,
         };
     }

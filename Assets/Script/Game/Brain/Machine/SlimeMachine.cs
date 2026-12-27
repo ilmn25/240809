@@ -6,7 +6,7 @@ public class SlimeMachine : MobMachine
     {
         return new SlimeInfo
         {
-            HealthMax = 6,
+            HealthMax = 12,
             Defense = 0,
             DistAttack = 3,
             DistAlert = 64,

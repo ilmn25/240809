@@ -56,8 +56,8 @@ public static class MawQuota
             {
                 save.mawStreak++;
                 foreach (PlayerInfo player in save.players)
-                    GrantMaxHealth(player, 1);
-                BarkModule.Warn("The Maw accepts your tribute. (+1 max health)");
+                    GrantMaxHealth(player, 2);
+                BarkModule.Warn("The Maw accepts your tribute. (+2 max health)");
             }
             else
             {
@@ -84,8 +84,8 @@ public static class MawQuota
     private static void DevourMaxHealth(PlayerInfo player)
     {
         if (player == null) return;
-        player.BaseHealthMax = Mathf.Max(1, player.BaseHealthMax - 1);
-        player.HealthMax = Mathf.Max(1, player.HealthMax - 1);
+        player.BaseHealthMax = Mathf.Max(1, player.BaseHealthMax - 2);
+        player.HealthMax = Mathf.Max(1, player.HealthMax - 2);
         if (player.Health > player.HealthMax) player.ApplyDamage(player.Health - player.HealthMax);
         GUIBar.Update();
     }

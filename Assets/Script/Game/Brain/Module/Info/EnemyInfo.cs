@@ -5,8 +5,8 @@ using UnityEngine;
 public class EnemyInfo : MobInfo
 {
     private const float CoinDropChance = 0.25f;
-    private const float CoinValueMinMultiplier = 0.15f;
-    private const float CoinValueMaxMultiplier = 0.5f;
+    private const float CoinValueMinMultiplier = 0.075f;
+    private const float CoinValueMaxMultiplier = 0.25f;
     private const float HeartDropChance = 0.15f;
     private const float StuckRecoverTime = 4f;
     private const int StuckBlinkDistance = 6;

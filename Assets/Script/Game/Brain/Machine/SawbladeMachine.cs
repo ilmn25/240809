@@ -11,7 +11,7 @@ public class SawbladeMachine : MobMachine
     private const int ContactInterval = 12; // frames between contact-damage checks
 
     private static readonly ContactDamageProjectileInfo Blade = new ContactDamageProjectileInfo {
-        Damage = 4,
+        Damage = 8,
         Knockback = 10,
         CritChance = 10,
         Radius = 0.7f,
@@ -24,7 +24,7 @@ public class SawbladeMachine : MobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 30,
+            HealthMax = 60,
             CharSprite = ID.Sawblade,
             DistDisengage = 20,
         };

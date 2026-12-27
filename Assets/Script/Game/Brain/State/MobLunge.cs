@@ -12,7 +12,7 @@ class MobLunge : MobState
 
     private static readonly ProjectileInfo Impact = new ContactDamageProjectileInfo
     {
-        Damage = 3,
+        Damage = 6,
         Knockback = 10,
         CritChance = 10,
         Radius = 0.8f,

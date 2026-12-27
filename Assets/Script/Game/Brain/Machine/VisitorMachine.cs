@@ -3,7 +3,7 @@ using System.Collections.Generic;
 public class VisitorMachine : GroundMobMachine
 {
     private static readonly ProjectileInfo ClawProjectile = new ContactDamageProjectileInfo {
-        Damage = 8,          // very strong — kills most players in a couple hits
+        Damage = 16,          // very strong — kills most players in a couple hits
         Knockback = 16,
         CritChance = 20,
         Radius = 1.0f,
@@ -17,7 +17,7 @@ public class VisitorMachine : GroundMobMachine
         return new VisitorInfo()
         {
             Mimic = mimic,
-            HealthMax = mimic?.HealthMax ?? 8,
+            HealthMax = mimic?.HealthMax ?? 16,
             CharSprite = mimic?.CharSprite ?? ID.Chito,
             SpeedGround = 8,
             SpeedAir = 10,

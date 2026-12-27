@@ -12,7 +12,7 @@ public class RoosterMachine : NestDwellerMachine
     {
         return new PassiveInfo()
         {
-            HealthMax = 16,
+            HealthMax = 32,
             SpeedGround = 7,
             SpeedAir = 8,
             PathAir = 3,

@@ -7,7 +7,7 @@ public class ScoutMachine : GroundMobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 12,
+            HealthMax = 24,
             SpeedGround = 4,
             DistAttack = 18,
         }; 

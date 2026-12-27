@@ -8,7 +8,7 @@ using UnityEngine;
 public class PigeonMachine : GroundMobMachine
 {
     private static readonly PoopProjectileInfo PoopProjectile = new PoopProjectileInfo {
-        Damage = 2,
+        Damage = 1,
         Knockback = 4,
         Radius = 0.6f,
         Speed = 10f,
@@ -39,7 +39,7 @@ public class PigeonMachine : GroundMobMachine
     {
         return new PigeonInfo()
         {
-            HealthMax = 8,
+            HealthMax = 16,
             DistAlert = 20,
             DistDisengage = FleeDistance,
             DistEscape = FleeDistance,

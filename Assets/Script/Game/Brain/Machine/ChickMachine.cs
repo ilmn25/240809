@@ -18,7 +18,7 @@ public class ChickMachine : AnimalMachine, IActionSecondaryInteract, INestDwelle
     {
         return new ChickInfo()
         {
-            HealthMax = 8,     // fragile baby chick
+            HealthMax = 16,     // fragile baby chick
             SpeedGround = 8,   // quick to scurry
             SpeedAir = 9,
             PathAir = 3,

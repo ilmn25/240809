@@ -34,7 +34,7 @@ public class FlowerMimicMachine : GroundMobMachine
     {
         return new FlowerMimicInfo()
         {
-            HealthMax = 12,
+            HealthMax = 24,
             DistAttack = 2,
             DistAlert = 12,
             DistDisengage = 20,

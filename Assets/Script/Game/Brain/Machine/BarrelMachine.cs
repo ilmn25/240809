@@ -4,7 +4,7 @@ using Random = UnityEngine.Random;
 public class BarrelMachine : StructureMachine, IActionSecondaryInteract
 {
     private const float ExplosionRadius = 3f;
-    private const int ExplosionDamage = 14;
+    private const int ExplosionDamage = 28;
     private const float ExplosionKnockback = 12f;
     private const int PlankCount = 3;
     private const float FuseTime = 2f;

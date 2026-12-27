@@ -4,7 +4,7 @@ public class BloaterMachine : SuicideBomberMachine
 {
     private static readonly ExplosionProjectileInfo AcidBlast = new()
     {
-        Damage = 4,
+        Damage = 8,
         Knockback = 10,
         Radius = 3.2f,
         Sprite = ID.BulletProjectile,
@@ -22,7 +22,7 @@ public class BloaterMachine : SuicideBomberMachine
     {
         return new EnemyInfo
         {
-            HealthMax = 18,
+            HealthMax = 36,
             DistAttack = 2,
             DistAlert = 32,
             DistDisengage = 64,

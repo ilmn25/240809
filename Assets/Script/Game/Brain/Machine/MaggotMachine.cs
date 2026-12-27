@@ -18,7 +18,7 @@ public class MaggotMachine : GroundMobMachine
     {
         return new EnemyInfo
         {
-            HealthMax = 3,
+            HealthMax = 6,
             DistAttack = 1,
             DistAlert = 12,
             DistDisengage = 20,

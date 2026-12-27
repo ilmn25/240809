@@ -11,7 +11,7 @@ public class MoleMachine : HostileMeleeMachine
 
     private static readonly ProjectileInfo Mortar = new RockProjectile
     {
-        Damage = 1,
+        Damage = 2,
         Knockback = 9,
         CritChance = 5,
         Radius = 0.35f,
@@ -43,7 +43,7 @@ public class MoleMachine : HostileMeleeMachine
     {
         return new MoleInfo
         {
-            HealthMax = 10,
+            HealthMax = 20,
             DistAttack = 2,
             DistAlert = 24,
             DistDisengage = 40,

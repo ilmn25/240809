@@ -69,7 +69,7 @@ public class TreeMimicMachine : GroundMobMachine
     {
         return new TreeMimicInfo()
         {
-            HealthMax = 30,
+            HealthMax = 60,
             DistAttack = 2,
             DistAlert = 16,            // how far away it notices and starts following
             DistDisengage = FleeDistance,

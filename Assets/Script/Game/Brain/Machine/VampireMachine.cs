@@ -10,7 +10,7 @@ public class VampireMachine : GroundMobMachine
     protected override bool UsesDoorBash => true;
 
     private static readonly ProjectileInfo BiteProjectile = new ContactDamageProjectileInfo {
-        Damage = 4,
+        Damage = 8,
         Knockback = 10,
         CritChance = 15,
         Radius = 0.9f,
@@ -28,7 +28,7 @@ public class VampireMachine : GroundMobMachine
     {
         return new VampireInfo()
         {
-            HealthMax = 40,
+            HealthMax = 80,
             DistAlert = 18,
             DistDisengage = 26,
             DistRoam = 7,

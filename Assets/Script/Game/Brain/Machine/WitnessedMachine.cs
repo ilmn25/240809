@@ -4,7 +4,7 @@ public class WitnessedMachine : SuicideBomberMachine
 {
     private static readonly ExplosionProjectileInfo BlastInfo = new()
     {
-        Damage = 8,
+        Damage = 16,
         Knockback = 18,
         Radius = 2.8f,
         Sprite = ID.BulletProjectile,
@@ -22,7 +22,7 @@ public class WitnessedMachine : SuicideBomberMachine
     {
         return new EnemyInfo
         {
-            HealthMax = 16,
+            HealthMax = 32,
             DistAttack = 2,
             DistAlert = 32,
             DistDisengage = 64,

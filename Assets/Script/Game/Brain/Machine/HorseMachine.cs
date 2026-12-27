@@ -8,7 +8,7 @@ public class HorseMachine : PetMachine
     {
         return new PassiveInfo
         {
-            HealthMax = 40,
+            HealthMax = 80,
             SpeedGround = 11,
             SpeedAir = 11,
             DistAttack = 2,

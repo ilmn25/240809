@@ -13,7 +13,7 @@ public class MaggotEggMachine : MobMachine
     {
         return new EnemyInfo
         {
-            HealthMax = 12,
+            HealthMax = 24,
             DistAttack = 0,
             DistAlert = 0,
             DistDisengage = 0,

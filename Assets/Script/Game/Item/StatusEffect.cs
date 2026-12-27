@@ -57,13 +57,13 @@ public static class StatusEffects
     /// <summary>Burning: damage over time with flames that track the burning entity.
     /// FlammableModule uses this for both the fire's lifetime and its visuals.</summary>
     public static readonly StatusEffect Burning = new StatusEffect(
-        ID.Burn, EffectType.Damage, duration: 8f, tickInterval: 1f, amountPerTick: 1, name: "Burning")
+        ID.Burn, EffectType.Damage, duration: 8f, tickInterval: 1f, amountPerTick: 2, name: "Burning")
     {
         Visual = Particles.Fire,
     };
 
     public static readonly StatusEffect Acid = new StatusEffect(
-        ID.Acid, EffectType.Damage, duration: 6f, tickInterval: 0.75f, amountPerTick: 2, name: "Acid")
+        ID.Acid, EffectType.Damage, duration: 6f, tickInterval: 0.75f, amountPerTick: 4, name: "Acid")
     {
         Visual = Particles.Acid,
         VisualInterval = 0.35f,
@@ -76,7 +76,7 @@ public static class WeaponEffects
 {
     /// <summary>Damage over time from a wound that keeps reopening.</summary>
     public static readonly StatusEffect Bleeding = new StatusEffect(
-        ID.Bleed, EffectType.Damage, duration: 6f, tickInterval: 2f, amountPerTick: 1, name: "Bleeding");
+        ID.Bleed, EffectType.Damage, duration: 6f, tickInterval: 2f, amountPerTick: 2, name: "Bleeding");
 
     /// <summary>Slows what it hits, so a heavy landing buys the swinger room.</summary>
     public static readonly StatusEffect Stagger = new StatusEffect(

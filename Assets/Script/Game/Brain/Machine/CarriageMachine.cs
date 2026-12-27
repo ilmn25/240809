@@ -57,7 +57,7 @@ public class CarriageMachine : GroundMobMachine, IActionSecondaryInteract
     {
         return new CarriageInfo
         {
-            HealthMax = 60,
+            HealthMax = 120,
             SpeedGround = 5,
             SpeedAir = 5,
             DistAttack = 2,

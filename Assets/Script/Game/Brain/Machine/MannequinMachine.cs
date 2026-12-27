@@ -12,7 +12,7 @@ public class MannequinMachine : GroundMobMachine
     private const float FastSpeed = 13f;          // rapid approach while unobserved
 
     private static readonly ProjectileInfo StrikeProjectile = new ContactDamageProjectileInfo {
-        Damage = 3,
+        Damage = 6,
         Knockback = 6,
         CritChance = 10,
         Radius = 0.7f,
@@ -22,7 +22,7 @@ public class MannequinMachine : GroundMobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 22,
+            HealthMax = 44,
             DistAttack = 2,
             DistAlert = 20,
             DistDisengage = 20,

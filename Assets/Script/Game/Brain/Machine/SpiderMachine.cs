@@ -8,7 +8,7 @@ public class SpiderMachine : GroundMobMachine
     protected override bool UsesDoorBash => true;
 
     private readonly ProjectileInfo _biteProjectile = new ContactDamageProjectileInfo {
-        Damage = 2,
+        Damage = 4,
         Knockback = 8,
         CritChance = 10,
         Radius = 0.7f,
@@ -27,7 +27,7 @@ public class SpiderMachine : GroundMobMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 18,
+            HealthMax = 36,
             DistAttack = 2,
             DistAlert = 14,
             DistDisengage = 18,

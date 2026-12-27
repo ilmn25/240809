@@ -7,7 +7,7 @@ public class LandmineMachine : StructureMachine
     private const int CheckInterval = 8;
     private const float TriggerRadius = 0.55f;
     private const float ExplosionRadius = 3.5f;
-    private const int ExplosionDamage = 25;
+    private const int ExplosionDamage = 50;
     private const float ExplosionKnockback = 14f;
 
     private static readonly ExplosionProjectileInfo Explosion = new ExplosionProjectileInfo {

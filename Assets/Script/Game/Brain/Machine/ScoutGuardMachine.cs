@@ -6,7 +6,7 @@ public class ScoutGuardMachine : ScoutMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 12,
+            HealthMax = 24,
             SpeedGround = 4,
             DistAttack = 18,
             DistAlert = 10,

@@ -12,7 +12,7 @@ public class RisenMachine : HostileMeleeMachine
     {
         return new EnemyInfo
         {
-            HealthMax = 14,
+            HealthMax = 28,
             DistAttack = 2,
             DistAlert = 64,
             DistDisengage = 96,

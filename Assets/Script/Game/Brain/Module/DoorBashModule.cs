@@ -14,7 +14,7 @@ public class DoorBashModule : MobModule
 
     public bool IsBashing => _door != null || _hasBlockCell;
 
-    private int EnemyBashDamage => Mathf.Max(1, Mathf.CeilToInt(Info.HealthMax * 0.1f));
+    private int EnemyBashDamage => Mathf.Max(1, Mathf.CeilToInt(Info.HealthMax * 0.05f));
 
     public override void Update()
     {

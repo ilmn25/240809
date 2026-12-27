@@ -3,7 +3,7 @@
 public class ViperMachine : SpiderMachine
 {
     private static readonly StatusEffect BloodClot = new StatusEffect(
-        ID.BloodClot, EffectType.MaxHealthPenalty, duration: 20f, tickInterval: 1f, amountPerTick: 2, name: "Blood Clot");
+        ID.BloodClot, EffectType.MaxHealthPenalty, duration: 20f, tickInterval: 1f, amountPerTick: 4, name: "Blood Clot");
 
     protected override StatusEffect BiteHitEffect => BloodClot;
 
@@ -20,7 +20,7 @@ public class ViperMachine : SpiderMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 18,
+            HealthMax = 36,
             DistAttack = 2,
             DistAlert = 14,
             DistDisengage = 18,

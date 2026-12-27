@@ -9,7 +9,7 @@ public class SheepMachine : AnimalMachine
     {
         return new SheepInfo()
         {
-            HealthMax = 16,
+            HealthMax = 32,
             SpeedGround = 6,
             SpeedAir = 6,
             PathAir = 3,

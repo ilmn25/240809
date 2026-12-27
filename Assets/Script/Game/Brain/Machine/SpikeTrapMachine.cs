@@ -15,14 +15,14 @@ public class SpikeTrapMachine : StructureMachine
     private bool IsMetal => Info.id == ID.MetalSpikeTrap;
 
     private static readonly ContactDamageProjectileInfo WoodHit = new ContactDamageProjectileInfo {
-        Damage = 2,
+        Damage = 4,
         Knockback = 6,
         CritChance = 0,
         Radius = HitRadius,
         Class = ProjectileClass.Melee,
     };
     private static readonly ContactDamageProjectileInfo MetalHit = new ContactDamageProjectileInfo {
-        Damage = 4,
+        Damage = 8,
         Knockback = 8,
         CritChance = 5,
         Radius = HitRadius,

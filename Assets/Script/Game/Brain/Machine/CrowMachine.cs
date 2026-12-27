@@ -20,7 +20,7 @@ public class CrowMachine : GroundMobMachine
     {
         return new CrowInfo
         {
-            HealthMax = 5,      // small and fragile
+            HealthMax = 10,      // small and fragile
             Gravity = -22f,     // light, so hops and the take-off arc feel floaty
             JumpVelocity = 8f,  // steady wing beats when taking off
             SpeedGround = 4,

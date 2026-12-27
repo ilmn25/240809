@@ -515,13 +515,13 @@ public class Entity
                 loot = new (ID.Tick);
                 
                 AddMob<ChargerMachine>(ID.Raider,
-                        () => new EnemyInfo { HealthMax = 16, DistRoam = 7, DistAlert = 12, DistDisengage = 18 },
+                        () => new EnemyInfo { HealthMax = 32, DistRoam = 7, DistAlert = 12, DistDisengage = 18 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });
                 loot = new (ID.Raider);
                 loot.Add(ToolDropChance, 1, ID.SteelSword, ID.DiamondAxe); 
 
                 AddMob<ShielderMachine>(ID.RaiderGuard,
-                        () => new EnemyInfo { HealthMax = 16, DistAlert = 10, DistDisengage = 20, DistRoam = 2 },
+                        () => new EnemyInfo { HealthMax = 32, DistAlert = 10, DistDisengage = 20, DistRoam = 2 },
                         new MeleeEnemy { Weapon = ID.SteelSword, EvadeChance = 0.1f });
                 loot = new (ID.RaiderGuard);
                 loot.Add(ToolDropChance, 1, ID.SteelSword, ID.DiamondAxe); 
@@ -530,7 +530,7 @@ public class Entity
                 AddMob<HostileMeleeMachine>(ID.Scavenger,
                         () => new EnemyInfo
                         {
-                                HealthMax = 8, DistRoam = 7, DistAlert = 10, DistDisengage = 15,
+                                HealthMax = 16, DistRoam = 7, DistAlert = 10, DistDisengage = 15,
                         },
                         new MeleeEnemy { Weapon = ID.LeadHatchet });
                 loot = new (ID.Scavenger);
@@ -560,14 +560,14 @@ public class Entity
                 AddMob<HostileMeleeMachine>(ID.Bear,
                         () => new EnemyInfo
                         {
-                                HealthMax = 42, DistAttack = 2, DistAlert = 16, DistDisengage = 18,
+                                HealthMax = 84, DistAttack = 2, DistAlert = 16, DistDisengage = 18,
                                 DistRoam = 6, SpeedGround = 4, SpeedAir = 6, PathJump = 2, PathAir = 4,
                         },
                         new MeleeEnemy
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 3, Knockback = 14, CritChance = 10, Radius = 0.9f,
+                                        Damage = 6, Knockback = 14, CritChance = 10, Radius = 0.9f,
                                 },
                         });
                 loot = new (ID.Bear);
@@ -578,14 +578,14 @@ public class Entity
                 AddMob<HostileMeleeMachine>(ID.Watchdog,
                         () => new EnemyInfo
                         {
-                                HealthMax = 42, DistAttack = 2, DistAlert = 16, DistDisengage = 18,
+                                HealthMax = 84, DistAttack = 2, DistAlert = 16, DistDisengage = 18,
                                 DistRoam = 6, SpeedGround = 5, SpeedAir = 7, PathJump = 2, PathAir = 4,
                         },
                         new MeleeEnemy
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 2, Knockback = 12, CritChance = 10, Radius = 0.9f,
+                                        Damage = 4, Knockback = 12, CritChance = 10, Radius = 0.9f,
                                 },
                                 // Predicts melee swings and dodges back out of range.
                                 Setup = mob => mob.AddModule(new MeleeDodgeModule()),
@@ -624,15 +624,15 @@ public class Entity
                         () => new EnemyInfo
                         {
                                 Boss = true, KnockBackResistance = 0.2f,
-                                HealthMax = 180, DistAttack = 2, DistAlert = 30, DistDisengage = 30,
+                                HealthMax = 360, DistAttack = 2, DistAlert = 30, DistDisengage = 30,
                                 DistRoam = 5, SpeedGround = 0.8f, SpeedAir = 1.0f, SpeedLogic = 0.8f,
-                                PathJump = 1, PathAir = 3, Defense = 1,
+                                PathJump = 1, PathAir = 3, Defense = 2,
                         },
                         new MeleeEnemy
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 6, Knockback = 12, CritChance = 10, Radius = 1.1f,
+                                        Damage = 12, Knockback = 12, CritChance = 10, Radius = 1.1f,
                                 },
                         });
                 loot = new (ID.Lich);
@@ -644,7 +644,7 @@ public class Entity
                         () => new EnemyInfo
                         {
                                 Boss = true, KnockBackResistance = 0.15f,
-                                HealthMax = 200, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
+                                HealthMax = 400, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
                                 DistRoam = 4, SpeedGround = 2.5f, SpeedAir = 3f, SpeedLogic = 2.6f,
                                 PathJump = 1, PathAir = 3,
                         },
@@ -652,7 +652,7 @@ public class Entity
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 5, Knockback = 14, CritChance = 10, Radius = 1.4f,
+                                        Damage = 10, Knockback = 14, CritChance = 10, Radius = 1.4f,
                                 },
                         });
                 loot = new (ID.Cyclops);
@@ -744,7 +744,7 @@ public class Entity
                 AddMob<BerserkerMachine>(ID.Congregant,
                         () => new BerserkerInfo
                         {
-                                HealthMax = 18, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
+                                HealthMax = 36, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
                                 SpeedGround = 4, SpeedAir = 5,
                         },
                         new MeleeEnemy { Weapon = ID.CrudeHatchet });
@@ -755,7 +755,7 @@ public class Entity
                 AddMob<ArtilleryMachine>(ID.Acolyte,
                         () => new EnemyInfo
                         {
-                                HealthMax = 18, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
+                                HealthMax = 36, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
                                 SpeedGround = 4, SpeedAir = 5,
                         },
                         new MeleeEnemy { Weapon = ID.Torch });
@@ -766,7 +766,7 @@ public class Entity
                 AddMob<AmbusherMachine>(ID.Heretic,
                         () => new EnemyInfo
                         {
-                                HealthMax = 16, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
+                                HealthMax = 32, DistAlert = 12, DistDisengage = 18, DistRoam = 6,
                                 SpeedGround = 5, SpeedAir = 6,
                         },
                         new MeleeEnemy { Weapon = ID.Dagger });
@@ -782,7 +782,7 @@ public class Entity
                 AddMob<HostileMeleeMachine>(ID.Thrall,
                         () => new EnemyInfo
                         {
-                                HealthMax = 8, DistAttack = 1, DistAlert = 64, DistDisengage = 96,
+                                HealthMax = 16, DistAttack = 1, DistAlert = 64, DistDisengage = 96,
                                 DistRoam = 5, SpeedGround = 4, SpeedAir = 5, PathJump = 1, PathAir = 3,
                         },
                         new MeleeEnemy
@@ -797,14 +797,14 @@ public class Entity
                 AddMob<RisenMachine>(ID.Risen,
                         () => new EnemyInfo
                         {
-                                HealthMax = 14, DistAttack = 2, DistAlert = 64, DistDisengage = 96,
+                                HealthMax = 28, DistAttack = 2, DistAlert = 64, DistDisengage = 96,
                                 DistRoam = 5, SpeedGround = 4, SpeedAir = 5, PathJump = 1, PathAir = 3,
                         },
                         new MeleeEnemy
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 2, Knockback = 8, CritChance = 5, Radius = 0.7f,
+                                        Damage = 4, Knockback = 8, CritChance = 5, Radius = 0.7f,
                                 },
                         });
                 loot = new (ID.Risen);
@@ -814,7 +814,7 @@ public class Entity
                 AddMob<UndeadMachine>(ID.Undead,
                         () => new EnemyInfo
                         {
-                                HealthMax = 5, DistAttack = 2, DistAlert = 16, DistDisengage = 32,
+                                HealthMax = 10, DistAttack = 2, DistAlert = 16, DistDisengage = 32,
                                 DistRoam = 8, SpeedGround = 1.5f, SpeedAir = 2, PathJump = 1, PathAir = 3,
                         },
                         new MeleeEnemy
