@@ -46,6 +46,7 @@ public struct PlayerSyncMessage : NetworkMessage
     public int animTrigger;
     public float animNormalizedTime;
     public bool latched;
+    public bool restrained;
 }
 
 public struct YourConnectionIdMessage : NetworkMessage
@@ -283,7 +284,8 @@ public static class PlayerSync
             equipmentDurability = player.Equipment?.Durability ?? 0,
             animTrigger = animTrigger,
             animNormalizedTime = animNormalizedTime,
-            latched = player.IsLatched
+            latched = player.IsLatched,
+            restrained = player.IsRestrained
         };
     }
 
@@ -471,6 +473,7 @@ public static class PlayerSync
             pi.IsTired = msg.tired;
             pi.CharSprite = (ID)msg.charSprite;
             pi.Latched = msg.latched;
+            pi.Restrained = msg.restrained;
         }
         else
         {
@@ -664,6 +667,7 @@ public static class PlayerSync
         pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
         pi.IsTired = msg.tired;
         pi.Latched = msg.latched;
+        pi.Restrained = msg.restrained;
         pi.Direction = msg.direction; pi.IsGrounded = msg.isGrounded;
         pi.SpeedCurrent = msg.speedCurrent; pi.SpeedTarget = msg.speedTarget;
         pi.FaceTarget = msg.faceTarget; pi.TargetScreenDir = WorldAlignedToScreen(msg.targetScreenDir);

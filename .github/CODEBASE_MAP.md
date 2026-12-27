@@ -215,15 +215,19 @@ variant: no fire particles, `SplashParticle = Particles.Acid`, and `HitEffect = 
 `Sprite/Bloater.png` are separate sprites.
 
 **Latching**
-`ILatcher` is the enemy-side contract (`LatcherMachine`, formerly `BugMachine`/`ID.SnareFlea`, implements it); `PlayerInfo`
-owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched` flag (`PlayerSyncMessage.latched`),
-and the removal rules: swinging a weapon (`PlayerMachine.Attack` → `PlayerInfo.SwingOffLatches`; remote clients send
-`PlayerLatchSwingMessage`) or taking damage (override of `DynamicInfo.ApplyDamage`). While latched the player loses control
-(`PlayerInfo.OnUpdate` freezes movement, `Control`/`Terraform`/`Inventory` gate interactions, `PlayerMachine.OnUpdate` only
-allows the escape swing, `PlayerMachine.UpdateAllyBrain` idles) and `AttachLatcher` cancels its AI target. `MobLatched` is the
-reusable riding state (follows `Info.Target`, zeros knockback, detaches on exit); `MobLatchPounce` is the leap-and-latch
-attack that calls `ILatcher.Latch` on contact. A latched `EnemyInfo` skips `Retaliate` so other players can damage it without
-knocking it off; death/unload exits `MobLatched` and clears the victim. `LatcherMachine.Release` flees for a short cooldown.
+`ILatcher` is the enemy-side contract (`LatchingMachine` base owns the shared pounce/latch AI, `LatcherMachine` = `ID.Latcher`
+formerly `BugMachine`/`SnareFlea`, `TickMachine` = `ID.Tick`); `RestrainsVictim` marks whether a latch takes control. `PlayerInfo`
+owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched`/`Restrained` flags
+(`PlayerSyncMessage.latched`/`restrained`), and the removal rules: swinging a weapon (`PlayerMachine.Attack` →
+`PlayerInfo.SwingOffLatches`; remote clients send `PlayerLatchSwingMessage`) or taking external damage (override of
+`DynamicInfo.ApplyDamage`; latcher self-drain uses `ApplyLatchDamage` so it doesn't break the latch). Only `IsRestrained`
+blocks the player (`PlayerInfo.OnUpdate` freezes movement, `Control`/`Terraform`/`Inventory` gate interactions,
+`PlayerMachine.OnUpdate` only allows the escape swing, `PlayerMachine.UpdateAllyBrain` idles) and cancels its AI target.
+`MobLatched` is the reusable riding state (follows `Info.Target`, zeros knockback, detaches on exit); `MobLatchPounce` is the
+leap-and-latch attack that calls `ILatcher.Latch` on contact. A latched `EnemyInfo` skips `Retaliate` so other players can
+damage it without knocking it off; death/unload exits `MobLatched` and clears the victim. `LatchingMachine.Release` flees for
+a short cooldown; `TickMachine` drains 1 HP/s while latched without restraining. Both spawn ambiently at night via `Wildlife`
+and in raids via `Raid.Enemies` (difficulty 6); Tick uses `Maggot.png` copied as `Tick.png` as a placeholder sprite.
 
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`

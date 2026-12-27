@@ -129,8 +129,10 @@ public class PlayerInfo : MobInfo
 
     [NonSerialized] private readonly List<MobInfo> _latchers = new();
     [NonSerialized] public bool Latched;
+    [NonSerialized] public bool Restrained;
 
     public bool IsLatched => Latched;
+    public bool IsRestrained => Restrained;
 
     /// <summary>Puts the player into spawn protection (invulnerable, no control)
     /// for a generous number of frames. Used during world switches so a player
@@ -155,6 +157,7 @@ public class PlayerInfo : MobInfo
         base.Initialize(); 
         _latchers.Clear();
         Latched = false;
+        Restrained = false;
         IframesCurrent = 150;
         Storage.info = this;
         if (Backpack == null) Backpack = new Storage(18) { Limited = true };
@@ -200,12 +203,10 @@ public class PlayerInfo : MobInfo
     {
         if (!Helper.IsHost() || latcher == null || latcher.Destroyed || Machine == null) return false;
         if (PlayerStatus != PlayerStatus.Active || Health <= 0) return false;
+        bool wasRestrained = Restrained;
         if (!_latchers.Contains(latcher)) _latchers.Add(latcher);
-        if (!Latched)
-        {
-            Latched = true;
-            CancelTarget();
-        }
+        RefreshLatchState();
+        if (Restrained && !wasRestrained) CancelTarget();
         return true;
     }
 
@@ -213,7 +214,7 @@ public class PlayerInfo : MobInfo
     {
         if (!Helper.IsHost() || latcher == null) return;
         if (!_latchers.Remove(latcher)) return;
-        Latched = _latchers.Count > 0;
+        RefreshLatchState();
     }
 
     public void ReleaseLatches()
@@ -222,6 +223,7 @@ public class PlayerInfo : MobInfo
         MobInfo[] latchers = _latchers.ToArray();
         _latchers.Clear();
         Latched = false;
+        Restrained = false;
         foreach (MobInfo latcher in latchers)
             (latcher?.Machine as ILatcher)?.Release();
     }
@@ -231,6 +233,19 @@ public class PlayerInfo : MobInfo
         if (!IsLatched) return;
         if (Helper.IsHost()) ReleaseLatches();
         else PlayerSync.SendLatchSwing(uid);
+    }
+
+    /// <summary>Damage from an attached latcher: hurts the victim without breaking the latch.</summary>
+    public void ApplyLatchDamage(int amount)
+    {
+        if (!Helper.IsHost()) return;
+        base.ApplyDamage(amount);
+    }
+
+    private void RefreshLatchState()
+    {
+        Latched = _latchers.Count > 0;
+        Restrained = _latchers.Exists(l => l?.Machine is ILatcher { RestrainsVictim: true });
     }
 
     protected override void OnHit(Projectile projectile)
@@ -370,7 +385,7 @@ public class PlayerInfo : MobInfo
                 Control.MousePosition + Vector3.up * 0.15f;
         }
 
-        if (IsLatched)
+        if (IsRestrained)
         {
             Direction = Vector3.zero;
             SpeedTarget = 0f;

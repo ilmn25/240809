@@ -5,6 +5,9 @@ public interface ILatcher
 {
     bool IsLatched { get; }
 
+    /// <summary>Whether the victim loses control while this latch is attached.</summary>
+    bool RestrainsVictim { get; }
+
     /// <summary>Host-side: attach to the player and ride them. False when refused.</summary>
     bool Latch(PlayerInfo target);
 

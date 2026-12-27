@@ -230,7 +230,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             HandleInput();
             if (!IsCurrentState<DefaultState>()) return;
 
-            if (Info.IsLatched)
+            if (Info.IsRestrained)
             {
                 if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                     Attack();
@@ -298,7 +298,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     protected void UpdateAllyBrain()
     {
-        if (Info.PlayerStatus == PlayerStatus.Incapacitated || Info.IsLatched) return;
+        if (Info.PlayerStatus == PlayerStatus.Incapacitated || Info.IsRestrained) return;
         if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChaseAction>()) return;
 
         if (TryKeepAction())

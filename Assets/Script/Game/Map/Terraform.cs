@@ -49,7 +49,7 @@ public static class Terraform
     
     public static void Update()
     {
-        if (Main.PlayerInfo is { IsLatched: true })
+        if (Main.PlayerInfo is { IsRestrained: true })
         {
             HidePreview();
             ClearClick();

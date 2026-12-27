@@ -510,6 +510,9 @@ public class Entity
                 AddMob<LatcherMachine>(ID.Latcher);
                 loot = new (ID.Latcher);
                 loot.Add(0.5f, 6, ID.Sticks); 
+
+                AddMob<TickMachine>(ID.Tick);
+                loot = new (ID.Tick);
                 
                 AddMob<ChargerMachine>(ID.Raider,
                         () => new EnemyInfo { HealthMax = 16, DistRoam = 7, DistAlert = 12, DistDisengage = 18 },

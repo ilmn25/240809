@@ -14,16 +14,17 @@ public static class Wildlife
 
     private static readonly Pool DefaultPool =
         WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f),
-            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Undead, 0.1f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f));
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Undead, 0.1f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f),
+            (ID.Latcher, 0.06f), (ID.Tick, 0.08f));
 
     private static readonly Dictionary<BiomeType, Pool> BiomePools = new()
     {
         [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f),
             (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Undead, 0.1f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f),
-            (ID.FlowerMimic, 0.08f), (ID.TreeMimic, 0.03f)),
+            (ID.FlowerMimic, 0.08f), (ID.TreeMimic, 0.03f), (ID.Latcher, 0.06f), (ID.Tick, 0.08f)),
         [BiomeType.Forest] = WeightedPool.Of((ID.Crow, 0.5f), (ID.MaggotEgg, 0.1f),
             (ID.Risen, 0.08f), (ID.Undead, 0.1f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f),
-            (ID.FlowerMimic, 0.05f), (ID.TreeMimic, 0.05f)),
+            (ID.FlowerMimic, 0.05f), (ID.TreeMimic, 0.05f), (ID.Latcher, 0.05f), (ID.Tick, 0.08f)),
     };
 
     private static float _nextPulse;
@@ -102,8 +103,8 @@ public static class Wildlife
     };
 
     private static bool IsWildlife(ID id) =>
-        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.Undead or ID.Mole or ID.Gnome or ID.Rat or ID.TreeMimic or ID.FlowerMimic;
+        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.Undead or ID.Mole or ID.Gnome or ID.Rat or ID.TreeMimic or ID.FlowerMimic or ID.Latcher or ID.Tick;
 
     private static bool IsWorldEnemy(ID id) =>
-        id is ID.MaggotEgg or ID.Risen or ID.Undead or ID.Mole or ID.Gnome or ID.Rat or ID.TreeMimic or ID.FlowerMimic;
+        id is ID.MaggotEgg or ID.Risen or ID.Undead or ID.Mole or ID.Gnome or ID.Rat or ID.TreeMimic or ID.FlowerMimic or ID.Latcher or ID.Tick;
 }

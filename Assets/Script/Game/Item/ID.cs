@@ -328,5 +328,6 @@ public enum ID
     Undead,
     Bloater,
     Acid,
-    FlowerMimic
+    FlowerMimic,
+    Tick
 }

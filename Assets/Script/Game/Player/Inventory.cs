@@ -113,7 +113,7 @@ public class Inventory
             Main.PlayerInfo != null &&
             !PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid))
             return;
-        if (Main.PlayerInfo is { IsLatched: true }) return;
+        if (Main.PlayerInfo is { IsRestrained: true }) return;
 
         if (Control.Inst.Drop.KeyDown() && CurrentItem is { Stack: > 0 })
         {
