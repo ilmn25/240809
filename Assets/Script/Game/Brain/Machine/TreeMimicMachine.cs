@@ -18,6 +18,7 @@ public class TreeMimicMachine : GroundMobMachine
         private const float ThrowInterval = 1.1f;
         private const float ThrowRange = 18f;
         private const float TelegraphSpeed = 0.3f;
+        private const float RootThrowHeight = 0.6f;
         private CoroutineTask _task;
 
         public FleeThrow(float fleeDistance) : base(fleeDistance) { }
@@ -56,7 +57,8 @@ public class TreeMimicMachine : GroundMobMachine
         private void Throw()
         {
             if (Info.Target == null || Info.Target.Destroyed) return;
-            Projectile.Spawn(Info.SpriteToolTrack.position,
+            Vector3 origin = Machine.transform.position + Vector3.up * RootThrowHeight;
+            Projectile.Spawn(origin,
                 Info.Target.position + Vector3.up * MobInfo.AimBodyHeight,
                 new ThrownItemProjectileInfo(new ItemSlot(FleeAmmo[Random.Range(0, FleeAmmo.Length)]), drop: false),
                 Info.targetHitboxType, Info);
