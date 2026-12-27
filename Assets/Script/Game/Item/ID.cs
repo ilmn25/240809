@@ -327,5 +327,6 @@ public enum ID
     GiantWormSegment,
     Corpse,
     Bloater,
-    Acid
+    Acid,
+    FlowerMimic
 }

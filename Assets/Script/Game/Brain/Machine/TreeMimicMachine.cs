@@ -1,9 +1,9 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-/// <summary>A tree that's secretly alive. At night it creeps toward the player and
-/// follows from a distance. If the player attacks it, it drops a little loot and
-/// flees, despawning once it gets away. It also flees and despawns at dawn.
+/// <summary>A tree that's secretly alive. By day it roots itself and passes for a tree;
+/// at night it creeps toward the player and follows from a distance. If the player
+/// attacks it, it drops a little loot and flees, despawning once it gets away.
 /// Killing it outright drops more loot.</summary>
 public class TreeMimicMachine : GroundMobMachine
 {
@@ -44,12 +44,12 @@ public class TreeMimicMachine : GroundMobMachine
         if (IsCurrentState<MobFleeDespawn>())
             return;
 
-        bool night = Environment.IsNight(Save.Inst.weather);
-
-        // Day breaks — run away and despawn instead of vanishing in place.
-        if (!night)
+        if (!Environment.IsNight(Save.Inst.weather))
         {
-            StartFlee();
+            if (IsCurrentState<MobIdle>()) return;
+            Info.Target = null;
+            Info.PathingStatus = PathingStatus.Stuck;
+            SetState<MobIdle>();
             return;
         }
 

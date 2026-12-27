@@ -19,9 +19,11 @@ public static class Wildlife
     private static readonly Dictionary<BiomeType, Pool> BiomePools = new()
     {
         [BiomeType.Grass] = WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f),
-            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Corpse, 0.07f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f)),
+            (ID.MaggotEgg, 0.1f), (ID.Risen, 0.08f), (ID.Corpse, 0.07f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f),
+            (ID.FlowerMimic, 0.08f), (ID.TreeMimic, 0.03f)),
         [BiomeType.Forest] = WeightedPool.Of((ID.Crow, 0.5f), (ID.MaggotEgg, 0.1f),
-            (ID.Risen, 0.08f), (ID.Corpse, 0.07f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f)),
+            (ID.Risen, 0.08f), (ID.Corpse, 0.07f), (ID.Mole, 0.06f), (ID.Rat, 0.12f), (ID.Gnome, 0.05f),
+            (ID.FlowerMimic, 0.05f), (ID.TreeMimic, 0.05f)),
     };
 
     private static float _nextPulse;
@@ -70,7 +72,16 @@ public static class Wildlife
         Vector3Int position = EntityDynamicLoad.DropPoint(origin);
 
         int group = GroupSize(id);
-        for (int i = 0; i < group; i++) Entity.Spawn(id, position);
+        for (int i = 0; i < group; i++)
+        {
+            Vector3Int spot = position;
+            if (id == ID.FlowerMimic)
+            {
+                spot += new Vector3Int(Random.Range(-3, 4), 0, Random.Range(-3, 4));
+                NavMap.TryFindSurface(ref spot);
+            }
+            Entity.Spawn(id, spot);
+        }
         return group;
     }
 
@@ -78,7 +89,7 @@ public static class Wildlife
     {
         if (!IsWorldEnemy(id)) return true;
         if (Save.Inst.difficulty == MobDifficulty.Peaceful || Raid.Active) return false;
-        return id is ID.MaggotEgg or ID.Mole || Environment.IsNight(Save.Inst.weather);
+        return id is ID.MaggotEgg or ID.Mole or ID.TreeMimic or ID.FlowerMimic || Environment.IsNight(Save.Inst.weather);
     }
 
     private static int GroupSize(ID id) => id switch
@@ -86,12 +97,13 @@ public static class Wildlife
         ID.Sheep => Random.Range(2, 5),
         ID.Crow => Random.Range(3, 6),
         ID.Rat => Random.Range(2, 4),
+        ID.FlowerMimic => Random.Range(2, 5),
         _ => RaidArchetypes.GroupSize(id),
     };
 
     private static bool IsWildlife(ID id) =>
-        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.Corpse or ID.Mole or ID.Gnome or ID.Rat;
+        id is ID.Sheep or ID.Crow or ID.Pigeon or ID.MaggotEgg or ID.Risen or ID.Corpse or ID.Mole or ID.Gnome or ID.Rat or ID.TreeMimic or ID.FlowerMimic;
 
     private static bool IsWorldEnemy(ID id) =>
-        id is ID.MaggotEgg or ID.Risen or ID.Corpse or ID.Mole or ID.Gnome or ID.Rat;
+        id is ID.MaggotEgg or ID.Risen or ID.Corpse or ID.Mole or ID.Gnome or ID.Rat or ID.TreeMimic or ID.FlowerMimic;
 }

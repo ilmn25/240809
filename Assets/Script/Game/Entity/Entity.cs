@@ -666,6 +666,13 @@ public class Entity
                 loot.Add(0.3f, 1, ID.Sticks);
                 loot.Add(0.5f, 1, ID.MourningWood);
 
+                AddMob<FlowerMimicMachine>(ID.FlowerMimic);
+                Dictionary[ID.FlowerMimic].Collision = Main.IndexNoCollide;
+                loot = new (ID.FlowerMimic);
+                loot.Add(1, 1, ID.Orchids, ID.Tulips, ID.Daisies);
+                loot.Add(0.5f, 1, ID.Orchids, ID.Tulips, ID.Daisies);
+                loot.Add(0.3f, 1, ID.CornSeed, ID.PumpkinSeed);
+
                 AddMob<MannequinMachine>(ID.Mannequin);
                 loot = new (ID.Mannequin);
                 loot.Add(1, 1, ID.Foul);
