@@ -35,7 +35,6 @@ public class FlowerMimicInfo : PassiveInfo
     {
         if (Revealed) return;
         Revealed = true;
-        KnockBackResistance = 1f;
         HitboxType = HitboxType.Enemy;
         targetHitboxType = HitboxType.Player;
         MarkHostile();
