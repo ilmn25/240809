@@ -27,8 +27,6 @@ public class ScreamerMachine : GroundMobMachine
     public override void OnStart()
     {
         base.OnStart();
-        AddState(new MobIdle());
-        AddState(new MobRoam());
         AddState(new MobHit());
         _nextScream = Time.time + ScreamCooldown;
     }
