@@ -808,20 +808,14 @@ public class Entity
                 loot.Add(0.4f, 1, ID.Foul);
                 loot.Add(0.2f, 1, ID.OrganBone);
 
-                AddMob<CorpseMachine>(ID.Corpse,
-                        () => new EnemyInfo
+                AddMob<UndeadMachine>(ID.Undead,
+                        () => new BurrowerInfo
                         {
-                                HealthMax = 5, DistAttack = 2, DistAlert = 16, DistDisengage = 32,
+                                HealthMax = 5, DistAttack = 2, DistAlert = 24, DistDisengage = 40,
                                 DistRoam = 8, SpeedGround = 1.5f, SpeedAir = 2, PathJump = 1, PathAir = 3,
-                        },
-                        new MeleeEnemy
-                        {
-                                Projectile = new ContactDamageProjectileInfo
-                                {
-                                        Damage = 1, Knockback = 4, CritChance = 5, Radius = 0.7f,
-                                },
+                                KnockBackResistance = 0,
                         });
-                loot = new (ID.Corpse); // the corpse drops nothing
+                loot = new (ID.Undead); // the undead drops nothing
 
                 AddMob<WitnessedMachine>(ID.Witnessed);
                 loot = new (ID.Witnessed);

@@ -325,7 +325,7 @@ public enum ID
     MixedSkewer,
     ChickenSkewer,
     GiantWormSegment,
-    Corpse,
+    Undead,
     Bloater,
     Acid,
     FlowerMimic

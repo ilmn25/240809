@@ -8,14 +8,14 @@ public static class RaidArchetypes
     private const float BurrowDistanceMin = 4f;
     private const float BurrowDistanceMax = 9f;
     private const int BurrowSurfaceTolerance = 6;
-    private const int CorpseGroupSize = 5;
+    private const int UndeadGroupSize = 5;
 
-    public static int GroupSize(ID id) => id is ID.Corpse ? CorpseGroupSize : 1;
+    public static int GroupSize(ID id) => id is ID.Undead ? UndeadGroupSize : 1;
 
     private static RaidArchetype Of(ID id) => id switch
     {
         ID.DemonEye or ID.Harpy or ID.Hornet => RaidArchetype.Flyer,
-        ID.Risen or ID.Corpse or ID.Mole => RaidArchetype.Burrower,
+        ID.Risen or ID.Undead or ID.Mole => RaidArchetype.Burrower,
         ID.GiantWorm => RaidArchetype.Worm,
         ID.Witnessed or ID.Bloater => RaidArchetype.Kamikaze,
         _ => RaidArchetype.Fighter,

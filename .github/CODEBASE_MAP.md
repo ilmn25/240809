@@ -194,7 +194,7 @@ back out with dust. `MobBurrow` owns `SpriteCharRenderer.enabled`, the collider 
 (GroundMovementModule skips movement while true) and only moves on the host; its optional `emergeTelegraph`
 waits under a dust-warned spot before popping (`RisenMachine` passes 0.9s). `RisenMachine` (`ID.Risen`) keeps its
 `HostileMeleeMachine` brain plus a `MobRise` intro and re-burrows via `MobBurrow` after `SurfaceDuration` with a
-target. `CorpseMachine` (`ID.Corpse`) is the risen-style fodder: slow `MobRise` intro, never burrows again
+target. `UndeadMachine` (`ID.Undead`) is the risen-style fodder: slow `MobRise` intro, never burrows again
 (no `MobBurrow` state) and always spawns as a group of 5 (`RaidArchetypes.GroupSize`, shared by `Wildlife`
 packs and raid packs), mapped to `RaidArchetype.Burrower`. `BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
 rejecting spots too close to where it dug in, so burrowers never resurface at the same spot; the

@@ -1,4 +1,4 @@
-public class CorpseMachine : HostileMeleeMachine
+public class UndeadMachine : HostileMeleeMachine
 {
     private const float RiseDepth = 2.5f;
     private const float RiseSpeed = 0.9f;
