@@ -1,8 +1,8 @@
 using UnityEngine;
 
-/// <summary>Gnome brain: lobs the item it holds at players. Unarmed it walks to an item a
-/// rat knocked loose, or mounts a rat so the pair works together — the rat bites the item
-/// loose, the gnome grabs and throws it.</summary>
+/// <summary>Gnome brain: lobs the item it holds at players. It rides the nearest free rat
+/// whenever it can, so the pair works together — the rat bites, fetches and carries items
+/// while the gnome grabs and throws them.</summary>
 public class GnomeMachine : GroundMobMachine, IItemFetcher
 {
     private const int AlertDistance = 16;
@@ -36,6 +36,8 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     {
         base.OnStart();
 
+        Riding = null;
+
         AddState(new MobChase());
         AddState(new MobRoam());
         AddState(new MobHit());
@@ -48,6 +50,8 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
     {
         UpdateRide();
 
+        if (Riding == null && (IsCurrentState<DefaultState>() || IsCurrentState<MobRoam>()) && TryMount()) return;
+
         if (!IsCurrentState<DefaultState>()) return;
 
         if (Armed)
@@ -56,21 +60,16 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
             return;
         }
 
-        if (Riding != null)
-        {
-            if (FindRobTarget() != null || FindLooseItem(transform.position) != null) return;
-            Dismount();
-        }
+        if (Riding != null) return;
 
         if (TryFetchItem()) return;
-        if (TryMount()) return;
         SetState<MobRoam>();
     }
 
     private void UpdateRide()
     {
         if (Riding == null) return;
-        if (Riding.Info == null || Riding.Info.Destroyed)
+        if (Riding.Info == null || Riding.Info.Destroyed || Riding.Info.Machine == null)
         {
             Riding = null;
             Info.IsGrounded = false;
@@ -91,8 +90,7 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.Health > 0);
         if (player == null)
         {
-            Dismount();
-            SetState<MobRoam>();
+            if (Riding == null) SetState<MobRoam>();
             return;
         }
 
@@ -109,16 +107,6 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
         SetState<MobChase>();
     }
 
-    private PlayerInfo FindRobTarget() =>
-        EntityScan.FindNearestPlayer(transform.position, Info.DistAlert, p => p.CanBeRobbed);
-
-    private void Dismount()
-    {
-        Riding = null;
-        Info.IsGrounded = false;
-        Info.CancelTarget();
-    }
-
     private bool TryFetchItem()
     {
         ItemInfo item = FindLooseItem(transform.position);
@@ -132,16 +120,12 @@ public class GnomeMachine : GroundMobMachine, IItemFetcher
 
     private bool TryMount()
     {
-        PlayerInfo player = FindRobTarget();
-        if (player == null) return false;
-
         if (EntityScan.FindNearest(transform.position, MountRange, IsFreeRat)?.Machine is not RatMachine rat) return false;
 
         Riding = rat;
         rat.Gnome = this;
         GetModule<PathingModule>().SetTarget(PathingTarget.None);
-        Info.Target = player;
-        Info.PathingStatus = PathingStatus.Pending;
+        if (!IsCurrentState<DefaultState>()) SetState<DefaultState>();
         return true;
     }
 

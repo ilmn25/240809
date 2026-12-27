@@ -8,7 +8,7 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
     private const int FleeDistance = 30;
     private const float DisarmChance = 0.35f;
     private const float DeliverDistance = 2.5f;
-    private const float BindRange = 12f;
+    private const float BindRange = 20f;
 
     public GnomeMachine Gnome;
 
@@ -47,6 +47,9 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
     {
         base.OnStart();
 
+        Gnome = null;
+        _carried = null;
+
         AddMobStates(new MobAttackSwing(BiteProjectile));
         AddState(new MobFetchItem());
     }
@@ -70,9 +73,13 @@ public class RatMachine : GroundMobMachine, IItemThief, IItemFetcher
             return;
         }
 
-        if (IsRiding) return;
-        if (Gnome != null) FollowGnome();
-        else SetState<MobRoam>();
+        if (Gnome == null || IsRiding)
+        {
+            SetState<MobRoam>();
+            return;
+        }
+
+        FollowGnome();
     }
 
     private GnomeMachine FindGnome() =>

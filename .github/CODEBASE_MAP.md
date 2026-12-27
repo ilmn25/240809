@@ -163,16 +163,18 @@ scans for player intruders and interposes (`MobInterpose`) or attacks when the p
 `ChickMachine` follows hens and never attacks, though `ChickInfo.OnHit` rallies nearby hens and roosters.
 
 **Gnome and rats**
-`GnomeMachine` throws instead of stealing or fleeing. Armed (`Info.Equipment`) it lobs the held item at
-the nearest player (`MobThrowItem` → `MobLob` → `ThrownItemProjectileInfo`, which drops the item back
-into the world where the shot lands); unarmed it walks to any loose collectible item
-(`GnomeMachine.FindLooseItem`) through `MobFetchItem`/`IItemFetcher.PickUp`, or mounts a free rat
-(`GnomeMachine.Riding`: the gnome's seat follows the rat and the rat's brain chases and bites). The pair
-is two entities, not a rider entity: when the rat dies the gnome is left standing and carries on.
-`RatMachine` is the `IItemThief` (its bite can disarm the player) and fetches loose items, carrying them
-to the gnome (`PickUp` → `GnomeMachine.Receive` within `DeliverDistance`) for the gnome to throw; mounted,
-the pair has both abilities (bite to drop, grab, throw). The gnome drops its held item on death
-(`GnomeInfo.DropHeld`); `OnStart` spawns the rats host-side only, and the rats die with their gnome.
+`GnomeMachine` throws instead of stealing or fleeing. It mounts the nearest free rat whenever it is
+unmounted (`GnomeMachine.TryMount`, which claims `rat.Gnome`) and stays a rider: the gnome's seat follows
+the rat and the rat's brain chases and bites. Armed (`Info.Equipment`) it lobs the held item at the
+nearest player (`MobThrowItem` → `MobLob` → `ThrownItemProjectileInfo`, which drops the item back into the
+world where the shot lands); unarmed and on foot it walks to any loose collectible item
+(`GnomeMachine.FindLooseItem`) through `MobFetchItem`/`IItemFetcher.PickUp`. `RatMachine` is an
+`IItemThief` (its bite can disarm the player) that binds itself to the nearest gnome within `BindRange`
+and fetches loose items, carrying them to the gnome (`PickUp` → `GnomeMachine.Receive` within
+`DeliverDistance`) for the gnome to throw; mounted, the pair has both abilities (bite to drop, grab,
+throw). Gnomes and rat packs both spawn from `Wildlife` at night. The pair is two entities, not a rider
+entity: the rat's death leaves the gnome standing and it claims another rat, and a rat outliving its gnome
+hunts on its own. The gnome drops its held item on death (`GnomeInfo.DropHeld`).
 
 **Mortar / burrower enemies**
 `MobLob` is the arcing "mortar" attack state (telegraphed lob, `RangedProjectileInfo` with `Gravity`);
