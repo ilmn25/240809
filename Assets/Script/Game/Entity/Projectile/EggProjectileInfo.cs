@@ -2,10 +2,9 @@ using UnityEngine;
 
 public class EggProjectileInfo : RangedProjectileInfo
 {
+    private const int ShardPieces = 7;
+
     protected override bool DropsAmmo => false;
 
-    protected override void OnLand(Projectile projectile, Vector3 position)
-    {
-        SpriteDebris.Spawn(projectile.spriteRenderer);
-    }
+    protected override int ShardGrid => ShardPieces;
 }

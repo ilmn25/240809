@@ -70,7 +70,9 @@ public class GrenadeProjectileInfo : RangedProjectileInfo
     {
         projectile.Velocity = Vector3.zero;
         Audio.PlaySFX(SfxID.HitStone, projectile.transform.position);
+        Particle.Create(projectile.transform.position, Particles.HitDust, false);
         if (Helper.IsHost()) Particle.Create(projectile.transform.position, Particles.Spark, false);
+        SpriteDebris.Spawn(projectile.spriteRenderer, 3);
 
         if (FuseAfterLanding <= 0f)
             Detonate(projectile);

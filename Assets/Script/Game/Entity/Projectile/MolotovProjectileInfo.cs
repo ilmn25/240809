@@ -12,6 +12,7 @@ public class MolotovProjectileInfo : GrenadeProjectileInfo
     {
         Vector3 position = projectile.transform.position;
         Audio.PlaySFX(SfxID.HitStone, position);
+        SpriteDebris.Spawn(projectile.spriteRenderer, 3);
         if (Helper.IsHost())
         {
             Particle.Create(position, Particles.Fire, false);

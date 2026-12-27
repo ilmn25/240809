@@ -2,6 +2,10 @@ using UnityEngine;
 
 public class RangedProjectileInfo : ProjectileInfo
 {
+    private const int SmallShardGrid = 2;
+    private const int ChunkShardGrid = 3;
+    private const float ChunkRadius = 0.25f;
+
     public int LifeSpan; 
     public int Penetration;
     public float Gravity;
@@ -13,7 +17,7 @@ public class RangedProjectileInfo : ProjectileInfo
 
     protected virtual bool DropsAmmo => true;
 
-    protected virtual void OnLand(Projectile projectile, Vector3 position) { }
+    protected virtual int ShardGrid => Radius >= ChunkRadius ? ChunkShardGrid : SmallShardGrid;
 
     public override void OnSpawn(Projectile projectile)
     {
@@ -40,7 +44,7 @@ public class RangedProjectileInfo : ProjectileInfo
 
     private void Land(Projectile projectile, Vector3 position)
     {
-        OnLand(projectile, position);
+        SpriteDebris.Spawn(projectile.spriteRenderer, ShardGrid);
         if (Helper.IsHost() && Ammo != ID.Null && DropsAmmo) Entity.SpawnItem(Ammo, position);
         projectile.Delete();
     }
@@ -61,9 +65,11 @@ public class RangedProjectileInfo : ProjectileInfo
         {
             if (Helper.IsInLayerMask(HitBuffer[i].gameObject, Main.MaskMap))
             {
-                Audio.PlaySFX(SfxID.HitStone, projectile.transform.position);
-                Particle.Create(projectile.transform.position, Particles.Spark, false);
-                Land(projectile, projectile.transform.position - projectile.Direction.normalized * 0.5f);
+                Vector3 hit = projectile.transform.position;
+                Audio.PlaySFX(SfxID.HitStone, hit);
+                Particle.Create(hit, Particles.Spark, false);
+                Particle.Create(hit, Particles.HitDust, false);
+                Land(projectile, hit - projectile.Direction.normalized * 0.5f);
                 return;
             }
 
