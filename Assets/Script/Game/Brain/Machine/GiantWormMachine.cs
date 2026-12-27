@@ -5,7 +5,8 @@ using UnityEngine;
 /// under and bursts back out with it. Too massive to be knocked back.</summary>
 public class GiantWormMachine : GroundMobMachine
 {
-    private const int BodySegments = 8;
+    public const int BodyPartHealth = 13;
+    private const int BodySegments = 16;
     private const int TrampleInterval = 4;
     private const float ParticleInterval = 0.15f;
     private const float MinBurrowTime = 1f;
@@ -54,13 +55,13 @@ public class GiantWormMachine : GroundMobMachine
         {
             Boss = true,
             KnockBackResistance = 0f,
-            HealthMax = 240,
+            HealthMax = BodyPartHealth,
             DistAttack = 2,
             DistAlert = 48,
             DistDisengage = 72,
             DistRoam = 5,
-            SpeedGround = 8f / 3f,
-            SpeedAir = 7f / 3f,
+            SpeedGround = 3.5f,
+            SpeedAir = 3f,
             PathJump = 2,
             PathAir = 4,
             Defense = 1,

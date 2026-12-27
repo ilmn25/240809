@@ -153,8 +153,8 @@ Game/Brain/Machine/ScavTentMachine.cs:7 ScavTentMachine | CreateInfo:14, SpawnUn
 Game/Brain/Machine/ScoutGuardMachine.cs:1 ScoutGuardMachine | CreateInfo:5
 Game/Brain/Machine/ScoutMachine.cs:4 ScoutMachine | CreateInfo:6, OnStart:22, OnUpdate:38
 Game/Brain/Machine/ScrapTinkerMachine.cs:2 ScrapTinkerMachine | CreateInfo:4
-Game/Brain/Machine/GiantWormMachine.cs:5 GiantWormMachine | CreateInfo:50, OnStart:70
-Game/Brain/Machine/GiantWormSegmentMachine.cs:3 GiantWormSegmentMachine | CreateInfo:8, OnStart:19, SetOwner:25, SetVisible:29, Die:35
+Game/Brain/Machine/GiantWormMachine.cs:5 GiantWormMachine | CreateInfo:52, OnStart:72, AdoptSegments:82
+Game/Brain/Machine/GiantWormSegmentMachine.cs:4 GiantWormSegmentMachine | CreateInfo:14, OnStart:25, SetOwner:32, SetVisible:36, OnDamaged:42, Die:50
 Game/Brain/Machine/SheepMachine.cs:4 SheepMachine | CreateInfo:8, OnStart:24, OnUpdate:32, FleeFrom:54, HerdUp:68
 Game/Brain/Machine/ShelfMachine.cs:5 ShelfMachine | CreateInfo:10, LateUpdate:22, UpdateShelfSprite:30
 Game/Brain/Machine/ShielderMachine.cs:3 ShielderMachine | OnUpdate:16, BeginBrace:45, EndBrace:58
