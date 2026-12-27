@@ -10,6 +10,35 @@ public class TreeMimicMachine : GroundMobMachine
     private const int FollowDistance = 6;   // how close it creeps before stopping
     private const int FleeDistance = 30;     // how far it flees before despawning
 
+    private static readonly ID[] FleeAmmo = { ID.Sticks, ID.Wood, ID.Acorn, ID.MourningWood };
+
+    private sealed class FleeThrow : MobFleeDespawn
+    {
+        private const float ThrowInterval = 1.2f;
+        private const float ThrowRange = 18f;
+        private float _nextThrow;
+
+        public FleeThrow(float fleeDistance) : base(fleeDistance) { }
+
+        public override void OnEnterState()
+        {
+            base.OnEnterState();
+            _nextThrow = Time.time + 0.5f;
+        }
+
+        public override void OnUpdateState()
+        {
+            base.OnUpdateState();
+            if (!Helper.IsHost() || Info.Destroyed || Info.Target == null || Time.time < _nextThrow) return;
+            if (Vector3.Distance(Machine.transform.position, Info.Target.position) > ThrowRange) return;
+            _nextThrow = Time.time + ThrowInterval;
+            Projectile.Spawn(Info.SpriteToolTrack.position,
+                Info.Target.position + Vector3.up * MobInfo.AimBodyHeight,
+                new ThrownItemProjectileInfo(new ItemSlot(FleeAmmo[Random.Range(0, FleeAmmo.Length)])),
+                Info.targetHitboxType, Info);
+        }
+    }
+
     public static Info CreateInfo()
     {
         return new TreeMimicInfo()
@@ -34,7 +63,7 @@ public class TreeMimicMachine : GroundMobMachine
         AddState(new MobIdle());
         AddState(new MobStalk(FollowDistance));
         AddState(new MobRoam());
-        AddState(new MobFleeDespawn(FleeDistance));
+        AddState(new FleeThrow(FleeDistance));
         AddState(new MobHit());
         AddState(new EquipSelectState());
     }

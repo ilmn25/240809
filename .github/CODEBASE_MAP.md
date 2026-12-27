@@ -157,12 +157,15 @@ Station recipe lists are the `PoolDefs` entries in `CraftInfo`: `Campfire` cooks
 
 **Mimics**
 `Wildlife` spawns both mimics in Grass/Forest, day or night: `TreeMimicMachine` (`ID.TreeMimic`) roots in
-`MobIdle` during the day (passing for a tree) and stalks at night; a hit starts `MobFleeDespawn` (loot on
-startle). `FlowerMimicMachine` (`ID.FlowerMimic`) disguises itself as an Orchids/Tulips/Daisies sprite chosen
-from `Info.uid` (must match on host and client) and stays passive until `FlowerMimicInfo.OnHit` wakes it and
-every still-disguised `FlowerMimicInfo` within `RevealRadius` (flip to `HitboxType.Enemy` + `MarkHostile`,
-target the attacker) — revealed ones chase and bite via `MobAttackSwing`; `Wildlife.GroupSize` spawns them as
-a scattered patch.
+`MobIdle` during the day (passing for a tree) and stalks at night; a hit starts its `FleeThrow` `MobFleeDespawn`
+(loot on startle), which lobs `ThrownItemProjectileInfo` sticks/wood/acorns (thrown items drop back as pickups)
+at the target while running. `FlowerMimicMachine` (`ID.FlowerMimic`) disguises itself as an Orchids/Tulips/Daisies
+sprite chosen from `Info.uid` (must match on host and client) and stays passive until `FlowerMimicInfo.OnHit`
+wakes it and every still-disguised `FlowerMimicInfo` within `RevealRadius` (flip to `HitboxType.Enemy` +
+`MarkHostile`, target the attacker). Revealed ones reuse the `MoleMachine` brain instead of melee: hold range,
+lob mud/seed `ThrownItemProjectileInfo` through `MobLob` (`SeedLob`), then `MobBurrow(speed: 1.4f)` away; any
+hit burrows them too (`FlowerMimicInfo.OnHitInternal`). `MobBurrow` takes an optional speed multiplier
+(`MobBurrow(emergeTelegraph, speed)`). `Wildlife.GroupSize` spawns flower mimics as a scattered patch.
 
 **Chicken flock**
 `ChickenNestMachine` spawns Rooster, Hens, Chicks and pins them with `INestDweller.SetNest`;

@@ -7,8 +7,17 @@ public class FlowerMimicInfo : PassiveInfo
 
     [NonSerialized] public bool Revealed;
 
+    public override bool OnHitInternal(Projectile projectile)
+    {
+        bool hit = base.OnHitInternal(projectile);
+        if (hit && Health > 0 && Machine is FlowerMimicMachine mimic)
+            mimic.BurrowAway();
+        return hit;
+    }
+
     protected override void OnHit(Projectile projectile)
     {
+        if (Revealed) return;
         MobInfo attacker = projectile.SourceInfo;
         Wake(attacker);
         EntityScan.ForEach(position, RevealRadius,
