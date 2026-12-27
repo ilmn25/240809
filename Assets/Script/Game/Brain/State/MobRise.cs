@@ -2,19 +2,21 @@ using UnityEngine;
 
 class MobRise : MobState
 {
-    private const float RiseSpeed = 3.5f;
+    private const float DefaultRiseSpeed = 3.5f;
     private const float ParticleInterval = 0.15f;
     private const float TelegraphTime = 1.5f;
 
     private readonly float _depth;
+    private readonly float _riseSpeed;
     private float _surfaceY;
     private float _particleTimer;
     private float _telegraph;
     private float _gravity;
 
-    public MobRise(float depth)
+    public MobRise(float depth, float riseSpeed = DefaultRiseSpeed)
     {
         _depth = depth;
+        _riseSpeed = riseSpeed;
     }
 
     public override void OnEnterState()
@@ -53,7 +55,7 @@ class MobRise : MobState
         }
 
         Vector3 position = Machine.transform.position;
-        position.y = Mathf.MoveTowards(position.y, _surfaceY, RiseSpeed * Time.deltaTime);
+        position.y = Mathf.MoveTowards(position.y, _surfaceY, _riseSpeed * Time.deltaTime);
         Machine.transform.position = position;
         Info.position = position;
 

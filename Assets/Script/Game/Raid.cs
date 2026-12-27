@@ -37,7 +37,7 @@ public static class Raid
 
     private static readonly (ID id, int difficulty)[] Enemies =
     {
-        (ID.Thrall, 0), (ID.Risen, 1), (ID.Slime, 2), (ID.DemonEye, 3),
+        (ID.Thrall, 0), (ID.Corpse, 0), (ID.Risen, 1), (ID.Slime, 2), (ID.DemonEye, 3),
         (ID.Scavenger, 4), (ID.ScavengerArcher, 5), (ID.SnareFlea, 6), (ID.Spider, 7), (ID.Bloater, 8),
         (ID.Watchdog, 9), (ID.Harpy, 10), (ID.Bear, 11), (ID.Viper, 12), (ID.Mole, 13),
         (ID.Hornet, 14), (ID.Raider, 15), (ID.RaiderGuard, 16), (ID.Visitor, 17),
@@ -237,11 +237,11 @@ public static class Raid
 
     private static void SpawnPack(PlayerInfo player, int count)
     {
-        _spawned += count;
         for (int i = 0; i < count; i++)
         {
             ID id = WeightedPool.Pick(_waveRules.Mobs);
             RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
+            _spawned += RaidArchetypes.GroupSize(id);
         }
     }
 

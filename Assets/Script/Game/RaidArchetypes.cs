@@ -8,11 +8,14 @@ public static class RaidArchetypes
     private const float BurrowDistanceMin = 4f;
     private const float BurrowDistanceMax = 9f;
     private const int BurrowSurfaceTolerance = 6;
+    private const int CorpseGroupSize = 5;
+
+    public static int GroupSize(ID id) => id is ID.Corpse ? CorpseGroupSize : 1;
 
     private static RaidArchetype Of(ID id) => id switch
     {
         ID.DemonEye or ID.Harpy or ID.Hornet => RaidArchetype.Flyer,
-        ID.Risen or ID.Mole => RaidArchetype.Burrower,
+        ID.Risen or ID.Corpse or ID.Mole => RaidArchetype.Burrower,
         ID.GiantWorm => RaidArchetype.Worm,
         ID.Bloater => RaidArchetype.Kamikaze,
         _ => RaidArchetype.Fighter,
@@ -20,9 +23,14 @@ public static class RaidArchetypes
 
     public static Info Spawn(ID id, PlayerInfo player, float angle)
     {
-        Info info = Entity.Spawn(id, Placement(Of(id), player.Machine.transform.position, angle));
-        if (info is EnemyInfo enemy) enemy.Hunt(player);
-        return info;
+        Info first = null;
+        for (int i = 0; i < GroupSize(id); i++)
+        {
+            Info info = Entity.Spawn(id, Placement(Of(id), player.Machine.transform.position, angle));
+            if (info is EnemyInfo enemy) enemy.Hunt(player);
+            if (first == null) first = info;
+        }
+        return first;
     }
 
     private static Vector3Int Placement(RaidArchetype archetype, Vector3 origin, float angle)
