@@ -331,7 +331,6 @@ public enum ID
     Tick,
     Screamer,
     AllyLatcher,
-    LootMimic,
     Thief,
     HealerTotem,
     ScavengerScout

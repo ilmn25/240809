@@ -43,7 +43,7 @@ public static class Raid
         (ID.Watchdog, 9), (ID.Harpy, 10), (ID.Bear, 11), (ID.Viper, 12), (ID.Mole, 13),
         (ID.Hornet, 14), (ID.Raider, 15), (ID.RaiderGuard, 16), (ID.Visitor, 17),
         (ID.Congregant, 18), (ID.Acolyte, 19), (ID.Heretic, 20), (ID.Cultist, 21),
-        (ID.AllyLatcher, 6), (ID.LootMimic, 7), (ID.Screamer, 8), (ID.Thief, 9),
+        (ID.AllyLatcher, 6), (ID.Screamer, 8), (ID.Thief, 9),
         (ID.HealerTotem, 12),
         (ID.Vampire, 22),
     };

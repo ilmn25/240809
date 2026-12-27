@@ -520,19 +520,6 @@ public class Entity
                 loot = new (ID.AllyLatcher);
                 loot.Add(0.5f, 6, ID.Sticks);
 
-                AddMob<LootMimicMachine>(ID.LootMimic,
-                        LootMimicMachine.CreateInfo,
-                        new MeleeEnemy
-                        {
-                                Projectile = new ContactDamageProjectileInfo
-                                {
-                                        Damage = 3, Knockback = 10, CritChance = 10, Radius = 0.8f,
-                                },
-                        });
-                Dictionary[ID.LootMimic].Collision = Main.IndexNoCollide;
-                loot = new (ID.LootMimic);
-                loot.Add(1, 1, ID.Heart);
-
                 AddMob<PocketThiefMachine>(ID.Thief);
                 loot = new (ID.Thief);
                 loot.Add(0.5f, 2, ID.Sticks);

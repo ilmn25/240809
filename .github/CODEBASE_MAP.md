@@ -249,9 +249,6 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 - `AllyLatcherMachine` (`ID.AllyLatcher`): `LatchingMachine.UpdateLatchTarget()` is the target hook — default is
   the nearest player, this one only accepts `PlayerInfo != Main.PlayerInfo && !IsDelver`. Latch rules are the
   shared ones, so the leader frees the ally by killing/hitting the latcher or the ally.
-- `LootMimicMachine`/`LootMimicInfo` (`ID.LootMimic`, `IndexNoCollide`): a
-  `HostileMeleeMachine` that starts `HitboxType.Passive` and only `Reveal`s when a player comes within
-  `AmbushRadius` or it takes a hit; then it is a normal Enemy + `HostileToPlayers`.
 - `PocketThiefMachine`/`PocketThiefInfo` (`ID.Thief`): walks to the nearest AI ally, steals a whole stack out of
   their `Storage` (`slot.Clone()` then `slot.clear()`), holds it in `Equipment` so `PocketThiefInfo` drops it on
   death, and flees via `MobFleeDespawn`; getting away destroys the stack.
