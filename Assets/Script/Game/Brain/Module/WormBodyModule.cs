@@ -9,6 +9,7 @@ public class WormBodyModule : MobModule
     private const float SegmentSpacing = 0.55f;
     private const float SampleStep = 0.1f;
     private const float TeleportDistance = 3f;
+    private const int MinParts = 3;
 
     private readonly int _segmentCount;
     private readonly List<Vector3> _trail = new List<Vector3>();
@@ -64,6 +65,8 @@ public class WormBodyModule : MobModule
             }
             Place(segment, (i + 1) * SegmentSpacing);
         }
+
+        if (_segments.Count + 1 < MinParts) KillWorm();
     }
 
     private bool IsLive(GiantWormSegmentMachine segment)
@@ -103,8 +106,14 @@ public class WormBodyModule : MobModule
                 segment.Info != null && !segment.Info.Destroyed)
                 tail.Insert(0, segment);
         }
-        if (tail.Count == 0) return;
+        if (tail.Count + 1 >= MinParts) SpawnTailWorm(tail, dead);
+        else DestroySegments(tail);
 
+        if (_segments.Count + 1 < MinParts) KillWorm();
+    }
+
+    private void SpawnTailWorm(List<GiantWormSegmentMachine> tail, GiantWormSegmentMachine dead)
+    {
         List<Vector3> trail = new List<Vector3>(tail.Count);
         for (int i = 0; i < tail.Count; i++)
             trail.Add(tail[i].transform.position);
@@ -115,6 +124,25 @@ public class WormBodyModule : MobModule
         var spawned = Entity.Spawn(ID.GiantWorm, cell);
         if (spawned is EnemyInfo enemy) enemy.Relentless = relentless;
         ((GiantWormMachine)spawned.Machine).AdoptSegments(tail, trail);
+    }
+
+    private void KillWorm()
+    {
+        List<GiantWormSegmentMachine> segments = new List<GiantWormSegmentMachine>(_segments);
+        _segments.Clear();
+        DestroySegments(segments);
+        if (Info is EnemyInfo enemy) enemy.Health = 0;
+    }
+
+    private static void DestroySegments(List<GiantWormSegmentMachine> segments)
+    {
+        for (int i = 0; i < segments.Count; i++)
+        {
+            GiantWormSegmentMachine segment = segments[i];
+            if (segment == null || segment.Info == null) continue;
+            segment.SetOwner(null);
+            segment.Info.Destroy();
+        }
     }
 
     private void SpawnSegment()
