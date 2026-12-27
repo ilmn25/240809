@@ -106,6 +106,7 @@ public class TreeMimicMachine : GroundMobMachine
 
         if (!Environment.IsNight(Save.Inst.weather))
         {
+            Info.KnockBackResistance = 0f;
             if (IsCurrentState<MobIdle>()) return;
             Info.Target = null;
             Info.PathingStatus = PathingStatus.Stuck;
@@ -115,6 +116,8 @@ public class TreeMimicMachine : GroundMobMachine
 
         if (!IsCurrentState<DefaultState>())
             return;
+
+        Info.KnockBackResistance = 1f;
 
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert);
 
@@ -141,6 +144,7 @@ public class TreeMimicMachine : GroundMobMachine
 
     public void StartFlee()
     {
+        Info.KnockBackResistance = 1f;
         Info.Target = EntityScan.FindNearestPlayer(transform.position, Info.DistAlert);
         Info.PathingStatus = PathingStatus.Pending;
         SetState<MobFleeDespawn>();

@@ -7,6 +7,12 @@ public class FlowerMimicInfo : PassiveInfo
 
     [NonSerialized] public bool Revealed;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        KnockBackResistance = 0f;
+    }
+
     public override bool OnHitInternal(Projectile projectile)
     {
         bool hit = base.OnHitInternal(projectile);
@@ -29,6 +35,7 @@ public class FlowerMimicInfo : PassiveInfo
     {
         if (Revealed) return;
         Revealed = true;
+        KnockBackResistance = 1f;
         HitboxType = HitboxType.Enemy;
         targetHitboxType = HitboxType.Player;
         MarkHostile();
