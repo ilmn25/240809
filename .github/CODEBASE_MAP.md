@@ -194,6 +194,17 @@ rejecting spots too close to where it dug in, so burrowers never resurface at th
 adopts them when a segment dies and splits the tail into a new worm. Both `Mole` and `Risen` map to
 `RaidArchetype.Burrower`; `Mole` is the raid pool's index-13 burrower.
 
+**Suicide bombers**
+`SuicideBomberMachine` (abstract `GroundMobMachine`) chases its target and, inside `TriggerDistance`,
+calls `Halt` (`PathingStatus.Reached` + zero direction, back to `DefaultState`) and counts down
+`FuseDuration` before spawning its `Blast` with `HitboxType.All` (friendly fire hits other enemies)
+and setting its own health to 0. `WitnessedMachine` (`ID.Witnessed`, the renamed former `Bloater`,
+raid difficulty 8) is the plain blast; `BloaterMachine` (`ID.Bloater`, difficulty 9) is the acid
+variant: no fire particles, `SplashParticle = Particles.Acid`, and `HitEffect = StatusEffects.Acid`
+(damage-over-time `ID.Acid`, visual `Particles.Acid`). `ParticleAcid` animator state/clip and
+`ParticleAcid.png` sheet live under `Resources/Texture`; `Sprite/Witnessed.png` and the green
+`Sprite/Bloater.png` are separate sprites.
+
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.

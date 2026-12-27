@@ -61,6 +61,13 @@ public static class StatusEffects
     {
         Visual = Particles.Fire,
     };
+
+    public static readonly StatusEffect Acid = new StatusEffect(
+        ID.Acid, EffectType.Damage, duration: 6f, tickInterval: 0.75f, amountPerTick: 2, name: "Acid")
+    {
+        Visual = Particles.Acid,
+        VisualInterval = 0.35f,
+    };
 }
 
 /// <summary>On-hit status effects carried by weapons. Shared instances: re-applying the same

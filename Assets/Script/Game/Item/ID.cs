@@ -309,7 +309,7 @@ public enum ID
     Backpack,
     LargeBackpack,
     Risen,
-    Bloater,
+    Witnessed,
     MaggotEgg,
     Maggot,
     Mole,
@@ -325,5 +325,7 @@ public enum ID
     MixedSkewer,
     ChickenSkewer,
     GiantWormSegment,
-    Corpse
+    Corpse,
+    Bloater,
+    Acid
 }

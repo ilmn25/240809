@@ -5,6 +5,8 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public bool SkipSource;
     /// <summary>Draw the fire burst. Smoke and dust always show.</summary>
     public bool SpawnFireParticles = true;
+    /// <summary>Particle splashed across the blast radius instead of fire.</summary>
+    public Particles SplashParticle = Particles.None;
     /// <summary>Set flammable entities in the blast radius on fire.</summary>
     public bool Ignites;
     public bool BreaksBlocks;
@@ -21,6 +23,15 @@ public class ExplosionProjectileInfo : ProjectileInfo
         if (Helper.IsHost())
         {
             if (SpawnFireParticles) Particle.Create(position, Particles.Fire, false);
+            if (SplashParticle != Particles.None)
+            {
+                Particle.Create(position, SplashParticle, false);
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector2 offset = Random.insideUnitCircle * Radius * 0.6f;
+                    Particle.Create(position + new Vector3(offset.x, 0.2f, offset.y), SplashParticle, false);
+                }
+            }
             Particle.Create(position, Particles.Smoke, false);
             Particle.Create(position, Particles.HitDust, false);
         }

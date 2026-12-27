@@ -816,9 +816,14 @@ public class Entity
                         });
                 loot = new (ID.Corpse); // the corpse drops nothing
 
+                AddMob<WitnessedMachine>(ID.Witnessed);
+                loot = new (ID.Witnessed);
+                loot.Add(0.7f, 1, ID.Gunpowder);
+                loot.Add(0.4f, 1, ID.Foul);
+
                 AddMob<BloaterMachine>(ID.Bloater);
                 loot = new (ID.Bloater);
-                loot.Add(0.7f, 1, ID.Gunpowder);
+                loot.Add(0.7f, 1, ID.Sulphur);
                 loot.Add(0.4f, 1, ID.Foul);
 
                 AddMob<MaggotEggMachine>(ID.MaggotEgg);

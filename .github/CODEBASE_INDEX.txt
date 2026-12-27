@@ -8,7 +8,7 @@ Game/Block/BlockData.cs:2 Block
 Game/Block/BlockPreview.cs:4 BlockPreview | Apply:19, ApplySolid:25, ApplyTo:31, CreateSolidMaterial:57, CreateMaterial:63, GenerateMesh:84, AddFace:99
 Game/Brain/Machine/AmbusherMachine.cs:5 AmbusherMachine | OnStart:11, OnUpdate:18
 Game/Brain/Machine/AnimalMachine.cs:6 AnimalMachine | OnStart:12, BarkRandomly:24, Chase:33, AttackOrChase:42
-Game/Brain/Machine/ArtilleryMachine.cs:5 ArtilleryMachine | OnStart:28, OnUpdate:36
+Game/Brain/Machine/ArtilleryMachine.cs:5 ArtilleryMachine | OnStart:28, OnUpdate:35
 Game/Brain/Machine/BabySlimeMachine.cs:3 BabySlimeMachine | CreateInfo:5
 Game/Brain/Machine/BaelMachine.cs:3 BaelMachine | CreateInfo:23, OnStart:44, OnUpdate:55, TrySpecialAttack:75, Enrage:98
 Game/Brain/Machine/BaelMachine.cs:110 BaelInfo | OnHit:112
@@ -18,7 +18,7 @@ Game/Brain/Machine/BedMachine.cs:3 BedMachine | CreateInfo:7, OnStart:12, OnUpda
 Game/Brain/Machine/BerserkerMachine.cs:3 BerserkerMachine | OnUpdate:7
 Game/Brain/Machine/BerserkerMachine.cs:24 BerserkerInfo
 Game/Brain/Machine/BirchTreeMachine.cs:1 BirchTreeMachine | CreateInfo:3
-Game/Brain/Machine/BloaterMachine.cs:3 BloaterMachine | CreateInfo:23, OnStart:39, OnUpdate:50, Detonate:79
+Game/Brain/Machine/BloaterMachine.cs:3 BloaterMachine | CreateInfo:21
 Game/Brain/Machine/BlockMachine.cs:3 BlockMachine | CreateInfo:15, OnStart:23, SwingIntoPlace:34, LateUpdate:36, OnActionSecondary:55, Unload:68
 Game/Brain/Machine/BookshelfMachine.cs:3 BookshelfMachine | CreateInfo:5
 Game/Brain/Machine/BoundNPCMachine.cs:3 BoundNPCMachine | CreateInfo:5, OnStart:11, OnActionSecondary:20, OnUpdate:25, Rescue:35
@@ -48,6 +48,7 @@ Game/Brain/Machine/ContractableNPCMachine.cs:3 ContractableNPCMachine | WavesFor
 Game/Brain/Machine/ConverterMachine.cs:3 ConverterMachine | OnStart:8, AddContainerState:19, LateUpdate:28, OnActionSecondary:35
 Game/Brain/Machine/ConverterMachine.cs:49 CrockPotMachine | CreateInfo:51
 Game/Brain/Machine/ConverterMachine.cs:64 ConverterContainerState | OnExitState:67
+Game/Brain/Machine/CorpseMachine.cs:1 CorpseMachine | OnStart:6
 Game/Brain/Machine/CowMachine.cs:6 CowMachine | CreateInfo:18, OnStart:32, OnUpdate:40, RallyHerd:63, UpdateRetaliation:74
 Game/Brain/Machine/CraftingMachine.cs:3 CraftingMachine | OnStart:8, LateUpdate:20, OnActionSecondary:27
 Game/Brain/Machine/CraftingMachine.cs:38 ToolbenchMachine | CreateInfo:40
@@ -69,8 +70,11 @@ Game/Brain/Machine/FlyingEnemyMachine.cs:6 FlyingEnemyMachine | IsThreat:8, Atta
 Game/Brain/Machine/FurnaceMachine.cs:1 FurnaceMachine | CreateInfo:5
 Game/Brain/Machine/FurnitureMachine.cs:3 FurnitureMachine | CreateFurnitureInfo:5
 Game/Brain/Machine/GeneratorMachine.cs:9 GeneratorMachine | CreateInfo:16, OnStart:26, PowerRoutine:32, UnpowerAll:62
-Game/Brain/Machine/GnomeMachine.cs:3 GnomeMachine | CreateInfo:18, OnStart:34, OnUpdate:55, FindDroppedItem:90, Steal:101, Grab:109
-Game/Brain/Machine/GraveWormMachine.cs:3 GraveWormMachine | CreateInfo:47, OnStart:63, OnUpdate:72, ChargeTarget:107, TickContact:115, EnterBurrow:126, TickBurrow:146, TickBurrowParticles:177, SurfaceDust:185, Emerge:192, TickLeap:228, Burst:254, Surface:261
+Game/Brain/Machine/GiantWormMachine.cs:6 GiantWormMachine | CreateInfo:52, OnStart:72, AdoptSegments:82, OnUpdate:87, EnterBurrow:104, TickBurrow:124, TickBurrowParticles:159, SurfaceDust:167, Emerge:174, TickLeap:212, Burst:234
+Game/Brain/Machine/GiantWormSegmentMachine.cs:4 GiantWormSegmentMachine | CreateInfo:14, OnStart:25, SetOwner:32, OwnedBy:34, SetVisible:36, OnDamaged:42, Die:50, HitReaction:59, StopHitReaction:78
+Game/Brain/Machine/GiantWormSegmentMachine.cs:88 GiantWormSegmentInfo | OnUpdate:90, OnHit:96
+Game/Brain/Machine/GnomeMachine.cs:6 GnomeMachine | CreateInfo:19, OnStart:35, OnUpdate:49, UpdateRide:69, UpdateThrow:88, TryFetchItem:110, TryMount:121, IsFreeRat:132, FindLooseItem:136, PickUp:140, Receive:148
+Game/Brain/Machine/GrillMachine.cs:1 GrillMachine | CreateInfo:5
 Game/Brain/Machine/GroundMobMachine.cs:7 GroundMobMachine | OnStart:12, OnDrawGizmos:25, UpdateCaravanFollow:35, LeaveCaravan:62
 Game/Brain/Machine/GuideMachine.cs:4 GuideMachine | readonly:12, CreateInfo:35, Interact:37, CompleteRecruit:76, FlowerShortfall:94, CreateGuideDialogue:102, IsMissing:134
 Game/Brain/Machine/HarpyMachine.cs:5 HarpyMachine | CreateInfo:22, OnStart:40, OnUpdate:55, GroupedHarpies:94
@@ -84,6 +88,7 @@ Game/Brain/Machine/HostileMeleeMachine.cs:8 MeleeEnemy
 Game/Brain/Machine/HostileMeleeMachine.cs:27 HostileMeleeMachine | OnStart:33, OnUpdate:47
 Game/Brain/Machine/HunterMachine.cs:6 HunterMachine
 Game/Brain/Machine/HunterMachine.cs:8 Quarry | CreateInfo:35, OnStart:41
+Game/Brain/Machine/IItemFetcher.cs:1 IItemFetcher
 Game/Brain/Machine/IItemThief.cs:1 IItemThief
 Game/Brain/Machine/InContainerState.cs:1 InContainerState | OnEnterState:7, OnUpdateState:16, OnExitState:37
 Game/Brain/Machine/INestDweller.cs:3 INestDweller
@@ -112,7 +117,9 @@ Game/Brain/Machine/MerchantHouse.cs:7 MerchantHouse | OnStart:28, OnUpdate:33, C
 Game/Brain/Machine/MerchantMachine.cs:4 MerchantMachine | CreateInfo:12, OnActionSecondary:14
 Game/Brain/Machine/MeteorMachine.cs:2 MeteorMachine | CreateInfo:4
 Game/Brain/Machine/MobMachine.cs:6 MobMachine | OnSetup:9, Attack:16, StartMeleeAttack:33, UpdateAggro:43, FindNearestAggroTarget:52, UpdatePlayerAggro:71, UpdateThreat:76, AcquireOrRelease:82, AddMobStates:105, EngageTarget:120, RoamOrIdle:137, SnapToSurface:143
-Game/Brain/Machine/MoleMachine.cs:3 MoleMachine | CreateInfo:19
+Game/Brain/Machine/MoleMachine.cs:4 MoleMachine
+Game/Brain/Machine/MoleMachine.cs:26 RockProjectile | OnSpawn:30, CreateInfo:42, OnStart:58, OnUpdate:66, BurrowAway:113
+Game/Brain/Machine/MoleMachine.cs:124 MoleInfo | OnHitInternal:126
 Game/Brain/Machine/NestDwellerMachine.cs:3 NestDwellerMachine | OnStart:11, SetNest:20, OnActionSecondary:27, ReturnToNest:33
 Game/Brain/Machine/NomadMachine.cs:7 NomadMachine | CreateInfo:13
 Game/Brain/Machine/NPCMachine.cs:3 NPCMachine | OnStart:18, OnUpdate:35, LateUpdate:69, BeginInteraction:80, ShouldLeave:85, WalkAway:87, Depart:103, ShowDialogue:109, UpdateThreat:127
@@ -133,13 +140,14 @@ Game/Brain/Machine/PondMachine.cs:4 PondMachine | CreateInfo:6
 Game/Brain/Machine/PortalMachine.cs:4 PortalMachine | CreateInfo:6, OnActionSecondary:11
 Game/Brain/Machine/PulverizerMachine.cs:1 PulverizerMachine | CreateInfo:3
 Game/Brain/Machine/QuestmasterMachine.cs:3 QuestmasterMachine | CreateInfo:5, OnStart:13, OnActionSecondary:20
-Game/Brain/Machine/RatMachine.cs:3 RatMachine | CreateInfo:19, OnStart:35, OnUpdate:42, FollowGnome:72
+Game/Brain/Machine/RatMachine.cs:6 RatMachine | CreateInfo:30, OnStart:46, OnUpdate:57, FindGnome:85, TryDeliver:89, TryFetch:104, AttackOrChase:117, Chase:130, FollowGnome:137, PickUp:144
+Game/Brain/Machine/RatMachine.cs:155 RatInfo | OnHitInternal:157
 Game/Brain/Machine/RecruitableNPCMachine.cs:3 RecruitableNPCMachine | OnRecruited:5, JoinParty:7
 Game/Brain/Machine/RecruitmentNPCMachine.cs:4 RecruitmentNPCMachine | CanAfford:21, Pay:23, OnStart:25, Interact:34, Recruit:64, OnRecruited:74
 Game/Brain/Machine/RefineryMachine.cs:1 RefineryMachine | CreateInfo:3
 Game/Brain/Machine/RenegadeCultistMachine.cs:3 RenegadeCultistMachine | CreateInfo:13
 Game/Brain/Machine/RequestNPCMachine.cs:8 RequestNPCMachine | CanAfford:27, Pay:29, Grant:35, Interact:43, Exchange:73
-Game/Brain/Machine/RisenMachine.cs:3 RisenMachine | CreateInfo:7, OnStart:23
+Game/Brain/Machine/RisenMachine.cs:3 RisenMachine | CreateInfo:11, OnStart:27, OnUpdate:36
 Game/Brain/Machine/RockPileMachine.cs:1 RockPileMachine | CreateInfo:3
 Game/Brain/Machine/RoosterMachine.cs:3 RoosterMachine | CreateInfo:11, OnStart:26, OnUpdate:32, FindNestIntruder:48, UpdateNestGuard:59
 Game/Brain/Machine/RubbleMachine.cs:2 RubbleMachine | CreateInfo:4
@@ -153,8 +161,6 @@ Game/Brain/Machine/ScavTentMachine.cs:7 ScavTentMachine | CreateInfo:14, SpawnUn
 Game/Brain/Machine/ScoutGuardMachine.cs:1 ScoutGuardMachine | CreateInfo:5
 Game/Brain/Machine/ScoutMachine.cs:4 ScoutMachine | CreateInfo:6, OnStart:22, OnUpdate:38
 Game/Brain/Machine/ScrapTinkerMachine.cs:2 ScrapTinkerMachine | CreateInfo:4
-Game/Brain/Machine/GiantWormMachine.cs:5 GiantWormMachine | CreateInfo:52, OnStart:72, AdoptSegments:82
-Game/Brain/Machine/GiantWormSegmentMachine.cs:4 GiantWormSegmentMachine | CreateInfo:14, OnStart:25, SetOwner:32, SetVisible:36, OnDamaged:42, Die:50
 Game/Brain/Machine/SheepMachine.cs:4 SheepMachine | CreateInfo:8, OnStart:24, OnUpdate:32, FleeFrom:54, HerdUp:68
 Game/Brain/Machine/ShelfMachine.cs:5 ShelfMachine | CreateInfo:10, LateUpdate:22, UpdateShelfSprite:30
 Game/Brain/Machine/ShielderMachine.cs:3 ShielderMachine | OnUpdate:16, BeginBrace:45, EndBrace:58
@@ -177,7 +183,8 @@ Game/Brain/Machine/StationMachine.cs:18 FieldStationMachine | CreateInfo:20
 Game/Brain/Machine/StationMachine.cs:26 ConstructionStationMachine | CreateInfo:30, OnActionSecondary:44, SetActive:57, WarnRequired:66, Covers:73
 Game/Brain/Machine/StoneBoulderMachine.cs:1 StoneBoulderMachine | CreateInfo:3
 Game/Brain/Machine/StonecutterMachine.cs:1 StonecutterMachine | CreateInfo:3
-Game/Brain/Machine/StructureMachine.cs:6 StructureMachine | SetPowered:64, OnPoweredChanged:71, CreateProjectileSource:75, OnSetup:78, OnStart:92, LateUpdate:113, ShakeOnHit:121, SwingIntoPlace:123, SwingFromInteraction:125, Swing:127, Sway:133, UpdateSway:143, SetPointLight:152, PulsePointLight:158, ResetPointLight:164, ResetSpritePosition:170, UpdateConvertVisuals:179, WorkOffset:190, ApplySpriteTransform:192, WorkJitter:220, SetAttachment:226, StartEmitConvertParticles:233, EmitConvertParticle:247
+Game/Brain/Machine/StructureMachine.cs:6 StructureMachine | SetPowered:65, OnPoweredChanged:72, CreateProjectileSource:76, OnSetup:79, OnStart:93, LateUpdate:114, ShakeOnHit:122, SwingIntoPlace:124, SwingFromInteraction:126, Swing:128, Sway:134, UpdateSway:144, SetPointLight:153, PulsePointLight:159, ResetPointLight:165, ResetSpritePosition:171, UpdateConvertVisuals:180, WorkOffset:191, ApplySpriteTransform:193, WorkJitter:221, SetAttachment:227, StartEmitConvertParticles:234, EmitConvertParticle:248
+Game/Brain/Machine/SuicideBomberMachine.cs:3 SuicideBomberMachine | OnStart:17, OnUpdate:28, Arm:54, Halt:62, Detonate:69
 Game/Brain/Machine/ThresholdPortalMachine.cs:6 ThresholdPortalMachine | CreateInfo:10, OnActionSecondary:25
 Game/Brain/Machine/ToolRackMachine.cs:1 ToolRackMachine | CreateInfo:5
 Game/Brain/Machine/ToolRackMachine.cs:19 ToolRackStorage | Accepts:23
@@ -192,6 +199,7 @@ Game/Brain/Machine/UpgradeCacheMachine.cs:23 UpgradeCacheMachine | CreateInfo:27
 Game/Brain/Machine/VampireMachine.cs:8 VampireMachine | CreateInfo:27, OnStart:44, OnUpdate:51, OnVampireHit:89, TeleportDodge:98
 Game/Brain/Machine/ViperMachine.cs:3 ViperMachine | OnUpdate:13, CreateInfo:19
 Game/Brain/Machine/VisitorMachine.cs:3 VisitorMachine | CreateInfo:14, MimicTarget:32, OnStart:38, OnUpdate:59
+Game/Brain/Machine/WitnessedMachine.cs:3 WitnessedMachine | CreateInfo:21
 Game/Brain/Machine/WoodenCrateMachine.cs:1 WoodenCrateMachine | CreateInfo:3
 Game/Brain/Machine/WoundedDelverMachine.cs:5 WoundedDelverMachine | CreateInfo:7
 Game/Brain/Module/BarkModule.cs:3 BarkModule | Initialize:155, Update:183, UpdateWeather:202, Thunder:217, UpdateNeeds:224, NextNeed:235, CarriesHeal:252, CarriesGunWithoutAmmo:255, OnHurt:261, UpdateHunger:268, Say:284, OnWeaponBroke:286, OnArmorEquipped:288, OnConsume:290, Say:292, Say:294, Notify:296, Warn:299, Alarm:301
@@ -218,14 +226,14 @@ Game/Brain/Module/Info/ConverterInfo.cs:6 ConverterInfo | GetOutputs:8, OutputAm
 Game/Brain/Module/Info/ConverterInfo.cs:101 BatchConverterInfo | IsConverting:106, Update:108, Consume:123
 Game/Brain/Module/Info/ConverterInfo.cs:136 CrockPotInfo | readonly:138
 Game/Brain/Module/Info/CowInfo.cs:2 CowInfo | OnHit:6
-Game/Brain/Module/Info/CraftInfo.cs:8 CraftInfo | RefreshDaily:68, PriceOf:78, Initialize:80, Update:90, IsConverting:126, CraftingLabel:137, CreateStructureInfo:155, WantsItem:167, GetStoragePool:174, Build:184, PickRandom:194, GetPlayerPool:207, CreateNoRefreshPool:212
-Game/Brain/Module/Info/CraftInfo.cs:221 PoolDef
+Game/Brain/Module/Info/CraftInfo.cs:8 CraftInfo | RefreshDaily:69, PriceOf:79, Initialize:81, Update:91, IsConverting:127, CraftingLabel:138, CreateStructureInfo:156, WantsItem:168, GetStoragePool:175, Build:185, PickRandom:195, GetPlayerPool:208, CreateNoRefreshPool:213
+Game/Brain/Module/Info/CraftInfo.cs:222 PoolDef
 Game/Brain/Module/Info/CrowInfo.cs:4 CrowInfo | OnHit:6
 Game/Brain/Module/Info/DynamicInfo.cs:6 DynamicInfo | OnHit:80, OnUpdate:81, Initialize:130, FlashHit:143, HitFlashRoutine:151, Update:164, AbsorbDamage:170, TryEvade:172, ApplyDamage:175, ApplyHeal:184, RefreshHealthBar:193, OnHitInternal:198, KnockBack:271, IgnoresFriendlyHit:281, IgnoresFriendlyStatus:286, Shove:294, ToString:300
 Game/Brain/Module/Info/EnemyInfo.cs:5 EnemyInfo | Hunt:34, Initialize:42, OnUpdate:53, RecoverIfStuck:74, DropCoins:100, DropHeart:108, OnHit:114
 Game/Brain/Module/Info/ExtractionInfo.cs:7 ExtractionInfo | Accepts:16, PayOut:18
 Game/Brain/Module/Info/FurnitureInfo.cs:4 FurnitureInfo | OnHitInternal:12, AbstractHit:19
-Game/Brain/Module/Info/GnomeInfo.cs:6 GnomeInfo | OnUpdate:11, DropStolen:19
+Game/Brain/Module/Info/GnomeInfo.cs:4 GnomeInfo | OnUpdate:6, DropHeld:12
 Game/Brain/Module/Info/HarvestableInfo.cs:4 HarvestableInfo | OnHitInternal:17, OnHarvest:42
 Game/Brain/Module/Info/HarvestableRegistry.cs:8 HarvestableDefinition | CanHarvestWith:36
 Game/Brain/Module/Info/HarvestableRegistry.cs:46 HarvestableRegistry | Initialize:51, Register:138, Get:144
@@ -241,7 +249,7 @@ Game/Brain/Module/Info/PigeonInfo.cs:7 PigeonInfo | OnHit:9
 Game/Brain/Module/Info/PlanterInfo.cs:5 PlanterInfo | OnHitInternal:43, AbstractHit:55
 Game/Brain/Module/Info/PlayerInfo.cs:5 PlayerStatus
 Game/Brain/Module/Info/PlayerInfo.cs:11 PlayerInfo
-Game/Brain/Module/Info/PlayerInfo.cs:97 HungerStage | GrantWorldSwitchProtection:133, EndWorldSwitchProtection:141, Initialize:147, OnHit:191, AcquireTarget:232, CancelTask:252, ReleaseWork:265, DropHeldItem:276, OnUpdate:285, Die:354, Revive:385, AbsorbDamage:405, TryEvade:414, UpdateGuard:418, UpdateBackpack:447, UpdateStatusEffects:456, SetEffect:479, SpendSwingStamina:485, UpdateBleedVisuals:502, UpdateStatusVisuals:513, AnnounceStatus:538, StorageStatusLine:549, UpdateHungerStage:563, UpdateMovementHunger:577, HandleMovement:588
+Game/Brain/Module/Info/PlayerInfo.cs:97 HungerStage | GrantWorldSwitchProtection:133, EndWorldSwitchProtection:141, Initialize:147, OnHit:191, AcquireTarget:230, CancelTask:250, ReleaseWork:263, DropHeldItem:274, OnUpdate:283, Die:352, Revive:383, AbsorbDamage:403, TryEvade:412, UpdateGuard:416, UpdateBackpack:445, UpdateStatusEffects:454, SetEffect:477, SpendSwingStamina:483, UpdateBleedVisuals:500, UpdateStatusVisuals:511, AnnounceStatus:536, StorageStatusLine:547, UpdateHungerStage:561, UpdateMovementHunger:575, HandleMovement:586
 Game/Brain/Module/Info/PondInfo.cs:5 PondInfo | OnHitInternal:10
 Game/Brain/Module/Info/PulverizerInfo.cs:7 PulverizerInfo | GetOutputs:18
 Game/Brain/Module/Info/SheepInfo.cs:2 SheepInfo | OnHit:4
@@ -249,7 +257,7 @@ Game/Brain/Module/Info/SlimeInfo.cs:5 SlimeInfo | OnUpdate:12
 Game/Brain/Module/Info/SpiderWebInfo.cs:6 SpiderWebInfo | OnHitInternal:10
 Game/Brain/Module/Info/StructureInfo.cs:4 OperationType
 Game/Brain/Module/Info/StructureInfo.cs:7 SpriteStructureInfo
-Game/Brain/Module/Info/StructureInfo.cs:11 StructureInfo | Initialize:33, Repair:39, DropOffset:48, OutputOffset:56, CanBreak:58, IsDismantling:66, CanDismantle:72, WarnCannotDismantle:77, IsTooWeakTool:85, ShowTooWeakHit:92, WarnToolTooWeak:101, OnHitInternal:111, AbstractHit:140, Dismantle:163, Damage:175, SpawnLoot:228, OnHit:236, OnDestroy:237, ApplyEnvironmentalDamage:239, RemoveFromChunk:241, ToString:263
+Game/Brain/Module/Info/StructureInfo.cs:11 StructureInfo | Initialize:34, Repair:40, DropOffset:49, OutputOffset:57, CanBreak:59, IsDismantling:67, CanDismantle:73, WarnCannotDismantle:78, IsTooWeakTool:86, ShowTooWeakHit:93, WarnToolTooWeak:102, OnHitInternal:112, AbstractHit:141, Dismantle:164, Damage:176, SpawnLoot:229, OnHit:237, OnDestroy:238, ApplyEnvironmentalDamage:240, RemoveFromChunk:246, ToString:268
 Game/Brain/Module/Info/TorchStandInfo.cs:4 TorchStandInfo
 Game/Brain/Module/Info/TreeMimicInfo.cs:8 TreeMimicInfo | OnHit:14
 Game/Brain/Module/Info/VampireInfo.cs:7 VampireInfo | Initialize:9, OnHitInternal:19
@@ -274,7 +282,7 @@ Game/Brain/Module/SpriteCullModule.cs:35 SpriteCullModule | Terminate:40, Handle
 Game/Brain/Module/SpriteOrbitModule.cs:3 SpriteOrbitModule | Initialize:12, Terminate:19, UpdateOrbit:24
 Game/Brain/Module/StatusEffectModule.cs:9 StatusEffectModule
 Game/Brain/Module/StatusEffectModule.cs:14 ActiveEffect | Update:26, UpdateVisual:60, Apply:74, Remove:99, RemoveAll:107, RemoveAt:113, Has:119, ActiveEffectsText:129, DisplayName:142, ApplyTick:148, UpdateSpeed:176, ApplyMaxHealthPenalty:201, RestoreMaxHealthPenalty:220
-Game/Brain/Module/WormBodyModule.cs:7 WormBodyModule | Initialize:26, Terminate:35, Update:43, Adopt:75, OnSegmentKilled:90, SpawnSegment:120, Place:129, UpdateTrail:137, PointBehind:164
+Game/Brain/Module/WormBodyModule.cs:7 WormBodyModule | Initialize:26, Terminate:35, Update:43, IsLive:69, Adopt:75, OnSegmentKilled:90, SpawnSegment:120, Place:129, UpdateTrail:137, PointBehind:164
 Game/Brain/State/BaelAttacks.cs:4 BaelHellfire | OnEnterState:26, Routine:35, Fire:43, Finish:62, OnExitState:68
 Game/Brain/State/BaelAttacks.cs:76 BaelCharge | OnEnterState:93, Routine:102, Finish:137, OnExitState:145
 Game/Brain/State/BaelAttacks.cs:154 BaelNova | OnEnterState:169, Routine:180, Detonate:188, Finish:200, OnExitState:206
@@ -291,6 +299,7 @@ Game/Brain/State/MobAttackShoot.cs:3 MobAttackShoot | OnEnterState:6, OnUpdateSt
 Game/Brain/State/MobAttackSwing.cs:8 MobAttackSwing | Phase:35, ShowMissIfNoHit:57, IsForwardEnemy:72, Attack:81, OnEnterState:111, AttackRoutine:129, OnExitState:144
 Game/Brain/State/MobAttackThrow.cs:3 MobAttackThrow | OnEnterState:8, Attack:21
 Game/Brain/State/MobAttackThrust.cs:1 MobAttackThrust
+Game/Brain/State/MobBurrow.cs:4 MobBurrow | OnEnterState:24, OnExitState:38, Routine:48, Telegraph:64, MoveTo:81, Move:97, DustStep:103, PickDestination:113
 Game/Brain/State/MobChase.cs:3 MobChase | OnEnterState:4, OnUpdateState:9
 Game/Brain/State/MobChaseAction.cs:4 MobChaseAction | OnEnterState:5, OnUpdateState:15, GetEngageRange:83
 Game/Brain/State/MobChaseAim.cs:3 MobChaseAim | OnEnterState:4, OnUpdateState:9
@@ -298,20 +307,21 @@ Game/Brain/State/MobConsume.cs:5 MobConsume | OnEnterState:11, OnUpdateState:19,
 Game/Brain/State/MobEscape.cs:3 MobEscape | OnEnterState:6, OnUpdateState:13, KeepEscaping:21, TryEndEscape:37
 Game/Brain/State/MobEscapeFight.cs:5 MobEscapeFight | OnUpdateState:7
 Game/Brain/State/MobEvade.cs:1 MobEvade | OnUpdateState:4
+Game/Brain/State/MobFetchItem.cs:3 MobFetchItem | OnEnterState:7, OnUpdateState:12
 Game/Brain/State/MobFleeDespawn.cs:7 MobFleeDespawn | OnEnterState:16, OnUpdateState:25
 Game/Brain/State/MobHit.cs:4 MobHit | OnEnterState:10, HitRoutine:20, OnExitState:28
 Game/Brain/State/MobIdle.cs:3 MobIdle | OnEnterState:12, OnUpdateState:17
 Game/Brain/State/MobInterpose.cs:4 MobInterpose | OnEnterState:19, OnUpdateState:25, UpdateGoal:38
-Game/Brain/State/MobLob.cs:6 MobLob | OnEnterState:19, Routine:28, Fire:36, Finish:47, OnExitState:53
+Game/Brain/State/MobLob.cs:6 MobLob | TakeShot:22, OnEnterState:24, Routine:33, Fire:41, Finish:55, OnExitState:61
 Game/Brain/State/MobLunge.cs:6 MobLunge | OnEnterState:23, Routine:33, Finish:68, OnExitState:76
 Game/Brain/State/MobPathState.cs:1 MobPathState | OnEnterState:7, OnUpdateState:12
 Game/Brain/State/MobReturnHome.cs:3 MobReturnHome | OnEnterState:5, OnUpdateState:12
-Game/Brain/State/MobRise.cs:3 MobRise | OnEnterState:20, OnUpdateState:37, OnExitState:63
+Game/Brain/State/MobRise.cs:3 MobRise | OnEnterState:22, OnUpdateState:39, OnExitState:65
 Game/Brain/State/MobRoam.cs:1 MobRoam
 Game/Brain/State/MobStalk.cs:5 MobStalk | OnEnterState:14, OnUpdateState:19
-Game/Brain/State/MobStealItem.cs:3 MobStealItem | OnEnterState:7, OnUpdateState:12
 Game/Brain/State/MobStrafe.cs:1 MobStrafe
 Game/Brain/State/MobTakeOff.cs:7 MobTakeOff | OnEnterState:24, OnUpdateState:43
+Game/Brain/State/MobThrowItem.cs:5 MobThrowItem | TakeShot:9
 Game/Brain/State/QuestmasterState.cs:7 QuestmasterState | OnEnterState:11, OnUpdateState:46, RewardText:70, QuestSprite:78
 Game/Brain/State/RangedShot.cs:4 RangedShot | Fire:7, SpreadAim:42
 Game/Brain/State/State.cs:2 State | Initialize:12, OnEnterState:13, OnUpdateState:14, OnExitState:15
@@ -320,6 +330,7 @@ Game/Brain/State/State.cs:25 MobState
 Game/Brain/State/StaticIdle.cs:5 StaticIdle | OnEnterState:7, OnMapUpdate:11, OnExitState:18
 Game/Brain/State/TradeState.cs:5 TradeState | OnEnterState:11, OnUpdateState:26, OnExitState:39
 Game/Brain/State/TurretReloadState.cs:3 TurretReloadState | OnEnterState:5, OnUpdateState:12
+Game/BurrowSpot.cs:4 BurrowSpot | Pick:9, FlatDistance:33
 Game/Cache.cs:4 Cache | LoadAudioClip:9, LoadSprite:26
 Game/Control.cs:7 Control | Save:54, Load:59, GetMovementAxis:64, Initialize:74, SetPlayer:79, BindPlayer:85, SetNextPlayer:101, SwitchToPlayer:115, Update:150, HandleSwapCharacter:179, ControllablePlayers:191, ToggleFullScreen:203, HandleAttack:209, HandleActionButton:220, NotPlayer:249, NameVisible:252, IsNamed:255, HandleScroll:281, HandleInput:296, HoveredInfo:318, HandleDialogueClick:326, HoveringWorld:343, RunInteract:348, HandlePendingInteraction:367, CursorOverEmptiness:385, UpdateMouseTarget:391, IsCursorOnInteractable:393, IsHoverInteractable:396, IsHoverEntity:409, HandleRaycast:416
 Game/ControlKey.cs:5 ControlKey | KeyDown:24, Key:30, KeyUp:36, ModifierActive:42
@@ -328,7 +339,7 @@ Game/EncounterDirector.cs:6 IEncounterAnnounce
 Game/EncounterDirector.cs:17 EncounterDirector
 Game/EncounterDirector.cs:19 Kind
 Game/EncounterDirector.cs:21 Encounter | IsDue:42, Spawn:44, MarkLeft:54, Subscribe:88, OnDay:90, MarkLeft:102
-Game/Entity/Entity.cs:5 Entity | Initialize:50, AddBlock:879, SpawnItem:884, SpawnItem:892, Spawn:921, SpawnFromInfo:943, Acquire:963, CreateInfo:972, CreateItemInfo:990, CreateInfoFrom:1007
+Game/Entity/Entity.cs:5 Entity | Initialize:50, AddBlock:897, SpawnItem:902, SpawnItem:910, Spawn:939, SpawnFromInfo:961, Acquire:981, CreateInfo:990, CreateItemInfo:1008, CreateInfoFrom:1025
 Game/Entity/EntityDynamicLoad.cs:10 EntityDynamicLoad | RandomReadyPlayer:20, IsReady:29, DropPoint:32, DespawnRaiders:39, ForgetEntity:46, InviteEntity:52, OnChunkTraverse:59, Update:65, ScanAndUnload:90, UnloadWorld:107
 Game/Entity/EntityItemLoad.cs:11 EntityItemLoad | ForgetEntity:17, IsPersistable:24, InviteEntity:26, OnChunkTraverse:33, ScanAndUnload:41, ScanAndLoad:60, LoadChunkItems:87, UnloadWorld:100
 Game/Entity/EntityStaticLoad.cs:4 EntityStaticLoad | ForgetEntity:9, InviteEntity:14, UnloadEntitiesInChunk:22, LoadEntitiesInChunk:33, AddStatic:48, SnapshotToChunks:54, SnapshotActiveToChunks:71, FlushToChunks:86, LoadActiveChunks:94
@@ -339,10 +350,10 @@ Game/Entity/Navigation/PathRandom.cs:7 PathRandom | FindPath:9
 Game/Entity/Navigation/PathScheduler.cs:5 PathScheduler
 Game/Entity/Navigation/PathScheduler.cs:9 Waiter | Acquire:18, Release:37
 Game/Entity/ObjectPool.cs:5 ObjectPool | GetObject:9, ReturnObject:27
-Game/Entity/Projectile/EggProjectileInfo.cs:3 EggProjectileInfo | OnLand:7
-Game/Entity/Projectile/ExplosionProjectileInfo.cs:3 ExplosionProjectileInfo | OnSpawn:17, DamageBlocks:65
+Game/Entity/Projectile/EggProjectileInfo.cs:3 EggProjectileInfo
+Game/Entity/Projectile/ExplosionProjectileInfo.cs:3 ExplosionProjectileInfo | OnSpawn:19, DamageBlocks:76
 Game/Entity/Projectile/FlameProjectile.cs:4 FlameProjectile | OnHitTarget:6
-Game/Entity/Projectile/GrenadeProjectileInfo.cs:9 GrenadeProjectileInfo | OnSpawn:19, AI:26, Land:69, Detonate:81
+Game/Entity/Projectile/GrenadeProjectileInfo.cs:9 GrenadeProjectileInfo | OnSpawn:19, AI:26, Land:69, Detonate:83
 Game/Entity/Projectile/MeleeProjectileInfo.cs:3 MeleeProjectileInfo | SourcePosition:9
 Game/Entity/Projectile/MeleeProjectileInfo.cs:14 SwingProjectileInfo | AI:16
 Game/Entity/Projectile/MeleeProjectileInfo.cs:30 ThrustProjectileInfo | AI:32
@@ -353,8 +364,9 @@ Game/Entity/Projectile/Projectile.cs:4 HitboxType
 Game/Entity/Projectile/Projectile.cs:7 Projectile | OnEnable:24, OnDisable:25, Update:27, Delete:32, GetDamage:38, GetBreaking:48, GetKnockback:55, Spawn:57
 Game/Entity/Projectile/ProjectileInfo.cs:5 ProjectileClass
 Game/Entity/Projectile/ProjectileInfo.cs:7 ProjectileInfo | AI:32, OnSpawn:33, GetDamage:34, GetDamage:38, HitSphere:46, HitCapsule:54, HitOverlap:60, IsUncappedTarget:115, ForEachMachine:121
-Game/Entity/Projectile/RangedProjectileInfo.cs:3 RangedProjectileInfo | OnHitTarget:9, OnLand:13, OnSpawn:15, LaunchVelocity:20, Land:37, AI:44
+Game/Entity/Projectile/RangedProjectileInfo.cs:3 RangedProjectileInfo | OnHitTarget:16, OnSpawn:22, Land:29, AI:36
 Game/Entity/Projectile/ShotgunProjectileInfo.cs:8 ShotgunProjectileInfo | OnSpawn:17
+Game/Entity/Projectile/ThrownItemProjectileInfo.cs:5 ThrownItemProjectileInfo | Land:24
 Game/Entity/Projectile/TorchProjectileInfo.cs:8 TorchProjectileInfo | AI:10
 Game/Entity/Projectile/WaterSplashProjectileInfo.cs:8 WaterSplashProjectileInfo | AI:10
 Game/Entity/WeightedPool.cs:6 WeightedPool | Of:8, Pick:10
@@ -410,8 +422,8 @@ Game/Item/ItemAffixes.cs:24 ItemAffixes | Get:53, SpeedOf:59, Apply:61, ApplyLoo
 Game/Item/ItemData.cs:4 ItemRarity
 Game/Item/ItemData.cs:5 ItemType
 Game/Item/ItemData.cs:6 ItemGesture
-Game/Item/ItemData.cs:8 Item | Initialize:20, ShootCooldown:534, Bow:539
-Game/Item/ItemData.cs:557 ToolSpec | AddToolDefinition:784, BuildProjectile:803
+Game/Item/ItemData.cs:8 Item | Initialize:20, ShootCooldown:539, Bow:544
+Game/Item/ItemData.cs:562 ToolSpec | AddToolDefinition:789, BuildProjectile:808
 Game/Item/Liquid.cs:5 LiquidType
 Game/Item/Liquid.cs:20 LiquidRegistry | TryGetFilledBucket:32, TryGetLiquidFromBucket:37, TryFillBucket:53
 Game/Item/Loot.cs:3 LootEntry
@@ -419,7 +431,7 @@ Game/Item/Loot.cs:22 Loot | Gettable:39, TryGet:44, Add:49, AddRare:55, CreateDr
 Game/Item/StatusEffect.cs:5 EffectType
 Game/Item/StatusEffect.cs:12 StatusEffect
 Game/Item/StatusEffect.cs:55 StatusEffects
-Game/Item/StatusEffect.cs:68 WeaponEffects
+Game/Item/StatusEffect.cs:75 WeaponEffects
 Game/Item/Storage.cs:6 Storage | Accepts:40, NotifyChanged:57, GetSelected:72, CanFit:80, SetTool:96, SetWeapon:107, HasWeapon:112, WeaponScore:114, SetRangedWeapon:121, CanUseAsWeapon:130, EquipBest:138, DropAll:160, Explode:171, RemoveItem:178, CreateAndAddItem:224, Count:229, AddItem:239, TryStore:300, GetAmount:326, GetEmptySlot:341
 Game/Item/Storage.cs:352 NoRefreshStorage
 Game/Item/Torch.cs:3 Torch | IsLit:8
@@ -505,7 +517,7 @@ Game/Particle.cs:7 Particle | Create:36, CreateAttached:46, CreateSynced:61, Spa
 Game/ParticleComponent.cs:4 ParticleComponent | Spawn:35, CheckFinish:71
 Game/Player/Guard.cs:3 Guard | Max:9, Evade:18, Refresh:27, Absorb:33, IsArmor:48, Stamina:51, SwingSpeed:60, Warmth:69, BackpackSlots:80, Wearable:92
 Game/Player/Inventory.cs:7 Inventory | RefreshHeldItem:29, ReplaceHeld:45, TryPickUpToCursor:62, ClientDropSlot:83, DropToWorld:94, Update:109, PressedHotbarSlot:144, PlayPlaceEffect:159, PlaceHeldInSlot:167, HandleScrollInput:195, NextUsableSlot:206, IsHotbarItem:224, RefreshInventory:227
-Game/Player/ItemSlot.cs:7 ItemSlot | MigrateLegacyIds:16, Describe:54, Tooltip:65, StatLines:75, BlockStats:117, StructureStats:129, ConsumableStats:138, BackpackStats:150, ArmorStats:156, ToolStats:171, clear:221, CopyFrom:230, Add:239, isSame:265, isSame:269, isEmpty:274, isFull:278
+Game/Player/ItemSlot.cs:7 ItemSlot | MigrateLegacyIds:16, Describe:54, Tooltip:65, StatLines:75, BlockStats:117, StructureStats:129, ConsumableStats:138, BackpackStats:150, ArmorStats:156, ToolStats:171, Clone:222, clear:231, CopyFrom:240, Add:249, isSame:275, isSame:279, isEmpty:284, isFull:288
 Game/PlayerLight.cs:4 PlayerLight | Update:11, IsHoldingLight:26
 Game/PointLights.cs:4 PointLights
 Game/PointLights.cs:6 Source | Register:14, TryBrightestAt:29, Brightness:55
@@ -517,9 +529,9 @@ Game/Quest/Quest.cs:145 QuestState
 Game/Quest/Quest.cs:157 Questmaster | Offers:172, Accept:178, CompleteQuest:189, Reset:204, Load:215, RestoreQuest:230, WriteState:245, DropRewards:259, CreateKillQuest:269, CreateCollectQuest:282
 Game/Raid.cs:8 MobDifficulty
 Game/Raid.cs:10 Raid
-Game/Raid.cs:22 WaveRules | readonly:38, Update:85, Run:104, WaveLoop:136, BeginRaid:159, EndRaid:182, TrySpawnDayRaider:189, TrySpawnPack:201, RampProgress:221, SpawnIntervalAt:224, IsBossWave:227, OnEnemyKilled:229, SpawnPack:236, RulesForWave:246, PoolForDay:257, TierOf:280
+Game/Raid.cs:22 WaveRules | readonly:38, Update:85, Run:104, WaveLoop:136, BeginRaid:159, EndRaid:182, TrySpawnDayRaider:189, TrySpawnPack:204, RampProgress:224, SpawnIntervalAt:227, IsBossWave:230, OnEnemyKilled:232, SpawnPack:239, RulesForWave:249, PoolForDay:260, TierOf:283
 Game/RaidArchetypes.cs:4 RaidArchetype
-Game/RaidArchetypes.cs:6 RaidArchetypes | Of:12, Spawn:23, Placement:30, BurrowPoint:37
+Game/RaidArchetypes.cs:6 RaidArchetypes | GroupSize:13, Of:15, Spawn:24, Placement:36, BurrowPoint:43
 Game/RaidHud.cs:3 RaidHud | Text:9
 Game/Scene.cs:6 Scene | SwitchWorld:18, SwitchWorldFromHost:45, SwitchSave:62, LoadWorld:72, Start:79, Quit:118, Update:127, AnyPlayerInChunkRange:141, RefreshPlayerChunks:154, InPlayerChunkRange:162
 Game/ScreenDamageFlash.cs:3 ScreenDamageFlash | Initialize:12, Show:19, FlashThunder:23, Show:26, Update:34, OnGUI:39
@@ -530,15 +542,15 @@ Game/Seasons.cs:8 Seasons
 Game/Session.cs:3 Session | Start:8, End:10, ReleasePlayers:18, ClearSync:29
 Game/SfxID.cs:1 SfxID
 Game/SpawnPlacement.cs:4 SpawnPlacement | Around:6, OffScreen:13, OffScreen:16, OffScreenFromPlayer:28
-Game/SpriteDebris.cs:4 SpriteDebris | Spawn:18, SpawnPiece:30, PieceOffset:68, Update:77, Step:95, Alpha:113, TrimOldest:116, Discard:122
-Game/SpriteDebris.cs:128 Fragment
-Game/Tutorial.cs:3 Tutorial | Reset:20, Update:28, OnCraft:40, OnPlaced:50, OnFallenLogChopped:58, OnConsume:63, BuildHudText:68, Advance:76, BuildLabel:83, ProgressSuffix:94
+Game/SpriteDebris.cs:4 SpriteDebris | Spawn:19, Spawn:21, SpawnPiece:34, PieceSprite:70, PieceOffset:79, Update:88, Step:106, Alpha:124, TrimOldest:127, Discard:133
+Game/SpriteDebris.cs:138 Fragment
+Game/Tutorial.cs:3 Tutorial | Reset:20, Update:28, OnCraft:40, OnPlaced:50, OnFallenLogChopped:58, OnConsume:63, BuildHudText:69, Advance:77, BuildLabel:84, ProgressSuffix:95
 Game/Upgrades.cs:4 UpgradeId
 Game/Upgrades.cs:6 Upgrades | Level:20, MaxLevel:29, IsMaxed:31, Price:33, RollOffers:35, OfferLabel:56, ShortPrice:63, Label:77, FoundText:87, Apply:97, Levels:124
 Game/ViewPort.cs:4 ViewPort | Initialize:30, SnapTo:37, Update:42, HandleScrollInput:71, GetRelativeDirection:77, UpdateOrbit:98, HandleOrbit:110, HandleChangeSortAxis:128, HandleCameraSway:136, HandlePlayerFollow:153
 Game/Weather.cs:7 WeatherPhenomena
 Game/Weather.cs:27 Weather | Has:63, Update:65, Stop:80, NextInterval:89, ApplyPhenomena:92, Set:113, Roll:125
-Game/Wildlife.cs:7 Wildlife | Update:29, Spawn:61, CanSpawn:77, GroupSize:84, IsWildlife:91, IsWorldEnemy:94
+Game/Wildlife.cs:7 Wildlife | Update:29, Spawn:61, CanSpawn:77, GroupSize:84, IsWildlife:92, IsWorldEnemy:95
 Game/Wind.cs:3 Wind | SpeedScale:42, TextDrift:49, Update:56, PushItems:62, SwayAt:74
 Game/World/Chunk.cs:5 Chunk | RemoveTransientItems:33, PlaceEntity:38
 Game/World/DungeonLayout.cs:5 DungeonTile
@@ -596,6 +608,7 @@ Game/World/World.cs:6 World | PopulateNavMap:43, UnloadWorld:51, LoadWorld:60, P
 Game/World/WorldSettings.cs:3 WorldDensity
 Game/World/WorldSettings.cs:6 DayLength
 Game/World/WorldSettings.cs:11 WorldSettings | Scale:13, Scale:20, DensityRoll:30
+Utility/Ballistics.cs:4 Ballistics | Launch:13, LaunchAtAngle:26, SolveAngle:38
 Utility/Console.cs:9 Console | FPS:45, HideLines:64, BuildConsoleText:198, CycleCompletion:209, BeginCompletion:220, ApplyCompletion:232, ResetCompletion:241, BuildSuggestionLine:247, GetToken:280, GetCandidates:292, AddMatches:306, GetArgumentCandidates:312, SetArgumentCandidates:334, SetPieceNames:350, PasteTargets:364, EditTargets:373, RegisterSetPieceName:382, Without:388, BuildWeatherNames:396, BuildTimeNames:408, UpdateSetPieceLines:420, ProcessInput:434, SendNetworkMessage:554, SetWeather:566, SetDay:591, SkipDays:613, SetTime:636, Host:667, PrintIP:673, Print:687, ShowConsoleText:695, HideConsoleText:704, SpawnEntityOrItem:711, SpawnDelver:741, SpawnPet:755, SpawnHorse:760, SpawnCompanion:763, SpawnCarriage:777, Teleport:788, Gather:797, SetPieceCommands:807, EditSetPiece:968
 Utility/CoroutineTask.cs:7 CoroutineTask | Start:44, Stop:50, Pause:55, Unpause:60
 Utility/CoroutineTask.cs:75 CoroutineManager
