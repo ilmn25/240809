@@ -95,6 +95,9 @@ public class EntityDynamicLoad
         {
             // Placed wagons hold the party's cargo — never discard one for being far away.
             if (entityMachine is CarriageMachine) continue;
+            // Friendly NPCs (daily encounters, caravans, quest givers) wait in place until they leave on their own.
+            if (entityMachine.Info is DynamicInfo { IsNPC: true }) continue;
+            if (entityMachine is CowMachine { Caravan: not null }) continue;
             Vector3Int entityChunkPosition = World.GetChunkCoordinate(entityMachine.transform.position);
             if (!Scene.AnyPlayerInChunkRange(entityChunkPosition, Scene.LogicDistance))
                 removeList.Add(entityMachine);

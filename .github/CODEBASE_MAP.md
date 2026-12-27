@@ -279,6 +279,9 @@ Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to 
 `Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
 raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota); `EndRaid` no longer spawns `UpgradeCache` structures.
 
+**Daily encounters and friendly NPCs**
+`EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.
+
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
 Mob animation clips go through `MobAnim` (`Play`, `Idle`, `IsDone`, `Wait`, clip-name consts) — play/telegraph/swing/cooldown/hit/shoot/reload/consume states all use it instead of inline `Animator.Play` + `normalizedTime` loops.

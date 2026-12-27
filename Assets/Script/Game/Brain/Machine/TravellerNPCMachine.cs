@@ -14,10 +14,7 @@ public abstract class TravellerNPCMachine : NPCMachine, IActionSecondaryInteract
     {
         if (!IsTraveller) return false;
         PlayerInfo player = Main.PlayerInfo;
-        return player == null || player.Destroyed ||
-               Helper.SquaredDistance(player.position, transform.position) >
-               LeaveDistance * LeaveDistance ||
-               Environment.IsDusk;
+        return player == null || player.Destroyed || Environment.IsDusk;
     }
 
     public virtual void OnActionSecondary(Info info)
