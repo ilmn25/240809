@@ -14,7 +14,7 @@ public class TickMachine : LatchingMachine
     {
         return new EnemyInfo()
         {
-            HealthMax = 4,
+            HealthMax = 10,
             DistAttack = 5,
             DistAlert = 8,
             DistRoam = 4,
