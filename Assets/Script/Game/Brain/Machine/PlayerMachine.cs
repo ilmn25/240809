@@ -575,8 +575,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (!carryingLoot && !carryingCoins) return false;
 
         var deposit = FindDepositTarget(ID.Carriage, CanDepositAnythingTo, CarriageRange);
-        deposit ??= carryingCoins ? FindDepositTarget(ID.Lockbox, CanDepositCoinsTo, ShelfRange) : null;
-        if (deposit == null && carryingLoot) deposit = FindDepositTarget(ID.Shelf, CanDepositTo, ShelfRange);
+        deposit ??= FindDepositTarget(IsChest, CanDepositAnythingTo, ShelfRange);
         if (deposit == null) return false;
 
         Info.Target = deposit;
@@ -585,10 +584,16 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return true;
     }
 
-    private Info FindDepositTarget(ID id, System.Func<Storage, bool> canDeposit, float range)
+    private static bool IsChest(Info info) =>
+        info is ContainerInfo { id: ID.Chest or ID.WoodenCrate or ID.Shelf };
+
+    private Info FindDepositTarget(ID id, System.Func<Storage, bool> canDeposit, float range) =>
+        FindDepositTarget(i => i.id == id, canDeposit, range);
+
+    private Info FindDepositTarget(System.Func<Info, bool> match, System.Func<Storage, bool> canDeposit, float range)
     {
         return EntityScan.FindNearest(transform.position, range,
-            i => i.id == id && !i.Destroyed && InStoreReach(i.position) &&
+            i => match(i) && !i.Destroyed && InStoreReach(i.position) &&
                  i.Container is Storage storage && canDeposit(storage));
     }
 
@@ -727,12 +732,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         Info.Storage.List.Exists(slot =>
             (IsStorableCarried(slot) || IsCarriedCoin(slot)) && wagon.CanFit(slot));
 
-    private bool CanDepositTo(Storage shelf) =>
-        Info.Storage.List.Exists(slot => IsStorableCarried(slot) && shelf.CanFit(slot));
-
-    private bool CanDepositCoinsTo(Storage lockbox) =>
-        Info.Storage.List.Exists(slot => IsCarriedCoin(slot) && lockbox.CanFit(slot));
-
     private static bool IsCarriedCoin(ItemSlot slot) =>
         slot is { Stack: > 0, Info: not null } && Trade.IsCoin(slot.ID);
 
@@ -744,15 +743,10 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (shelf == null) return;
 
         bool rack = shelf.info is ContainerInfo { id: ID.ToolRack };
-        bool lockbox = shelf.info is ContainerInfo { id: ID.Lockbox };
-        bool wagon = shelf.info is CarriageInfo;
         bool moved = false;
         foreach (ItemSlot slot in Info.Storage.List)
         {
-            bool storable = rack ? IsSpareTool(slot)
-                : lockbox ? IsCarriedCoin(slot)
-                : wagon ? IsStorableCarried(slot) || IsCarriedCoin(slot)
-                : IsStorableCarried(slot);
+            bool storable = rack ? IsSpareTool(slot) : IsStorableCarried(slot) || IsCarriedCoin(slot);
             if (!storable) continue;
             if (shelf.TryStore(slot)) moved = true;
         }

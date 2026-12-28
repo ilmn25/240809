@@ -400,7 +400,6 @@ public class Entity
                 AddStructure<BookshelfMachine>(ID.Bookshelf, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ShelfMachine>(ID.Shelf, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ToolRackMachine>(ID.ToolRack, Vector3Int.one, Main.IndexCollide);
-                AddStructure<LockboxMachine>(ID.Lockbox, Vector3Int.one, Main.IndexCollide);
                 AddStructure<WoodenCrateMachine>(ID.WoodenCrate, Vector3Int.one, Main.IndexCollide);
                 loot.Add(0.5f, 1, ID.Glass);
                 loot = new (ID.Shelf);

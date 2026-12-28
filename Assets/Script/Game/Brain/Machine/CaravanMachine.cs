@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>The travelling bandwagon's wagon. On arrival it spawns a small camp
-/// of followers — nomads, a collector and a money changer — that cluster around it
+/// of followers — nomads and a collector — that cluster around it
 /// (see GroundMobMachine.UpdateCaravanFollow). At sunset the wagon despawns;
 /// the followers leave with it.</summary>
 public class CaravanMachine : GroundMobMachine
@@ -39,7 +39,6 @@ public class CaravanMachine : GroundMobMachine
             SpawnFollower<NomadMachine>(ID.Nomad, here);
 
         SpawnFollower<CollectorMachine>(ID.Collector, here);
-        SpawnFollower<ExchangerMachine>(ID.Exchanger, here);
 
         // A pair of cattle tags along too, trailing the wagon like the nomads.
         for (int i = 0; i < CowCount; i++)

@@ -286,7 +286,6 @@ public enum ID
     Javelin,
     PipeBomb,
     Molotov,
-    Lockbox,
     GuardPlate,
     PaddedHood,
     PaddedVest,
