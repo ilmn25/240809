@@ -12,6 +12,7 @@ class MobRise : MobState
     private float _particleTimer;
     private float _telegraph;
     private float _gravity;
+    private bool _surfaced;
 
     public MobRise(float depth, float riseSpeed = DefaultRiseSpeed)
     {
@@ -27,6 +28,7 @@ class MobRise : MobState
         _gravity = Info.Gravity;
         Info.Gravity = 0f;
         _telegraph = TelegraphTime;
+        _surfaced = false;
         _surfaceY = Machine.transform.position.y;
         Vector3 position = Machine.transform.position;
         position.y -= _depth;
@@ -59,11 +61,23 @@ class MobRise : MobState
         Machine.transform.position = position;
         Info.position = position;
 
-        if (position.y >= _surfaceY) Machine.SetState<DefaultState>();
+        if (position.y >= _surfaceY)
+        {
+            _surfaced = true;
+            Machine.SetState<DefaultState>();
+        }
     }
 
     public override void OnExitState()
     {
+        if (!_surfaced)
+        {
+            Info.Velocity = Vector3.zero;
+            Vector3 position = Machine.transform.position;
+            position.y = _surfaceY;
+            Machine.transform.position = position;
+            Info.position = position;
+        }
         Info.Burrowing = false;
         Info.Gravity = _gravity;
         if (Info.SpriteCharRenderer != null) Info.SpriteCharRenderer.enabled = true;

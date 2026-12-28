@@ -206,7 +206,11 @@ waits under a dust-warned spot before popping (`RisenMachine` passes 0.9s). `Ris
 `HostileMeleeMachine` brain plus a `MobRise` intro and re-burrows via `MobBurrow` after `SurfaceDuration` with a
 target. `UndeadMachine` (`ID.Undead`) is the risen-style fodder: slow `MobRise` intro, never burrows again
 (no `MobBurrow` state) and always spawns as a group of 5 (`RaidArchetypes.GroupSize`, shared by `Wildlife`
-packs and raid packs), mapped to `RaidArchetype.Burrower`. `BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
+packs and raid packs), mapped to `RaidArchetype.Burrower`. `MobRise` leaves the collider enabled and sets
+`Info.Burrowing`, so `MobInfo.Retaliate` only retargets while burrowing — a hit mid-rise must not switch
+state (that drops the mob underground with gravity + knockback restored, so it slides off across the map);
+`MobRise.OnExitState` also snaps back to surface Y if exited before surfacing. `RaidArchetypes.Spawn` gives
+each group member its own angle around the player, and `Wildlife` scatters each group spot. `BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
 rejecting spots too close to where it dug in, so burrowers never resurface at the same spot; the
 `GiantWormMachine` boss uses the same pick for its tunnel-then-leap and tramples along its leap arc. Its body is a chain of
 `GiantWormSegmentMachine` entities (`ID.GiantWormSegment`, own HP equal to the head's `BodyPartHealth`, shake/flash/gore on hit) driven by `WormBodyModule`, which spawns them on the host and
@@ -274,7 +278,7 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
 `Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in.
 `Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
-raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota); `EndRaid` no longer spawns `UpgradeCache` structures.
+raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndRaid` no longer spawns `UpgradeCache` structures.
 
 **Daily encounters and friendly NPCs**
 `EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.

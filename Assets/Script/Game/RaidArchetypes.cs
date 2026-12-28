@@ -25,9 +25,11 @@ public static class RaidArchetypes
     public static Info Spawn(ID id, PlayerInfo player, float angle)
     {
         Info first = null;
-        for (int i = 0; i < GroupSize(id); i++)
+        int groupSize = GroupSize(id);
+        for (int i = 0; i < groupSize; i++)
         {
-            Info info = Entity.Spawn(id, Placement(Of(id), player.Machine.transform.position, angle));
+            float memberAngle = angle + i * (Mathf.PI * 2f / groupSize);
+            Info info = Entity.Spawn(id, Placement(Of(id), player.Machine.transform.position, memberAngle));
             if (info is EnemyInfo enemy) enemy.Hunt(player);
             if (first == null) first = info;
         }

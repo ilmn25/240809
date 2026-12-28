@@ -95,6 +95,11 @@ public class MobInfo : DynamicInfo
     /// target and play the hit reaction.</summary>
     protected void Retaliate(Projectile projectile)
     {
+        if (Burrowing)
+        {
+            Target = projectile.SourceInfo;
+            return;
+        }
         if (Target == null)
             Machine.SetState<DefaultState>();
 

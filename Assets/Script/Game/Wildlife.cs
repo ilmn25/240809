@@ -11,6 +11,7 @@ public static class Wildlife
     private const int Attempts = 3;
     private const int Cap = 36;
     private const int CapPerPlayer = 5;
+    private const int GroupScatter = 3;
 
     private static readonly Pool DefaultPool =
         WeightedPool.Of((ID.Sheep, 1f), (ID.Crow, 0.25f), (ID.Pigeon, 0.2f),
@@ -78,12 +79,10 @@ public static class Wildlife
         int group = GroupSize(id);
         for (int i = 0; i < group; i++)
         {
-            Vector3Int spot = position;
-            if (id == ID.FlowerMimic)
-            {
-                spot += new Vector3Int(Random.Range(-3, 4), 0, Random.Range(-3, 4));
-                NavMap.TryFindSurface(ref spot);
-            }
+            Vector3Int spot = position + (i == 0
+                ? Vector3Int.zero
+                : new Vector3Int(Random.Range(-GroupScatter, GroupScatter + 1), 0, Random.Range(-GroupScatter, GroupScatter + 1)));
+            if (i > 0) NavMap.TryFindSurface(ref spot);
             Entity.Spawn(id, spot);
         }
         return group;
