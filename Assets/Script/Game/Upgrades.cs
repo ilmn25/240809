@@ -57,7 +57,7 @@ public static class Upgrades
     {
         if (IsMaxed(player, id)) return $"<color=#888888>{Label(id)} (max)</color>";
         int price = Price(player, id);
-        return Trade.Colored($"{Label(id)} Lv{Level(player, id) + 1} · {ShortPrice(price)}", Trade.CanAfford(ID.Null, 0, price));
+        return Trade.Colored($"{Label(id)} · {ShortPrice(price)}", Trade.CanAfford(ID.Null, 0, price));
     }
 
     private static string ShortPrice(int copper)
