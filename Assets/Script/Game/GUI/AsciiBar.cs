@@ -5,7 +5,7 @@ public static class AsciiBar
     public static string Of(float fill, int cells)
     {
         int filled = Mathf.Clamp(Mathf.RoundToInt(cells * Mathf.Clamp01(fill)), 0, cells);
-        return "[" + new string('=', filled) + new string('-', cells - filled) + "]";
+        return "<mspace=0.6em>[" + new string('=', filled) + new string('-', cells - filled) + "]</mspace>";
     }
 
     public static string Of(int current, int max, int cells) =>

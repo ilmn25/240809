@@ -274,7 +274,7 @@ public static class Raid
 
     private static Pool PoolForDay()
     {
-        float current = Mathf.Clamp((Save.Inst.day - 1) / DaysPerDifficulty, 0f, Enemies[^1].difficulty);
+        float current = Mathf.Clamp((Save.Inst.day - 1) / DaysPerDifficulty + Save.Inst.enemyTierOffset, 0f, Enemies[^1].difficulty);
         Pool others = WeightedPool.Of();
         float tail = 0f;
         foreach (var (id, difficulty) in Enemies)

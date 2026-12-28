@@ -31,6 +31,7 @@ public class HarvestableInfo : SpriteStructureInfo
 
         Particle.Create(position, Particles.HitDust, false);
         OnHarvest(definition);
+        Xp.Harvest(player, id);
         if (id == ID.FallenTree) Tutorial.OnFallenLogChopped();
 
         return true;

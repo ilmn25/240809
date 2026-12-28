@@ -48,7 +48,7 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         AcquireOrRelease(FindNearestAggroTarget);
     }
 
-    /// <summary>Nearest player or friendly NPC within alert range.</summary>
+    /// <summary>Nearest player, friendly NPC or diving bell within alert range.</summary>
     private Info FindNearestAggroTarget()
     {
         Info best = EntityScan.FindNearestPlayer(transform.position, AggroRange);
@@ -56,6 +56,10 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
         if (npc != null && (best == null ||
             (npc.position - transform.position).sqrMagnitude < (best.position - transform.position).sqrMagnitude))
             best = npc;
+        Info bell = EntityScan.FindNearest(transform.position, AggroRange, i => i is DivingBellInfo);
+        if (bell != null && (best == null ||
+            (bell.position - transform.position).sqrMagnitude < (best.position - transform.position).sqrMagnitude))
+            best = bell;
         return best;
     }
 

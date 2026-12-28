@@ -191,7 +191,8 @@ public partial class Item
         AddStructureDefinition(ID.Lamp, new Dictionary<ID, int> {{ ID.Stake, 2 }, { ID.Cytoplasm, 2 }}, 100, description: "A placeable lamp. Right-click to toggle the light on and off.", furniture: true);
         AddStructureDefinition(ID.TorchStand, new Dictionary<ID, int> { { ID.Sticks, 3 }, { ID.Wood, 2 } }, 100, description: "A wooden stand that holds a torch. Right-click with a lit torch to place it.", furniture: true);
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
-        AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home and an upgrade shrine — right-click to trade coin for permanent upgrades.");
+        AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — right-click to check your level.");
+        AddStructureDefinition(ID.DivingBell, null, 500, furniture: true, description: "The diving bell at the centre of the dive. Deposit coins and valuables to fill the quota before it surfaces.");
         AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");
         AddStructureDefinition(ID.BulletinBoard, null, 100, furniture: true, description: "A wooden bulletin board that serves as the Questmaster's home — the quest-giver lives and respawns here.");
         AddStructureDefinition(ID.MercenaryTent, null, 100, description: "A canvas tent at the outpost where a mercenary can be hired.");
@@ -206,9 +207,7 @@ public partial class Item
         AddStructureDefinition(ID.Carriage, new Dictionary<ID, int> { { ID.Plank, 12 }, { ID.Lead, 2 }, { ID.Stake, 2 } }, 200, description: "A sturdy wagon the party stores loot in. Hitch pets to it to haul it along.");
         AddStructureDefinition(ID.Door, new Dictionary<ID, int> { { ID.Plank, 3 } }, 100, description: "A wooden door. Right-click to open or close it.");
         AddStructureDefinition(ID.DungeonDoor, null, 200, furniture: true, description: "A heavy brick door that descends into the dungeon depths.");
-        AddStructureDefinition(ID.MawDoor, null, 200, furniture: true, description: "A heavy brick door that leads to the Maw's extraction facility.");
         AddStructureDefinition(ID.Threshold, null, 200, furniture: true, description: "A shimmering threshold portal. Right-click to step back out into the Abyss.");
-        AddStructureDefinition(ID.MawPit, null, 100, furniture: true, description: "The Maw's collection pit — drop coins into its area to fill the daily quota.");
         AddStructureDefinition(ID.Pond, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Sand, 2 } }, 100, description: "A shallow pond of fresh water. Swing an empty bucket at it to fill it.");
         AddStructureDefinition(ID.Sprinkler, new Dictionary<ID, int> { { ID.Lead, 2 }, { ID.Steel, 2 }, { ID.Gravel, 3 } }, 100, description: "Automatically waters nearby planters.");
         AddStructureDefinition(ID.OldPot, null, 100, description: "A fragile old pot. Smash it for a surprise.");

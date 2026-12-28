@@ -8,7 +8,7 @@ public enum GenType
 {
     // 1 (SkyBlock) was removed together with Set/SkyBlock.json. Values are explicit so
     // saves written before the removal keep resolving to the same worlds.
-    Abyss = 0, SuperFlat = 2, Backrooms = 3, Dungeon = 4, Edit = 5, Maw = 6
+    Abyss = 0, SuperFlat = 2, Backrooms = 3, Dungeon = 4, Edit = 5
 }
 /// <summary>A single generation step. RunChunk for per-chunk block work; RunWorld for work once, after all chunks are generated.</summary>
 public interface IGenTask
@@ -46,7 +46,6 @@ public abstract class Gen
         {GenType.Backrooms, new GenBackrooms()},
         {GenType.Dungeon, new GenDungeon()},
         {GenType.Edit, new GenEdit()},
-        {GenType.Maw, new GenMaw()},
     };
 
     /// <summary>Deterministic Perlin-noise offset from world seed + salt; doesn't consume shared Random state.</summary>

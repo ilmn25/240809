@@ -5,7 +5,6 @@ public enum UpgradeId { MaxHealth, MaxStamina, MoveSpeed, MaxHunger, StaminaRege
 
 public static class Upgrades
 {
-    public const int BasePrice = 80;
     public const int MaxHealthBonus = 2;
     public const float MaxStaminaBonus = 10f;
     public const float MoveSpeedBonus = 0.03f;
@@ -30,8 +29,6 @@ public static class Upgrades
 
     public static bool IsMaxed(PlayerInfo player, UpgradeId id) => Level(player, id) >= MaxLevel(id);
 
-    public static int Price(PlayerInfo player, UpgradeId id) => BasePrice * (Level(player, id) + 1);
-
     public static UpgradeId[] RollOffers(string uid, int count, PlayerInfo player)
     {
         List<UpgradeId> pool = new List<UpgradeId>();
@@ -51,27 +48,6 @@ public static class Upgrades
         UpgradeId[] result = new UpgradeId[Mathf.Min(count, pool.Count)];
         pool.CopyTo(0, result, 0, result.Length);
         return result;
-    }
-
-    public static string OfferLabel(PlayerInfo player, UpgradeId id)
-    {
-        if (IsMaxed(player, id)) return $"<color=#888888>{Label(id)} (max)</color>";
-        int price = Price(player, id);
-        return Trade.Colored($"{Label(id)} · {ShortPrice(price)}", Trade.CanAfford(ID.Null, 0, price));
-    }
-
-    private static string ShortPrice(int copper)
-    {
-        int gold = copper / Trade.CopperPerGold;
-        copper %= Trade.CopperPerGold;
-        int silver = copper / Trade.CopperPerSilver;
-        copper %= Trade.CopperPerSilver;
-
-        string text = "";
-        if (gold > 0) text += $"{gold}g ";
-        if (silver > 0) text += $"{silver}s ";
-        if (copper > 0 || text.Length == 0) text += $"{copper}c";
-        return text.TrimEnd();
     }
 
     public static string Label(UpgradeId id) => id switch

@@ -110,10 +110,13 @@ public class StructureInfo : Info
         BarkModule.Notify("Not with this tool. I need something sharper.", BarkModule.WarnColor);
     }
 
+    private bool IsEnemyContactHit(MobInfo attacker) =>
+        !Natural && attacker != null && attacker.HitboxType == HitboxType.Enemy;
+
     public override bool OnHitInternal(Projectile projectile)
     {
-        if (projectile.Info is ContactDamageProjectileInfo) return false;
         MobInfo attacker = projectile.SourceInfo;
+        if (projectile.Info is ContactDamageProjectileInfo) return IsEnemyContactHit(attacker);
         if (IsDismantling(attacker) && IsDismantlable)
         {
             if (attacker is PlayerInfo && Health < MaxHealth)
@@ -178,6 +181,9 @@ public class StructureInfo : Info
     {
         if (Destroyed) return;
         Health -= damage;
+        EntitySync.BroadcastStructureHealth(this);
+        if (damage > 0 && Natural && info is PlayerInfo player)
+            Xp.StructureHit(player, damage);
         if (damage > 0)
         {
             FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false, uid);

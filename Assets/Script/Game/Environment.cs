@@ -215,7 +215,6 @@ public static class Environment
         else if (Random.value < 0.25f) _dayType = EnvironmentType.DayWarm;
         else if (save.day >= 15) _dayType = EnvironmentType.DayOvercast;
         else _dayType = EnvironmentType.Day;
-        MawQuota.OnDayPassed();
         if (Settings.Inst != null && Settings.Inst.AutoSaveIndex == 2) Saves.SaveGame();
         DayTriggered?.Invoke(save.day);
     }

@@ -34,6 +34,9 @@ public class PlayerInfo : MobInfo
     public float StaminaRegenBonus;
     public float UpgradeSpeedBonus;
     public int[] UpgradeLevels;
+    public int Xp;
+    public int Level = 1;
+    public int PendingLevelUps;
     public float UpgradeSpeedMultiplier => 1f + UpgradeSpeedBonus;
     public float StaminaCap => StaminaMax + StaminaMaxBonus + Guard.Stamina(Storage);
     public float SwingSpeedMultiplier => 1f + Guard.SwingSpeed(Storage);
@@ -456,7 +459,7 @@ public class PlayerInfo : MobInfo
         if (wasControlled || Main.PlayerInfo == this || Main.PlayerInfo?.Machine == null)
         {
             if (!humansAlive)
-                GUIMain.GUIMenu?.ShowDeath();
+                Dive.Resolve();
             else
                 Control.SetNextPlayer();
         }
@@ -641,10 +644,11 @@ public class PlayerInfo : MobInfo
 
     private bool IsStoring => ActionType == IActionType.Store;
 
-    /// <summary>Bark shown while hauling loot to a container, varying with how full that
-    /// container already is so the player reacts once it is half full and when it fills up.</summary>
+    /// <summary>Bark shown while storing loot or handing it to another player.</summary>
     private string StorageStatusLine()
     {
+        if (Target is PlayerInfo) return "Take this.";
+
         if (Target?.Container is { List: not null } storage)
         {
             int used = 0;

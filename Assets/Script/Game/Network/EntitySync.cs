@@ -27,6 +27,12 @@ public struct BatchEntityInfoMessage : NetworkMessage
     public float[] animNormalizedTimes;
 }
 
+public struct StructureHealthMessage : NetworkMessage
+{
+    public string uid;
+    public float health;
+}
+
 public static class EntitySync
 {
     public static float BroadcastInterval = 0.025f;
@@ -34,6 +40,24 @@ public static class EntitySync
     public static void RegisterHandlers()
     {
         NetworkClient.ReplaceHandler<BatchEntityInfoMessage>(OnBatchEntityInfoMessageReceived, false);
+        NetworkClient.ReplaceHandler<StructureHealthMessage>(OnStructureHealthReceived, false);
+    }
+
+    public static void BroadcastStructureHealth(StructureInfo structure)
+    {
+        if (!Helper.IsHost() || !NetworkServer.active || structure == null || structure.Machine == null) return;
+        NetworkServer.SendToReady(new StructureHealthMessage
+        {
+            uid = structure.uid,
+            health = structure.Health
+        });
+    }
+
+    private static void OnStructureHealthReceived(StructureHealthMessage message)
+    {
+        if (Helper.IsHost()) return;
+        if (!Info.Dictionary.TryGetValue(message.uid, out Info info) || info is not StructureInfo structure) return;
+        structure.Health = Mathf.Max(0f, message.health);
     }
 
     private class PendingSpawn { public Info info; }

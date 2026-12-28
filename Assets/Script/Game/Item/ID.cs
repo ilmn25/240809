@@ -215,7 +215,7 @@ public enum ID
     Chair,
     Bookshelf,
     FlameArrow,
-    MawDoor,
+    MawDoor, // unused: the Maw was removed; kept so later IDs don't shift
     MawPit,
     Delver,
     WoodSpikeTrap,
@@ -332,5 +332,6 @@ public enum ID
     AllyLatcher,
     Thief,
     HealerTotem,
-    ScavengerScout
+    ScavengerScout,
+    DivingBell
 }

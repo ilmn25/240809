@@ -26,23 +26,34 @@ public partial class GUIMenu
     private bool _dying;
     public bool Showing { get; private set; }
 
-    // New-game setup: chosen before the world is generated.
-    private static readonly string[] DelverLabels = { "one", "two", "three" };
-    private static readonly MobDifficulty[] EntityOrder =
+    // Dive loadout: chosen before the world is generated.
+    private readonly struct DepthOption
     {
-        MobDifficulty.Peaceful, MobDifficulty.Normal, MobDifficulty.Overwhelming,
-    };
-    private static readonly WorldDensity[] DensityOrder =
+        public readonly string Name;
+        public readonly MobDifficulty Difficulty;
+        public readonly WorldDensity Density;
+
+        public DepthOption(string name, MobDifficulty difficulty, WorldDensity density)
+        {
+            Name = name;
+            Difficulty = difficulty;
+            Density = density;
+        }
+    }
+
+    private static readonly DepthOption[] Depths =
     {
-        WorldDensity.Sparse, WorldDensity.Normal, WorldDensity.Lush,
+        new DepthOption("Shallows", MobDifficulty.Normal, WorldDensity.Sparse),
+        new DepthOption("Trench", MobDifficulty.Normal, WorldDensity.Normal),
+        new DepthOption("Abyssal Deep", MobDifficulty.Overwhelming, WorldDensity.Lush),
     };
+
     private static readonly DayLength[] DayLengthOrder =
     {
         DayLength.Short, DayLength.Normal, DayLength.Long,
     };
     private int _delvers = NewGameOptions.Default.Delvers;
-    private int _entityIndex = 1;
-    private int _densityIndex = 1;
+    private int _depthIndex = 1;
     private int _dayLengthIndex = 1;
 
     public void Show(bool isShow)
@@ -268,7 +279,7 @@ public partial class GUIMenu
             case MenuScreen.NewGame:
                 if (n == 1) StartNewGame();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Seed); }
-                else if (n >= 3 && n <= 6) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(n - 3); }
+                else if (n >= 3 && n <= 8) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(n - 3); }
                 break;
 
             case MenuScreen.Pause:
@@ -280,8 +291,9 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); TransitionTo(MenuScreen.NewGame); }
+                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
+                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
                 break;
 
             case MenuScreen.Settings:
@@ -379,6 +391,17 @@ public partial class GUIMenu
         };
     }
 
+    private string RenderDeath()
+    {
+        string result = Dive.Resolved
+            ? Dive.LastVictory
+                ? $"The bell surfaces with the haul: {Trade.Format(Dive.LastDeposited)}.\nBanked for the next dive.\n\n"
+                : $"Quota missed ({Trade.Format(Dive.LastDeposited)} / {Trade.Format(Dive.LastQuota)}).\nThe dive party is lost.\n" +
+                  (Dive.LastDeposited > 0 ? $"The bell still banks {Trade.Format(Dive.LastDeposited)}.\n\n" : "\n")
+            : "";
+        return result + "1 > Next Dive\n2 > Load\n3 > Main Menu";
+    }
+
     private string BuildText()
     {
         return _screen switch
@@ -386,10 +409,10 @@ public partial class GUIMenu
             MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game",
             MenuScreen.Host => Header("Host") + "1 > New\n2 > Load\n\nIP: " + Server.HostEndpoint() + "\n3 > Copy IP Address",
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.NewGame => Header("New Game") + RenderNewGame(),
+            MenuScreen.NewGame => Header("Loadout") + RenderNewGame(),
             MenuScreen.Seed => Header("Seed") + RenderSeed(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
-            MenuScreen.Death => Header("Game Over") + "1 > Load\n2 > Main Menu",
+            MenuScreen.Death => Header(Dive.Resolved && Dive.LastVictory ? "Dive Complete" : "Game Over") + RenderDeath(),
             MenuScreen.Settings => Header("Settings") + RenderSettings(),
             MenuScreen.Display => Header("Display") + RenderDisplay(),
             MenuScreen.Audio => Header("Audio") + RenderAudio(),
@@ -527,28 +550,34 @@ public partial class GUIMenu
     private void ResetNewGame()
     {
         _seedInput.Set("");
-        _delvers = NewGameOptions.Default.Delvers;
-        _entityIndex = 1;
-        _densityIndex = 1;
+        _delvers = Mathf.Min(NewGameOptions.Default.Delvers, DiveMeta.MaxDelvers);
+        _depthIndex = 1;
         _dayLengthIndex = 1;
     }
 
-    /// <summary>Cycles one of the four setup rows (Delvers, Entities, Density, Day Length).</summary>
+    /// <summary>Cycles the loadout rows (Delvers, Depth, Day Length) or buys an upgrade.</summary>
     private void CycleNewGameSetting(int index)
     {
         switch (index)
         {
-            case 0: // delvers: one -> two -> three
-                _delvers = _delvers % DelverLabels.Length + 1;
+            case 0: // delvers: cycle 1..MaxDelvers
+                _delvers = _delvers % DiveMeta.MaxDelvers + 1;
                 break;
-            case 1: // entities: peaceful -> normal -> overwhelming
-                _entityIndex = (_entityIndex + 1) % EntityOrder.Length;
+            case 1: // depth: shallows -> trench -> abyssal deep
+                _depthIndex = (_depthIndex + 1) % Depths.Length;
                 break;
-            case 2: // surface density: sparse -> normal -> lush
-                _densityIndex = (_densityIndex + 1) % DensityOrder.Length;
-                break;
-            case 3: // day length: short -> normal -> long
+            case 2: // day length: short -> normal -> long
                 _dayLengthIndex = (_dayLengthIndex + 1) % DayLengthOrder.Length;
+                break;
+            case 3: // larger party
+                DiveMeta.Inst.TryBuyParty();
+                _delvers = Mathf.Min(_delvers, DiveMeta.MaxDelvers);
+                break;
+            case 4: // bell armor
+                DiveMeta.Inst.TryBuyBellArmor();
+                break;
+            case 5: // deeper dive
+                DiveMeta.Inst.TryBuyHardDive();
                 break;
         }
         Render();
@@ -557,10 +586,19 @@ public partial class GUIMenu
     private string RenderNewGame() =>
         "1 > Begin\n" +
         "2 > Seed: " + (_seedInput.Text.Length == 0 ? "random" : _seedInput.Text) + "\n" +
-        "3 > Delvers: " + DelverLabels[_delvers - 1] + "\n" +
-        "4 > Entities: " + EntityOrder[_entityIndex].Label() + "\n" +
-        "5 > Density: " + DensityOrder[_densityIndex].Label() + "\n" +
-        "6 > Day Length: " + DayLengthOrder[_dayLengthIndex].Label();
+        "3 > Delvers: " + _delvers + " / " + DiveMeta.MaxDelvers + "\n" +
+        "4 > Depth: " + Depths[_depthIndex].Name + " (" + Depths[_depthIndex].Difficulty + ", " + Depths[_depthIndex].Density + ")\n" +
+        "5 > Day Length: " + DayLengthOrder[_dayLengthIndex].Label() + "\n" +
+        "6 > Larger party (" + DiveMeta.Inst.PartyBonus + "/" + DiveMeta.MaxPartyBonus + "): " +
+            UpgradeCost(DiveMeta.Inst.PartyBonus >= DiveMeta.MaxPartyBonus, DiveMeta.Inst.PartyCost) + "\n" +
+        "7 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
+            UpgradeCost(DiveMeta.Inst.BellArmor >= DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) + "\n" +
+        "8 > Deeper dive (" + DiveMeta.Inst.HardDive + "/" + DiveMeta.MaxHardDive + "): " +
+            UpgradeCost(DiveMeta.Inst.HardDive >= DiveMeta.MaxHardDive, DiveMeta.Inst.HardDiveCost) + "\n" +
+        "\nBanked: " + Trade.Format(DiveMeta.Inst.Money);
+
+    private static string UpgradeCost(bool maxed, int cost) =>
+        maxed ? "MAX" : Trade.Colored(Trade.Format(cost), DiveMeta.Inst.Money >= cost);
 
     private void StartNewGame()
     {
@@ -582,15 +620,17 @@ public partial class GUIMenu
 
     private void BeginNewGame()
     {
+        DepthOption depth = Depths[_depthIndex];
         Save.Set(new Save(GenType.Abyss, new NewGameOptions
         {
             Seed = _seedInput.Text.Length == 0 ? (int?)null : Gen.HashSeed(_seedInput.Text),
             SeedText = _seedInput.Text,
             Delvers = _delvers,
-            Difficulty = EntityOrder[_entityIndex],
-            Density = DensityOrder[_densityIndex],
+            Difficulty = depth.Difficulty,
+            Density = depth.Density,
             DayLength = DayLengthOrder[_dayLengthIndex],
         }));
+        Save.Inst.enemyTierOffset = DiveMeta.Inst.HardDive;
         _ = new CoroutineTask(Server.StartHost());
     }
 

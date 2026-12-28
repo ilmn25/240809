@@ -82,6 +82,7 @@ public class Main : MonoBehaviour
         Environment.Snap(EnvironmentType.DayOvercast);
         
         Settings.Initialize();
+        DiveMeta.Initialize();
         ViewPort.Initialize(); 
         Audio.Initialize();
         Control.Initialize();  

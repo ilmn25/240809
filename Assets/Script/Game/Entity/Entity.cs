@@ -161,9 +161,7 @@ public class Entity
                 AddStructure<WorkbenchMachine>(ID.Desk, Vector3Int.one, Main.IndexCollide);
                 AddStructure<DoorMachine>(ID.Door, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
                 AddStructure<DungeonDoorMachine>(ID.DungeonDoor, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
-                AddStructure<MawDoorMachine>(ID.MawDoor, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
                 AddStructure<ThresholdPortalMachine>(ID.Threshold, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
-                AddStructure<MawPitMachine>(ID.MawPit, new Vector3Int(2, 1, 2), Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<SpikeTrapMachine>(ID.WoodSpikeTrap, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<SpikeTrapMachine>(ID.MetalSpikeTrap, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<LandmineMachine>(ID.Landmine, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
@@ -179,10 +177,6 @@ public class Entity
                 loot = new (ID.LightningRod);
                 loot.Add(1, 2, ID.Lead);
                 loot.Add(0.5f, 1, ID.Steel);
-
-                loot = new (ID.MawPit);
-                loot.Add(1, 3, ID.Gravel);
-                loot.Add(0.5f, 1, ID.Slag);
 
                 loot = new (ID.Landmine);
                 loot.Add(1, 1, ID.Steel);
@@ -341,6 +335,7 @@ public class Entity
                 AddStructure<TorchStandMachine>(ID.TorchStand, Vector3Int.one, Main.IndexCollide);
                 AddStructure<GeneratorMachine>(ID.Generator, Vector3Int.one, Main.IndexCollide);
                 AddStructure<OwlStatueMachine>(ID.OwlStatue, Vector3Int.one, Main.IndexCollide);
+                AddStructure<DivingBellMachine>(ID.DivingBell, new Vector3Int(2, 2, 2), Main.IndexCollide, NavMap.Semi);
                 loot = new (ID.OwlStatue);
                 loot.Add(1, 2, ID.Gravel);
                 loot.Add(0.5f, 2, ID.Gravel);

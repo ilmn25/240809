@@ -584,12 +584,10 @@ public static class FloatingText
     {
         public const float Life = 1.2f;
         private const float Window = 0.8f;
-        private const int MaxSizeBonus = 12;
 
         private static float _lastTime = float.NegativeInfinity;
         private static string _name;
         private static int _total;
-        private static int _merges;
         private static int _entryId = -1;
 
         public static string ComposeText(int stack, string name)
@@ -605,11 +603,10 @@ public static class FloatingText
             if (entry == null) return false;
 
             _total += stack;
-            _merges++;
             entry.Text = ComposeText(_total, name);
             entry.Age = 0f;
             entry.Life = Life;
-            entry.Size = SpeechSize + Mathf.Min(MaxSizeBonus, (_merges - 1) * 2);
+            entry.Size = SpeechSize;
             _lastTime = Time.time;
             return true;
         }
@@ -619,7 +616,6 @@ public static class FloatingText
             _entryId = entry.Id;
             _name = name;
             _total = stack;
-            _merges = 0;
             _lastTime = Time.time;
         }
     }

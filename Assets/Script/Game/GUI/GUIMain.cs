@@ -148,6 +148,7 @@ public static class GUIMain
         // Re-show the cursor now that we're in game mode (hidden while in menu).
         if (Main.GUICursor != null && !Main.GUICursor.activeSelf) Main.GUICursor.SetActive(true);
         Dialogue.Update(); 
+        Xp.UpdatePending();
         Cursor.Update();
         if (Showing) Cursor.HandleInteraction();
         StorageInv.Update();
@@ -204,7 +205,7 @@ public static class GUIMain
                 return;
         }
 
-        GUIMenu.ShowDeath();
+        Dive.Resolve();
     }
 
     private static void UpdateHudText()
@@ -224,8 +225,12 @@ public static class GUIMain
         static void UpdateRaidText()
         {
             string raid = GUIMenu.Showing ? "" : RaidHud.Text();
-            Main.GUIRaid.gameObject.SetActive(raid.Length > 0);
-            Main.GUIRaid.text = raid;
+            string bell = GUIMenu.Showing ? "" : BellHudText();
+            string text = raid.Length > 0 && bell.Length > 0 ? raid + "\n\n" + bell
+                        : raid.Length > 0 ? raid
+                        : bell;
+            Main.GUIRaid.gameObject.SetActive(text.Length > 0);
+            Main.GUIRaid.text = text;
         }
 
         UpdateRaidText();
@@ -341,13 +346,29 @@ public static class GUIMain
             ? ItemRecipe.GetRecipe(ConstructionPalette.Selected)?.DescribeIngredients(colored: true) ?? ""
             : "";
         UpdateHoveredTooltip();
+        int level = Mathf.Max(1, Main.PlayerInfo?.Level ?? 1);
+        int xp = Main.PlayerInfo?.Xp ?? 0;
+        int xpMax = Xp.MaxForLevel(level);
+        string xpRow = Tint($"Lv {level}  XP {AsciiBar.Of(xp, xpMax, 12)} {xp}/{xpMax}", Purple);
         Main.GUIHudText.text =
             $"{BuildTimeHudText()} | {BuildWeatherHudText()} | {BuildCameraDirText()}\n" +
+            xpRow + "\n" +
             (controlStatus.Length > 0 ? Tint(controlStatus, Yellow) + "\n" : "") +
             BuildTargetHudText(Main.PlayerInfo?.Target) +
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
             (construction.Length > 0 ? "\n" + construction : "") +
             "\n" + Tint(BuildShortcutsText(), Dim);
+    }
+
+    private static string BellHudText()
+    {
+        if (Dive.Bell == null || Save.Inst == null || Save.Inst.current != GenType.Abyss) return "";
+        int quota = Dive.Quota;
+        int deposited = Dive.Deposited;
+        int hp = Mathf.CeilToInt(Dive.Bell.Health);
+        int hpMax = Mathf.CeilToInt(Dive.Bell.MaxHealth);
+        return $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(deposited, quota), quota, 12)} {deposited}/{quota}</color>\n" +
+               $"<color=#EF9A9A>Bell {AsciiBar.Of(hp, hpMax, 12)} {hp}/{hpMax}</color>";
     }
 
     private static void UpdateHoveredTooltip()

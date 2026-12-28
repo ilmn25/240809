@@ -56,7 +56,7 @@ public static class SaveSync
     {
         if (!NetworkServer.active || string.IsNullOrEmpty(msg.doorUid)) return;
         if (!Info.Dictionary.TryGetValue(msg.doorUid, out Info info) || info.Machine == null) return;
-        if (info.Machine is not (DungeonDoorMachine or MawDoorMachine or ThresholdPortalMachine)) return;
+        if (info.Machine is not (DungeonDoorMachine or ThresholdPortalMachine)) return;
 
         PlayerInfo player = ControlledPlayer(conn);
         if (player?.Machine == null) return;

@@ -60,13 +60,18 @@ public class Saves
         Main.PlayerInfo = Save.Inst.players[0];
     }
 
-    /// <summary>Ensures a World exists for every GenType (fixes saves made before
-    /// a new world type was added, so e.g. the Maw is always present).</summary>
+    /// <summary>Ensures a World exists for every GenType, and drops worlds whose type
+    /// no longer exists (e.g. the removed Maw) so old saves keep loading.</summary>
     public static void EnsureWorlds()
     {
         if (Save.Inst == null) return;
         // Saves written before pets existed have no list to spawn companions from.
         Save.Inst.pets ??= new();
+        foreach (GenType gen in new List<GenType>(Save.Inst.worlds.Keys))
+            if (!Gen.Dictionary.ContainsKey(gen))
+                Save.Inst.worlds.Remove(gen);
+        if (!Gen.Dictionary.ContainsKey(Save.Inst.current))
+            Save.Inst.current = GenType.Abyss;
         foreach (GenType gen in System.Enum.GetValues(typeof(GenType)))
             if (!Save.Inst.worlds.ContainsKey(gen))
                 Save.Inst.worlds[gen] = new World(gen);
@@ -83,6 +88,7 @@ public class Save
     public static void Set(Save save)
     {
         Inst = save;
+        Dive.Reset();
         Changed?.Invoke();
     }
     public string Path => id + "\\";
@@ -102,6 +108,8 @@ public class Save
     public MobDifficulty difficulty = MobDifficulty.Normal;
     /// <summary>How much scenery the generator scatters over the surface.</summary>
     public WorldDensity density = WorldDensity.Normal;
+    /// <summary>Extra enemy difficulty tiers added by the Harder Dive upgrade.</summary>
+    public int enemyTierOffset;
     /// <summary>Real-time length of a full in-game day.</summary>
     public DayLength dayLength = DayLength.Normal;
     public QuestState quest = new();
@@ -117,13 +125,6 @@ public class Save
     public int dungeonDepth = 1;
     /// <summary>Clamped floor number: saves written before floors existed read back as 0.</summary>
     public int DungeonDepth => dungeonDepth < 1 ? 1 : dungeonDepth;
-
-    // The Maw's daily coin quota state (see MawQuota).
-    public int mawQuota = MawQuota.BaseQuota;
-    public int mawPaid;
-    public int mawDay = 1;
-    public int mawStreak;
-    public bool mawUnlocked;
 
     public bool exchangerArrived;
     public GenType exchangerWorld;
@@ -185,12 +186,11 @@ public class Save
             { GenType.Backrooms, new World(GenType.Backrooms) },
             { GenType.Dungeon, new World(GenType.Dungeon) },
             { GenType.Edit, new World(GenType.Edit) },
-            { GenType.Maw, new World(GenType.Maw) }
         };
 
         Vector3 spawnPosition = worlds[gen].SpawnPoint;
 
-        for (int i = 0; i < Mathf.Clamp(options.Delvers, 1, 3); i++)
+        for (int i = 0; i < Mathf.Clamp(options.Delvers, 1, DiveMeta.MaxDelvers); i++)
         {
             PlayerInfo player = (PlayerInfo)Entity.CreateInfo(ID.Player, spawnPosition);
             if (i == 1) player.CharSprite = ID.Yuuri; // the second delver wears the Yuuri sprite

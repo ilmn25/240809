@@ -146,6 +146,40 @@ window with no dialogue popup. Single-request buyers (`RequestNPCMachine`: Scrap
 ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 copper like the other coin-paying
 request buyers.
 
+**XP and upgrades**
+`Xp` (`Game/Xp.cs`) awards experience silently — no orbs, particles or pickup: the nearest
+human-controlled non-delver player (`EntityScan.FindNearestPlayer`, 24-block share radius; falls
+back to any non-delver) gets `PlayerInfo.Xp`. `Xp.MaxForLevel(level)` is the bar max
+(`60 + 40*(level-1)`); `Xp.Give` fills it and on overflow increments `Level` and `PendingLevelUps`.
+`GUIMain.UpdateHudText` shows it as its own fixed second HUD row (`Lv N  XP [===---] x/max`).
+`Xp.UpdatePending` (called from `GUIMain.Update`) opens a locked `Dialogue` with 3 rolled
+`Upgrades.RollOffers` for each pending level-up; choosing calls `UpgradeSync.Grant` (host) or
+`UpgradeSync.RequestChoose` → `ClientUpgradeChooseMessage` → `UpgradeSync.OnServerChoose` (spends
+`PendingLevelUps`, no cost), barks `Upgrades.FoundText` with `FloatingText.Say` and closes the
+dialogue instead of showing a result bubble. `Level`/`Xp`/`PendingLevelUps` sync in `PlayerSyncMessage`. Sources:
+per-hit XP on natural structures (`StructureInfo.Damage` → `Xp.StructureHit`) and enemies
+(`DynamicInfo.OnHitInternal` → `Xp.EnemyHit`), always at least 1 scaled by `damage * 0.25`;
+`EnemyInfo`/`PassiveInfo` death awards, `CraftInfo.Update` craft completion (smelted outputs pay
+more), and `HarvestableInfo.OnHitInternal` → `Xp.Harvest` for `FallenTree`/`MudPile`/`RockPile` only
+(grass/plants and planter crops give none). `Natural` blocks player-built farming.
+`UpgradeCacheMachine` free picks are unchanged; the `OwlStatueMachine` shrine reports your level.
+
+**Diving bell and dive loop**
+The Abyss is a dive: `GenTaskSpawnStatue` places a `DivingBellMachine` at the spawn pad centre and the
+`OwlStatueMachine` beside it (the Guide is leashed to the statue via `GuardModule`). The bell is a
+`ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies can hit it, `operationType
+None` so players can't dismantle it): right-click opens its storage and players drag coins and any
+worth-bearing items in. `Dive` (`Game/Dive.cs`) values the contents (`Trade.Worth * stack`) against
+`Dive.BaseQuota` (`5 silver` = 200 copper); `MobMachine.FindNearestAggroTarget` also targets the bell, and
+`DivingBellInfo.OnDestroy` and `DivingBellMachine.OnUpdate` (host) call `Dive.Resolve` when the bell
+reaches 0 health or the party is wiped (`PlayerInfo.Die`). `Dive.Resolve` banks `LastDeposited` into
+`DiveMeta.Money` (host only) and shows the death/results screen; missing the quota loses the party.
+`DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) persists banked copper and three upgrades bought on
+the loadout screen (`MenuScreen.NewGame`): Larger party (raises `MaxDelvers`), Bell armor (bell max HP
+via `BellHealthFor`), Deeper dive (`Save.enemyTierOffset`, added to `Raid.PoolForDay`). Depths map to
+`MobDifficulty`/`WorldDensity`. `Save.Set` calls `Dive.Reset`; the Death screen offers Next Dive/Load/
+Main Menu and reports the result. Removed: the Maw (`MawQuota`, pit, door, world, entrance, facility).
+
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.
 Projectile landings shatter into local `SpriteDebris` shards (`RangedProjectileInfo.Land`, `ShardGrid` 2×2, 3×3 when `Radius >= 0.25`, egg 7×7; grenade/molotov/poop landings do the same) and ground hits add a `Spark` + `HitDust` puff.
@@ -287,7 +321,7 @@ raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (
 `ExchangerResidency` (subscribed in `Event.Initialize`) spawns the resident `Exchanger` beside the current world's `SpawnPoint` the first time the player carries more than a stack of copper (`Item.CoinsPerTier`), and keeps him there like a Terraria town NPC: he stays at dusk (`ExchangerMachine.LeavesAtDusk` false), wanders randomly within a `GuardModule` leash (`NPCMachine.Wanders` → `RoamOrIdle`), and lives in `Save.exchangerWorld` (`exchangerArrived`/`exchangerRespawnDay`). `ExchangerInfo.Destroy` records `OnDied` (host) and he returns 3 days later; the dead Guide likewise waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`.
 
 **Ally loot storing**
-`PlayerMachine.TryStoreLootInContainer` sends carried loot and coins to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`); `StoreLoot` accepts both loot and coins for any non-tool-rack container. There is no dedicated coin box: coins stack into the same chests as other stowed loot.
+`PlayerMachine.TryStoreLootInContainer` sends carried loot and coins to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.DivingBell`); `StoreLoot` accepts both loot and coins for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.” There is no dedicated coin box: coins stack into the same chests as other stowed loot.
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
@@ -300,7 +334,7 @@ Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`;
 
 - **block**: grid cube stored in `World` chunks; rendered in chunk meshes.
 - **structure**: static entity with `StructureInfo` + `StructureMachine`; rendered as sprite.
-- **natural structure**: `StructureInfo` with `PlayerBuilt == false` (worldgen trees, fallen logs, boulders, nests, dungeon doors). Enemies must never damage it: contact-damage projectiles are rejected in `StructureInfo.OnHitInternal`, enemy weapon swings require `!Natural` in `CanBreak`, and `ApplyEnvironmentalDamage` ignores enemy attackers on natural structures (so `DoorBashModule` and enemy explosions can't hurt them; `DoorBashModule` also skips natural targets). Player-built structures and `DoorMachine` remain enemy-damageable.
+- **natural structure**: `StructureInfo` with `PlayerBuilt == false` (worldgen trees, fallen logs, boulders, nests, dungeon doors). Enemies must never damage it: enemy contact-damage projectiles are rejected in `StructureInfo.OnHitInternal` (`IsEnemyContactHit`), enemy weapon swings require `!Natural` in `CanBreak`, and `ApplyEnvironmentalDamage` ignores enemy attackers on natural structures (so `DoorBashModule` and enemy explosions can't hurt them; `DoorBashModule` also skips natural targets). Player-built structures and `DoorMachine` remain enemy-damageable. Static structures are absent from the periodic entity batch, so `StructureInfo.Damage` pushes `EntitySync.BroadcastStructureHealth` (`StructureHealthMessage`) to keep client `Health` (bell HUD, hover HP) in sync.
 - **swing**: damped rotation wobble + scale pop-in (see `PlacementEffect` and `StructureMachine.SwingIntoPlace`).
 - **machine**: behavior component on an entity; **info**: replicated entity data.
 - **ally brain**: `PlayerMachine.UpdateAllyBrain`; unmatched actions fall through to `FollowLeader`. Never gate `TryAcquireLootTarget` on `Info.IsTired` — chopping drains stamina to 0, so a tired gate makes allies walk back to the leader before looting.

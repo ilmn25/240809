@@ -107,6 +107,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
             Vector3 output = Machine.transform.position + OutputOffset();
             FloatingText.ShowItem(output + Vector3.up, crafted, false);
             Entity.SpawnItem(crafted, output, stackOnSpawn: false);
+            Xp.Craft(output, Pending[0]);
             if (Smelted.Contains(Pending[0]) && Random.value < SlagDropChance)
                 Entity.SpawnItem(ID.Slag, output, stackOnSpawn: false);
             Tutorial.OnCraft(Pending[0]);
