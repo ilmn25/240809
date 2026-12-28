@@ -18,6 +18,9 @@ public abstract class SpawnerStructureMachine : StructureMachine
     /// structures (owl statue, tents) keep 1; swarms override this higher.</summary>
     protected virtual int MaxUnits => 1;
 
+    /// <summary>Days a dead unit stays gone before the spawner may bring it back.</summary>
+    protected virtual int RespawnDelayDays => 1;
+
     /// <summary>Hostile spawners (raider tents, hives, spider nests) stay empty in
     /// peaceful worlds; friendly ones (guide, mercenaries) still show up.</summary>
     protected virtual bool SpawnsHostiles => false;
@@ -56,9 +59,23 @@ public abstract class SpawnerStructureMachine : StructureMachine
     {
         base.OnUpdate();
         // No timers — just refill once at the start of each new day.
-        if (Save.Inst == null || Save.Inst.day == _seenDay) return;
+        if (Save.Inst == null) return;
+        TrackUnitDeaths();
+        if (Save.Inst.day == _seenDay) return;
         _seenDay = Save.Inst.day;
         RestorePopulation();
+    }
+
+    private void TrackUnitDeaths()
+    {
+        if (RespawnDelayDays <= 1 || Spent || Info is not StructureInfo structure) return;
+        for (int i = _units.Count - 1; i >= 0; i--)
+        {
+            if (IsAlive(_units[i])) continue;
+            _units.RemoveAt(i);
+            if (structure.UnitRespawnDay <= Save.Inst.day)
+                structure.UnitRespawnDay = Save.Inst.day + RespawnDelayDays;
+        }
     }
 
     /// <summary>Spawns one unit. <paramref name="index"/> runs from the current
@@ -74,6 +91,7 @@ public abstract class SpawnerStructureMachine : StructureMachine
         if (!Helper.IsHost()) return;
         _units.RemoveAll(u => !IsAlive(u));
         if (Spent) return;
+        if (Info is StructureInfo structure && Save.Inst.day < structure.UnitRespawnDay) return;
         if (!SpawnsHostiles && Environment.IsNightTime) return;
         if (SpawnsHostiles && Save.Inst?.difficulty == MobDifficulty.Peaceful) return;
         for (int i = _units.Count; i < MaxUnits; i++)

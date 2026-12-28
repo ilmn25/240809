@@ -26,6 +26,7 @@ public class StructureInfo : Info
     public bool SpawnsRubble = true;
     public bool GlowOn;
     public bool Spent;
+    public int UnitRespawnDay;
     public bool PlayerBuilt;
     public bool Natural => !PlayerBuilt;
     public ID KeyId = ID.Null;

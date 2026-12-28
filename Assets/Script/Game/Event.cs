@@ -8,6 +8,7 @@ public static class Event
         _initialized = true;
 
         EncounterDirector.Subscribe();
+        ExchangerResidency.Subscribe();
     }
 }
  

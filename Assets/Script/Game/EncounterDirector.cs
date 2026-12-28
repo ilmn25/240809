@@ -11,13 +11,12 @@ public interface IEncounterAnnounce
 /// <summary>Scheduled world encounters, each a daily roll: lone survivors and
 /// travellers asking for goods during the day (Death Road to Canada style), and
 /// the nomad caravan every third day. Every entry owns its trigger rule and arrival
-/// message, and at most one daily encounter spawns per day. A player carrying more
-/// than a stack of copper also draws a money changer. All encounters drop in just
+/// message, and at most one encounter spawns per day. All encounters drop in just
 /// off screen via <see cref="SpawnPlacement"/>. Survivors and petitioners call back
 /// into <see cref="MarkLeft"/> when they leave so the next roll can happen.</summary>
 public static class EncounterDirector
 {
-    public enum Kind { Survivor, Caravan, Petitioner, Exchanger }
+    public enum Kind { Survivor, Caravan, Petitioner }
 
     private sealed class Encounter
     {
@@ -83,26 +82,14 @@ public static class EncounterDirector
         isDue: _ => Random.Range(0, 100) < 50,
         roll: () => Petitioners[Random.Range(0, Petitioners.Length)]);
 
-    private static readonly Encounter Exchanger = new(
-        Kind.Exchanger,
-        isDue: _ => false,
-        roll: () => ID.Exchanger,
-        message: "A money changer has set up nearby...");
-
     private static readonly Encounter[] All = { Caravan, Survivor, Petitioner };
     private static readonly Encounter[] Due = new Encounter[All.Length];
 
     public static void Subscribe() => Environment.DayTriggered += OnDay;
 
-    private static bool HoldsOverCopperStack(PlayerInfo player) =>
-        player.Storage.Count(ID.Copper) + (player.Backpack?.Count(ID.Copper) ?? 0) > Item.CoinsPerTier;
-
     private static void OnDay(int day)
     {
         if (Main.PlayerInfo == null || Main.PlayerInfo.Destroyed) return;
-
-        if (!Exchanger.IsActive && HoldsOverCopperStack(Main.PlayerInfo))
-            Exchanger.Spawn();
 
         int count = 0;
         foreach (Encounter encounter in All)

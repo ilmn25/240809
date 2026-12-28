@@ -8,6 +8,8 @@ public class OwlStatueInfo : StructureInfo
 
 public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInteract
 {
+    protected override int RespawnDelayDays => 3;
+
     public static Info CreateInfo()
     {
         return new OwlStatueInfo

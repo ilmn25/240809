@@ -9,6 +9,8 @@ public abstract class NPCMachine : GroundMobMachine
 
     protected virtual bool LeavesAtDusk => false;
 
+    protected virtual bool Wanders => false;
+
     protected virtual float LeaveDistance => 30f;
 
     public CaravanMachine Caravan;
@@ -59,7 +61,8 @@ public abstract class NPCMachine : GroundMobMachine
         }
 
         if (!IsCurrentState<DefaultState>()) return;
-        SetState<MobIdle>();
+        if (Wanders) RoamOrIdle();
+        else SetState<MobIdle>();
     }
 
     private const float AlertRadius = 6f;

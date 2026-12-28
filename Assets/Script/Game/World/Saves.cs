@@ -125,6 +125,10 @@ public class Save
     public int mawStreak;
     public bool mawUnlocked;
 
+    public bool exchangerArrived;
+    public GenType exchangerWorld;
+    public int exchangerRespawnDay;
+
     public Save(){}
     public Save(GenType gen) : this(gen, NewGameOptions.Default) {}
 

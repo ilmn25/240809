@@ -6,7 +6,7 @@ public class PassiveInfo : MobInfo
     /// <summary>The baseline info for a friendly NPC — a trader, the guide, a rescued person:
     /// tough enough to survive a stray hit and roaming a short leash. Callers add their own
     /// sprite or combat reach on top.</summary>
-    public static PassiveInfo CreateNpc() => new PassiveInfo()
+    public static T CreateNpc<T>() where T : PassiveInfo, new() => new T
     {
         HealthMax = 100,
         SpeedGround = 5,
@@ -15,6 +15,8 @@ public class PassiveInfo : MobInfo
         IsNPC = true,
         targetHitboxType = HitboxType.Enemy,
     };
+
+    public static PassiveInfo CreateNpc() => CreateNpc<PassiveInfo>();
 
     public override void Initialize()
     {
