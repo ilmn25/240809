@@ -27,6 +27,17 @@ public class Saves
     {
         Helper.FileSave(Inst, "SaveList");
     }
+
+    public static string NewId() => DateTime.Now.ToString("yyMMddHHmmssfff");
+
+    /// <summary>Removes a run's single save from the list and disk.</summary>
+    public static void DeleteSave(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        Inst.List.RemoveAll(entry => entry.id == id);
+        Helper.DeleteSaveFolder(id);
+        SaveList();
+    }
     
     public static void SaveGame()
     {
@@ -40,12 +51,14 @@ public class Saves
 
     public static void SaveGameNow()
     {
+        if (Dive.Resolved) return;
         Questmaster.Reset();
         EntityStaticLoad.SnapshotActiveToChunks();
         EntityItemLoad.UnloadWorld();
         Save data = Save.Inst;
         foreach (World world in data.worlds.Values) world.PurgeTransientItems();
-        data.id = DateTime.Now.ToString("yyMMddHHmmssfff");
+        if (string.IsNullOrEmpty(data.id)) data.id = NewId();
+        Inst.List.RemoveAll(entry => entry.id == data.id);
         Inst.List.Add(data.ToListEntry());
         Helper.FileSave(data, data.Path + SaveDataFile);
         SaveList();
@@ -108,10 +121,12 @@ public class Save
     public MobDifficulty difficulty = MobDifficulty.Normal;
     /// <summary>How much scenery the generator scatters over the surface.</summary>
     public WorldDensity density = WorldDensity.Normal;
-    /// <summary>Extra enemy difficulty tiers added by the Harder Dive upgrade.</summary>
+    /// <summary>Extra enemy difficulty tiers added by the chosen moon.</summary>
     public int enemyTierOffset;
     /// <summary>Real-time length of a full in-game day.</summary>
     public DayLength dayLength = DayLength.Normal;
+    /// <summary>Name of the moon this save was started on.</summary>
+    public string moonName;
     public QuestState quest = new();
     public List<PlayerInfo> players = new();
     /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
@@ -174,9 +189,11 @@ public class Save
         current = gen;
         seed = options.Seed ?? UnityEngine.Random.Range(1, 1000000);
         seedText = options.SeedText;
-        difficulty = options.Difficulty;
-        density = options.Density;
-        dayLength = options.DayLength;
+        difficulty = options.Moon.Difficulty;
+        density = options.Moon.Loot;
+        dayLength = options.Moon.DayLength;
+        enemyTierOffset = options.Moon.EnemyTierOffset;
+        moonName = options.Moon.Name;
 
         players = new List<PlayerInfo>();
         worlds = new Dictionary<GenType, World>()
@@ -209,16 +226,12 @@ public struct NewGameOptions
     public string SeedText;
     /// <summary>How many players start in this world (1-3).</summary>
     public int Delvers;
-    public MobDifficulty Difficulty;
-    public WorldDensity Density;
-    public DayLength DayLength;
+    public Moon Moon;
 
     public static NewGameOptions Default => new()
     {
         Delvers = 3,
-        Difficulty = MobDifficulty.Normal,
-        Density = WorldDensity.Normal,
-        DayLength = DayLength.Normal,
+        Moon = Moons.All[0],
     };
 }
 

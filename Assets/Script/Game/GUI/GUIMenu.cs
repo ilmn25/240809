@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private enum MenuScreen { Main, Host, Join, NewGame, Seed, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
+    private enum MenuScreen { Main, Host, Join, NewGame, Moon, Seed, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
     private enum ConfirmAction { None, Save, Load, Keybind }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
@@ -26,35 +26,8 @@ public partial class GUIMenu
     private bool _dying;
     public bool Showing { get; private set; }
 
-    // Dive loadout: chosen before the world is generated.
-    private readonly struct DepthOption
-    {
-        public readonly string Name;
-        public readonly MobDifficulty Difficulty;
-        public readonly WorldDensity Density;
-
-        public DepthOption(string name, MobDifficulty difficulty, WorldDensity density)
-        {
-            Name = name;
-            Difficulty = difficulty;
-            Density = density;
-        }
-    }
-
-    private static readonly DepthOption[] Depths =
-    {
-        new DepthOption("Shallows", MobDifficulty.Normal, WorldDensity.Sparse),
-        new DepthOption("Trench", MobDifficulty.Normal, WorldDensity.Normal),
-        new DepthOption("Abyssal Deep", MobDifficulty.Overwhelming, WorldDensity.Lush),
-    };
-
-    private static readonly DayLength[] DayLengthOrder =
-    {
-        DayLength.Short, DayLength.Normal, DayLength.Long,
-    };
     private int _delvers = NewGameOptions.Default.Delvers;
-    private int _depthIndex = 1;
-    private int _dayLengthIndex = 1;
+    private int _moonIndex;
 
     public void Show(bool isShow)
     {
@@ -223,6 +196,9 @@ public partial class GUIMenu
             case MenuScreen.Seed:
                 TransitionTo(MenuScreen.NewGame);
                 break;
+            case MenuScreen.Moon:
+                TransitionTo(MenuScreen.NewGame);
+                break;
             case MenuScreen.Load:
                 TransitionTo(_loadReturn);
                 break;
@@ -279,7 +255,14 @@ public partial class GUIMenu
             case MenuScreen.NewGame:
                 if (n == 1) StartNewGame();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Seed); }
-                else if (n >= 3 && n <= 8) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(n - 3); }
+                else if (n == 3) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(0); }
+                else if (n == 4) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
+                else if (n == 5) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(1); }
+                else if (n == 6) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(2); }
+                break;
+
+            case MenuScreen.Moon:
+                if (n >= 1 && n <= Moons.All.Length) PickMoon(n - 1);
                 break;
 
             case MenuScreen.Pause:
@@ -410,6 +393,7 @@ public partial class GUIMenu
             MenuScreen.Host => Header("Host") + "1 > New\n2 > Load\n\nIP: " + Server.HostEndpoint() + "\n3 > Copy IP Address",
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.NewGame => Header("Loadout") + RenderNewGame(),
+            MenuScreen.Moon => Header("Moons") + RenderMoons(),
             MenuScreen.Seed => Header("Seed") + RenderSeed(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
             MenuScreen.Death => Header(Dive.Resolved && Dive.LastVictory ? "Dive Complete" : "Game Over") + RenderDeath(),
@@ -551,11 +535,10 @@ public partial class GUIMenu
     {
         _seedInput.Set("");
         _delvers = Mathf.Min(NewGameOptions.Default.Delvers, DiveMeta.MaxDelvers);
-        _depthIndex = 1;
-        _dayLengthIndex = 1;
+        _moonIndex = 0;
     }
 
-    /// <summary>Cycles the loadout rows (Delvers, Depth, Day Length) or buys an upgrade.</summary>
+    /// <summary>Cycles the loadout rows or buys an upgrade.</summary>
     private void CycleNewGameSetting(int index)
     {
         switch (index)
@@ -563,21 +546,12 @@ public partial class GUIMenu
             case 0: // delvers: cycle 1..MaxDelvers
                 _delvers = _delvers % DiveMeta.MaxDelvers + 1;
                 break;
-            case 1: // depth: shallows -> trench -> abyssal deep
-                _depthIndex = (_depthIndex + 1) % Depths.Length;
-                break;
-            case 2: // day length: short -> normal -> long
-                _dayLengthIndex = (_dayLengthIndex + 1) % DayLengthOrder.Length;
-                break;
-            case 3: // larger party
+            case 1: // larger party
                 DiveMeta.Inst.TryBuyParty();
                 _delvers = Mathf.Min(_delvers, DiveMeta.MaxDelvers);
                 break;
-            case 4: // bell armor
+            case 2: // bell armor
                 DiveMeta.Inst.TryBuyBellArmor();
-                break;
-            case 5: // deeper dive
-                DiveMeta.Inst.TryBuyHardDive();
                 break;
         }
         Render();
@@ -587,21 +561,49 @@ public partial class GUIMenu
         "1 > Begin\n" +
         "2 > Seed: " + (_seedInput.Text.Length == 0 ? "random" : _seedInput.Text) + "\n" +
         "3 > Delvers: " + _delvers + " / " + DiveMeta.MaxDelvers + "\n" +
-        "4 > Depth: " + Depths[_depthIndex].Name + " (" + Depths[_depthIndex].Difficulty + ", " + Depths[_depthIndex].Density + ")\n" +
-        "5 > Day Length: " + DayLengthOrder[_dayLengthIndex].Label() + "\n" +
-        "6 > Larger party (" + DiveMeta.Inst.PartyBonus + "/" + DiveMeta.MaxPartyBonus + "): " +
+        "4 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
+        "5 > Larger party (" + DiveMeta.Inst.PartyBonus + "/" + DiveMeta.MaxPartyBonus + "): " +
             UpgradeCost(DiveMeta.Inst.PartyBonus >= DiveMeta.MaxPartyBonus, DiveMeta.Inst.PartyCost) + "\n" +
-        "7 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
+        "6 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
             UpgradeCost(DiveMeta.Inst.BellArmor >= DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) + "\n" +
-        "8 > Deeper dive (" + DiveMeta.Inst.HardDive + "/" + DiveMeta.MaxHardDive + "): " +
-            UpgradeCost(DiveMeta.Inst.HardDive >= DiveMeta.MaxHardDive, DiveMeta.Inst.HardDiveCost) + "\n" +
         "\nBanked: " + Trade.Format(DiveMeta.Inst.Money);
+
+    private string RenderMoons()
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < Moons.All.Length; i++)
+        {
+            Moon moon = Moons.All[i];
+            string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
+            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()} · day {moon.DayLength.Label()}\n");
+        }
+        sb.Append("\nBanked: " + Trade.Format(DiveMeta.Inst.Money));
+        return sb.ToString();
+    }
+
+    private void PickMoon(int index)
+    {
+        Moon moon = Moons.All[index];
+        if (!DiveMeta.Inst.CanAfford(moon.Cost))
+        {
+            ShowToast("Not enough coin for " + moon.Name);
+            return;
+        }
+        Audio.PlaySFX(SfxID.Text);
+        _moonIndex = index;
+        TransitionTo(MenuScreen.NewGame);
+    }
 
     private static string UpgradeCost(bool maxed, int cost) =>
         maxed ? "MAX" : Trade.Colored(Trade.Format(cost), DiveMeta.Inst.Money >= cost);
 
     private void StartNewGame()
     {
+        if (!DiveMeta.Inst.CanAfford(Moons.All[_moonIndex].Cost))
+        {
+            ShowToast("Not enough coin for " + Moons.All[_moonIndex].Name);
+            return;
+        }
         Audio.PlaySFX(SfxID.Text);
         _ = new CoroutineTask(LoadingThen(() =>
         {
@@ -620,17 +622,15 @@ public partial class GUIMenu
 
     private void BeginNewGame()
     {
-        DepthOption depth = Depths[_depthIndex];
+        Moon moon = Moons.All[_moonIndex];
+        DiveMeta.Inst.Spend(moon.Cost);
         Save.Set(new Save(GenType.Abyss, new NewGameOptions
         {
             Seed = _seedInput.Text.Length == 0 ? (int?)null : Gen.HashSeed(_seedInput.Text),
             SeedText = _seedInput.Text,
             Delvers = _delvers,
-            Difficulty = depth.Difficulty,
-            Density = depth.Density,
-            DayLength = DayLengthOrder[_dayLengthIndex],
+            Moon = moon,
         }));
-        Save.Inst.enemyTierOffset = DiveMeta.Inst.HardDive;
         _ = new CoroutineTask(Server.StartHost());
     }
 

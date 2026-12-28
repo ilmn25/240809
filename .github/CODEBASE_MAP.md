@@ -174,11 +174,17 @@ worth-bearing items in. `Dive` (`Game/Dive.cs`) values the contents (`Trade.Wort
 `DivingBellInfo.OnDestroy` and `DivingBellMachine.OnUpdate` (host) call `Dive.Resolve` when the bell
 reaches 0 health or the party is wiped (`PlayerInfo.Die`). `Dive.Resolve` banks `LastDeposited` into
 `DiveMeta.Money` (host only) and shows the death/results screen; missing the quota loses the party.
-`DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) persists banked copper and three upgrades bought on
-the loadout screen (`MenuScreen.NewGame`): Larger party (raises `MaxDelvers`), Bell armor (bell max HP
-via `BellHealthFor`), Deeper dive (`Save.enemyTierOffset`, added to `Raid.PoolForDay`). Depths map to
-`MobDifficulty`/`WorldDensity`. `Save.Set` calls `Dive.Reset`; the Death screen offers Next Dive/Load/
-Main Menu and reports the result. Removed: the Maw (`MawQuota`, pit, door, world, entrance, facility).
+`DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) persists banked copper and two upgrades bought on
+the loadout screen (`MenuScreen.NewGame`): Larger party (raises `MaxDelvers`) and Bell armor (bell max HP
+via `BellHealthFor`). The loadout's only run setting is the moon: `Moons.All` (`Game/Moon.cs`) lists
+pickable moons (`MenuScreen.Moon`), each with a travel `Cost` paid from `DiveMeta.Money` in
+`BeginNewGame` plus `Difficulty`/`Loot` (`WorldDensity`)/`DayLength`/`EnemyTierOffset`, which fill
+`Save` (`MobDifficulty`/`density`/`dayLength`/`enemyTierOffset`). `Save.Set` calls `Dive.Reset`; the
+Death screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save:
+`SaveGameNow` assigns `Save.id` on the first save and reuses it to replace that id's file/list entry
+(no save piling); `Dive.Resolve` deletes the run's save via `Saves.DeleteSave` and resolved runs
+refuse to autosave (`SaveGameNow` bails on `Dive.Resolved`), so death can't be reloaded. Removed:
+the Maw (`MawQuota`, pit, door, world, entrance, facility).
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

@@ -44,6 +44,11 @@ public static class Dive
         LastVictory = LastDeposited >= LastQuota;
         if (Helper.IsHost() && DiveMeta.Inst != null)
             DiveMeta.Inst.AddMoney(LastDeposited);
+        if (Save.Inst != null)
+        {
+            Saves.DeleteSave(Save.Inst.id);
+            Save.Inst.id = null;
+        }
 
         GUIMain.GUIMenu?.ShowDeath();
     }

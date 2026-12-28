@@ -110,6 +110,12 @@ public static class Helper
             Directory.CreateDirectory(folderPath);
         }
     }
+
+    public static void DeleteSaveFolder(string folder)
+    {
+        string path = SavePath + folder;
+        if (Directory.Exists(path)) Directory.Delete(path, true);
+    }
     public static T FileLoad<T>(string filePath, string fileformat = SaveFormat)
     {
         string path = SavePath + filePath + fileformat;
