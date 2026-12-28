@@ -3,8 +3,8 @@ using Random = UnityEngine.Random;
 
 public class MoleMachine : HostileMeleeMachine
 {
-    private const float FireCooldown = 2f;
-    private const float InitialCooldown = 0.5f;
+    private const float ShotInterval = 2f;
+    private const float InitialDelay = 0.5f;
     private const float MaxRange = 15f;
     private const float ReburrowDelay = 2.5f;
     private const int ShotsPerBurrow = 2;
@@ -34,9 +34,9 @@ public class MoleMachine : HostileMeleeMachine
         }
     }
 
-    private float _cooldown;
+    private float _nextShotAt;
     private bool _holding;
-    private int _shots;
+    private int _shotsLeft;
     private float _burrowAt;
 
     public static new Info CreateInfo()
@@ -60,7 +60,10 @@ public class MoleMachine : HostileMeleeMachine
         base.OnStart();
         AddState(new MobLob(Mortar, aimAtFeet: true));
         AddState(new MobBurrow());
-        _cooldown = InitialCooldown;
+        _holding = false;
+        _burrowAt = 0f;
+        _shotsLeft = ShotsPerBurrow;
+        _nextShotAt = Time.time + InitialDelay;
     }
 
     public override void OnUpdate()
@@ -72,6 +75,7 @@ public class MoleMachine : HostileMeleeMachine
         {
             _holding = false;
             _burrowAt = 0f;
+            _shotsLeft = ShotsPerBurrow;
             if (IsCurrentState<DefaultState>()) RoamOrIdle();
             return;
         }
@@ -97,24 +101,23 @@ public class MoleMachine : HostileMeleeMachine
             Info.Direction = Vector3.zero;
         }
 
-        _cooldown -= Time.deltaTime;
-        if (_cooldown <= 0f && _burrowAt <= 0f)
+        if (!IsCurrentState<DefaultState>()) return;
+        if (_burrowAt > 0f || Time.time < _nextShotAt) return;
+
+        _nextShotAt = Time.time + ShotInterval;
+        if (--_shotsLeft <= 0)
         {
-            _cooldown = FireCooldown;
-            if (++_shots >= ShotsPerBurrow)
-            {
-                _shots = 0;
-                _burrowAt = Time.time + ReburrowDelay;
-            }
-            SetState<MobLob>();
+            _shotsLeft = ShotsPerBurrow;
+            _burrowAt = Time.time + ReburrowDelay;
         }
+        SetState<MobLob>();
     }
 
     public void BurrowAway()
     {
         if (Info.Burrowing) return;
         _holding = false;
-        _shots = 0;
+        _shotsLeft = ShotsPerBurrow;
         _burrowAt = 0f;
         SetState<MobBurrow>();
     }
