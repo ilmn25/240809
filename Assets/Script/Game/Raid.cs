@@ -193,6 +193,11 @@ public static class Raid
     {
         if (Time.time < _nextDaySpawn) return;
         if (EntityDynamicLoad.RandomReadyPlayer() is not PlayerInfo player) return;
+        if (HasRelentlessEnemy())
+        {
+            _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
+            return;
+        }
 
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
         Pool pool = PoolForDay();
@@ -202,6 +207,13 @@ public static class Raid
             ID id = WeightedPool.Pick(pool);
             RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
         }
+    }
+
+    private static bool HasRelentlessEnemy()
+    {
+        foreach (EntityMachine entity in EntityDynamicLoad.ActiveEntities)
+            if (entity.Info is EnemyInfo { Relentless: true }) return true;
+        return false;
     }
 
     private static bool TrySpawnPack(float elapsed)
