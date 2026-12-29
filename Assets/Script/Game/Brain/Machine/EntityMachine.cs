@@ -25,6 +25,8 @@ public abstract class EntityMachine : Machine, IInfoProvider
         AddModule(new FlammableModule());
         if (info is PlayerInfo or DynamicInfo { IsNPC: true })
             AddModule(new BarkModule());
+        if (info is EnemyInfo && MobBarkModule.TryCreate(info.id, out MobBarkModule mobBark))
+            AddModule(mobBark);
         // Track by uid so the server can find and destroy entities (e.g. client pickup relay).
         if (string.IsNullOrEmpty(info.uid))
             info.uid = Guid.NewGuid().ToString("N");

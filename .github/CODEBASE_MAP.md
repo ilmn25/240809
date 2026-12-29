@@ -146,6 +146,12 @@ window with no dialogue popup. Single-request buyers (`RequestNPCMachine`: Scrap
 ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 copper like the other coin-paying
 request buyers.
 
+**Enemy barks**
+`MobBarkModule` (added in `EntityMachine.Initialize` for `EnemyInfo` ids present in its per-ID line table)
+prints occasional local floating speech (`FloatingText.Say`, host-only like animal barks) every 20-45s.
+Silent enemies (slime, mimics, maggots, spitters, machines) are simply absent from the table; animal barks
+live in `AnimalMachine.BarkText`/`BarkRandomly`.
+
 **XP and upgrades**
 `Xp` (`Game/Xp.cs`) awards experience silently — no orbs, particles or pickup: the nearest
 human-controlled non-delver player (`EntityScan.FindNearestPlayer`, 24-block share radius; falls
