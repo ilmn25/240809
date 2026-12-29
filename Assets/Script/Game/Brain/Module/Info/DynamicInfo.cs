@@ -65,9 +65,11 @@ public class DynamicInfo : Info
     [NonSerialized] protected int IframesCurrent;
     [NonSerialized] private CoroutineTask _hitFlash;
  
+    public const int FallDamage = 2;
     [NonSerialized] public Vector3 Velocity = Vector3.zero;
     [NonSerialized] public bool IsGrounded = false;
     [NonSerialized] public bool Burrowing = false;
+    [NonSerialized] public Vector3 LastGroundPosition;
     [NonSerialized] public Vector3 Direction = Vector3.zero;
     [NonSerialized] public Vector3 TargetPointPosition; 
     [NonSerialized] public Vector3 TargetScreenDir;
@@ -138,6 +140,7 @@ public class DynamicInfo : Info
         SpriteTool = SpriteToolTrack.Find("Tool").Find("ToolOffset");
         SpriteToolRenderer = SpriteTool.GetComponent<SpriteRenderer>(); 
         Burrowing = false;
+        LastGroundPosition = Machine.transform.position;
     }
 
     private void FlashHit()
@@ -188,6 +191,17 @@ public class DynamicInfo : Info
         Health += healed;
         FloatingText.ShowHeal(Machine.transform.position + Vector3.up * 0.9f, healed);
         RefreshHealthBar();
+    }
+
+    public void FallBackToGround()
+    {
+        Vector3 target = LastGroundPosition;
+        if (World.Inst != null && !World.IsInWorldBounds(target))
+            target = World.Inst.SpawnPoint;
+        Velocity = Vector3.zero;
+        position = target;
+        Machine.transform.position = target;
+        if (Health > 0) ApplyDamage(FallDamage);
     }
 
     private void RefreshHealthBar()

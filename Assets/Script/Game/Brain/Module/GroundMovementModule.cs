@@ -47,7 +47,12 @@ public class GroundMovementModule : MovementModule
         // Host runs physics for all entities; client only for owned entities
         if (!Helper.IsHost() && !Info.IsOwner()) return;
 
-        if (Machine.transform.position.y < -1) Machine.transform.position = Helper.AddToVector(Machine.transform.position, 0, 100, 0);
+        if (Machine.transform.position.y < -1)
+        {
+            Info.FallBackToGround();
+            _abstractPos = Machine.transform.position;
+            return;
+        }
         
         DeltaTime = Helper.GetDeltaTime();
         Vector3 wind = WindStep;
@@ -100,6 +105,8 @@ public class GroundMovementModule : MovementModule
         }
  
         HandleMove();  
+        if (Info.IsGrounded && Info.Velocity.y == 0f && Machine.transform.position.y >= 0f)
+            Info.LastGroundPosition = Machine.transform.position;
         _abstractPos = Machine.transform.position;
         Info.position = Machine.transform.position;
     } 

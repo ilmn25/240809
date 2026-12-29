@@ -195,7 +195,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (transform.position.y < -50)
         {
             MapCull.ForceRevertMesh();
-            transform.position = new Vector3(Main.Player.transform.position.x , World.Inst.Bounds.y + 40, Main.Player.transform.position.z);
+            Info.FallBackToGround();
         }
 
         if (Info.Target != null && Info.ActionType.IsPickUpOrInteract() && AnyMoveKeyDown())

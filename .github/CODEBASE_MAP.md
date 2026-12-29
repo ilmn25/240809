@@ -203,7 +203,7 @@ and shows the Death screen (terminal). Otherwise `ReturnToHub` refills the party
 `Ship.ResetHub` rebuilds a fresh hub world from `DiveMeta.ShipStructures`, and switches to `Ship`
 with a full-save resend to clients (roster changes). `Ship.Build` places the hub spawn on a clear
 pad corner and uses `spawn.y - 1` as the pad floor when `world.GenType == GenType.Ship`;
-`Scene.RecoverFallenPlayers` teleports players who fall off the pad back to spawn. `Scene.Start`
+Fall-off-map: `GroundMovementModule` tracks each entity's `DynamicInfo.LastGroundPosition` (grounded, `Velocity.y == 0`, `y >= 0`) and, when `y < -1`, calls `DynamicInfo.FallBackToGround` (teleports to the last ground spot, `-2` HP via `ApplyDamage`); `Scene.RecoverFallenPlayers` (hub, `y < 0`) and `PlayerMachine`'s deep-fall guard call the same helper. `Scene.Start`
 calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/`Resolve` to the
 Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from

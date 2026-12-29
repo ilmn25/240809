@@ -58,7 +58,10 @@ public class Scene
             Vector3 spawn = World.Inst.SpawnPoint;
             foreach (PlayerInfo player in Save.Inst.players)
                 if (player.Machine != null)
+                {
                     player.Machine.transform.position = spawn;
+                    player.LastGroundPosition = spawn;
+                }
         };
     }
 
@@ -90,7 +93,10 @@ public class Scene
         Vector3 spawnPosition = World.Inst.SpawnPoint;
 
         foreach (PlayerInfo player in Save.Inst.players)
+        {
             player.position = spawnPosition;
+            player.LastGroundPosition = spawnPosition;
+        }
 
         // Initialise NavMap before any chunk data is written into it.
         NavMap.Initialize();
@@ -144,13 +150,10 @@ public class Scene
     
     private static void RecoverFallenPlayers()
     {
-        Vector3 spawn = World.Inst.SpawnPoint;
         foreach (PlayerInfo player in Save.Inst.players)
         {
             if (player?.Machine == null || player.Machine.transform.position.y >= 0f) continue;
-            player.position = spawn;
-            player.Velocity = Vector3.zero;
-            player.Machine.transform.position = spawn;
+            player.FallBackToGround();
         }
     }
 
