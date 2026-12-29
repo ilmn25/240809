@@ -27,7 +27,6 @@ public static class Ship
         public int FloorY => Origin.y;
         public int TopY => Origin.y + 1;
         public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
-        public Vector3 BellCenter => new Vector3(Origin.x + Side / 2f, TopY, Origin.z + Side / 2f);
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
         public Vector3Int TerminalCell => BellCell + new Vector3Int(BellSize, 0, 0);
 
@@ -73,16 +72,9 @@ public static class Ship
 
         if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
 
-        PlaceBell(world, layout);
+        GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
         GenBlocks.PlaceEntity(world, layout.TerminalCell, ID.Terminal);
         Restore(world, layout);
-    }
-
-    private static void PlaceBell(World world, Layout layout)
-    {
-        if (GenBlocks.ChunkAt(world, layout.BellCell) is not { } chunk) return;
-        Info bell = Entity.CreateInfo(ID.DivingBell, layout.BellCenter - Entity.Dictionary[ID.DivingBell].SpawnOffset);
-        chunk.StaticEntity.Add(bell);
     }
 
     private static void Restore(World world, Layout layout)

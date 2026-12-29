@@ -908,7 +908,7 @@ public class Entity
                         PrefabName = ID.StructurePrefab,
                         Machine = typeof(T),
                         StaticLoad = true,
-                        SpawnOffset = Floor,
+                        SpawnOffset = new Vector3(bounds.x * 0.5f, 0f, bounds.z * 0.5f),
                         NavValue = navValue,
                 });
         }
