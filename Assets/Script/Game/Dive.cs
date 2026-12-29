@@ -14,6 +14,10 @@ public static class Dive
     public static bool InDive => Save.Inst != null && Save.Inst.current == GenType.Abyss;
 
     public static int Cargo => Trade.Worth(Bell?.Storage);
+
+    /// <summary>Banked quota progress plus cargo still in the bell while the dive is unresolved.</summary>
+    public static int QuotaProgress => DiveMeta.Inst == null ? 0
+        : DiveMeta.Inst.QuotaProgress + (InDive && !Resolved ? Cargo : 0);
     public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
 
     public static void Reset()

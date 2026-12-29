@@ -36,8 +36,7 @@ public static class RaidHud
         float bellMax = bellAlive ? bell.MaxHealth : DiveMeta.BellHealthFor(meta.BellArmor);
         float bellHealth = bellAlive ? bell.Health : bellMax;
 
-        int cargo = Dive.InDive && !Dive.Resolved ? Dive.Cargo : 0;
-        int progress = meta.QuotaProgress + cargo;
+        int progress = Dive.QuotaProgress;
         return $"<color={Dim}>BANK</color> {Trade.Format(meta.Funds)}\n" +
                $"<color={QuotaColor}>QUOTA</color> <color={QuotaColor}>{AsciiBar.Of(Mathf.Min(progress, meta.Quota), meta.Quota, BarCells)} {progress}/{meta.Quota}</color>\n" +
                $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}\n" +
