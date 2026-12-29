@@ -88,7 +88,8 @@ public static class Intermission
         Active = false;
         Busy = false;
         yield return new WaitForSeconds(LandFadeDelay);
-        yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
+        if (Save.Inst.current == GenType.Abyss)
+            yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
     }
 
     private static void GenerateWorlds()
