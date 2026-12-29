@@ -182,23 +182,11 @@ public class NavMap
     {
         if (_map == null || (entity.Collision != Main.IndexCollide && entity.Collision != Main.IndexSemiCollide)) return;
         Vector3Int bounds = Vector3Int.FloorToInt(entity.Bounds);
-        int entityX = Mathf.FloorToInt(position.x - bounds.x * 0.5f);
-        int entityY = Mathf.FloorToInt(position.y);
-        int entityZ = Mathf.FloorToInt(position.z - bounds.z * 0.5f);
+        Vector3Int min = Entity.MinCell(entity, position);
 
-        int entityEndX = entityX + bounds.x;
-        int entityEndY = entityY + bounds.y;
-        int entityEndZ = entityZ + bounds.z;
-
-        for (int x = entityX; x < entityEndX; x++)
-        {
-            for (int y = entityY; y < entityEndY; y++)
-            {
-                for (int z = entityZ; z < entityEndZ; z++)
-                {
+        for (int x = min.x; x < min.x + bounds.x; x++)
+            for (int y = min.y; y < min.y + bounds.y; y++)
+                for (int z = min.z; z < min.z + bounds.z; z++)
                     NavMap.Set(x, y, z, value);
-                }
-            }
-        }
     }
 }

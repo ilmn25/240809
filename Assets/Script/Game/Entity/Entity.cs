@@ -24,6 +24,16 @@ public class Entity
         public static Vector3 MidAir = new Vector3(0.5f, 0.3f, 0.5f);
         public static Vector3 Floor = new Vector3(0.5f, 0f, 0.5f);
 
+        public static Vector3 FootprintOffset(Vector3Int bounds) =>
+            new Vector3(bounds.x * 0.5f, 0f, bounds.z * 0.5f);
+
+        public static Vector3Int MinCell(Entity entity, Vector3 position)
+        {
+            Vector3Int bounds = Vector3Int.FloorToInt(entity.Bounds);
+            Vector3 min = position - FootprintOffset(bounds);
+            return new Vector3Int(Mathf.FloorToInt(min.x), Mathf.FloorToInt(position.y), Mathf.FloorToInt(min.z));
+        }
+
         private const float ToolDropChance = 0.05f;
           
         
@@ -908,7 +918,7 @@ public class Entity
                         PrefabName = ID.StructurePrefab,
                         Machine = typeof(T),
                         StaticLoad = true,
-                        SpawnOffset = new Vector3(bounds.x * 0.5f, 0f, bounds.z * 0.5f),
+                        SpawnOffset = FootprintOffset(bounds),
                         NavValue = navValue,
                 });
         }

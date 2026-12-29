@@ -53,19 +53,12 @@ public abstract class GenTaskScatter : IGenTask
     {
         foreach (Info entity in entities)
         {
-            if (Entity.Dictionary.TryGetValue(entity.id, out Entity definition))
-            {
-                Vector3Int bounds = Vector3Int.FloorToInt(definition.Bounds);
-                if (bounds.x > 0 && bounds.z > 0)
-                {
-                    Vector3Int min = Vector3Int.FloorToInt(entity.position - new Vector3(bounds.x * 0.5f, 0f, bounds.z * 0.5f));
-                    if (cell.x >= min.x && cell.x < min.x + bounds.x &&
-                        cell.y >= min.y && cell.y < min.y + bounds.y &&
-                        cell.z >= min.z && cell.z < min.z + bounds.z) return true;
-                    continue;
-                }
-            }
-            if (Vector3Int.FloorToInt(entity.position) == cell) return true;
+            Entity definition = Entity.Dictionary[entity.id];
+            Vector3Int bounds = Vector3Int.Max(Vector3Int.FloorToInt(definition.Bounds), Vector3Int.one);
+            Vector3Int min = Entity.MinCell(definition, entity.position);
+            if (cell.x >= min.x && cell.x < min.x + bounds.x &&
+                cell.y >= min.y && cell.y < min.y + bounds.y &&
+                cell.z >= min.z && cell.z < min.z + bounds.z) return true;
         }
         return false;
     }

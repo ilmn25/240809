@@ -171,11 +171,11 @@ block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingB
 centre and a `TerminalMachine` one cell to its right; `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /
 `GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Both the
-bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). Multi-cell structures: `AddStructure`
-sets `SpawnOffset` to the footprint centre (`bounds * 0.5` in X/Z), so a structure registered with bounds
-NxN placed at its min cell gets a transform centred on the footprint (sprite, `BoxCollider`, `PlacementPreview`
-all centre on the transform); `NavMap.SetEntity` anchors X/Z from `position - bounds * 0.5`, and
-`GenTaskScatter.IsOccupied` checks the entity's bounds box, so 2x2/3x3+ structures behave like 1x1 ones.
+bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). Multi-cell structures: `Entity.FootprintOffset`
+(`bounds * 0.5` in X/Z) is the structure `SpawnOffset`, so a structure registered with bounds NxN placed at
+its min cell gets a transform centred on the footprint (sprite, `BoxCollider`, `PlacementPreview` all centre
+on the transform); `Entity.MinCell` is the shared inverse used by `NavMap.SetEntity` and
+`GenTaskScatter.Contains`, so 2x2/3x3+ structures behave like 1x1 ones.
 The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
 targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
