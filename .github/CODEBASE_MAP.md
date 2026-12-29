@@ -172,7 +172,7 @@ more), and `HarvestableInfo.OnHitInternal` > `Xp.Harvest` for `FallenTree`/`MudP
 
 **Ship, diving bell and dive loop**
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
-`GenTaskSpawnStatue`: a `Ship.Side`-square (6 + `DiveMeta.ShipLevel`, max 10) unbreakable `ID.PlatformBlock`
+`GenTaskSpawnStatue`: a `Ship.Side`-square (6 + 2 * `DiveMeta.ShipLevel`, max 14; always even so the 2x2 bell centres in it) unbreakable `ID.PlatformBlock`
 block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingBellMachine` sits dead
 centre and a `TerminalMachine` sits in the pad's (+X, -Z) corner cell (`Ship.Layout.TerminalCell`, reserved and re-placed on every `Ship.Build`, excluded from ship capture); `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /

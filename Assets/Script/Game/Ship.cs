@@ -10,8 +10,9 @@ public static class Ship
     public const int MaxLevel = 4;
 
     private const int BellSize = 2;
+    private const int SidePerLevel = 2;
 
-    public static int Side => BaseSide + (DiveMeta.Inst?.ShipLevel ?? 0);
+    public static int Side => BaseSide + SidePerLevel * (DiveMeta.Inst?.ShipLevel ?? 0);
 
     private readonly struct Layout
     {
