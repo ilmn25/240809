@@ -13,8 +13,9 @@ public static class Intermission
 
     private const float LandFadeDuration = 2f;
     private const float LandFadeDelay = 0.5f;
-    private const float LandShakeSpeed = 160f;
-    private const float LandShakeStrength = 1.1f;
+    private const float LandShakeDuration = 1f;
+    private const float LandShakeSpeed = 140f;
+    private const float LandShakeStrength = 1.4f;
 
     private static readonly string[] NewGameIntro =
     {
@@ -96,20 +97,17 @@ public static class Intermission
         Busy = false;
         if (playIntro) yield break;
         yield return new WaitForSeconds(LandFadeDelay);
-        yield return LandShake(LandFadeDuration);
+        yield return LandShake();
     }
 
-    private static IEnumerator LandShake(float duration)
+    private static IEnumerator LandShake()
     {
         float elapsed = 0f;
-        while (elapsed < duration)
+        while (elapsed < LandShakeDuration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            ScreenShake.Shake(
-                Mathf.Lerp(LandShakeSpeed, LandShakeSpeed * 0.4f, t),
-                Mathf.Lerp(LandShakeStrength, 0f, t * t),
-                0.12f);
+            float t = Mathf.Clamp01(elapsed / LandShakeDuration);
+            ScreenShake.Shake(LandShakeSpeed, LandShakeStrength * Mathf.Pow(1f - t, 3f), 0.12f);
             yield return null;
         }
     }
