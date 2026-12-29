@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,6 +6,13 @@ using UnityEngine;
 
 public class Scene 
 { 
+    private const float ShakeDuration = 1.1f;
+    private const float FadeOutDuration = 0.3f;
+    private const float ShakeStartSpeed = 25f;
+    private const float ShakeEndSpeed = 160f;
+    private const float ShakeStartStrength = 0.04f;
+    private const float ShakeEndStrength = 1.2f;
+
     public static Vector3Int PlayerChunkPosition;
     private static Vector3Int _playerChunkPositionPrevious;
     private static readonly List<Vector3Int> PlayerChunks = new List<Vector3Int>();
@@ -19,7 +27,6 @@ public class Scene
     {  
         if (Busy) return;
         Busy = true;
-        ScreenFade.FadeOut(0.3f);
         // The player machine survives the switch (Quit(false)), but its transform
         // stays at the old world's coordinates until the new world finishes loading
         // — where that column may be void/high and lethal. Grant spawn protection
@@ -27,7 +34,7 @@ public class Scene
         if (Save.Inst != null)
             foreach (PlayerInfo player in Save.Inst.players)
                 player?.GrantWorldSwitchProtection();
-        new CoroutineTask(Quit(false)).Finished += _ => {
+        _ = new CoroutineTask(SwitchOut(() => {
             Save.Inst.current = genType;
             // Worlds that are rebuilt on every visit (the dungeon) are thrown away here,
             // after the old one has unloaded, so this visit generates a fresh one.
@@ -40,7 +47,7 @@ public class Scene
             if (!Helper.IsHost()) return;
             if (fullSaveToClients) SaveSync.BroadcastFullSave();
             else SaveSync.BroadcastWorldSwitch(genType);
-        };
+        }));
     }
 
     /// <summary>Client-side: follow the host into a world it already sent via
@@ -50,8 +57,7 @@ public class Scene
         if (Busy || Save.Inst == null) return;
         Busy = true;
         PlayerSync.ResetClientScene();
-        ScreenFade.FadeOut(0.3f);
-        new CoroutineTask(Quit(false)).Finished += _ =>
+        _ = new CoroutineTask(SwitchOut(() =>
         {
             Save.Inst.current = genType;
             Start(false);
@@ -62,7 +68,30 @@ public class Scene
                     player.Machine.transform.position = spawn;
                     player.LastGroundPosition = spawn;
                 }
-        };
+        }));
+    }
+
+    /// <summary>Ramps the screen shake up to a violent peak, then fades to black and tears
+    /// the old world down before running <paramref name="done"/>.</summary>
+    private static IEnumerator SwitchOut(Action done)
+    {
+        float elapsed = 0f;
+        while (elapsed < ShakeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / ShakeDuration);
+            ScreenShake.Shake(
+                Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t),
+                Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t),
+                0.12f);
+            yield return null;
+        }
+        ScreenFade.FadeOut(FadeOutDuration);
+        yield return new WaitForSeconds(0.4f);
+        World.UnloadWorld();
+        GUIMain.OnGameEnd();
+        Main.SceneMode = SceneMode.Menu;
+        done();
     }
 
     public static void SwitchSave(Save save)

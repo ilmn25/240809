@@ -42,9 +42,18 @@ public static class Intermission
 
         if (!skip)
             yield return new WaitForSeconds(1f);
-        
+
         Main.GUIMenu.gameObject.SetActive(false);
         World.Inst.PopulateNavMap();
+
+        // Hide the setup behind black so the camera snap and the world spawning in
+        // aren't visible for the first frames of the load.
+        if (!skip)
+        {
+            ScreenFade.FadeOut(0.3f);
+            yield return new WaitForSeconds(0.3f);
+        }
+
         Vector3 spawnPosition = World.Inst.SpawnPoint;
         foreach (PlayerInfo player in Save.Inst.players)
         {
@@ -76,8 +85,7 @@ public static class Intermission
             Busy = false;
             yield break;
         }
-        ScreenFade.FadeOut(0.3f);
-        yield return new WaitForSeconds(2.4f); 
+        yield return new WaitForSeconds(2.1f);
         ScreenFade.FadeIn(1f, 0.5f);
         Active = false;
         Busy = false;
