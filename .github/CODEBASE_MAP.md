@@ -199,7 +199,7 @@ structure and persistent loose item on the pad into `Save.shipStructures` (per r
 pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
 `LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
 (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
-`DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `DiveMeta.CanAfford`/`Spend`/`TryBuy*` use the same `Trade` coin calculator as the shop (`Trade.Count(ItemRecipe.Sources())`): banked `Money` is spent first, carried coins cover the rest via `Trade.TryPay`. `Resolve` broadcasts
+`DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `DiveMeta.CanAfford`/`Spend`/`TryBuy*` use the same `Trade` coin calculator as the shop (`Trade.Count(ItemRecipe.Sources())`): banked `Money` is spent first, carried coins cover the rest via `Trade.TryPay`. `RaidHud`'s BANK line shows `DiveMeta.Funds` (banked + carried). `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on

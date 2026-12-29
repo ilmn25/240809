@@ -40,7 +40,7 @@ public class DiveMeta
 
     public bool CanAfford(int cost) => Funds >= cost;
 
-    private int Funds => Money + Trade.Count(ItemRecipe.Sources());
+    public int Funds => Money + Trade.Count(ItemRecipe.Sources());
 
     public void Bank(int copper)
     {
