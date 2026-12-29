@@ -10,6 +10,7 @@ public partial class ViewPort
     private const float PanDegree = 1f;
     private const float TiltSpeed = 1f;
     private const float FollowSpeed = 10f;  
+    private const float MinDepth = 0f;  
     private const int FOVChangeSpeed = 32; 
     private const float MinFOV = 15;
     private const float MaxFOV = 30;
@@ -152,8 +153,11 @@ public partial class ViewPort
 
     private static void HandlePlayerFollow()
     {
-        Main.ViewPortObject.transform.position = Vector3.Lerp(Main.ViewPortObject.transform.position,
-            Main.PlayerInfo.position, Time.deltaTime * FollowSpeed) + ScreenShake.Offset;
+        Vector3 target = Main.PlayerInfo.position;
+        target.y = Mathf.Max(target.y, MinDepth);
+        Vector3 position = Vector3.Lerp(Main.ViewPortObject.transform.position, target, Time.deltaTime * FollowSpeed) + ScreenShake.Offset;
+        position.y = Mathf.Max(position.y, MinDepth);
+        Main.ViewPortObject.transform.position = position;
     }
  
 }
