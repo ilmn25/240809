@@ -363,14 +363,9 @@ public static class GUIMain
     private static string BellHudText()
     {
         if (Dive.Bell == null || Save.Inst == null || Save.Inst.current != GenType.Abyss) return "";
-        int hp = Mathf.CeilToInt(Dive.Bell.Health);
-        int hpMax = Mathf.CeilToInt(Dive.Bell.MaxHealth);
-        string quota = DiveMeta.Inst != null
-            ? $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(DiveMeta.Inst.QuotaProgress, DiveMeta.Inst.Quota), DiveMeta.Inst.Quota, 12)} " +
-              $"{DiveMeta.Inst.QuotaProgress}/{DiveMeta.Inst.Quota}</color>\n"
-            : "";
-        return quota +
-               $"<color=#EF9A9A>Bell {AsciiBar.Of(hp, hpMax, 12)} {hp}/{hpMax}</color>";
+        if (DiveMeta.Inst == null) return "";
+        return $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(DiveMeta.Inst.QuotaProgress, DiveMeta.Inst.Quota), DiveMeta.Inst.Quota, 12)} " +
+               $"{DiveMeta.Inst.QuotaProgress}/{DiveMeta.Inst.Quota}</color>";
     }
 
     private static void UpdateHoveredTooltip()

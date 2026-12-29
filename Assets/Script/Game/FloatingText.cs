@@ -31,6 +31,8 @@ public static class FloatingText
     private const int WorldLabelSize = 20;
     private const float WorldLabelHeight = 1.9f;
     private const float WorldLabelRadius = 12f;
+    private const float BellBarHeight = 2.6f;
+    private const int BellBarCells = 12;
     private static readonly Color DamageLabelColor = new Color(1f, 0.45f, 0.3f);
 
     private static readonly ID[] Landmarks = { ID.OwlStatue, ID.UpgradeCache };
@@ -215,6 +217,7 @@ public static class FloatingText
         DrawLandmarks(style);
         DrawStatusLabels(style);
         DrawDamage(style);
+        DrawBellHealthBar(style);
 
         UnityEngine.GUI.color = Color.white;
     }
@@ -360,6 +363,22 @@ public static class FloatingText
             style.font?.RequestCharactersInTexture(label.Text, ScaledSize(WorldLabelSize), FontStyle.Bold);
             DrawText(style, screen, label.Text, label.Color, 1f, WorldLabelSize, true);
         }
+    }
+
+    private static void DrawBellHealthBar(GUIStyle style)
+    {
+        if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
+        if (Dive.Bell == null || Dive.Bell.Destroyed || Dive.Bell.MaxHealth <= 0f) return;
+        if (!TryWorldToScreen(Dive.Bell.position + Vector3.up * BellBarHeight, out Vector3 screen)) return;
+
+        int current = Mathf.CeilToInt(Dive.Bell.Health);
+        int max = Mathf.CeilToInt(Dive.Bell.MaxHealth);
+        int filled = Mathf.Clamp(Mathf.RoundToInt(BellBarCells * Mathf.Clamp01(Dive.Bell.Health / Dive.Bell.MaxHealth)), 0, BellBarCells);
+        string text = "Bell [" + new string('=', filled) + new string('-', BellBarCells - filled) + "] " + current + "/" + max;
+        Color color = Color.Lerp(new Color(0.92f, 0.3f, 0.25f), new Color(0.45f, 0.9f, 0.5f), Dive.Bell.Health / Dive.Bell.MaxHealth);
+
+        style.font?.RequestCharactersInTexture(text, ScaledSize(WorldLabelSize), FontStyle.Bold);
+        DrawText(style, screen, text, color, 1f, WorldLabelSize, true);
     }
 
     private static void UpdateDamageCache()
