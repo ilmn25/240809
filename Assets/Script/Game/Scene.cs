@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class Scene 
 { 
-    private const float ShakeDuration = 1.6f;
+    private const float ShakeDuration = 2f;
     private const float FadeOutDuration = 1f;
     private const float ShakeStartSpeed = 25f;
     private const float ShakeEndSpeed = 160f;
