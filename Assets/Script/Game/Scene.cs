@@ -81,7 +81,7 @@ public class Scene
 
     /// <summary>Ramps the screen shake up to a violent peak, keeps it escalating through the
     /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
-    private static IEnumerator SwitchOut(Action done)
+    private static IEnumerator ShakeBang()
     {
         float elapsed = 0f;
         while (elapsed < ShakeBangDuration)
@@ -91,7 +91,12 @@ public class Scene
             ScreenShake.Shake(ShakeBangSpeed, ShakeBangStrength * Mathf.Pow(1f - t, 2f), 0.12f);
             yield return null;
         }
-        elapsed = 0f;
+    }
+
+    private static IEnumerator SwitchOut(Action done)
+    {
+        yield return ShakeBang();
+        float elapsed = 0f;
         while (elapsed < ShakeDuration)
         {
             elapsed += Time.deltaTime;

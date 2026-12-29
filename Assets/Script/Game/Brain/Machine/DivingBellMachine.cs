@@ -56,11 +56,7 @@ public class DivingBellMachine : ChestMachine
         _chainShuffleTime = 0f;
     }
 
-    public void StartChainShuffle()
-    {
-        _chainLocalPosition = ChainOffset;
-        _chainShuffleTime = ChainShuffleTime;
-    }
+    public void StartChainShuffle() => _chainShuffleTime = ChainShuffleTime;
 
     public override void LateUpdate()
     {

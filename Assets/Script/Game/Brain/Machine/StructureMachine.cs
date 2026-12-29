@@ -36,7 +36,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
     protected Light PointLight;
     protected SpriteRenderer AttachmentRenderer;
     protected Vector3 _spritePosition;
-    protected Vector3 _spriteScale;
+    private Vector3 _spriteScale;
     private Vector3 _attachmentPosition;
     private float _spritePivotY;
     private float _pointLightIntensity;
