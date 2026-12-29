@@ -691,8 +691,7 @@ public partial class GUIMenu
         if (_confirmAction == ConfirmAction.Land)
         {
             Moon moon = Moons.All[_moonIndex];
-            string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
-            return $"Land on {moon.Name} for {cost}?\n1 > Yes\n2 > No";
+            return $"Land on {moon.Name}?\n1 > Yes\n2 > No";
         }
         if (_confirmAction is ConfirmAction.BellArmor or ConfirmAction.Ship)
         {
