@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>The backrooms: the same piece-backed socket layout as the dungeon (see
 /// <see cref="DungeonLayout"/>), filled with the Backroom* room pieces and carved out of
-/// solid BackroomBlock. The spawn room is <c>BackroomThreshold</c> (the piece carrying
-/// the Computer), and the return portal always stands on its centre.</summary>
+/// solid BackroomBlock. The spawn room is <c>BackroomThreshold</c>, and the return portal
+/// always stands on its centre.</summary>
 public class GenBackrooms : GenSocketRooms
 {
     // The room pieces the layout fills the backrooms with.
@@ -19,7 +19,7 @@ public class GenBackrooms : GenSocketRooms
         SetPiece.LoadSetPieceFile("BackroomTreasure"),
     };
 
-    /// <summary>The spawn room — the authored piece that carries the Computer.</summary>
+    /// <summary>The spawn room — the authored anchor piece.</summary>
     private static readonly Chunk ThresholdRoom = SetPiece.LoadSetPieceFile("BackroomThreshold");
 
     private static int _id;

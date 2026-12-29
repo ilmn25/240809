@@ -42,8 +42,6 @@ Game/Brain/Machine/ChickenNestMachine.cs:5 ChickenNestMachine | CreateInfo:9, Sp
 Game/Brain/Machine/ChickMachine.cs:3 ChickMachine | SetNest:9, OnActionSecondary:11, CreateInfo:17, OnStart:31, OnUpdate:37, FollowHen:54
 Game/Brain/Machine/CoalBoulderMachine.cs:2 CoalBoulderMachine | CreateInfo:4
 Game/Brain/Machine/CollectorMachine.cs:3 CollectorMachine | CreateInfo:9
-Game/Brain/Machine/ComputerMachine.cs:1 ComputerMachine | CreateInfo:3, OnStart:8, OnActionSecondary:14
-Game/Brain/Machine/ComputerMachine.cs:25 InComputerState | OnEnterState:27, OnUpdateState:33, OnExitState:40
 Game/Brain/Machine/ContractableNPCMachine.cs:3 ContractableNPCMachine | WavesForCost:9, OnRecruited:12, HireCompanion:14
 Game/Brain/Machine/ConverterMachine.cs:3 ConverterMachine | OnStart:8, AddContainerState:19, LateUpdate:28, OnActionSecondary:35
 Game/Brain/Machine/ConverterMachine.cs:49 CrockPotMachine | CreateInfo:51

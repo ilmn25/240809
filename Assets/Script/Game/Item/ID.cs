@@ -79,7 +79,7 @@ public enum ID
     Foul,
     Sheep,
     Wool,
-    Computer,
+    ComputerLegacy,
     BirchTree,
     CrudePickaxe,
     CrudeHatchet,

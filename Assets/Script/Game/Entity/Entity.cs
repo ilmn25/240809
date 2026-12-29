@@ -137,7 +137,6 @@ public class Entity
                 AddStructure<HarvestableMachine>(ID.FallenTree, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<HarvestableMachine>(ID.MudPile, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 
-                AddStructure<ComputerMachine>(ID.Computer, Vector3Int.one, Main.IndexCollide);
                 AddStructure<ToolbenchMachine>(ID.Workbench, Vector3Int.one, Main.IndexCollide);
                 AddStructure<CarpenterWorkbenchMachine>(ID.CarpenterWorkbench, Vector3Int.one, Main.IndexCollide);
                 AddStructure<LoomMachine>(ID.Loom, Vector3Int.one, Main.IndexCollide);
