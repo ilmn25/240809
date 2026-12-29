@@ -194,7 +194,7 @@ public partial class GUIMenu
                 TransitionTo(MenuScreen.Main);
                 break;
             case MenuScreen.Join:
-                TransitionTo(MenuScreen.Main);
+                TransitionTo(MenuScreen.Host);
                 break;
             case MenuScreen.Hub:
                 Show(false);
@@ -237,9 +237,8 @@ public partial class GUIMenu
         {
             case MenuScreen.Main:
                 if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Host); }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
-                else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
+                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
+                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
                 break;
 
             case MenuScreen.Host:
@@ -248,13 +247,15 @@ public partial class GUIMenu
                     if (n == 1) { Audio.PlaySFX(SfxID.Text); ContinueLatestSave(); }
                     else if (n == 2) { Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.NewGame; _returnScreen = MenuScreen.Host; TransitionTo(MenuScreen.Confirm); }
                     else if (n == 3) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
+                    else if (n == 5) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
                 }
                 else
                 {
                     if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
                     else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
+                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
                 }
                 break;
 
@@ -427,7 +428,7 @@ public partial class GUIMenu
     {
         return _screen switch
         {
-            MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game",
+            MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Settings\n3 > Quit Game",
             MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.Hub => Header("Terminal") + RenderHub(),
@@ -586,9 +587,9 @@ public partial class GUIMenu
     private string RenderHost()
     {
         string options = HasExistingRun
-            ? "1 > Continue\n2 > New Game\n3 > Load"
-            : "1 > New\n2 > Load";
-        string copy = HasExistingRun ? "4 > Copy IP Address" : "3 > Copy IP Address";
+            ? "1 > Continue\n2 > New Game\n3 > Load\n4 > Join"
+            : "1 > New\n2 > Load\n3 > Join";
+        string copy = HasExistingRun ? "5 > Copy IP Address" : "4 > Copy IP Address";
         return options + "\n\nIP: " + Server.HostEndpoint() + "\n" + copy;
     }
 
