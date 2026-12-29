@@ -33,7 +33,7 @@ public static class LiquidRegistry
         => FilledBucket.TryGetValue(type, out filled);
 
     /// <summary>Reverse lookup: which liquid a filled bucket holds (BucketOfOil
-    /// → Oil, etc.). Used when pouring a bucket's contents into a barrel.</summary>
+    /// > Oil, etc.). Used when pouring a bucket's contents into a barrel.</summary>
     public static bool TryGetLiquidFromBucket(ID bucket, out LiquidType liquid)
     {
         foreach (var kv in FilledBucket)

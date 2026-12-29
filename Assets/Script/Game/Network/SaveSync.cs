@@ -25,7 +25,7 @@ public struct HostToClientWorldSwitchMessage : NetworkMessage
     public GenType worldType;
 }
 
-/// <summary>Client → Host: a client used a world door; only the host may switch worlds.</summary>
+/// <summary>Client > Host: a client used a world door; only the host may switch worlds.</summary>
 public struct ClientWorldUseMessage : NetworkMessage
 {
     public string doorUid;

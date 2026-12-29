@@ -3,7 +3,7 @@ using Mirror;
 using UnityEngine;
 
 /// <summary>Single scheduler for all outbound sync traffic. Host replication runs in a fixed
-/// order every tick (entities → items → players → effects); remote clients send their input batch.</summary>
+/// order every tick (entities > items > players > effects); remote clients send their input batch.</summary>
 public static class NetTick
 {
     private static CoroutineTask _loop;

@@ -11,7 +11,7 @@ public struct ClientIntentMessage : NetworkMessage
     public int amount;
 }
 
-/// <summary>Single client → host entry point for world mutations. The host validates and
+/// <summary>Single client > host entry point for world mutations. The host validates and
 /// applies; results replicate through the normal sync channels.</summary>
 public static class Intents
 {

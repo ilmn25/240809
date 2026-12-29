@@ -609,7 +609,7 @@ namespace Edgegap.Codice.Utils // MIRROR CHANGE: namespace Edgegap.* to not coll
       HttpEncoder.entities.Add("alefsym", 'ℵ');
       HttpEncoder.entities.Add("larr", '←');
       HttpEncoder.entities.Add("uarr", '↑');
-      HttpEncoder.entities.Add("rarr", '→');
+      HttpEncoder.entities.Add("rarr", '>');
       HttpEncoder.entities.Add("darr", '↓');
       HttpEncoder.entities.Add("harr", '↔');
       HttpEncoder.entities.Add("crarr", '↵');

@@ -367,11 +367,9 @@ public static class GUIMain
         int hpMax = Mathf.CeilToInt(Dive.Bell.MaxHealth);
         string quota = DiveMeta.Inst != null
             ? $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(DiveMeta.Inst.QuotaProgress, DiveMeta.Inst.Quota), DiveMeta.Inst.Quota, 12)} " +
-              $"{DiveMeta.Inst.QuotaProgress}/{DiveMeta.Inst.Quota} · {DiveMeta.Inst.LandingsLeft} landings left</color>\n"
+              $"{DiveMeta.Inst.QuotaProgress}/{DiveMeta.Inst.Quota}</color>\n"
             : "";
-        string leave = Dive.CanLeave ? "<color=#8FE38F>Right-click the ship computer to surface</color>\n" : "";
-        return quota + leave +
-               $"<color=#8ECAE6>Cargo: {Trade.Format(Dive.Cargo)}</color>\n" +
+        return quota +
                $"<color=#EF9A9A>Bell {AsciiBar.Of(hp, hpMax, 12)} {hp}/{hpMax}</color>";
     }
 

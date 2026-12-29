@@ -21,7 +21,7 @@ Goal: spend tokens on one narrow answer, not on reading whole files.
 
 Wrong: read `World.cs`, `Entity.cs`, `StructureMachine.cs`, `Particle.cs` end to end to add placement feedback.
 
-Right: read the placement section of the map → grep `Terraform.Place` / `SetBlock` / `SwingIntoPlace` → view only those ranges → read `World.SetBlock` and `StructureMachine` sway block only.
+Right: read the placement section of the map > grep `Terraform.Place` / `SetBlock` / `SwingIntoPlace` > view only those ranges > read `World.SetBlock` and `StructureMachine` sway block only.
 
 ## Budget heuristics
 

@@ -8,7 +8,7 @@ public class GenAbyss : Gen
 
     protected override IGenTask[] Tasks => new IGenTask[]
     {
-        // Chunk pass: base land → biome surfaces → mountains → caves.
+        // Chunk pass: base land > biome surfaces > mountains > caves.
         new GenTaskStone(), new GenTaskGranite(), new GenTaskMarble(), new GenTaskDirt(),
         new GenTaskSand(), new GenTaskForest(), new GenTaskMountain(),
         // new GenTaskCaves(),

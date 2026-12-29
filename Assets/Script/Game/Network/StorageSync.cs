@@ -25,9 +25,9 @@ public static class StorageSync
 {
     public static void RegisterHandlers()
     {
-        // Client → Host
+        // Client > Host
         NetworkServer.ReplaceHandler<StorageSyncMessage>(OnServerStorageSync, false);
-        // Host → Client (immediate broadcast)
+        // Host > Client (immediate broadcast)
         NetworkClient.ReplaceHandler<StorageSyncMessage>(OnClientStorageSync, false);
         // Auto-sync any storage modification via Storage.OnChanged
         Storage.OnChanged -= OnStorageChanged;

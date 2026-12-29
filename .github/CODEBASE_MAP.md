@@ -34,7 +34,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 | Modules | `Game/Brain/Module/Module.cs` (+ siblings) | Per-entity behaviors, host/client update modes |
 | States | `Game/Brain/State/State.cs` (+ sibling states) | Mob/AI state machine |
 | Net bootstrap | `Game/Network/Server.cs` | Host/client start, handler registration |
-| Net intents | `Game/Network/Intents.cs` | Client → host mutations (`PlaceStructure`, `SetBlock`, `DropItem`) |
+| Net intents | `Game/Network/Intents.cs` | Client > host mutations (`PlaceStructure`, `SetBlock`, `DropItem`) |
 | Net entity sync | `Game/Network/EntitySync.cs` | Batched entity spawn/state/unload |
 | Net block sync | `Game/Network/BlockSync.cs` | Block edit replication |
 | Net FX sync | `Game/Network/EffectSync.cs` | Batched particle replication |
@@ -49,9 +49,9 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 ## Reusable flows
 
 **Block placement**
-`Terraform.Update` → `Aim.Cell` → `PlacementPreview.Show` → `Terraform.Place`
-→ `World.SetBlock` → `BlockSync.OnBlockChanged` (host broadcast / client `IntentKind.SetBlock`)
-→ `MapLoad.RefreshExistingChunk`; `PlacementEffect.Block` renders transient swing.
+`Terraform.Update` > `Aim.Cell` > `PlacementPreview.Show` > `Terraform.Place`
+> `World.SetBlock` > `BlockSync.OnBlockChanged` (host broadcast / client `IntentKind.SetBlock`)
+> `MapLoad.RefreshExistingChunk`; `PlacementEffect.Block` renders transient swing.
 Block visuals are chunk meshes, not entities.
 
 **Construction zone**
@@ -89,9 +89,9 @@ Palette placement never plays the place swing (`Terraform.Place`: `!picked && !f
 
 
 **Structure placement**
-`Terraform.Place` → host `Entity.Spawn` or client `IntentKind.PlaceStructure`
-→ `Entity.Spawn` (`Initialize`, swings via `StructureMachine.SwingIntoPlace`, `EntitySync.BroadcastEntitySpawn`)
-→ clients create new entity in `EntitySync.OnBatchEntityInfoMessageReceived` and swing too.
+`Terraform.Place` > host `Entity.Spawn` or client `IntentKind.PlaceStructure`
+> `Entity.Spawn` (`Initialize`, swings via `StructureMachine.SwingIntoPlace`, `EntitySync.BroadcastEntitySpawn`)
+> clients create new entity in `EntitySync.OnBatchEntityInfoMessageReceived` and swing too.
 Structure visuals live in `StructureMachine` (`SpriteRenderer` child `Sprite`).
 The player place swing (`PlayerMachine.PlayPlaceSwing`) is a coroutine that owns the animator
 clips; `MobInfo.SetEquipment` must not enter `EquipSelectState` while `PlayerMachine.PlaceSwinging`,
@@ -121,7 +121,7 @@ Any cursor gain pops the cursor icon centrally from `GUICursor.UpdateCursorSlot`
 windows (`GUIStorage.MarksUsable`) paint a faint green panel box on usable slots, and any `GUIStorageSlot` shows
 the pulsing yellow panel glow on hover/selection; the craft window
 refreshes every 0.2s while shown and on any storage change (all storages, not just mob storages), and an
-unavailable→available transition punches the slot icon and bounces the whole craft window, and the reverse
+unavailable>available transition punches the slot icon and bounces the whole craft window, and the reverse
 transition does a weaker slot pop (`GUIStorage.OnUsableLost`, no window bounce). `GUIMain.IsHover` is a set of hovered GUI sources (cleared
 `GUIPlayerSlot` (party list) mirrors the slot feedback: pulsing yellow `Panel` + pop on hover, icon punch on
 click; `GUIPlayerList.HandleClick` drives clicks from `Control.ActionPrimary.KeyDown` (works while the cursor
@@ -141,7 +141,7 @@ entity (falling back to the nearest named entity from `SetName`). Overrides: `Bl
 progress), `StructureInfo` (world status, construction-station hint, damaged HP), `ContainerInfo`/`CraftInfo`
 (RMB hints), `PlanterInfo` (crop/water/harvest), `ItemInfo` (drop title + pick-up hint), `MobInfo`/`PlayerInfo`
 (HP). Multi-item `TraderNPCMachine` (Merchant, Nomad, Collector, Exchanger) implement `IHoverText`: hovering one
-makes it say its greeting as floating speech (`FloatingText.SetHover` → `Say`), and right-click opens the trade
+makes it say its greeting as floating speech (`FloatingText.SetHover` > `Say`), and right-click opens the trade
 window with no dialogue popup. Single-request buyers (`RequestNPCMachine`: ScrapTinker, Hunter, FamishedBeggar,
 ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 copper like the other coin-paying
 request buyers.
@@ -154,13 +154,13 @@ back to any non-delver) gets `PlayerInfo.Xp`. `Xp.MaxForLevel(level)` is the bar
 `GUIMain.UpdateHudText` shows it as its own fixed second HUD row (`Lv N  XP [===---] x/max`).
 `Xp.UpdatePending` (called from `GUIMain.Update`) opens a locked `Dialogue` with 3 rolled
 `Upgrades.RollOffers` for each pending level-up; choosing calls `UpgradeSync.Grant` (host) or
-`UpgradeSync.RequestChoose` → `ClientUpgradeChooseMessage` → `UpgradeSync.OnServerChoose` (spends
+`UpgradeSync.RequestChoose` > `ClientUpgradeChooseMessage` > `UpgradeSync.OnServerChoose` (spends
 `PendingLevelUps`, no cost), barks `Upgrades.FoundText` with `FloatingText.Say` and closes the
 dialogue instead of showing a result bubble. `Level`/`Xp`/`PendingLevelUps` sync in `PlayerSyncMessage`. Sources:
-per-hit XP on natural structures (`StructureInfo.Damage` → `Xp.StructureHit`) and enemies
-(`DynamicInfo.OnHitInternal` → `Xp.EnemyHit`), always at least 1 scaled by `damage * 0.25`;
+per-hit XP on natural structures (`StructureInfo.Damage` > `Xp.StructureHit`) and enemies
+(`DynamicInfo.OnHitInternal` > `Xp.EnemyHit`), always at least 1 scaled by `damage * 0.25`;
 `EnemyInfo`/`PassiveInfo` death awards, `CraftInfo.Update` craft completion (smelted outputs pay
-more), and `HarvestableInfo.OnHitInternal` → `Xp.Harvest` for `FallenTree`/`MudPile`/`RockPile` only
+more), and `HarvestableInfo.OnHitInternal` > `Xp.Harvest` for `FallenTree`/`MudPile`/`RockPile` only
 (grass/plants and planter crops give none). `Natural` blocks player-built farming.
 `UpgradeCacheMachine` free picks are unchanged; the `OwlStatueMachine` shrine reports your level.
 
@@ -174,12 +174,12 @@ the pad columns. The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`,
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
 targets the bell. `ShipComputerMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
 `IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
-`Dive.Leave` → host `Dive.Resolve(extracted: true)`, clients send `IntentKind.LeaveDive`. `Dive`
+`Dive.Leave` > host `Dive.Resolve(extracted: true)`, clients send `IntentKind.LeaveDive`. `Dive`
 (`Game/Dive.cs`) values bell contents with `Trade.Worth * stack` (`Cargo`). Leaving banks the cargo into
 `DiveMeta.Money`/`QuotaProgress`; a party wipe (`PlayerInfo.Die`/`CheckAllDowned`) or bell destroyed
 (`DivingBellInfo.OnDestroy`, `DivingBellMachine.OnUpdate` host) resolves as failure and the unbanked
 cargo is lost. Surviving a night raid drops a random relic at the last enemy's death (`Raid.OnEnemyKilled`
-→ `DropRelic`), which can be carried back and banked. `Ship.Capture` (host, on `Saves.SaveGameNow` and in
+> `DropRelic`), which can be carried back and banked. `Ship.Capture` (host, on `Saves.SaveGameNow` and in
 `Dive.Resolve`) snapshots every static structure and persistent loose item on the pad into
 `DiveMeta.ShipStructures` relative to the spawn anchor; `Ship.Build` restores clones on the next landing,
 so the ship persists across landings (anything off the pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file
@@ -232,11 +232,11 @@ scans for player intruders and interposes (`MobInterpose`) or attacks when the p
 `GnomeMachine` throws instead of stealing or fleeing. It mounts the nearest free rat whenever it is
 unmounted (`GnomeMachine.TryMount`, which claims `rat.Gnome`) and stays a rider: the gnome's seat follows
 the rat and the rat's brain chases and bites. Armed (`Info.Equipment`) it lobs the held item at the
-nearest player (`MobThrowItem` → `MobLob` → `ThrownItemProjectileInfo`, which drops the item back into the
+nearest player (`MobThrowItem` > `MobLob` > `ThrownItemProjectileInfo`, which drops the item back into the
 world where the shot lands); unarmed and on foot it walks to any loose collectible item
 (`GnomeMachine.FindLooseItem`) through `MobFetchItem`/`IItemFetcher.PickUp`. `RatMachine` is an
 `IItemThief` (its bite can disarm the player) that binds itself to the nearest gnome within `BindRange`
-and fetches loose items, carrying them to the gnome (`PickUp` → `GnomeMachine.Receive` within
+and fetches loose items, carrying them to the gnome (`PickUp` > `GnomeMachine.Receive` within
 `DeliverDistance`) for the gnome to throw; mounted, the pair has both abilities (bite to drop, grab,
 throw) and shares damage — a hit on a ridden rat also lands on the gnome (`RatInfo.OnHitInternal`). Gnomes and rat packs both spawn from `Wildlife` at night. The pair is two entities, not a rider
 entity: the rat's death leaves the gnome standing and it claims another rat, and a rat outliving its gnome
@@ -244,7 +244,7 @@ hunts on its own. The gnome drops its held item on death (`GnomeInfo.DropHeld`).
 
 **Mortar / burrower enemies**
 `MobLob` is the arcing "mortar" attack state (telegraphed lob, `RangedProjectileInfo` with `Gravity`);
-it drives `EquipSwingTelegraph` → `EquipSwing` → `EquipSwingCooldown` clip-by-clip (no `WaitForSeconds` holds,
+it drives `EquipSwingTelegraph` > `EquipSwing` > `EquipSwingCooldown` clip-by-clip (no `WaitForSeconds` holds,
 telegraph played at animator speed 0.3 like `MobAttackSwing`) and resets `EquipIdle` in `OnExitState` (every
 throwing mob — mole, gnome, flower mimic, tree mimic — must play that full sequence or the sprite freezes/skips
 the cooldown or sticks in the rotated swing pose);
@@ -283,7 +283,7 @@ variant: no fire particles, `SplashParticle = Particles.Acid`, and `HitEffect = 
 `ILatcher` is the enemy-side contract (`LatchingMachine` base owns the shared pounce/latch AI, `LatcherMachine` = `ID.Latcher`
 formerly `BugMachine`/`SnareFlea`, `TickMachine` = `ID.Tick`); `RestrainsVictim` marks whether a latch takes control. `PlayerInfo`
 owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched`/`Restrained` flags
-(`PlayerSyncMessage.latched`/`restrained`), and the removal rules: swinging a weapon (`PlayerMachine.Attack` →
+(`PlayerSyncMessage.latched`/`restrained`), and the removal rules: swinging a weapon (`PlayerMachine.Attack` >
 `PlayerInfo.SwingOffLatches`; remote clients send `PlayerLatchSwingMessage`) or taking external damage (override of
 `DynamicInfo.ApplyDamage`; latcher self-drain uses `ApplyLatchDamage` so it doesn't break the latch). Only `IsRestrained`
 blocks the player (`PlayerInfo.OnUpdate` freezes movement, `Control`/`Terraform`/`Inventory` gate interactions,
@@ -307,7 +307,7 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 - `PocketThiefMachine`/`PocketThiefInfo` (`ID.Thief`): walks to the nearest AI ally, steals a whole stack out of
   their `Storage` (`slot.Clone()` then `slot.clear()`), holds it in `Equipment` so `PocketThiefInfo` drops it on
   death, and flees via `MobFleeDespawn`; getting away destroys the stack.
-- `ScavengerScoutMachine` (`ID.ScavengerScout`): phases `Roaming → Fleeing → Waiting → Fighting`.
+- `ScavengerScoutMachine` (`ID.ScavengerScout`): phases `Roaming > Fleeing > Waiting > Fighting`.
   Roaming: spots a player inside `SpotRadius`, barks (`FloatingText.Say`) and runs (`MobEscape
   { StopDistance = OffscreenDistance }`, re-entered while closer than that). Waiting: off screen,
   counts `SummonDelay` (a player coming back inside `SpotRadius` restarts the flight). Fighting:
@@ -335,7 +335,7 @@ raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (
 `EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.
 
 **Resident money changer and Guide respawn**
-`ExchangerResidency` (subscribed in `Event.Initialize`) spawns the resident `Exchanger` beside the current world's `SpawnPoint` the first time the player carries more than a stack of copper (`Item.CoinsPerTier`), and keeps him there like a Terraria town NPC: he stays at dusk (`ExchangerMachine.LeavesAtDusk` false), wanders randomly within a `GuardModule` leash (`NPCMachine.Wanders` → `RoamOrIdle`), and lives in `Save.exchangerWorld` (`exchangerArrived`/`exchangerRespawnDay`). `ExchangerInfo.Destroy` records `OnDied` (host) and he returns 3 days later; the dead Guide likewise waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`.
+`ExchangerResidency` (subscribed in `Event.Initialize`) spawns the resident `Exchanger` beside the current world's `SpawnPoint` the first time the player carries more than a stack of copper (`Item.CoinsPerTier`), and keeps him there like a Terraria town NPC: he stays at dusk (`ExchangerMachine.LeavesAtDusk` false), wanders randomly within a `GuardModule` leash (`NPCMachine.Wanders` > `RoamOrIdle`), and lives in `Save.exchangerWorld` (`exchangerArrived`/`exchangerRespawnDay`). `ExchangerInfo.Destroy` records `OnDied` (host) and he returns 3 days later; the dead Guide likewise waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`.
 
 **Ally loot storing**
 `PlayerMachine.TryStoreLootInContainer` sends carried loot and coins to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.DivingBell`); `StoreLoot` accepts both loot and coins for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.” There is no dedicated coin box: coins stack into the same chests as other stowed loot.

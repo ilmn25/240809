@@ -525,8 +525,8 @@ public partial class GUIMenu
         "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
         "3 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
             UpgradeCost(DiveMeta.Inst.BellArmor >= DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) + "\n" +
-        "4 > Ship (" + Ship.Side + "x" + Ship.Side +
-            (DiveMeta.Inst.ShipLevel >= Ship.MaxLevel ? "" : " → " + (Ship.Side + 1) + "x" + (Ship.Side + 1)) + "): " +
+        "4 > Ship (" + Ship.Side +
+            (DiveMeta.Inst.ShipLevel >= Ship.MaxLevel ? "" : " > " + (Ship.Side + 1)) + "): " +
             UpgradeCost(DiveMeta.Inst.ShipLevel >= Ship.MaxLevel, DiveMeta.Inst.ShipCost) + "\n" +
         "\nBanked: " + Trade.Format(DiveMeta.Inst.Money) +
         "\nQuota: " + Trade.Format(DiveMeta.Inst.QuotaProgress) + " / " + Trade.Format(DiveMeta.Inst.Quota) +
