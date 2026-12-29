@@ -16,8 +16,8 @@ public static class Raid
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
     private const float ImpatienceInterval = 14f;
-    private const float DaySpawnMinInterval = 45f;
-    private const float DaySpawnMaxInterval = 120f;
+    private const float DaySpawnMinInterval = 135f;
+    private const float DaySpawnMaxInterval = 360f;
 
     private readonly struct WaveRules
     {
