@@ -194,7 +194,7 @@ public partial class Item
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
         AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — right-click to check your level.");
         AddStructureDefinition(ID.DivingBell, null, 500, furniture: true, description: "The diving bell at the centre of the dive. Deposit coins and valuables to fill the quota before it surfaces.");
-        AddStructureDefinition(ID.ShipComputer, null, 500, furniture: true, description: "The ship's terminal. Surface the bell and bank its cargo before the dark comes.");
+        AddStructureDefinition(ID.Terminal, null, 500, furniture: true, description: "The ship's terminal. Surface the bell and bank its cargo before the dark comes.");
         AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");
         AddStructureDefinition(ID.BulletinBoard, null, 100, furniture: true, description: "A wooden bulletin board that serves as the Questmaster's home — the quest-giver lives and respawns here.");
         AddStructureDefinition(ID.MercenaryTent, null, 100, description: "A canvas tent at the outpost where a mercenary can be hired.");

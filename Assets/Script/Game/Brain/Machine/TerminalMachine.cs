@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 
-public class ShipComputerInfo : StructureInfo
+public class TerminalInfo : StructureInfo
 {
     public override bool IsWorkJob => false;
 }
 
-public class ShipComputerMachine : StructureMachine, IActionSecondaryInteract
+public class TerminalMachine : StructureMachine, IActionSecondaryInteract
 {
-    public static Info CreateInfo() => new ShipComputerInfo
+    public static Info CreateInfo() => new TerminalInfo
     {
         Health = 500,
         MaxHealth = 500,

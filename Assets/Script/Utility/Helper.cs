@@ -85,9 +85,7 @@ public static class Helper
 
     public static string ToDisplayName(ID id, bool lowercase = false)
     {
-        string text = id == ID.ShipComputer
-            ? "Terminal"
-            : Regex.Replace(id.ToString(), "(?<!^)([A-Z])", " $1");
+        string text = Regex.Replace(id.ToString(), "(?<!^)([A-Z])", " $1");
         return lowercase ? text.ToLower() : text;
     }
 

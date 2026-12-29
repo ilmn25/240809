@@ -168,11 +168,11 @@ more), and `HarvestableInfo.OnHitInternal` > `Xp.Harvest` for `FallenTree`/`MudP
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
 `GenTaskSpawnStatue`: a `Ship.Side`-square (6 + `DiveMeta.ShipLevel`, max 10) unbreakable `ID.ShipFloor`
 block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingBellMachine` sits dead
-centre and a `ShipComputerMachine` one cell to its right; `GenTaskSpawnStatue` places the `OwlStatueMachine`
+centre and a `TerminalMachine` one cell to its right; `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` skips
 the pad columns. The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
-targets the bell. `ShipComputerMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
+targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
 `IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
 `Dive.Leave` > host extracts, clients send `IntentKind.LeaveDive` > `Dive.ServerLeave`. `Dive`
 (`Game/Dive.cs`) values bell contents with `Trade.Worth * stack` (`Cargo`). Its private `Resolve(bool)`
@@ -192,7 +192,7 @@ pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quo
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
 `Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`).
-`ShipComputerMachine` (display name "Terminal") in the hub opens `GUIMenu.OpenHub`, the green monospace
+`TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub`, the green monospace
 `TERMINAL` screen (`GUIMenu.IsTerminalScreen`); bank/quota/bell HP/landings live in the bottom-right
 `GUIRaid` HUD (`RaidHud.Text` + `RaidHud.Status`), which stays visible while the terminal is open
 (`GUIMenu.TerminalShowing`), not in the terminal menu; `Land` calls

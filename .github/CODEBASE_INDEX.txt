@@ -172,8 +172,8 @@ Game/Brain/Machine/ScreamerMachine.cs:3 ScreamerMachine | CreateInfo:11, OnStart
 Game/Brain/Machine/SheepMachine.cs:4 SheepMachine | CreateInfo:8, OnStart:24, OnUpdate:32, FleeFrom:54, HerdUp:68
 Game/Brain/Machine/ShelfMachine.cs:5 ShelfMachine | CreateInfo:10, LateUpdate:22, UpdateShelfSprite:30
 Game/Brain/Machine/ShielderMachine.cs:3 ShielderMachine | OnUpdate:16, BeginBrace:45, EndBrace:58
-Game/Brain/Machine/ShipComputerMachine.cs:3 ShipComputerInfo
-Game/Brain/Machine/ShipComputerMachine.cs:8 ShipComputerMachine | CreateInfo:10, OnActionSecondary:23, Surface:53, CloseDialogue:59
+Game/Brain/Machine/TerminalMachine.cs:3 TerminalInfo
+Game/Brain/Machine/TerminalMachine.cs:8 TerminalMachine | CreateInfo:10, OnActionSecondary:23, Surface:53, CloseDialogue:59
 Game/Brain/Machine/ShrineHermitMachine.cs:5 ShrineHermitMachine | CreateInfo:7
 Game/Brain/Machine/SignMachine.cs:1 SignMachine | CreateInfo:3, OnStart:8, OnActionSecondary:19
 Game/Brain/Machine/SkeletonMachine.cs:5 SkeletonMachine | CreateInfo:10, SpawnRemains:22

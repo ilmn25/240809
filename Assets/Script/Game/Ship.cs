@@ -73,7 +73,7 @@ public static class Ship
         if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
-        GenBlocks.PlaceEntity(world, layout.TerminalCell, ID.ShipComputer);
+        GenBlocks.PlaceEntity(world, layout.TerminalCell, ID.Terminal);
         Restore(world, layout);
     }
 
@@ -141,7 +141,7 @@ public static class Ship
     {
         ItemInfo item => item.Persists,
         BlockInfo => false,
-        StructureInfo => info.id != ID.DivingBell && info.id != ID.ShipComputer,
+        StructureInfo => info.id != ID.DivingBell && info.id != ID.Terminal,
         _ => false,
     };
 

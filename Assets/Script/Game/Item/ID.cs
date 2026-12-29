@@ -79,7 +79,6 @@ public enum ID
     Foul,
     Sheep,
     Wool,
-    ComputerLegacy,
     BirchTree,
     CrudePickaxe,
     CrudeHatchet,
@@ -335,5 +334,5 @@ public enum ID
     ScavengerScout,
     DivingBell,
     ShipFloor,
-    ShipComputer
+    Terminal
 }

@@ -335,7 +335,7 @@ public class Entity
                 AddStructure<GeneratorMachine>(ID.Generator, Vector3Int.one, Main.IndexCollide);
                 AddStructure<OwlStatueMachine>(ID.OwlStatue, Vector3Int.one, Main.IndexCollide);
                 AddStructure<DivingBellMachine>(ID.DivingBell, new Vector3Int(2, 2, 2), Main.IndexCollide, NavMap.Semi);
-                AddStructure<ShipComputerMachine>(ID.ShipComputer, Vector3Int.one, Main.IndexCollide);
+                AddStructure<TerminalMachine>(ID.Terminal, Vector3Int.one, Main.IndexCollide);
                 loot = new (ID.OwlStatue);
                 loot.Add(1, 2, ID.Gravel);
                 loot.Add(0.5f, 2, ID.Gravel);
