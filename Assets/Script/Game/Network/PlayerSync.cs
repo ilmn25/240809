@@ -235,34 +235,6 @@ public static class PlayerSync
         _pendingUnloads.Add(new PendingUnload { uid = info.uid, id = (int)info.id, pos = info.position });
     }
 
-    public static void SendPlayerData(NetworkConnectionToClient conn)
-    {
-        if (!NetworkServer.active || conn == null || Save.Inst == null) return;
-        for (int i = 0; i < Save.Inst.players.Count; i++)
-        {
-            PlayerInfo player = Save.Inst.players[i];
-            if (player.Machine == null) continue;
-            conn.Send(BuildMessage(i, player, false));
-            // Send initial storage for this player (StorageSync only sends on modification)
-            if (player.Storage?.List != null)
-            {
-                conn.Send(new StorageSyncMessage
-                {
-                    entityUid = player.Storage.SyncKey,
-                    storageData = Helper.SerializeObject(player.Storage.List)
-                });
-            }
-            if (player.Backpack?.List != null)
-            {
-                conn.Send(new StorageSyncMessage
-                {
-                    entityUid = player.Backpack.SyncKey,
-                    storageData = Helper.SerializeObject(player.Backpack.List)
-                });
-            }
-        }
-    }
-
     private static PlayerSyncMessage BuildMessage(int index, PlayerInfo player, bool destroyed)
     {
         var (animTrigger, animNormalizedTime) = ResolveAnimState(player, destroyed);

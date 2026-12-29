@@ -250,8 +250,8 @@ public partial class GUIMenu
             case MenuScreen.NewGame:
                 if (n == 1) StartNewGame();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
-                else if (n == 3) ConfirmBellArmor();
-                else if (n == 4) ConfirmShip();
+                else if (n == 3) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost);
+                else if (n == 4) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
                 break;
 
             case MenuScreen.Moon:
@@ -528,26 +528,23 @@ public partial class GUIMenu
         _moonIndex = 0;
     }
 
-    private void ConfirmBellArmor()
+    private void ConfirmUpgrade(ConfirmAction action, string label, int level, int max, int cost)
     {
-        if (DiveMeta.Inst.BellArmor >= DiveMeta.MaxBellArmor) return;
-        int cost = DiveMeta.Inst.BellArmorCost;
-        if (!DiveMeta.Inst.CanAfford(cost)) { ShowNoFunds("Bell armor", cost); return; }
+        if (level >= max) return;
+        if (!DiveMeta.Inst.CanAfford(cost)) { ShowNoFunds(label, cost); return; }
         Audio.PlaySFX(SfxID.Text);
-        _confirmAction = ConfirmAction.BellArmor;
+        _confirmAction = action;
         _returnScreen = MenuScreen.NewGame;
         TransitionTo(MenuScreen.Confirm);
     }
 
-    private void ConfirmShip()
+    private void UpgradeDetails(out string label, out int next, out int max, out int cost)
     {
-        if (DiveMeta.Inst.ShipLevel >= Ship.MaxLevel) return;
-        int cost = DiveMeta.Inst.ShipCost;
-        if (!DiveMeta.Inst.CanAfford(cost)) { ShowNoFunds($"Ship {Ship.Side}x{Ship.Side}", cost); return; }
-        Audio.PlaySFX(SfxID.Text);
-        _confirmAction = ConfirmAction.Ship;
-        _returnScreen = MenuScreen.NewGame;
-        TransitionTo(MenuScreen.Confirm);
+        bool bell = _confirmAction == ConfirmAction.BellArmor;
+        label = bell ? "Bell armor" : $"Ship {Ship.Side}x{Ship.Side}";
+        next = (bell ? DiveMeta.Inst.BellArmor : DiveMeta.Inst.ShipLevel) + 1;
+        max = bell ? DiveMeta.MaxBellArmor : Ship.MaxLevel;
+        cost = bell ? DiveMeta.Inst.BellArmorCost : DiveMeta.Inst.ShipCost;
     }
 
     private void ShowNoFunds(string label, int cost)
@@ -667,10 +664,11 @@ public partial class GUIMenu
             Moon moon = Moons.All[_confirmIndex];
             return $"Travel to {moon.Name} for {Trade.Format(moon.Cost)}?\n1 > Yes\n2 > No";
         }
-        if (_confirmAction == ConfirmAction.BellArmor)
-            return $"Buy Bell armor ({DiveMeta.Inst.BellArmor + 1}/{DiveMeta.MaxBellArmor}) for {Trade.Format(DiveMeta.Inst.BellArmorCost)}?\n1 > Yes\n2 > No";
-        if (_confirmAction == ConfirmAction.Ship)
-            return $"Buy Ship {Ship.Side}x{Ship.Side} ({DiveMeta.Inst.ShipLevel + 1}/{Ship.MaxLevel}) for {Trade.Format(DiveMeta.Inst.ShipCost)}?\n1 > Yes\n2 > No";
+        if (_confirmAction is ConfirmAction.BellArmor or ConfirmAction.Ship)
+        {
+            UpgradeDetails(out string label, out int next, out int max, out int cost);
+            return $"Buy {label} ({next}/{max}) for {Trade.Format(cost)}?\n1 > Yes\n2 > No";
+        }
         if (_confirmAction == ConfirmAction.NoFunds)
             return _confirmMessage + "\n1 > Back";
         return "";

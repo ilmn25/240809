@@ -9,15 +9,10 @@ public class Saves
 {
     public static Saves Inst; 
     public readonly List<Save> List = new();
-    private const string SaveDataFile = "Save";
     
     public static void Initialize()
     {
-        Inst = Helper.FileLoad<Saves>("SaveList");
-        if (Inst == null)
-        {
-            Inst = new(); 
-        }  
+        Inst = Helper.FileLoad<Saves>("SaveList") ?? new();
         bool shrunk = false;
         foreach (Save entry in Inst.List)
             shrunk |= entry.StripWorldData();
@@ -58,7 +53,7 @@ public class Saves
         if (string.IsNullOrEmpty(data.id)) data.id = NewId();
         Inst.List.RemoveAll(entry => entry.id == data.id);
         Inst.List.Add(data.ToListEntry());
-        Helper.FileSave(data, data.Path + SaveDataFile);
+        Helper.FileSave(data, data.FilePath);
         SaveList();
         EntityItemLoad.OnChunkTraverse();
     }
@@ -73,7 +68,7 @@ public class Saves
 
     public static Save LoadFromDisk(Save entry)
     {
-        Save loaded = Helper.FileLoad<Save>(entry.Path + SaveDataFile);
+        Save loaded = Helper.FileLoad<Save>(entry.FilePath);
         if (loaded == null) throw new FileNotFoundException($"Save {entry.id} is missing.");
         return loaded;
     }
@@ -112,7 +107,7 @@ public class Save
         Inst = save;
         Dive.Reset();
     }
-    public string Path => id + "\\";
+    public string FilePath => id + "\\Save";
     public string id;
     public int day = 1;
     public int wave;

@@ -99,33 +99,6 @@ public static class SaveSync
         }
     }
 
-    /// <summary>
-    /// Sends a single world (dimension) to a specific client — used when
-    /// the host switches worlds so the client can download the new world data.
-    /// </summary>
-    public static void SendWorldSwitch(NetworkConnectionToClient conn, GenType worldType)
-    {
-        if (!NetworkServer.active || conn == null) return;
-
-        World world = Save.Inst.worlds[worldType];
-        if (world == null) return;
-
-        byte[] bytes = Helper.SerializeObject(world);
-        byte[][] chunks = Helper.SplitBytes(bytes, Server.MaxSnapshotChunkSize);
-        int totalChunks = chunks.Length;
-
-        for (int i = 0; i < totalChunks; i++)
-        {
-            conn.Send(new HostToClientWorldSwitchMessage
-            {
-                index = i,
-                totalChunks = totalChunks,
-                data = chunks[i],
-                worldType = worldType
-            });
-        }
-    }
-
     /// <summary>Resends the full save (roster, fields and all worlds) to every ready client.</summary>
     public static void BroadcastFullSave()
     {

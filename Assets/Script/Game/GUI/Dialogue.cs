@@ -87,17 +87,6 @@ public class Dialogue
         SetDialogue();
     }
 
-    /// <summary>Shows a one-line event notice (e.g. the full moon rising, a
-    /// bandwagon arriving) with a notification sound.</summary>
-    public static void ShowEvent(string message, Sprite sprite = null)
-    {
-        Target = new Dialogue { Text = message, Sprite = sprite };
-        Source = null;
-        _anchored = false;
-        Show(true);
-        Audio.PlaySFX(SfxID.Notification);
-    }
-
     /// <summary>Shows a multi-page event notice. The player advances through each
     /// page (the interact key, or a right click on empty space) and it closes
     /// after the last one.</summary>

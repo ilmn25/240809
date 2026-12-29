@@ -21,17 +21,6 @@ public static class Ballistics
         return (horizontal / distance * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)) * speed;
     }
 
-    /// <summary>Velocity launched towards <paramref name="destination"/> at a fixed elevation
-    /// angle, for hand-tuned lobs that should not solve for the target.</summary>
-    public static Vector3 LaunchAtAngle(Vector3 origin, Vector3 destination, float speed, float angleDegrees)
-    {
-        Vector3 horizontal = destination - origin;
-        horizontal.y = 0f;
-        Vector3 heading = horizontal.sqrMagnitude > 0.0001f ? horizontal.normalized : Vector3.right;
-        float angle = angleDegrees * Mathf.Deg2Rad;
-        return (heading * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)) * speed;
-    }
-
     /// <summary>Elevation in radians that carries a projectile of the given speed across
     /// <paramref name="distance"/> horizontally and <paramref name="height"/> vertically under
     /// <paramref name="gravity"/>; falls back to 45° when the target is out of range.</summary>
