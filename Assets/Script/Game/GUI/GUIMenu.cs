@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private enum MenuScreen { Main, Host, Join, Hub, Moon, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
+    private enum MenuScreen { Main, Host, Join, Hub, Moon, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
     private enum ConfirmAction { None, Save, Load, Keybind, Moon, BellArmor, Ship, NoFunds }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
@@ -25,18 +25,13 @@ public partial class GUIMenu
     private bool _dying;
     public bool Showing { get; private set; }
 
-    private const string TerminalColor = "#7CFF6B";
-    private const string TerminalMono = "<mspace=0.6em>";
-
     public bool TerminalShowing => Showing && IsTerminalScreen;
 
     private bool IsTerminalScreen =>
         _screen == MenuScreen.Hub ||
         _screen == MenuScreen.Moon ||
-        (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Moon));
-
-    private string Styled(string text) =>
-        IsTerminalScreen ? $"{TerminalMono}<color={TerminalColor}>{text}</color></mspace>" : text;
+        _screen == MenuScreen.Upgrades ||
+        (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Moon || _returnScreen == MenuScreen.Upgrades));
 
     private int _moonIndex;
 
@@ -205,6 +200,7 @@ public partial class GUIMenu
                 Show(false);
                 break;
             case MenuScreen.Moon:
+            case MenuScreen.Upgrades:
                 TransitionTo(MenuScreen.Hub);
                 break;
             case MenuScreen.Load:
@@ -263,12 +259,16 @@ public partial class GUIMenu
             case MenuScreen.Hub:
                 if (n == 1) StartDive();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
-                else if (n == 3) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost);
-                else if (n == 4) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
+                else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
                 break;
 
             case MenuScreen.Moon:
                 if (n >= 1 && n <= Moons.All.Length) PickMoon(n - 1);
+                break;
+
+            case MenuScreen.Upgrades:
+                if (n == 1) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost);
+                else if (n == 2) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
                 break;
 
             case MenuScreen.Pause:
@@ -366,7 +366,7 @@ public partial class GUIMenu
         {
             if (_confirmAction == ConfirmAction.BellArmor) DiveMeta.Inst.TryBuyBellArmor();
             else DiveMeta.Inst.TryBuyShip();
-            _screen = MenuScreen.Hub;
+            _screen = _returnScreen;
             Render();
         }
     }
@@ -374,7 +374,7 @@ public partial class GUIMenu
     private void Render()
     {
         _scrollTask?.Stop();
-        Main.GUIMenu.text = Styled(BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : ""));
+        Main.GUIMenu.text = BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : "");
         float mult = Settings.ScrollSpeeds[Settings.Inst.ScrollSpeedIndex];
         int speed = Mathf.RoundToInt(1150 * mult);
         _scrollTask = TextScroller.HandleScroll(Main.GUIMenu, speed: speed);
@@ -383,7 +383,7 @@ public partial class GUIMenu
     private void RenderNoScroll()
     {
         _scrollTask?.Stop();
-        Main.GUIMenu.text = Styled(BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : ""));
+        Main.GUIMenu.text = BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : "");
     }
 
     private bool HasBack()
@@ -417,8 +417,9 @@ public partial class GUIMenu
             MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game",
             MenuScreen.Host => Header("Host") + "1 > New\n2 > Load\n\nIP: " + Server.HostEndpoint() + "\n3 > Copy IP Address",
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.Hub => TerminalHeader("TERMINAL") + RenderHub(),
-            MenuScreen.Moon => TerminalHeader("MOONS") + RenderMoons(),
+            MenuScreen.Hub => Header("Terminal") + RenderHub(),
+            MenuScreen.Moon => Header("Moons") + RenderMoons(),
+            MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
             MenuScreen.Death => Header(Dive.Resolved && Dive.LastExtracted ? "Dive Complete" : "Game Over") + RenderDeath(),
             MenuScreen.Settings => Header("Settings") + RenderSettings(),
@@ -428,14 +429,12 @@ public partial class GUIMenu
             MenuScreen.Keybinds => Header("Keybinds") + RenderKeybinds(),
             MenuScreen.Keybind => Header(KeybindList[_keybindIndex].Label) + RenderKeybind(),
             MenuScreen.Load => Header("Load") + RenderLoad(),
-            MenuScreen.Confirm => (IsTerminalScreen ? TerminalHeader("CONFIRM") : Header("Confirm")) + RenderConfirm(),
+            MenuScreen.Confirm => Header("Confirm") + RenderConfirm(),
             _ => ""
         };
     }
 
     private static string Header(string name) => $"+-= =.·:·. {name} .·:·.= =-+\n";
-
-    private static string TerminalHeader(string name) => $"> {name}\n> ----------------------------\n";
 
     private void ShowToast(string message)
     {
@@ -549,7 +548,7 @@ public partial class GUIMenu
         if (!DiveMeta.Inst.CanAfford(cost)) { ShowNoFunds(label, cost); return; }
         Audio.PlaySFX(SfxID.Text);
         _confirmAction = action;
-        _returnScreen = MenuScreen.Hub;
+        _returnScreen = _screen;
         TransitionTo(MenuScreen.Confirm);
     }
 
@@ -572,13 +571,16 @@ public partial class GUIMenu
     }
 
     private string RenderHub() =>
-        "> 1) LAND\n" +
-        "> 2) MOON: " + Moons.All[_moonIndex].Name + "\n" +
-        UpgradeRow(3, "BELL ARMOR", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +
-        UpgradeRow(4, $"SHIP {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
+        "1 > Land\n" +
+        "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
+        "3 > Upgrades";
+
+    private string RenderUpgrades() =>
+        UpgradeRow(1, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +
+        UpgradeRow(2, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
 
     private static string UpgradeRow(int number, string label, int level, int max, int cost) =>
-        $"> {number}) {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
+        $"{number} > {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
 
     private string RenderMoons()
     {
@@ -587,7 +589,7 @@ public partial class GUIMenu
         {
             Moon moon = Moons.All[i];
             string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
-            sb.Append($"> {i + 1}) {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}\n");
+            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}\n");
         }
         return sb.ToString();
     }
@@ -673,22 +675,17 @@ public partial class GUIMenu
         if (_confirmAction == ConfirmAction.Moon)
         {
             Moon moon = Moons.All[_confirmIndex];
-            return $"Travel to {moon.Name} for {Trade.Format(moon.Cost)}?" + TerminalChoices("Yes", "No");
+            return $"Travel to {moon.Name} for {Trade.Format(moon.Cost)}?\n1 > Yes\n2 > No";
         }
         if (_confirmAction is ConfirmAction.BellArmor or ConfirmAction.Ship)
         {
             UpgradeDetails(out string label, out int next, out int max, out int cost);
-            return $"Buy {label} ({next}/{max}) for {Trade.Format(cost)}?" + TerminalChoices("Yes", "No");
+            return $"Buy {label} ({next}/{max}) for {Trade.Format(cost)}?\n1 > Yes\n2 > No";
         }
         if (_confirmAction == ConfirmAction.NoFunds)
-            return _confirmMessage + TerminalChoices("Back", null);
+            return _confirmMessage + "\n1 > Back";
         return "";
     }
-
-    private string TerminalChoices(string first, string second) =>
-        IsTerminalScreen
-            ? $"\n> 1) {first.ToUpperInvariant()}" + (second != null ? $"\n> 2) {second.ToUpperInvariant()}" : "")
-            : $"\n1 > {first}" + (second != null ? $"\n2 > {second}" : "");
 
     private static IEnumerator Quit()
     {

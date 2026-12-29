@@ -172,8 +172,6 @@ Game/Brain/Machine/ScreamerMachine.cs:3 ScreamerMachine | CreateInfo:11, OnStart
 Game/Brain/Machine/SheepMachine.cs:4 SheepMachine | CreateInfo:8, OnStart:24, OnUpdate:32, FleeFrom:54, HerdUp:68
 Game/Brain/Machine/ShelfMachine.cs:5 ShelfMachine | CreateInfo:10, LateUpdate:22, UpdateShelfSprite:30
 Game/Brain/Machine/ShielderMachine.cs:3 ShielderMachine | OnUpdate:16, BeginBrace:45, EndBrace:58
-Game/Brain/Machine/TerminalMachine.cs:3 TerminalInfo
-Game/Brain/Machine/TerminalMachine.cs:8 TerminalMachine | CreateInfo:10, OnActionSecondary:23, Surface:53, CloseDialogue:59
 Game/Brain/Machine/ShrineHermitMachine.cs:5 ShrineHermitMachine | CreateInfo:7
 Game/Brain/Machine/SignMachine.cs:1 SignMachine | CreateInfo:3, OnStart:8, OnActionSecondary:19
 Game/Brain/Machine/SkeletonMachine.cs:5 SkeletonMachine | CreateInfo:10, SpawnRemains:22
@@ -195,6 +193,8 @@ Game/Brain/Machine/StoneBoulderMachine.cs:1 StoneBoulderMachine | CreateInfo:3
 Game/Brain/Machine/StonecutterMachine.cs:1 StonecutterMachine | CreateInfo:3
 Game/Brain/Machine/StructureMachine.cs:6 StructureMachine | SetPowered:65, OnPoweredChanged:72, CreateProjectileSource:76, OnSetup:79, OnStart:93, LateUpdate:114, ShakeOnHit:122, SwingIntoPlace:124, SwingFromInteraction:126, Swing:128, Sway:134, UpdateSway:144, SetPointLight:153, PulsePointLight:159, ResetPointLight:165, ResetSpritePosition:171, UpdateConvertVisuals:180, WorkOffset:191, ApplySpriteTransform:193, WorkJitter:221, SetAttachment:227, StartEmitConvertParticles:234, EmitConvertParticle:248
 Game/Brain/Machine/SuicideBomberMachine.cs:3 SuicideBomberMachine | OnStart:17, OnUpdate:28, Arm:54, Halt:62, Detonate:69
+Game/Brain/Machine/TerminalMachine.cs:3 TerminalInfo
+Game/Brain/Machine/TerminalMachine.cs:8 TerminalMachine | CreateInfo:10, OnActionSecondary:23, Surface:53, CloseDialogue:59
 Game/Brain/Machine/ThresholdPortalMachine.cs:6 ThresholdPortalMachine | CreateInfo:10, OnActionSecondary:25
 Game/Brain/Machine/TickMachine.cs:3 TickMachine | CreateInfo:13, OnUpdate:29, OnReleased:39, Drain:41
 Game/Brain/Machine/ToolRackMachine.cs:1 ToolRackMachine | CreateInfo:5
@@ -225,7 +225,7 @@ Game/Brain/Module/EntityScan.cs:7 EntityScan | Overlap:13, FindNearestPlayer:23,
 Game/Brain/Module/FireRegistry.cs:8 FireRegistry | IgniteSphere:15, Register:27, Unregister:34, Prune:42, SpreadFrom:62, Clear:91
 Game/Brain/Module/FlammableModule.cs:7 FlammableModule | Initialize:35, Terminate:47, Update:52, Extinguish:95, ResetTimers:102, Ignite:110, BurnOut:130, ApplyProfile:148
 Game/Brain/Module/GroundAnimationModule.cs:3 GroundAnimationModule | Initialize:21, Update:29, EquipTrackTarget:54
-Game/Brain/Module/GroundMovementModule.cs:3 GroundMovementModule | Initialize:13, TryEscapeSolid:21, Update:35, HandleJump:107
+Game/Brain/Module/GroundMovementModule.cs:3 GroundMovementModule | Initialize:13, TryEscapeSolid:21, Update:35, HandleJump:114
 Game/Brain/Module/GroundPathingModule.cs:7 GroundPathingModule | OnStuck:11, GetPath:32, IsValidPosition:57
 Game/Brain/Module/GuardModule.cs:3 GuardModule | IsOutsideLeash:15, Attach:18, Attach:21, SetHome:32, ReturnHome:34, Update:40
 Game/Brain/Module/HoverFlightModule.cs:10 HoverFlightModule | Update:23, Fly:59
@@ -242,7 +242,7 @@ Game/Brain/Module/Info/CowInfo.cs:2 CowInfo | OnHit:6
 Game/Brain/Module/Info/CraftInfo.cs:8 CraftInfo | RefreshDaily:69, PriceOf:79, Initialize:81, Update:91, IsConverting:128, CraftingLabel:139, CreateStructureInfo:157, WantsItem:169, GetStoragePool:176, Build:186, PickRandom:196, GetPlayerPool:209, CreateNoRefreshPool:214
 Game/Brain/Module/Info/CraftInfo.cs:223 PoolDef
 Game/Brain/Module/Info/CrowInfo.cs:4 CrowInfo | OnHit:6
-Game/Brain/Module/Info/DynamicInfo.cs:6 DynamicInfo | OnHit:80, OnUpdate:81, Initialize:130, FlashHit:143, HitFlashRoutine:151, Update:164, AbsorbDamage:170, TryEvade:172, ApplyDamage:175, ApplyHeal:184, RefreshHealthBar:193, OnHitInternal:198, KnockBack:273, IgnoresFriendlyHit:283, IgnoresFriendlyStatus:288, Shove:296, ToString:302
+Game/Brain/Module/Info/DynamicInfo.cs:6 DynamicInfo | OnHit:82, OnUpdate:83, Initialize:132, FlashHit:146, HitFlashRoutine:154, Update:167, AbsorbDamage:173, TryEvade:175, ApplyDamage:178, ApplyHeal:187, FallBackToGround:196, RefreshHealthBar:207, OnHitInternal:212, KnockBack:287, IgnoresFriendlyHit:297, IgnoresFriendlyStatus:302, Shove:310, ToString:316
 Game/Brain/Module/Info/EnemyInfo.cs:5 EnemyInfo | Hunt:34, Initialize:42, OnUpdate:53, RecoverIfStuck:75, DropCoins:101, DropHeart:109, OnHit:115
 Game/Brain/Module/Info/ExtractionInfo.cs:7 ExtractionInfo | Accepts:16, PayOut:18
 Game/Brain/Module/Info/FlowerMimicInfo.cs:4 FlowerMimicInfo | Initialize:10, OnHitInternal:16, OnHit:24, Wake:34
@@ -360,7 +360,7 @@ Game/EncounterDirector.cs:6 IEncounterAnnounce
 Game/EncounterDirector.cs:17 EncounterDirector
 Game/EncounterDirector.cs:19 Kind
 Game/EncounterDirector.cs:21 Encounter | IsDue:42, Spawn:44, MarkLeft:54, Subscribe:88, OnDay:90, MarkLeft:102
-Game/Entity/Entity.cs:5 Entity | Initialize:50, AddBlock:917, SpawnItem:922, SpawnItem:930, Spawn:959, SpawnFromInfo:981, Acquire:1001, CreateInfo:1010, CreateItemInfo:1028, CreateInfoFrom:1045
+Game/Entity/Entity.cs:5 Entity | Initialize:50, AddBlock:916, SpawnItem:921, SpawnItem:929, Spawn:958, SpawnFromInfo:980, Acquire:1000, CreateInfo:1009, CreateItemInfo:1027, CreateInfoFrom:1044
 Game/Entity/EntityDynamicLoad.cs:10 EntityDynamicLoad | RandomReadyPlayer:20, IsReady:29, DropPoint:32, DespawnRaiders:39, ForgetEntity:46, InviteEntity:52, OnChunkTraverse:59, Update:65, ScanAndUnload:90, UnloadWorld:110
 Game/Entity/EntityItemLoad.cs:11 EntityItemLoad | ForgetEntity:17, IsPersistable:24, InviteEntity:26, OnChunkTraverse:33, ScanAndUnload:41, ScanAndLoad:60, LoadChunkItems:87, UnloadWorld:100
 Game/Entity/EntityStaticLoad.cs:4 EntityStaticLoad | ForgetEntity:9, InviteEntity:14, UnloadEntitiesInChunk:22, LoadEntitiesInChunk:33, AddStatic:48, SnapshotToChunks:54, SnapshotActiveToChunks:71, FlushToChunks:86, LoadActiveChunks:94
@@ -398,11 +398,11 @@ Game/EnvParticle.cs:4 EnvParticles
 Game/EnvParticle.cs:6 EnvParticle | Initialize:27, SetLeafWind:50, UpdateWind:58, Set:75, SetActive:83, Stop:88, SetRate:94
 Game/Event.cs:1 Event | Initialize:5
 Game/ExchangerResidency.cs:3 ExchangerResidency | Subscribe:10, OnDied:18, Clear:25, OnDay:27, OnStorageChanged:29, EnsurePresence:36, IsAlive:57, HoldsOverCopperStack:60
-Game/FloatingText.cs:4 FloatingText | ShowDamage:61, TryMergeDamage:73, SetDamage:88, ShowHeal:98, ShowEvade:103, ShowBlocked:105, ShowNoDamage:107, ShowMiss:109, AddStatus:111, ShowGuard:114, ShowItem:117, ShowRare:128, SetName:134, SetHover:136, ShowSpentText:143, Say:146, Say:148, Update:155, Add:173, Find:193, ClearSpeech:200, OnGUI:206, Draw:243, DrawName:254, DrawHoverLabel:269, DrawLandmarks:287, DrawHoverPointer:319, DrawStatusLabels:329, UpdateStatusCache:341, DrawDamage:358, DrawBellHealthBar:370, UpdateDamageCache:385, UpdateLandmarkCache:404, IsLandmark:423, IsOnScreen:432, EdgePoint:439, MeasureArrow:455, DrawArrow:463
-Game/FloatingText.cs:472 Landmark
-Game/FloatingText.cs:484 WorldLabel | DrawText:498, TryGetScreenPosition:520, TryWorldToScreen:543, VisibleText:549, Alpha:556, EntryScale:563, ScaledSize:569, ItemName:574, RarityColor:579
-Game/FloatingText.cs:584 Entry
-Game/FloatingText.cs:603 ItemCombo | ComposeText:613, TryExtend:618, Begin:634
+Game/FloatingText.cs:4 FloatingText | ShowDamage:57, TryMergeDamage:69, SetDamage:84, ShowHeal:94, ShowEvade:99, ShowBlocked:101, ShowNoDamage:103, ShowMiss:105, AddStatus:107, ShowGuard:110, ShowItem:113, ShowRare:124, SetName:130, SetHover:132, ShowSpentText:139, Say:142, Say:144, Update:151, Add:169, Find:189, ClearSpeech:196, OnGUI:202, Draw:238, DrawName:249, DrawHoverLabel:264, DrawLandmarks:282, DrawHoverPointer:314, DrawStatusLabels:324, UpdateStatusCache:336, DrawDamage:353, UpdateDamageCache:365, UpdateLandmarkCache:384, IsLandmark:403, IsOnScreen:412, EdgePoint:419, MeasureArrow:435, DrawArrow:443
+Game/FloatingText.cs:452 Landmark
+Game/FloatingText.cs:464 WorldLabel | DrawText:478, TryGetScreenPosition:500, TryWorldToScreen:523, VisibleText:529, Alpha:536, EntryScale:543, ScaledSize:549, ItemName:554, RarityColor:559
+Game/FloatingText.cs:564 Entry
+Game/FloatingText.cs:583 ItemCombo | ComposeText:593, TryExtend:598, Begin:614
 Game/GUI/AsciiBar.cs:3 AsciiBar | Of:5, Of:7, Plain:11
 Game/GUI/ConstructionPalette.cs:4 ConstructionPalette | IsPaletteItem:31, Has:35, Consume:41, BuildCatalog:47, Open:57, IsOpenFor:67, Leave:70, Close:78, Reset:85, Pick:87, ClearSelection:102, Update:109
 Game/GUI/ContainerWindow.cs:8 ContainerWindow | IsShowing:19, Toggle:23, Open:31, Close:46, Update:54
@@ -421,7 +421,7 @@ Game/GUI/GUIEffect.cs:4 GUIEffect | FlyItem:23, Scale:58, Punch:72, Burst:89, Bu
 Game/GUI/GUIMain.cs:6 GUIMain | SetHover:42, Initialize:51, UpdateMenu:118, OnGameEnd:130, Update:138, SlideWindows:179, SyncInventoryLift:185, CheckAllDowned:195, UpdateHudText:211, Tint:223, UpdateRaidText:225, UpdateHoveredTooltip:364, Show:419, RefreshStorage:454, SyncBackpack:466, SyncHudVisibility:508, Scale:514, SlideAnchored:540, Slide:555
 Game/GUI/GUIMenu.cs:5 GUIMenu
 Game/GUI/GUIMenu.cs:7 MenuScreen
-Game/GUI/GUIMenu.cs:8 ConfirmAction | Styled:38, Show:43, ShowMain:52, LoadingBeforeMain:62, ShowPause:70, OpenHub:76, ShowDeath:82, DeathSequence:92, ResetToNeutral:107, ShowSettings:113, ShowKeybinds:119, Update:125, Back:194, Select:238, ConfirmExecute:333, Render:374, RenderNoScroll:383, HasBack:389, RenderDeath:399, BuildText:413, Header:436, TerminalHeader:438, ShowToast:440, ClearToast:448, TransitionTo:456, LoadingThen:471, PlayLoading:481, HandleJoinInput:495, CopyHostAddress:527, RenderJoin:534, ResetMoonSelection:541, ConfirmUpgrade:546, UpgradeDetails:556, ShowNoFunds:565, RenderHub:574, UpgradeRow:580, RenderMoons:583, PickMoon:595, UpgradeCost:610, StartDive:613, AutoStartNewGame:627, BeginNewGame:635, RenderLoad:642, RenderConfirm:658, TerminalChoices:688, Quit:693, QuitToMenu:700, TearDownWorld:712
+Game/GUI/GUIMenu.cs:8 ConfirmAction | Show:38, ShowMain:47, LoadingBeforeMain:57, ShowPause:65, OpenHub:71, ShowDeath:77, DeathSequence:87, ResetToNeutral:102, ShowSettings:108, ShowKeybinds:114, Update:120, Back:189, Select:234, ConfirmExecute:333, Render:374, RenderNoScroll:383, HasBack:389, RenderDeath:399, BuildText:413, Header:437, ShowToast:439, ClearToast:447, TransitionTo:455, LoadingThen:470, PlayLoading:480, HandleJoinInput:494, CopyHostAddress:526, RenderJoin:533, ResetMoonSelection:540, ConfirmUpgrade:545, UpgradeDetails:555, ShowNoFunds:564, RenderHub:573, RenderUpgrades:578, UpgradeRow:582, RenderMoons:585, PickMoon:597, UpgradeCost:612, StartDive:615, AutoStartNewGame:629, BeginNewGame:637, RenderLoad:644, RenderConfirm:660, Quit:690, QuitToMenu:697, TearDownWorld:709
 Game/GUI/GUIMenu.Keybinds.cs:5 GUIMenu | readonly:7, RenderKeybinds:32, RenderKeybind:50, HandleKeybindSelect:56, ApplyKeybind:83, FindKeybindConflict:94, TryGetPressedKey:106
 Game/GUI/GUIMenu.Settings.cs:3 GUIMenu | RenderSettings:5, RenderDisplay:14, RenderAudio:25, RenderGameplay:34, CycleDisplay:45, CycleAudio:66, CycleGameplay:84, ApplySettings:108, CycleVolume:115
 Game/GUI/GUIPlayerList.cs:9 GUIPlayerList | Initialize:22, Update:50, HandleClick:69, FillParty:84, CancelTask:102, SetHovered:111, HoveredShortcuts:119
@@ -433,7 +433,7 @@ Game/GUI/PlayerTooltip.cs:5 PlayerTooltip | Text:8, Details:27, Name:33, Activit
 Game/GUI/Settings.cs:9 Settings | Migrate:27, BuildResolutions:48, Initialize:63, Apply:69, Save:83
 Game/GUI/TextInput.cs:4 InputResult
 Game/GUI/TextInput.cs:6 TextInput | Set:16, Update:23, Render:93, Repeat:99
-Game/GUI/TextScroller.cs:5 TextScroller | HandleScroll:7
+Game/GUI/TextScroller.cs:5 TextScroller | HandleScroll:7, PastOpenTag:44
 Game/HitStop.cs:3 HitStop | Crit:11, Kill:13, Update:15, Hold:25
 Game/Intermission.cs:7 Intermission | Start:19, Play:26, GenerateWorlds:86
 Game/Item/AmmoRegistry.cs:9 AmmoRegistry | IsGun:46, GetProjectile:47, PickFor:50, DescribeForGun:59, CanPay:69, TryTakeAmmo:78
@@ -558,7 +558,7 @@ Game/Raid.cs:22 WaveRules | readonly:38, Update:93, Run:112, WaveLoop:144, Begin
 Game/RaidArchetypes.cs:4 RaidArchetype
 Game/RaidArchetypes.cs:6 RaidArchetypes | GroupSize:13, Of:15, Spawn:25, Placement:39, BurrowPoint:49
 Game/RaidHud.cs:3 RaidHud | Text:10, Status:28
-Game/Scene.cs:6 Scene | SwitchWorld:18, SwitchWorldFromHost:48, SwitchSave:65, LoadWorld:75, Start:82, Quit:122, Update:131, RecoverFallenPlayers:145, AnyPlayerInChunkRange:158, RefreshPlayerChunks:171, InPlayerChunkRange:179
+Game/Scene.cs:6 Scene | SwitchWorld:18, SwitchWorldFromHost:48, SwitchSave:68, LoadWorld:78, Start:85, Quit:128, Update:137, RecoverFallenPlayers:151, AnyPlayerInChunkRange:161, RefreshPlayerChunks:174, InPlayerChunkRange:182
 Game/ScreenDamageFlash.cs:3 ScreenDamageFlash | Initialize:12, Show:19, FlashThunder:23, Show:26, Update:34, OnGUI:39
 Game/ScreenFade.cs:11 ScreenFade | EnsureTexture:19, FadeOut:30, FadeIn:39, FadeInFromBlack:48, Update:55, OnGUI:79
 Game/ScreenShake.cs:3 ScreenShake | SampleNoiseOffset:14, Crit:30, Kill:32, Hit:34, Shake:36, Update:47
@@ -639,7 +639,7 @@ Utility/Console.cs:9 Console | FPS:46, HideLines:65, BuildConsoleText:199, Cycle
 Utility/CoroutineTask.cs:7 CoroutineTask | Start:44, Stop:50, Pause:55, Unpause:60
 Utility/CoroutineTask.cs:75 CoroutineManager
 Utility/CoroutineTask.cs:77 CoroutineState | Pause:104, Unpause:109, Start:114, Stop:120, CreateCoroutine:151
-Utility/Helper.cs:10 Helper | AddToVector:17, AddToVector:22, SquaredDistance:27, SquaredDistance:33, SquaredDistance:39, Log:45, isLayer:58, GetDeltaTime:63, IsHost:68, GetColor:73, EaseOutBack:78, ToDisplayName:86, CreateDirectory:107, DeleteSaveFolder:116, SplitBytes:150, CombineChunks:166, LoadImage:184, IsInLayerMask:198, Clone:203, Clone:208
+Utility/Helper.cs:10 Helper | AddToVector:17, AddToVector:22, SquaredDistance:27, SquaredDistance:33, SquaredDistance:39, Log:45, isLayer:58, GetDeltaTime:63, IsHost:68, GetColor:73, EaseOutBack:78, ToDisplayName:86, CreateDirectory:105, DeleteSaveFolder:114, SplitBytes:148, CombineChunks:164, LoadImage:182, IsInLayerMask:196, Clone:201, Clone:206
 Utility/Interface/Clickable.cs:2 IAction
 Utility/Interface/Clickable.cs:3 IActionPrimary
 Utility/Interface/Clickable.cs:4 IActionPrimaryAttack
