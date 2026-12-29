@@ -103,6 +103,16 @@ public static class Ship
         if (Helper.IsHost() && Save.Inst != null) Save.Inst.worlds[GenType.Ship] = new World(GenType.Ship);
     }
 
+    /// <summary>Host: rebuilds the hub pad at the current <see cref="Side"/> so a ship
+    /// expansion shows up immediately, keeping whatever was resting on the old pad.</summary>
+    public static void ExpandHub()
+    {
+        if (!Helper.IsHost() || Save.Inst == null || !World.IsHub || Scene.Busy) return;
+        Capture();
+        ResetHub();
+        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true);
+    }
+
     /// <summary>Host: snapshot everything kept on the pad, relative to the ship anchor.</summary>
     public static void Capture()
     {

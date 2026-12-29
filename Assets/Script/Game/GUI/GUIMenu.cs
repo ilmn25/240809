@@ -369,7 +369,7 @@ public partial class GUIMenu
         else if (_confirmAction == ConfirmAction.BellArmor || _confirmAction == ConfirmAction.Ship)
         {
             if (_confirmAction == ConfirmAction.BellArmor) DiveMeta.Inst.TryBuyBellArmor();
-            else DiveMeta.Inst.TryBuyShip();
+            else if (DiveMeta.Inst.TryBuyShip()) Ship.ExpandHub();
             _screen = _returnScreen;
             Render();
         }
