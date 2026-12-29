@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private enum MenuScreen { Main, Host, Join, NewGame, Moon, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
+    private enum MenuScreen { Main, Host, Join, Hub, Moon, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
     private enum ConfirmAction { None, Save, Load, Keybind, Moon, BellArmor, Ship, NoFunds }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
@@ -62,7 +62,7 @@ public partial class GUIMenu
 
     public void OpenHub()
     {
-        _screen = MenuScreen.NewGame;
+        _screen = MenuScreen.Hub;
         Show(true);
     }
 
@@ -188,11 +188,11 @@ public partial class GUIMenu
             case MenuScreen.Join:
                 TransitionTo(MenuScreen.Main);
                 break;
-            case MenuScreen.NewGame:
+            case MenuScreen.Hub:
                 Show(false);
                 break;
             case MenuScreen.Moon:
-                TransitionTo(MenuScreen.NewGame);
+                TransitionTo(MenuScreen.Hub);
                 break;
             case MenuScreen.Load:
                 TransitionTo(_loadReturn);
@@ -242,13 +242,13 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Host:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); BeginNewGame(); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
                 break;
 
-            case MenuScreen.NewGame:
-                if (n == 1) StartNewGame();
+            case MenuScreen.Hub:
+                if (n == 1) StartDive();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
                 else if (n == 3) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost);
                 else if (n == 4) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
@@ -267,7 +267,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); BeginNewGame(); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
                 break;
@@ -343,7 +343,7 @@ public partial class GUIMenu
         else if (_confirmAction == ConfirmAction.Moon)
         {
             _moonIndex = _confirmIndex;
-            TransitionTo(MenuScreen.NewGame);
+            TransitionTo(MenuScreen.Hub);
         }
         else if (_confirmAction == ConfirmAction.NoFunds)
         {
@@ -353,7 +353,7 @@ public partial class GUIMenu
         {
             if (_confirmAction == ConfirmAction.BellArmor) DiveMeta.Inst.TryBuyBellArmor();
             else DiveMeta.Inst.TryBuyShip();
-            _screen = MenuScreen.NewGame;
+            _screen = MenuScreen.Hub;
             Render();
         }
     }
@@ -401,10 +401,10 @@ public partial class GUIMenu
     {
         return _screen switch
         {
-            MenuScreen.Main => Header("MORIMORI") + "1 > Land\n2 > Join\n3 > Settings\n4 > Quit Game",
+            MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game",
             MenuScreen.Host => Header("Host") + "1 > New\n2 > Load\n\nIP: " + Server.HostEndpoint() + "\n3 > Copy IP Address",
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.NewGame => Header("Loadout") + RenderNewGame(),
+            MenuScreen.Hub => Header("Computer") + RenderHub(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
             MenuScreen.Death => Header(Dive.Resolved && Dive.LastExtracted ? "Dive Complete" : "Game Over") + RenderDeath(),
@@ -523,7 +523,7 @@ public partial class GUIMenu
         return ipLine + "\n" + portLine + "\n\nTab > Switch\nEnter > Join\nArrows > Move cursor\nBackspace > Erase";
     }
 
-    private void ResetNewGame()
+    private void ResetMoonSelection()
     {
         _moonIndex = 0;
     }
@@ -534,7 +534,7 @@ public partial class GUIMenu
         if (!DiveMeta.Inst.CanAfford(cost)) { ShowNoFunds(label, cost); return; }
         Audio.PlaySFX(SfxID.Text);
         _confirmAction = action;
-        _returnScreen = MenuScreen.NewGame;
+        _returnScreen = MenuScreen.Hub;
         TransitionTo(MenuScreen.Confirm);
     }
 
@@ -556,7 +556,7 @@ public partial class GUIMenu
         TransitionTo(MenuScreen.Confirm);
     }
 
-    private string RenderNewGame() =>
+    private string RenderHub() =>
         "1 > Land\n" +
         "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
         UpgradeRow(3, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +
@@ -599,7 +599,7 @@ public partial class GUIMenu
     private static string UpgradeCost(bool maxed, int cost) =>
         maxed ? "MAX" : Trade.Colored(Trade.Format(cost), DiveMeta.Inst.Money >= cost);
 
-    private void StartNewGame()
+    private void StartDive()
     {
         Moon moon = Moons.All[_moonIndex];
         if (!DiveMeta.Inst.CanAfford(moon.Cost))
@@ -615,7 +615,7 @@ public partial class GUIMenu
 
     public void AutoStartNewGame()
     {
-        ResetNewGame();
+        ResetMoonSelection();
         ScreenFade.FadeOut(0.3f);
         BeginNewGame();
         ResetToNeutral();
