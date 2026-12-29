@@ -13,10 +13,9 @@ public static class Intermission
 
     private const float LandFadeDuration = 3f;
     private const float LandFadeDelay = 0.5f;
-    private const float LandShakeDuration = 0.6f;
-    private const float LandShakeSpeed = 120f;
-    private const float LandShakeStrength = 1f;
-    private const float LandShakeVisibleAlpha = 0.6f;
+    private const float LandShakeDuration = 1.8f;
+    private const float LandShakeSpeed = 160f;
+    private const float LandShakeStrength = 2.5f;
 
     private static readonly string[] NewGameIntro =
     {
@@ -90,10 +89,7 @@ public static class Intermission
         Busy = false;
         yield return new WaitForSeconds(LandFadeDelay);
         if (Save.Inst.current == GenType.Abyss)
-        {
-            while (ScreenFade.Alpha > LandShakeVisibleAlpha) yield return null;
             yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
-        }
     }
 
     private static void GenerateWorlds()
