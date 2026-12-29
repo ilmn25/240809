@@ -28,7 +28,7 @@ public static class Ship
         public int TopY => Origin.y + 1;
         public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
-        public Vector3Int TerminalCell => BellCell + new Vector3Int(BellSize, 0, 0);
+        public Vector3Int TerminalCell => new Vector3Int(Origin.x + Side - 1, TopY, Origin.z);
 
         public bool ContainsColumn(int x, int z) =>
             x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
@@ -62,7 +62,7 @@ public static class Ship
         world.ShipOrigin = layout.Origin;
         world.ShipSide = side;
 
-        int floor = Block.ConvertID(ID.ShipFloor);
+        int floor = Block.ConvertID(ID.PlatformBlock);
         for (int x = 0; x < side; x++)
             for (int z = 0; z < side; z++)
             {

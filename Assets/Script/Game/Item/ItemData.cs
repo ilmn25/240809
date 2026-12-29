@@ -62,7 +62,7 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.4f, 1, ID.IronChunks);
         loot.AddRare(0.08f, 1, ID.Geode);
-        AddBlockDefinition(ID.ShipFloor, 1000000, 1000000, SfxID.HitMetal, description: "The unbreakable hull plating of the diving-bell ship.");
+        AddBlockDefinition(ID.PlatformBlock, 1000000, 1000000, SfxID.HitMetal, description: "The unbreakable hull plating of the diving-bell ship.");
         // Internal mining-box entity — placed by mining tools, never crafted by the player.
         AddBlockDefinition(ID.MiningBox, description: "Marks a block to be mined by the crew. Pick it at a construction station and click a block to designate it, or click a placed marker to cancel and repair the block.");
         AddBlockDefinition(ID.OverlayBlock);

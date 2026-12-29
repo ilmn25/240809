@@ -333,6 +333,6 @@ public enum ID
     HealerTotem,
     ScavengerScout,
     DivingBell,
-    ShipFloor,
+    PlatformBlock,
     Terminal
 }
