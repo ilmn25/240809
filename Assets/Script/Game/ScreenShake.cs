@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public static class ScreenShake
@@ -42,6 +43,18 @@ public static class ScreenShake
         _speed = Mathf.Max(0f, speed);
         _duration = Mathf.Max(duration, _timeRemaining);
         _timeRemaining = _duration;
+    }
+
+    public static IEnumerator Decay(float speed, float strength, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            Shake(speed, strength * Mathf.Pow(1f - t, 2f), 0.12f);
+            yield return null;
+        }
     }
 
     public static void Update()

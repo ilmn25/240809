@@ -88,19 +88,7 @@ public static class Intermission
         Active = false;
         Busy = false;
         yield return new WaitForSeconds(LandFadeDelay);
-        yield return LandShake();
-    }
-
-    private static IEnumerator LandShake()
-    {
-        float elapsed = 0f;
-        while (elapsed < LandShakeDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / LandShakeDuration);
-            ScreenShake.Shake(LandShakeSpeed, LandShakeStrength * Mathf.Pow(1f - t, 2f), 0.12f);
-            yield return null;
-        }
+        yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
     }
 
     private static void GenerateWorlds()

@@ -79,23 +79,11 @@ public class Scene
         }
     }
 
-    private static IEnumerator ShakeBang()
-    {
-        float elapsed = 0f;
-        while (elapsed < ShakeBangDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / ShakeBangDuration);
-            ScreenShake.Shake(ShakeBangSpeed, ShakeBangStrength * Mathf.Pow(1f - t, 2f), 0.12f);
-            yield return null;
-        }
-    }
-
     /// <summary>Ramps the screen shake up to a violent peak, keeps it escalating through the
     /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
     private static IEnumerator SwitchOut(Action done)
     {
-        yield return ShakeBang();
+        yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength, ShakeBangDuration);
         float elapsed = 0f;
         while (elapsed < ShakeDuration)
         {
