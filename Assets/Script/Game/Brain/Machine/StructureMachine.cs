@@ -35,7 +35,9 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
     protected SpriteRenderer SpriteRenderer;
     protected Light PointLight;
     protected SpriteRenderer AttachmentRenderer;
-    private Vector3 _spritePosition;
+    protected Vector3 _spritePosition;
+    protected Vector3 _spriteScale;
+    private Vector3 _attachmentPosition;
     private float _spritePivotY;
     private float _pointLightIntensity;
     private int _particleCursor;
@@ -54,7 +56,6 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
     private float _swaySpeed = HitSwaySpeed;
     private bool _swayApplied;
     private ScalePop _pop = new(PlacePopFrom);
-    private Vector3 _spriteScale;
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
     protected virtual float PointLightRange => 15.75f;
@@ -87,6 +88,8 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
         _spriteScale = SpriteRenderer.transform.localScale;
         _spritePivotY = SpriteRenderer.sprite != null ? SpriteRenderer.sprite.bounds.min.y : 0f;
         AttachmentRenderer = transform.Find("Sprite/Attachment")?.GetComponent<SpriteRenderer>();
+        if (AttachmentRenderer != null)
+            _attachmentPosition = AttachmentRenderer.transform.localPosition;
         SetPointLight(false);
     }
 
@@ -224,10 +227,11 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
         return new Vector3(Mathf.Sin(t) * 0.03f, Mathf.Abs(Mathf.Sin(t * 0.5f)) * 0.05f, 0f) * amplitude;
     }
 
-    protected void SetAttachment(Sprite sprite, bool shown = true)
+    protected void SetAttachment(Sprite sprite, bool shown = true, Vector3? position = null)
     {
         if (AttachmentRenderer == null) return;
         AttachmentRenderer.sprite = sprite;
+        AttachmentRenderer.transform.localPosition = position ?? _attachmentPosition;
         AttachmentRenderer.gameObject.SetActive(shown);
     }
 

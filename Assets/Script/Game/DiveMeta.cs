@@ -11,7 +11,7 @@ public class DiveMeta
     private const float QuotaGrowth = 1.5f;
     private const int BellArmorBaseCost = 5 * Silver;
     private const int ShipBaseCost = 10 * Silver;
-    private const int BellBaseHealth = 500;
+    private const int BellBaseHealth = 150;
     private const int BellHealthPerArmor = 350;
 
     public static DiveMeta Inst;
