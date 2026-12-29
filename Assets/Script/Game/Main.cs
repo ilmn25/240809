@@ -146,7 +146,11 @@ public class Main : MonoBehaviour
     {
         Block.Dispose();
         Control.Save();
-        if (SceneMode == SceneMode.Game && Settings.Inst.AutoSaveIndex == 1 && Save.Inst != null) Saves.SaveGameNow();
+        if (SceneMode == SceneMode.Game && Save.Inst != null)
+        {
+            Saves.DeleteSave(Save.Inst.id);
+            Save.Inst.id = null;
+        }
         else Saves.SaveList();  
         MapLoad.CancellationTokenSourceKillGame.Cancel();
     }

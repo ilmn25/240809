@@ -88,6 +88,7 @@ public class Saves
         if (Save.Inst == null) return;
         // Saves written before pets existed have no list to spawn companions from.
         Save.Inst.pets ??= new();
+        Save.Inst.shipStructures ??= new();
         foreach (GenType gen in new List<GenType>(Save.Inst.worlds.Keys))
             if (!Gen.Dictionary.ContainsKey(gen))
                 Save.Inst.worlds.Remove(gen);
@@ -131,6 +132,7 @@ public class Save
     /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
     /// from the party: pets are never controlled and never carry a bag.</summary>
     public List<MobInfo> pets = new();
+    public List<Info> shipStructures = new();
     public Dictionary<GenType, World> worlds = new();
     public int playerCount;
 

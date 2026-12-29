@@ -188,7 +188,7 @@ ends the landing: `Dive.Fail` (party wipe via `PlayerInfo.Die`/`CheckAllDowned`,
 (`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
 computes one `Layout` (origin/side, bell cell, terminal cell) reused by `Build`, `Restore`, `Capture` and
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
-structure and persistent loose item on the pad into `DiveMeta.ShipStructures` relative to the ship anchor;
+structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
 pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
 `LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
@@ -207,7 +207,7 @@ terminal menu; `Land` calls
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
 `Dive.Resolve`: extraction banks cargo, wipe loses it; `CompleteLanding` quota miss resets `DiveMeta`
 and shows the Death screen (terminal). Otherwise `ReturnToHub` refills the party to `PartySize`,
-`Ship.ResetHub` rebuilds a fresh hub world from `DiveMeta.ShipStructures`, and switches to `Ship`
+`Ship.ResetHub` rebuilds a fresh hub world from `Save.shipStructures`, and switches to `Ship`
 with a full-save resend to clients (roster changes). `Ship.Build` places the hub spawn on a clear
 pad corner and uses `spawn.y - 1` as the pad floor when `world.GenType == GenType.Ship`;
 Fall-off-map: `GroundMovementModule` tracks each entity's `DynamicInfo.LastGroundPosition` (grounded, `Velocity.y == 0`, `y >= 0`) and, when `y < -1`, calls `DynamicInfo.FallBackToGround` (teleports to the last ground spot, `-2` HP via `ApplyDamage`); `Scene.RecoverFallenPlayers` (hub, `y < 0`) and `PlayerMachine`'s deep-fall guard call the same helper. `Scene.Start`
@@ -221,7 +221,8 @@ the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Di
 screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save: `SaveGameNow`
 assigns `Save.id` on the first save and reuses it to replace that id's file/list entry (no save piling);
 `Dive.Resolve` deletes the run's save via `Saves.DeleteSave` and resolved runs refuse to autosave
-(`SaveGameNow` bails on `Dive.Resolved`), so death can't be reloaded.
+(`SaveGameNow` bails on `Dive.Resolved`), so death can't be reloaded. Closing the app mid-run
+(Alt+F4) deletes the run's save (`Main.OnApplicationQuit` > `Saves.DeleteSave`) instead of autosaving.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

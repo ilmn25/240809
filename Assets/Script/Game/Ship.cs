@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>The diving-bell ship: an unbreakable floor pad at the spawn point carrying the
 /// bell and the ship terminal. Structures and loose items resting on the pad are snapshotted
-/// into <see cref="DiveMeta.ShipStructures"/> and restored on the next landing.</summary>
+/// into <see cref="Save.shipStructures"/> and restored on the next landing.</summary>
 public static class Ship
 {
     public const int BaseSide = 6;
@@ -79,7 +79,7 @@ public static class Ship
 
     private static void Restore(World world, Layout layout)
     {
-        List<Info> stored = DiveMeta.Inst?.ShipStructures;
+        List<Info> stored = Save.Inst?.shipStructures;
         if (stored == null) return;
 
         foreach (Info entry in stored)
@@ -97,7 +97,7 @@ public static class Ship
     }
 
     /// <summary>Host: replaces the hub world with a fresh empty world holding only the
-    /// platform and the structures restored from <see cref="DiveMeta.ShipStructures"/>.</summary>
+    /// platform and the structures restored from <see cref="Save.shipStructures"/>.</summary>
     public static void ResetHub()
     {
         if (Helper.IsHost() && Save.Inst != null) Save.Inst.worlds[GenType.Ship] = new World(GenType.Ship);
@@ -106,7 +106,7 @@ public static class Ship
     /// <summary>Host: snapshot everything kept on the pad, relative to the ship anchor.</summary>
     public static void Capture()
     {
-        if (!Helper.IsHost() || DiveMeta.Inst == null) return;
+        if (!Helper.IsHost() || Save.Inst == null) return;
         World world = World.Inst;
         if (SavedLayout(world) is not { } layout) return;
 
@@ -133,8 +133,7 @@ public static class Ship
         foreach (EntityMachine machine in EntityItemLoad.ActiveEntities)
             if (machine != null) Consider(machine.Info);
 
-        DiveMeta.Inst.ShipStructures = captured;
-        DiveMeta.Save();
+        Save.Inst.shipStructures = captured;
     }
 
     private static bool Kept(Info info) => info switch

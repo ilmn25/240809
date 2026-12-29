@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -23,13 +22,11 @@ public class DiveMeta
     public int QuotaIndex;
     public int QuotaProgress;
     public int LandingsLeft;
-    public List<Info> ShipStructures = new();
 
     public static void Initialize()
     {
         Inst = Helper.FileLoad<DiveMeta>("DiveMeta") ?? new DiveMeta();
         if (Inst.LandingsLeft <= 0) Inst.LandingsLeft = LandingsPerQuota;
-        Inst.ShipStructures ??= new List<Info>();
     }
     public static void Save() => Helper.FileSave(Inst, "DiveMeta");
 
@@ -100,7 +97,6 @@ public class DiveMeta
         QuotaIndex = 0;
         QuotaProgress = 0;
         LandingsLeft = LandingsPerQuota;
-        ShipStructures.Clear();
         Save();
     }
 }
