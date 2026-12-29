@@ -83,14 +83,6 @@ public static class Intermission
         }
 
         Environment.Release();
-        if (skip)
-        {
-            yield return new WaitForSeconds(3f);
-            ScreenFade.FadeIn(0.5f);
-            Active = false;
-            Busy = false;
-            yield break;
-        }
         yield return new WaitForSeconds(3.5f);
         ScreenFade.FadeIn(LandFadeDuration, LandFadeDelay);
         Active = false;
