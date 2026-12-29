@@ -642,7 +642,7 @@ public class PlayerInfo : MobInfo
         if (line != null) Machine.GetModule<BarkModule>()?.Say(line);
     }
 
-    private bool IsStoring => ActionType == IActionType.Store;
+    private bool IsStoring => ActionType == IActionType.Store && Target != null;
 
     /// <summary>Bark shown while storing loot or handing it to another player.</summary>
     private string StorageStatusLine()
