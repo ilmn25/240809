@@ -169,8 +169,9 @@ The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at 
 `GenTaskSpawnStatue`: a `Ship.Side`-square (6 + `DiveMeta.ShipLevel`, max 10) unbreakable `ID.ShipFloor`
 block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingBellMachine` sits dead
 centre and a `TerminalMachine` one cell to its right; `GenTaskSpawnStatue` places the `OwlStatueMachine`
-just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` skips
-the pad columns. The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
+just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /
+`GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Both the
+bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
 targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
 `IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
@@ -192,10 +193,11 @@ pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quo
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
 `Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`).
-`TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub`, the green monospace
-`TERMINAL` screen (`GUIMenu.IsTerminalScreen`); bank/quota/bell HP/landings live in the bottom-right
-`GUIRaid` HUD (`RaidHud.Text` + `RaidHud.Status`), which stays visible while the terminal is open
-(`GUIMenu.TerminalShowing`), not in the terminal menu; `Land` calls
+`TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
+Moon / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
+to `Hub` on ESC); bank/quota/bell HP/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
+`RaidHud.Status`), which stays visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
+terminal menu; `Land` calls
 `Dive.Launch(moon)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
 `Dive.Resolve`: extraction banks cargo, wipe loses it; `CompleteLanding` quota miss resets `DiveMeta`

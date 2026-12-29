@@ -99,6 +99,9 @@ public class GenTaskEntity : IGenTask
                         if (World.IsOutsideWorld(position.x, position.z))
                             continue;
 
+                        if (Ship.ColumnInside(world, position.x, position.z))
+                            continue;
+
                         int preexistingOwner = owner == currentChunk ? preexistingStatic : preexistingAbove;
                         if (HasStaticEntity(owner, preexistingOwner, position))
                             continue;
