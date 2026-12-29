@@ -98,6 +98,8 @@ public class DiveMeta
         return true;
     }
 
+    public static void ResetRun() => Inst?.Reset();
+
     private void Reset()
     {
         Money = 0;

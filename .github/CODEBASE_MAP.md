@@ -205,7 +205,7 @@ immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
-`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`).
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Main menu shows `Continue` (loads the newest `Saves.Inst.List` entry) when a save exists; `New Game` then confirms (`ConfirmAction.NewGame`) before `Host`. Intermission intro dialogue only shows when `Save.Inst.id == null` (brand-new run).
 `TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
 Moon / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
 to `Hub` on ESC); bank/quota/bell HP/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
@@ -362,7 +362,7 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
-`Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in.
+`Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in. `Environment.Cycle`'s inner countdown loops bail on `CyclePaused` (hub/creative/peaceful) so switching from the Abyss to the hub clears the leftover `NightCountdown` instead of carrying the raid countdown into the hub; `Raid.Visible` also excludes `World.IsHub`.
 `Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
 raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndRaid` no longer spawns `UpgradeCache` structures.
 

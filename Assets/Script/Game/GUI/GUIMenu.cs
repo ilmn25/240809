@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class GUIMenu
 {
     private enum MenuScreen { Main, Host, Join, Hub, Moon, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
-    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, BellArmor, Ship, NoFunds }
+    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, BellArmor, Ship, NoFunds, NewGame }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
     private bool _transitioning;
@@ -236,18 +236,21 @@ public partial class GUIMenu
         switch (_screen)
         {
             case MenuScreen.Main:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Host); }
-                else if (n == 2)
+                if (HasExistingRun)
                 {
-                    Audio.PlaySFX(SfxID.Text);
-                    Server.TryParseAddress(Settings.Inst.LastJoinAddress ?? "", out string host, out ushort port);
-                    _joinHostInput.Set(host);
-                    _joinPortInput.Set(port.ToString());
-                    _joinFocus = 0;
-                    TransitionTo(MenuScreen.Join);
+                    if (n == 1) { Audio.PlaySFX(SfxID.Text); ContinueLatestSave(); }
+                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.NewGame; _returnScreen = MenuScreen.Main; TransitionTo(MenuScreen.Confirm); }
+                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
+                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
+                    else if (n == 5) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
                 }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
-                else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
+                else
+                {
+                    if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Host); }
+                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
+                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
+                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
+                }
                 break;
 
             case MenuScreen.Host:
@@ -362,6 +365,10 @@ public partial class GUIMenu
         {
             StartDive();
         }
+        else if (_confirmAction == ConfirmAction.NewGame)
+        {
+            TransitionTo(MenuScreen.Host);
+        }
         else if (_confirmAction == ConfirmAction.NoFunds)
         {
             TransitionTo(_returnScreen);
@@ -420,7 +427,9 @@ public partial class GUIMenu
     {
         return _screen switch
         {
-            MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game",
+            MenuScreen.Main => Header("MORIMORI") + (HasExistingRun
+                ? "1 > Continue\n2 > New Game\n3 > Join\n4 > Settings\n5 > Quit Game"
+                : "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game"),
             MenuScreen.Host => Header("Host") + "1 > New\n2 > Load\n\nIP: " + Server.HostEndpoint() + "\n3 > Copy IP Address",
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.Hub => Header("Terminal") + RenderHub(),
@@ -650,8 +659,31 @@ public partial class GUIMenu
     private void BeginNewGame()
     {
         Show(false);
+        DiveMeta.ResetRun();
         Save.Set(new Save(GenType.Ship));
         _ = new CoroutineTask(Server.StartHost());
+    }
+
+    private static bool HasExistingRun => Saves.Inst != null && Saves.Inst.List.Count > 0;
+
+    private void ContinueLatestSave()
+    {
+        _ = new CoroutineTask(LoadingThen(() =>
+        {
+            ScreenFade.FadeOut(0.3f);
+            Saves.LoadSave(Saves.Inst.List[Saves.Inst.List.Count - 1]);
+            _ = new CoroutineTask(Server.StartHost());
+            ResetToNeutral();
+        }));
+    }
+
+    private void OpenJoin()
+    {
+        Server.TryParseAddress(Settings.Inst.LastJoinAddress ?? "", out string host, out ushort port);
+        _joinHostInput.Set(host);
+        _joinPortInput.Set(port.ToString());
+        _joinFocus = 0;
+        TransitionTo(MenuScreen.Join);
     }
 
     private string RenderLoad()
@@ -672,6 +704,8 @@ public partial class GUIMenu
 
     private string RenderConfirm()
     {
+        if (_confirmAction == ConfirmAction.NewGame)
+            return "Start a brand new game?\n1 > Yes\n2 > No";
         if (_confirmAction == ConfirmAction.Save)
             return "Save the game?\n1 > Yes\n2 > No";
         if (_confirmAction == ConfirmAction.Load)

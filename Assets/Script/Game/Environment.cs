@@ -143,13 +143,16 @@ public static class Environment
         _ => "day",
     };
 
+    private static bool CyclePaused =>
+        Save.Inst == null || World.IsHub || Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful;
+
     private static IEnumerator Cycle(Save world)
     {
         while (Save.Inst == world && Helper.IsHost() && Main.SceneMode == SceneMode.Game)
         {
             while (!Main.InGameplay) yield return null;
 
-            if (World.IsHub || Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful)
+            if (CyclePaused)
             {
                 NightCountdown = 0f;
                 Save.Inst.weather = _dayType;
@@ -163,20 +166,22 @@ public static class Environment
             _cycleStartFraction = 0f;
             Save.Inst.weather = _dayType;
             NightCountdown = CycleLength * (1f - startFraction);
-            while (NightCountdown > DuskLength)
+            while (NightCountdown > DuskLength && !CyclePaused)
             {
                 if (Main.InGameplay) NightCountdown -= Time.deltaTime;
                 yield return null;
             }
+            if (CyclePaused) continue;
 
             if (Save.Inst != world || !Helper.IsHost()) yield break;
             Save.Inst.weather = EnvironmentType.Sunset;
             BarkModule.Alarm("The sun's going down. I should get ready...");
-            while (NightCountdown > 0f)
+            while (NightCountdown > 0f && !CyclePaused)
             {
                 if (Main.InGameplay) NightCountdown -= Time.deltaTime;
                 yield return null;
             }
+            if (CyclePaused) continue;
 
             if (Save.Inst != world || !Helper.IsHost()) yield break;
             NightCountdown = 0f;
@@ -190,14 +195,14 @@ public static class Environment
             bool raided = Raid.Active;
             while (!raided)
             {
-                if (Save.Inst != world || !Helper.IsHost() || Main.CreativeMode ||
-                    Save.Inst.difficulty == MobDifficulty.Peaceful) break;
+                if (Save.Inst != world || !Helper.IsHost() || CyclePaused) break;
                 raided = Raid.Active;
                 yield return null;
             }
-            while (Raid.Active) yield return null;
+            while (Raid.Active && !CyclePaused) yield return null;
 
             if (Save.Inst != world || !Helper.IsHost()) yield break;
+            if (CyclePaused) continue;
             if (!raided) continue;
 
             RollDay(Save.Inst);

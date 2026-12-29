@@ -38,7 +38,8 @@ public static class Intermission
         {
             Environment.Force(EnvironmentType.Dim);
             ScreenFade.FadeIn(1f, 0.3f);
-            Dialogue.ShowEventChain(Save.Inst.id == null ? NewGameIntro : new[] { "The horror continues..." });
+            if (Save.Inst.id == null)
+                Dialogue.ShowEventChain(NewGameIntro);
         }
 
         GenerateWorlds();

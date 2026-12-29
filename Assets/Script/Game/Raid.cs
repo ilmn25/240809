@@ -84,7 +84,7 @@ public static class Raid
     internal static int Kills => _kills;
     internal static int Quota => _waveRules.Quota + _bonusQuota;
     internal static bool Visible =>
-        Save.Inst != null && Save.Inst.difficulty != MobDifficulty.Peaceful &&
+        Save.Inst != null && Save.Inst.difficulty != MobDifficulty.Peaceful && !World.IsHub &&
         (_active || Environment.NightCountdown > 0f);
 
     private static bool RaidsDisabled =>
