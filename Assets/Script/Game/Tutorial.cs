@@ -68,7 +68,7 @@ public static class Tutorial
 
     public static string BuildHudText()
     {
-        if (!Settings.Inst.TutorialEnabled || _progress >= StepCount) return "";
+        if (!Settings.Inst.TutorialEnabled || !Dive.InDive || _progress >= StepCount) return "";
 
         string color = ColorUtility.ToHtmlStringRGB(Color.Lerp(StepColor, StepFlashColor, _stepFlash / StepFlashTime));
         return "\n> <color=#" + color + ">" + BuildLabel(_progress) + "</color>" + ProgressSuffix();
