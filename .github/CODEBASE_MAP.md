@@ -209,7 +209,8 @@ terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wil
 `TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
 Moon / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
 to `Hub` on ESC); bank/quota/bell HP/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
-`RaidHud.Status`), which stays visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
+`RaidHud.Status`; the QUOTA line adds the unbanked bell cargo (`Dive.Cargo`) while in the Abyss so
+progress updates live), which stays visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
 terminal menu; `Land` calls
 `Dive.Launch(moon)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
