@@ -12,6 +12,9 @@ public class Scene
     private const float ShakeEndSpeed = 160f;
     private const float ShakeStartStrength = 0.04f;
     private const float ShakeEndStrength = 1.2f;
+    private const float ShakeBangSpeed = 140f;
+    private const float ShakeBangStrength = 0.6f;
+    private const float ShakeBangDuration = 0.35f;
     private const float FadeShakeSpeedScale = 1.4f;
     private const float FadeShakeStrengthScale = 1.5f;
 
@@ -81,6 +84,14 @@ public class Scene
     private static IEnumerator SwitchOut(Action done)
     {
         float elapsed = 0f;
+        while (elapsed < ShakeBangDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / ShakeBangDuration);
+            ScreenShake.Shake(ShakeBangSpeed, ShakeBangStrength * Mathf.Pow(1f - t, 2f), 0.12f);
+            yield return null;
+        }
+        elapsed = 0f;
         while (elapsed < ShakeDuration)
         {
             elapsed += Time.deltaTime;
