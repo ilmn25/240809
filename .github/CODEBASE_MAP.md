@@ -196,8 +196,9 @@ computes one `Layout` (origin/side, bell cell, terminal cell) reused by `Build`,
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
 structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
-pad is lost). Buying the Ship upgrade from the terminal calls `Ship.ExpandHub` (`Capture` > `ResetHub` >
-`Scene.SwitchWorld(GenType.Ship)`) so the wider pad appears in the hub immediately instead of next landing. `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
+pad is lost). Buying the Ship or Bell armor upgrade from the terminal calls `Ship.RebuildHub` (`Capture` >
+`ResetHub` > `Scene.SwitchWorld(GenType.Ship)`) so the wider pad and the re-armed bell appear in the hub
+immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
 `LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
 (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
 `DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `DiveMeta.CanAfford`/`Spend`/`TryBuy*` use the same `Trade` coin calculator as the shop (`Trade.Count(ItemRecipe.Sources())`): banked `Money` is spent first, carried coins cover the rest via `Trade.TryPay`. `RaidHud`'s BANK line shows `DiveMeta.Funds` (banked + carried). `Resolve` broadcasts
