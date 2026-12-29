@@ -478,6 +478,9 @@ public static class FloatingText
     private static void DrawText(GUIStyle style, Vector3 screen, string text, Color color, float alpha, int size,
         bool shadow)
     {
+        alpha *= 1f - ScreenFade.Alpha;
+        if (alpha <= 0f) return;
+
         style.fontSize = ScaledSize(size);
         GUIContent content = new GUIContent(text);
         Vector2 dimensions = style.CalcSize(content);

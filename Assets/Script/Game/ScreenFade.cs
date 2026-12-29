@@ -16,6 +16,8 @@ public static class ScreenFade
     private static float _fadeDelay = 0f;    // seconds to hold the current alpha before animating
     private static Texture2D _blackTexture;
 
+    public static float Alpha => _alpha;
+
     private static void EnsureTexture()
     {
         if (_blackTexture == null)
