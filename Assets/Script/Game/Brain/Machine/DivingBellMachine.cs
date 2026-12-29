@@ -13,7 +13,7 @@ public class DivingBellInfo : ContainerInfo
 
     public override void OnDestroy(MobInfo info)
     {
-        Dive.Resolve();
+        Dive.Fail();
         base.OnDestroy(info);
     }
 }
@@ -57,6 +57,6 @@ public class DivingBellMachine : ChestMachine
 
         bool partyDown = Save.Inst == null || !Save.Inst.players.Exists(p => !p.IsDelver && !p.Destroyed && p.Health > 0);
         bool bellDead = BellInfo.Health <= 0f;
-        if (partyDown || bellDead) Dive.Resolve();
+        if (partyDown || bellDead) Dive.Fail();
     }
 }

@@ -243,8 +243,8 @@ public partial class GUIMenu
             case MenuScreen.NewGame:
                 if (n == 1) StartNewGame();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(0); }
-                else if (n == 4) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(1); }
+                else if (n == 3) BuyUpgrade(DiveMeta.Inst.TryBuyBellArmor);
+                else if (n == 4) BuyUpgrade(DiveMeta.Inst.TryBuyShip);
                 break;
 
             case MenuScreen.Moon:
@@ -505,32 +505,24 @@ public partial class GUIMenu
         _moonIndex = 0;
     }
 
-    /// <summary>Cycles the loadout rows or buys an upgrade.</summary>
-    private void CycleNewGameSetting(int index)
+    private void BuyUpgrade(System.Func<bool> buy)
     {
-        switch (index)
-        {
-            case 0: // bell armor
-                DiveMeta.Inst.TryBuyBellArmor();
-                break;
-            case 1: // ship size
-                DiveMeta.Inst.TryBuyShip();
-                break;
-        }
+        Audio.PlaySFX(SfxID.Text);
+        buy();
         Render();
     }
 
     private string RenderNewGame() =>
         "1 > Begin\n" +
         "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
-        "3 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
-            UpgradeCost(DiveMeta.Inst.BellArmor >= DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) + "\n" +
-        "4 > Ship (" + Ship.Side +
-            (DiveMeta.Inst.ShipLevel >= Ship.MaxLevel ? "" : " > " + (Ship.Side + 1)) + "): " +
-            UpgradeCost(DiveMeta.Inst.ShipLevel >= Ship.MaxLevel, DiveMeta.Inst.ShipCost) + "\n" +
+        UpgradeRow(3, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +
+        UpgradeRow(4, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost) +
         "\nBanked: " + Trade.Format(DiveMeta.Inst.Money) +
         "\nQuota: " + Trade.Format(DiveMeta.Inst.QuotaProgress) + " / " + Trade.Format(DiveMeta.Inst.Quota) +
             " · " + DiveMeta.Inst.LandingsLeft + " landings left";
+
+    private static string UpgradeRow(int number, string label, int level, int max, int cost) =>
+        $"{number} > {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
 
     private string RenderMoons()
     {

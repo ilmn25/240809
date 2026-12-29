@@ -174,19 +174,21 @@ the pad columns. The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`,
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
 targets the bell. `ShipComputerMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
 `IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
-`Dive.Leave` > host `Dive.Resolve(extracted: true)`, clients send `IntentKind.LeaveDive`. `Dive`
-(`Game/Dive.cs`) values bell contents with `Trade.Worth * stack` (`Cargo`). Leaving banks the cargo into
-`DiveMeta.Money`/`QuotaProgress`; a party wipe (`PlayerInfo.Die`/`CheckAllDowned`) or bell destroyed
-(`DivingBellInfo.OnDestroy`, `DivingBellMachine.OnUpdate` host) resolves as failure and the unbanked
-cargo is lost. Surviving a night raid drops a random relic at the last enemy's death (`Raid.OnEnemyKilled`
-> `DropRelic`), which can be carried back and banked. `Ship.Capture` (host, on `Saves.SaveGameNow` and in
-`Dive.Resolve`) snapshots every static structure and persistent loose item on the pad into
-`DiveMeta.ShipStructures` relative to the spawn anchor; `Ship.Build` restores clones on the next landing,
-so the ship persists across landings (anything off the pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file
-`DiveMeta`) also runs the quota: every `LandingsPerQuota` (3) ended landings (extract or wipe)
-`CompleteLanding` checks `QuotaProgress >= Quota` (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle);
-meeting it advances `QuotaIndex`, missing it resets `DiveMeta` (company over, `Dive.QuotaMissed`).
-`Dive.Resolve` broadcasts `DiveResultMessage` to clients and shows the death/results screen.
+`Dive.Leave` > host extracts, clients send `IntentKind.LeaveDive` > `Dive.ServerLeave`. `Dive`
+(`Game/Dive.cs`) values bell contents with `Trade.Worth * stack` (`Cargo`). Its private `Resolve(bool)`
+ends the landing: `Dive.Fail` (party wipe via `PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy`
+/ `DivingBellMachine.OnUpdate` host) loses the unbanked cargo, `Dive.Leave` banks it into
+`DiveMeta.Money`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
+(`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
+computes one `Layout` (origin/side, bell cell, computer cell) reused by `Build`, `Restore`, `Capture` and
+`ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
+structure and persistent loose item on the pad into `DiveMeta.ShipStructures` relative to the ship anchor;
+`Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
+pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
+`LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
+(starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
+`DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `Resolve` broadcasts
+`DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
 `DiveMeta.Money` in `BeginNewGame` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
 `Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Party size

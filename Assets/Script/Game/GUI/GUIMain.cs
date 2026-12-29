@@ -205,7 +205,7 @@ public static class GUIMain
                 return;
         }
 
-        Dive.Resolve();
+        Dive.Fail();
     }
 
     private static void UpdateHudText()
@@ -225,10 +225,10 @@ public static class GUIMain
         static void UpdateRaidText()
         {
             string raid = GUIMenu.Showing ? "" : RaidHud.Text();
-            string bell = GUIMenu.Showing ? "" : BellHudText();
-            string text = raid.Length > 0 && bell.Length > 0 ? raid + "\n\n" + bell
+            string quota = GUIMenu.Showing ? "" : QuotaHudText();
+            string text = raid.Length > 0 && quota.Length > 0 ? raid + "\n\n" + quota
                         : raid.Length > 0 ? raid
-                        : bell;
+                        : quota;
             Main.GUIRaid.gameObject.SetActive(text.Length > 0);
             Main.GUIRaid.text = text;
         }
@@ -360,7 +360,7 @@ public static class GUIMain
             "\n" + Tint(BuildShortcutsText(), Dim);
     }
 
-    private static string BellHudText()
+    private static string QuotaHudText()
     {
         if (Dive.Bell == null || Save.Inst == null || Save.Inst.current != GenType.Abyss) return "";
         if (DiveMeta.Inst == null) return "";

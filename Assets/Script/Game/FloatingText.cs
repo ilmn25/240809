@@ -49,6 +49,8 @@ public static class FloatingText
     private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
     private static readonly Color MissColor = Color.grey;
     private static readonly Color SpentColor = new Color(1f, 0.55f, 0.45f);
+    private static readonly Color BellLowColor = new Color(0.92f, 0.3f, 0.25f);
+    private static readonly Color BellFullColor = new Color(0.45f, 0.9f, 0.5f);
 
     private static int _nextId;
     private static float _landmarkTimer;
@@ -368,14 +370,13 @@ public static class FloatingText
     private static void DrawBellHealthBar(GUIStyle style)
     {
         if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
-        if (Dive.Bell == null || Dive.Bell.Destroyed || Dive.Bell.MaxHealth <= 0f) return;
-        if (!TryWorldToScreen(Dive.Bell.position + Vector3.up * BellBarHeight, out Vector3 screen)) return;
+        DivingBellInfo bell = Dive.Bell;
+        if (bell == null || bell.Destroyed || bell.MaxHealth <= 0f) return;
+        if (!TryWorldToScreen(bell.position + Vector3.up * BellBarHeight, out Vector3 screen)) return;
 
-        int current = Mathf.CeilToInt(Dive.Bell.Health);
-        int max = Mathf.CeilToInt(Dive.Bell.MaxHealth);
-        int filled = Mathf.Clamp(Mathf.RoundToInt(BellBarCells * Mathf.Clamp01(Dive.Bell.Health / Dive.Bell.MaxHealth)), 0, BellBarCells);
-        string text = "Bell [" + new string('=', filled) + new string('-', BellBarCells - filled) + "] " + current + "/" + max;
-        Color color = Color.Lerp(new Color(0.92f, 0.3f, 0.25f), new Color(0.45f, 0.9f, 0.5f), Dive.Bell.Health / Dive.Bell.MaxHealth);
+        float ratio = Mathf.Clamp01(bell.Health / bell.MaxHealth);
+        string text = $"Bell {AsciiBar.Plain(ratio, BellBarCells)} {Mathf.CeilToInt(bell.Health)}/{Mathf.CeilToInt(bell.MaxHealth)}";
+        Color color = Color.Lerp(BellLowColor, BellFullColor, ratio);
 
         style.font?.RequestCharactersInTexture(text, ScaledSize(WorldLabelSize), FontStyle.Bold);
         DrawText(style, screen, text, color, 1f, WorldLabelSize, true);

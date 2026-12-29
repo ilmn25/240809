@@ -459,7 +459,7 @@ public class PlayerInfo : MobInfo
         if (wasControlled || Main.PlayerInfo == this || Main.PlayerInfo?.Machine == null)
         {
             if (!humansAlive)
-                Dive.Resolve();
+                Dive.Fail();
             else
                 Control.SetNextPlayer();
         }

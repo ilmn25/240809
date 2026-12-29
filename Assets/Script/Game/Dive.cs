@@ -22,7 +22,7 @@ public static class Dive
         QuotaMissed = false;
     }
 
-    public static int ValueOf(Storage storage)
+    private static int ValueOf(Storage storage)
     {
         if (storage?.List == null) return 0;
 
@@ -35,62 +35,69 @@ public static class Dive
         return total;
     }
 
+    /// <summary>Surface the bell: banks the cargo and ends the landing.</summary>
     public static void Leave()
     {
         if (!CanLeave) return;
-        if (Helper.IsHost()) ServerLeave();
+        if (Helper.IsHost()) Resolve(true);
         else Intents.Send(IntentKind.LeaveDive, 0);
     }
 
+    /// <summary>Host side of <see cref="Leave"/>, relayed from a client intent.</summary>
     public static void ServerLeave()
     {
-        if (!CanLeave) return;
-        Resolve(true);
+        if (CanLeave) Resolve(true);
     }
 
-    public static void Resolve(bool extracted = false)
+    /// <summary>Party wiped or bell destroyed: ends the landing and loses the unbanked cargo.</summary>
+    public static void Fail() => Resolve(false);
+
+    private static void Resolve(bool extracted)
     {
         if (Resolved) return;
-        Resolved = true;
-        LastExtracted = extracted;
-        LastCargo = Cargo;
-        QuotaMissed = false;
+
+        int cargo = Cargo;
+        bool quotaMissed = false;
         if (Helper.IsHost() && DiveMeta.Inst != null)
         {
             Ship.Capture();
-            if (extracted) DiveMeta.Inst.Bank(LastCargo);
-            QuotaMissed = DiveMeta.Inst.CompleteLanding();
+            if (extracted) DiveMeta.Inst.Bank(cargo);
+            quotaMissed = DiveMeta.Inst.CompleteLanding();
         }
         if (Save.Inst != null)
         {
             Saves.DeleteSave(Save.Inst.id);
             Save.Inst.id = null;
         }
-        BroadcastResult();
-        GUIMain.GUIMenu?.ShowDeath();
+        BroadcastResult(extracted, cargo, quotaMissed);
+        ShowResult(extracted, cargo, quotaMissed);
     }
 
     public static void RegisterHandlers() => NetworkClient.ReplaceHandler<DiveResultMessage>(OnClientResult, false);
     public static void UnregisterHandlers() => NetworkClient.UnregisterHandler<DiveResultMessage>();
 
-    private static void BroadcastResult()
+    private static void BroadcastResult(bool extracted, int cargo, bool quotaMissed)
     {
-        if (!Helper.IsHost() || !NetworkServer.active || Main.SceneMode != SceneMode.Game) return;
+        if (!Helper.IsHost() || Main.SceneMode != SceneMode.Game) return;
         NetworkServer.SendToAll(new DiveResultMessage
         {
-            extracted = LastExtracted,
-            cargo = LastCargo,
-            quotaMissed = QuotaMissed,
+            extracted = extracted,
+            cargo = cargo,
+            quotaMissed = quotaMissed,
         });
     }
 
     private static void OnClientResult(DiveResultMessage msg)
     {
-        if (Resolved) return;
+        if (!Resolved) ShowResult(msg.extracted, msg.cargo, msg.quotaMissed);
+    }
+
+    private static void ShowResult(bool extracted, int cargo, bool quotaMissed)
+    {
         Resolved = true;
-        LastExtracted = msg.extracted;
-        LastCargo = msg.cargo;
-        QuotaMissed = msg.quotaMissed;
+        LastExtracted = extracted;
+        LastCargo = cargo;
+        QuotaMissed = quotaMissed;
         if (Save.Inst != null) Save.Inst.id = null;
         GUIMain.GUIMenu?.ShowDeath();
     }

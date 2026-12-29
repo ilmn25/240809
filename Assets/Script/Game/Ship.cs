@@ -1,23 +1,56 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>The diving-bell ship: an unbreakable floor pad at the spawn point carrying the
+/// bell and the ship computer. Structures and loose items resting on the pad are snapshotted
+/// into <see cref="DiveMeta.ShipStructures"/> and restored on the next landing.</summary>
 public static class Ship
 {
     public const int BaseSide = 6;
     public const int MaxLevel = 4;
 
+    private const int BellSize = 2;
+
     public static int Side => BaseSide + (DiveMeta.Inst?.ShipLevel ?? 0);
 
-    public static Vector3Int Origin(Vector3Int spawn, int side, int floorY) =>
-        new Vector3Int(spawn.x - side / 2, floorY, spawn.z - side / 2);
-
-    public static bool ColumnInside(int x, int z)
+    private readonly struct Layout
     {
-        if (Save.Inst == null || Save.Inst.shipSide <= 0) return false;
-        Vector3Int origin = Save.Inst.shipOrigin;
-        int side = Save.Inst.shipSide;
-        return x >= origin.x && x < origin.x + side && z >= origin.z && z < origin.z + side;
+        public readonly Vector3Int Origin;
+        public readonly int Side;
+
+        public Layout(Vector3Int origin, int side)
+        {
+            Origin = origin;
+            Side = side;
+        }
+
+        public int FloorY => Origin.y;
+        public int TopY => Origin.y + 1;
+        public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
+        public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
+        public Vector3Int ComputerCell => BellCell + new Vector3Int(BellSize, 0, 0);
+
+        public bool ContainsColumn(int x, int z) =>
+            x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
+
+        public bool Contains(Vector3Int cell) => cell.y >= TopY && ContainsColumn(cell.x, cell.z);
+
+        public bool Reserved(Vector3Int cell)
+        {
+            if (cell == ComputerCell) return true;
+            return cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
+                   cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
+        }
     }
+
+    private static Layout? SavedLayout()
+    {
+        if (Save.Inst == null || Save.Inst.shipSide <= 0) return null;
+        return new Layout(Save.Inst.shipOrigin, Save.Inst.shipSide);
+    }
+
+    public static bool ColumnInside(int x, int z) =>
+        SavedLayout() is { } layout && layout.ContainsColumn(x, z);
 
     public static void Build(World world)
     {
@@ -26,60 +59,53 @@ public static class Ship
         if (floorY < 0) return;
 
         int side = Side;
-        Vector3Int origin = Origin(spawn, side, floorY);
-        int floorBlock = Block.ConvertID(ID.ShipFloor);
-        int topY = floorY + 1;
+        Layout layout = new Layout(
+            new Vector3Int(spawn.x - side / 2, floorY, spawn.z - side / 2), side);
+
+        int floor = Block.ConvertID(ID.ShipFloor);
         for (int x = 0; x < side; x++)
             for (int z = 0; z < side; z++)
             {
-                GenBlocks.SetBlock(world, origin.x + x, floorY, origin.z + z, floorBlock);
-                GenBlocks.SetBlock(world, origin.x + x, topY, origin.z + z, 0);
+                GenBlocks.SetBlock(world, layout.Origin.x + x, layout.FloorY, layout.Origin.z + z, floor);
+                GenBlocks.SetBlock(world, layout.Origin.x + x, layout.TopY, layout.Origin.z + z, 0);
             }
 
         if (Save.Inst != null)
         {
-            Save.Inst.shipOrigin = origin;
+            Save.Inst.shipOrigin = layout.Origin;
             Save.Inst.shipSide = side;
         }
 
-        int bellX = origin.x + (side - 2) / 2;
-        int bellZ = origin.z + (side - 2) / 2;
-        GenBlocks.PlaceEntity(world, new Vector3Int(bellX, topY, bellZ), ID.DivingBell);
-        GenBlocks.PlaceEntity(world, new Vector3Int(bellX + 2, topY, bellZ), ID.ShipComputer);
-        Restore(world, spawn, floorY, origin, side, bellX, bellZ);
+        GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
+        GenBlocks.PlaceEntity(world, layout.ComputerCell, ID.ShipComputer);
+        Restore(world, layout);
     }
 
-    private static void Restore(World world, Vector3Int spawn, int floorY, Vector3Int origin, int side, int bellX, int bellZ)
+    private static void Restore(World world, Layout layout)
     {
         List<Info> stored = DiveMeta.Inst?.ShipStructures;
         if (stored == null) return;
 
-        Vector3 anchor = new Vector3(spawn.x, floorY, spawn.z);
         foreach (Info entry in stored)
         {
             if (entry == null) continue;
-            Vector3 position = anchor + entry.position;
+            Vector3 position = layout.Anchor + entry.position;
             Vector3Int cell = Vector3Int.FloorToInt(position);
-            if (cell.x < origin.x || cell.x >= origin.x + side || cell.z < origin.z || cell.z >= origin.z + side) continue;
-            if (cell.y < origin.y + 1) continue;
-            if (cell.x >= bellX && cell.x <= bellX + 2 && cell.z >= bellZ && cell.z <= bellZ + 1) continue;
-            Chunk chunk = GenBlocks.ChunkAt(world, cell);
-            if (chunk == null) continue;
+            if (!layout.Contains(cell) || layout.Reserved(cell)) continue;
+            if (GenBlocks.ChunkAt(world, cell) is not { } chunk) continue;
+
             Info copy = Clone(entry);
             copy.position = position;
             (copy is ItemInfo ? chunk.DynamicEntity : chunk.StaticEntity).Add(copy);
         }
     }
 
+    /// <summary>Host: snapshot everything kept on the pad, relative to the ship anchor.</summary>
     public static void Capture()
     {
-        if (!Helper.IsHost() || Save.Inst == null || DiveMeta.Inst == null) return;
-        if (Save.Inst.shipSide <= 0) return;
+        if (!Helper.IsHost() || DiveMeta.Inst == null) return;
+        if (SavedLayout() is not { } layout) return;
         if (!Save.Inst.worlds.TryGetValue(GenType.Abyss, out World world)) return;
-
-        Vector3Int origin = Save.Inst.shipOrigin;
-        int side = Save.Inst.shipSide;
-        Vector3 anchor = new Vector3(world.SpawnPoint.x, origin.y, world.SpawnPoint.z);
 
         EntityStaticLoad.SnapshotActiveToChunks();
 
@@ -87,35 +113,46 @@ public static class Ship
         HashSet<string> seen = new HashSet<string>();
         void Consider(Info info)
         {
-            if (info == null || !seen.Add(info.uid)) return;
-            if (info.id == ID.DivingBell || info.id == ID.ShipComputer || info is BlockInfo) return;
-            if (info is not (StructureInfo or ItemInfo)) return;
-            if (info is ItemInfo itemInfo && !itemInfo.Persists) return;
+            if (info == null || !seen.Add(info.uid) || !Kept(info)) return;
             Vector3Int cell = Vector3Int.FloorToInt(info.position);
-            if (cell.x < origin.x || cell.x >= origin.x + side || cell.z < origin.z || cell.z >= origin.z + side) return;
-            if (cell.y < origin.y + 1) return;
+            if (!layout.Contains(cell) || layout.Reserved(cell)) return;
+
             Info copy = Clone(info);
-            copy.position -= anchor;
+            copy.position -= layout.Anchor;
             captured.Add(copy);
         }
 
-        Vector3Int minChunk = World.GetChunkCoordinate(new Vector3(origin.x, origin.y, origin.z));
-        Vector3Int maxChunk = World.GetChunkCoordinate(new Vector3(origin.x + side - 1, origin.y + World.ChunkSize, origin.z + side - 1));
-        for (int cx = minChunk.x; cx <= maxChunk.x; cx += World.ChunkSize)
-            for (int cy = minChunk.y; cy <= maxChunk.y; cy += World.ChunkSize)
-                for (int cz = minChunk.z; cz <= maxChunk.z; cz += World.ChunkSize)
-                {
-                    Chunk chunk = world[new Vector3Int(cx, cy, cz)];
-                    if (chunk == null || chunk == Chunk.Zero) continue;
-                    foreach (Info info in chunk.StaticEntity) Consider(info);
-                    foreach (Info info in chunk.DynamicEntity) Consider(info);
-                }
-
+        foreach (Chunk chunk in ChunksOver(world, layout))
+        {
+            foreach (Info info in chunk.StaticEntity) Consider(info);
+            foreach (Info info in chunk.DynamicEntity) Consider(info);
+        }
         foreach (EntityMachine machine in EntityItemLoad.ActiveEntities)
-            if (machine?.Info != null) Consider(machine.Info);
+            if (machine != null) Consider(machine.Info);
 
         DiveMeta.Inst.ShipStructures = captured;
         DiveMeta.Save();
+    }
+
+    private static bool Kept(Info info) => info switch
+    {
+        ItemInfo item => item.Persists,
+        BlockInfo => false,
+        StructureInfo => info.id != ID.DivingBell && info.id != ID.ShipComputer,
+        _ => false,
+    };
+
+    private static IEnumerable<Chunk> ChunksOver(World world, Layout layout)
+    {
+        Vector3Int min = World.GetChunkCoordinate(new Vector3(layout.Origin.x, layout.FloorY, layout.Origin.z));
+        Vector3Int max = World.GetChunkCoordinate(new Vector3(
+            layout.Origin.x + layout.Side - 1, layout.FloorY + World.ChunkSize, layout.Origin.z + layout.Side - 1));
+
+        for (int x = min.x; x <= max.x; x += World.ChunkSize)
+            for (int y = min.y; y <= max.y; y += World.ChunkSize)
+                for (int z = min.z; z <= max.z; z += World.ChunkSize)
+                    if (world[new Vector3Int(x, y, z)] is { } chunk && chunk != Chunk.Zero)
+                        yield return chunk;
     }
 
     private static Info Clone(Info info) => Helper.DeserializeObject<Info>(Helper.SerializeObject(info));

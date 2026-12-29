@@ -4,6 +4,17 @@ using UnityEngine;
 [System.Serializable]
 public class DiveMeta
 {
+    public const int LandingsPerQuota = 3;
+    public const int MaxBellArmor = 3;
+    public const int PartySize = 3;
+
+    private const int Silver = Trade.CopperPerSilver;
+    private const float QuotaGrowth = 1.5f;
+    private const int BellArmorBaseCost = 5 * Silver;
+    private const int ShipBaseCost = 10 * Silver;
+    private const int BellBaseHealth = 500;
+    private const int BellHealthPerArmor = 350;
+
     public static DiveMeta Inst;
 
     public int Money;
@@ -14,12 +25,6 @@ public class DiveMeta
     public int LandingsLeft;
     public List<Info> ShipStructures = new();
 
-    public const int LandingsPerQuota = 3;
-    public const int MaxBellArmor = 3;
-    public const int PartySize = 3;
-
-    private const int Silver = Trade.CopperPerSilver;
-
     public static void Initialize()
     {
         Inst = Helper.FileLoad<DiveMeta>("DiveMeta") ?? new DiveMeta();
@@ -29,11 +34,12 @@ public class DiveMeta
     public static void Save() => Helper.FileSave(Inst, "DiveMeta");
 
     public int Quota => QuotaFor(QuotaIndex);
-    public static int QuotaFor(int index) => Mathf.RoundToInt(Dive.BaseQuota * LandingsPerQuota * Mathf.Pow(1.5f, index));
+    public static int QuotaFor(int index) =>
+        Mathf.RoundToInt(Dive.BaseQuota * LandingsPerQuota * Mathf.Pow(QuotaGrowth, index));
 
-    public int BellArmorCost => (BellArmor + 1) * 5 * Silver;
-    public int ShipCost => (ShipLevel + 1) * 10 * Silver;
-    public static int BellHealthFor(int armor) => 500 + armor * 350;
+    public int BellArmorCost => (BellArmor + 1) * BellArmorBaseCost;
+    public int ShipCost => (ShipLevel + 1) * ShipBaseCost;
+    public static int BellHealthFor(int armor) => BellBaseHealth + armor * BellHealthPerArmor;
 
     public bool CanAfford(int cost) => Money >= cost;
 
@@ -65,7 +71,7 @@ public class DiveMeta
     }
 
     /// <summary>Counts one ended landing (extract or wipe). Returns true when the quota
-    /// check fails and the company run is over (meta reset).</summary>
+    /// check fails and the company is done: the run's meta is reset.</summary>
     public bool CompleteLanding()
     {
         if (LandingsLeft > 1)
@@ -82,8 +88,19 @@ public class DiveMeta
             Save();
             return false;
         }
-        Inst = new DiveMeta { LandingsLeft = LandingsPerQuota };
-        Save();
+        Reset();
         return true;
+    }
+
+    private void Reset()
+    {
+        Money = 0;
+        BellArmor = 0;
+        ShipLevel = 0;
+        QuotaIndex = 0;
+        QuotaProgress = 0;
+        LandingsLeft = LandingsPerQuota;
+        ShipStructures.Clear();
+        Save();
     }
 }
