@@ -12,7 +12,7 @@ class MobChase : MobState {
             Machine.SetState<DefaultState>();
             return;
         }
-        if (Info.Target == null || Vector3.Distance(Machine.transform.position, Info.Target.position) < Info.DistAttack)
+        if (Info.Target == null || Info.TargetDistance < Info.DistAttack)
             Info.PathingStatus = PathingStatus.Reached;  
     }
 }

@@ -51,7 +51,7 @@ public class HostileMeleeMachine : GroundMobMachine
 
         // Dodge back instead of swinging every so often.
         if (_melee != null && _melee.EvadeChance > 0f && Info.Target != null &&
-            Vector3.Distance(Info.Target.position, transform.position) < Info.DistAttack &&
+            Info.TargetDistance < Info.DistAttack &&
             Random.value < _melee.EvadeChance)
         {
             SetState<MobEvade>();

@@ -82,7 +82,7 @@ public abstract class PathingModule : MobModule
         }
 
         
-        if (Helper.SquaredDistance(Machine.transform.position, Info.Target.position) < 1)
+        if (Info.TargetDistance < 1f)
         {
             Info.PathingStatus = PathingStatus.Reached; 
             return true;

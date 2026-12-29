@@ -58,6 +58,8 @@ public class RangedProjectileInfo : ProjectileInfo
             }
 
             IActionPrimary target = HitBuffer[i].GetComponent<IActionPrimaryAttack>();
+            if (target == null && projectile.SourceInfo?.HitboxType == HitboxType.Enemy)
+                target = HitBuffer[i].GetComponent<IActionPrimaryResource>();
             if (target == null || projectile.SourceInfo.Machine == (Machine)target) continue;
 
             Info targetInfo = ((Machine)target).GetModule<Info>();

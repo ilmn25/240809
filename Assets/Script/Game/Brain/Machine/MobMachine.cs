@@ -125,7 +125,7 @@ public class MobMachine : EntityMachine, IActionPrimaryAttack
     {
         if (Info.Target == null) return false;
 
-        if (Vector3.Distance(Info.Target.position, transform.position) < Info.DistAttack)
+        if (Info.TargetDistance < Info.DistAttack)
         {
             Info.AimPosition = Info.Target.position;
             StartMeleeAttack();

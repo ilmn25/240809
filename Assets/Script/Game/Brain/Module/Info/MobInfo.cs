@@ -140,6 +140,20 @@ public class MobInfo : DynamicInfo
         return direction;
     }
 
+    /// <summary>Distance to the target's body instead of its centre point, so a bulky
+    /// structure (the 2x2 diving bell, a door) is in melee reach at its edge.</summary>
+    public float TargetDistance
+    {
+        get
+        {
+            if (Target == null) return float.MaxValue;
+            float distance = Vector3.Distance(Machine.transform.position, Target.position);
+            if (Target is StructureInfo && Entity.Dictionary.TryGetValue(Target.id, out Entity entity))
+                distance -= Mathf.Max(entity.Bounds.x, entity.Bounds.z) * 0.5f;
+            return Mathf.Max(0f, distance);
+        }
+    }
+
     /// <summary>Height above an entity's feet that an AI aims a projectile at — the body,
     /// not the ground it stands on. Aiming at the feet lands the shot in the floor.</summary>
     public const float AimBodyHeight = 0.55f;

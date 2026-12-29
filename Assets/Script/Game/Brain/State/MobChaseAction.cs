@@ -28,7 +28,7 @@ class MobChaseAction : MobState {
         }
         float engageRange = GetEngageRange();
         if (Info.ActionType != IActionType.PickUp && Info.IsGrounded &&
-            (Info.Target == null || Helper.SquaredDistance(Machine.transform.position, Info.Target.position) < engageRange * engageRange))
+            (Info.Target == null || Info.TargetDistance < engageRange))
             Info.PathingStatus = PathingStatus.Reached;
 
         // Target died/cleared or we're stuck — drop it and let the brain pick the next action.
