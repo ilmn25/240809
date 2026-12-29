@@ -10,7 +10,6 @@ public static class Dive
     public static bool LastExtracted;
     public static int LastCargo;
     public static bool QuotaMissed;
-    private static bool _launching;
 
     public static bool InDive => Save.Inst != null && Save.Inst.current == GenType.Abyss;
 
@@ -20,7 +19,6 @@ public static class Dive
     public static void Reset()
     {
         Bell = null;
-        _launching = false;
         Resolved = false;
         LastExtracted = false;
         LastCargo = 0;
@@ -64,10 +62,9 @@ public static class Dive
     /// <summary>Host: leaves the ship hub for the chosen moon on a freshly generated dive world.</summary>
     public static void Launch(Moon moon)
     {
-        if (_launching || !Helper.IsHost() || !World.IsHub || DiveMeta.Inst == null) return;
+        if (Scene.Busy || !Helper.IsHost() || !World.IsHub || DiveMeta.Inst == null) return;
         if (!DiveMeta.Inst.CanAfford(moon.Cost)) return;
 
-        _launching = true;
         DiveMeta.Inst.Spend(moon.Cost);
         Ship.Capture();
         Save save = Save.Inst;

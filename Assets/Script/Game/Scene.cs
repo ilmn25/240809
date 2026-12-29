@@ -79,8 +79,6 @@ public class Scene
         }
     }
 
-    /// <summary>Ramps the screen shake up to a violent peak, keeps it escalating through the
-    /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
     private static IEnumerator ShakeBang()
     {
         float elapsed = 0f;
@@ -93,6 +91,8 @@ public class Scene
         }
     }
 
+    /// <summary>Ramps the screen shake up to a violent peak, keeps it escalating through the
+    /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
     private static IEnumerator SwitchOut(Action done)
     {
         yield return ShakeBang();
