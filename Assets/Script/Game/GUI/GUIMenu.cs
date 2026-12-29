@@ -236,27 +236,26 @@ public partial class GUIMenu
         switch (_screen)
         {
             case MenuScreen.Main:
-                if (HasExistingRun)
-                {
-                    if (n == 1) { Audio.PlaySFX(SfxID.Text); ContinueLatestSave(); }
-                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.NewGame; _returnScreen = MenuScreen.Main; TransitionTo(MenuScreen.Confirm); }
-                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
-                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
-                    else if (n == 5) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
-                }
-                else
-                {
-                    if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Host); }
-                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
-                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
-                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
-                }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Host); }
+                else if (n == 2) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
+                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
+                else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
                 break;
 
             case MenuScreen.Host:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                if (HasExistingRun)
+                {
+                    if (n == 1) { Audio.PlaySFX(SfxID.Text); ContinueLatestSave(); }
+                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.NewGame; _returnScreen = MenuScreen.Host; TransitionTo(MenuScreen.Confirm); }
+                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
+                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                }
+                else
+                {
+                    if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
+                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
+                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                }
                 break;
 
             case MenuScreen.Hub:
@@ -367,7 +366,8 @@ public partial class GUIMenu
         }
         else if (_confirmAction == ConfirmAction.NewGame)
         {
-            TransitionTo(MenuScreen.Host);
+            ResetMoonSelection();
+            BeginNewGame();
         }
         else if (_confirmAction == ConfirmAction.NoFunds)
         {
@@ -427,10 +427,8 @@ public partial class GUIMenu
     {
         return _screen switch
         {
-            MenuScreen.Main => Header("MORIMORI") + (HasExistingRun
-                ? "1 > Continue\n2 > New Game\n3 > Join\n4 > Settings\n5 > Quit Game"
-                : "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game"),
-            MenuScreen.Host => Header("Host") + "1 > New\n2 > Load\n\nIP: " + Server.HostEndpoint() + "\n3 > Copy IP Address",
+            MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Join\n3 > Settings\n4 > Quit Game",
+            MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.Hub => Header("Terminal") + RenderHub(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
@@ -583,6 +581,15 @@ public partial class GUIMenu
         _confirmMessage = $"You do not have the funds for {label} ({Trade.Format(cost)}).";
         _returnScreen = _screen;
         TransitionTo(MenuScreen.Confirm);
+    }
+
+    private string RenderHost()
+    {
+        string options = HasExistingRun
+            ? "1 > Continue\n2 > New Game\n3 > Load"
+            : "1 > New\n2 > Load";
+        string copy = HasExistingRun ? "4 > Copy IP Address" : "3 > Copy IP Address";
+        return options + "\n\nIP: " + Server.HostEndpoint() + "\n" + copy;
     }
 
     private string RenderHub() =>

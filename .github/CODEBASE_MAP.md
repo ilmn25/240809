@@ -205,7 +205,7 @@ immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
-`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Main menu shows `Continue` (loads the newest `Saves.Inst.List` entry) when a save exists; `New Game` then confirms (`ConfirmAction.NewGame`) before `Host`. Intermission intro dialogue only shows when `Save.Inst.id == null` (brand-new run).
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue only shows when `Save.Inst.id == null` (brand-new run).
 `TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
 Moon / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
 to `Hub` on ESC); bank/quota/bell HP/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
