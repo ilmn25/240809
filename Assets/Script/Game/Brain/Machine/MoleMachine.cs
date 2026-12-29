@@ -39,7 +39,7 @@ public class MoleMachine : HostileMeleeMachine
     private int _shotsLeft;
     private float _burrowAt;
 
-    public static new Info CreateInfo()
+    public static Info CreateInfo()
     {
         return new MoleInfo
         {

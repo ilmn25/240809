@@ -11,7 +11,7 @@ public class GiantWormSegmentMachine : MobMachine
     private Collider _collider;
     private Coroutine _hitReaction;
 
-    public static new Info CreateInfo()
+    public static Info CreateInfo()
     {
         return new GiantWormSegmentInfo
         {

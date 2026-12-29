@@ -49,7 +49,7 @@ public class GiantWormMachine : GroundMobMachine
     private Vector3 _emergeTarget;
     private bool _hasEmergeTarget;
 
-    public static new Info CreateInfo()
+    public static Info CreateInfo()
     {
         return new EnemyInfo
         {
