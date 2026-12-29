@@ -91,7 +91,7 @@ public static class Intermission
             Busy = false;
             yield break;
         }
-        yield return new WaitForSeconds(2.1f);
+        yield return new WaitForSeconds(3.5f);
         ScreenFade.FadeIn(LandFadeDuration, LandFadeDelay);
         Active = false;
         Busy = false;
