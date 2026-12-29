@@ -66,6 +66,7 @@ public static class Dive
     {
         if (Resolved) return;
 
+        if (Helper.IsHost() && Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
         int cargo = Cargo;
         bool quotaMissed = false;
         if (Helper.IsHost() && DiveMeta.Inst != null)
@@ -86,7 +87,6 @@ public static class Dive
     private static void ReturnToHub()
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
-        if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
         RefillParty();
         Ship.ResetHub();
         Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true);
