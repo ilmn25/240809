@@ -224,11 +224,12 @@ public static class GUIMain
 
         static void UpdateRaidText()
         {
-            string raid = GUIMenu.Showing ? "" : RaidHud.Text();
-            string quota = GUIMenu.Showing ? "" : QuotaHudText();
-            string text = raid.Length > 0 && quota.Length > 0 ? raid + "\n\n" + quota
+            bool show = !GUIMenu.Showing || GUIMenu.TerminalShowing;
+            string raid = show ? RaidHud.Text() : "";
+            string status = show ? RaidHud.Status() : "";
+            string text = raid.Length > 0 && status.Length > 0 ? raid + "\n\n" + status
                         : raid.Length > 0 ? raid
-                        : quota;
+                        : status;
             Main.GUIRaid.gameObject.SetActive(text.Length > 0);
             Main.GUIRaid.text = text;
         }
@@ -358,14 +359,6 @@ public static class GUIMain
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
             (construction.Length > 0 ? "\n" + construction : "") +
             "\n" + Tint(BuildShortcutsText(), Dim);
-    }
-
-    private static string QuotaHudText()
-    {
-        if (Dive.Bell == null || Save.Inst == null || Save.Inst.current != GenType.Abyss) return "";
-        if (DiveMeta.Inst == null) return "";
-        return $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(DiveMeta.Inst.QuotaProgress, DiveMeta.Inst.Quota), DiveMeta.Inst.Quota, 12)} " +
-               $"{DiveMeta.Inst.QuotaProgress}/{DiveMeta.Inst.Quota}</color>";
     }
 
     private static void UpdateHoveredTooltip()

@@ -29,6 +29,7 @@
                 {
                     progress += Time.unscaledDeltaTime * speed;
                     int target = Mathf.Min(line.Length, Mathf.FloorToInt(progress));
+                    target = PastOpenTag(line, target);
                     if (target > shown)
                     {
                         textBox.text = line.Substring(0, target);
@@ -38,6 +39,16 @@
                     yield return null;
                 }
             }
+        }
+
+        private static int PastOpenTag(string line, int target)
+        {
+            if (target >= line.Length) return target;
+            int open = line.LastIndexOf('<', target);
+            int close = line.LastIndexOf('>', target);
+            if (open <= close) return target;
+            int end = line.IndexOf('>', open);
+            return end < 0 ? line.Length : end + 1;
         }
  
     }

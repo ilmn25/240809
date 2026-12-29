@@ -5,6 +5,7 @@ public static class RaidHud
     private const int BarCells = 12;
     private const string Red = "#EF5350";
     private const string Dim = "#9AA0A6";
+    private const string QuotaColor = "#FFEE58";
 
     public static string Text()
     {
@@ -22,5 +23,22 @@ public static class RaidHud
         string bar = AsciiBar.Of(Raid.Kills, Raid.Quota, BarCells);
         return $"<color={Red}>RAID: {Raid.Name}</color>  Wave {Raid.Wave}\n" +
                $"<color={Red}>{bar}</color> <color={Dim}>{Raid.Quota - Raid.Kills} left</color>";
+    }
+
+    public static string Status()
+    {
+        if (Save.Inst == null || DiveMeta.Inst == null) return "";
+        if (!World.IsHub && !Dive.InDive) return "";
+
+        DiveMeta meta = DiveMeta.Inst;
+        DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
+        bool bellAlive = bell != null && !bell.Destroyed;
+        float bellMax = bellAlive ? bell.MaxHealth : DiveMeta.BellHealthFor(meta.BellArmor);
+        float bellHealth = bellAlive ? bell.Health : bellMax;
+
+        return $"<color={Dim}>BANK</color> {Trade.Format(meta.Money)}\n" +
+               $"<color={QuotaColor}>QUOTA</color> <color={QuotaColor}>{AsciiBar.Of(Mathf.Min(meta.QuotaProgress, meta.Quota), meta.Quota, BarCells)} {meta.QuotaProgress}/{meta.Quota}</color>\n" +
+               $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}\n" +
+               $"<color={Dim}>LANDINGS</color> {meta.LandingsLeft} left";
     }
 }

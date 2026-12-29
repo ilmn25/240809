@@ -31,8 +31,6 @@ public static class FloatingText
     private const int WorldLabelSize = 20;
     private const float WorldLabelHeight = 1.9f;
     private const float WorldLabelRadius = 12f;
-    private const float BellBarHeight = 2.6f;
-    private const int BellBarCells = 12;
     private static readonly Color DamageLabelColor = new Color(1f, 0.45f, 0.3f);
 
     private static readonly ID[] Landmarks = { ID.OwlStatue, ID.UpgradeCache };
@@ -49,8 +47,6 @@ public static class FloatingText
     private static readonly Color EvadeColor = new Color(0.6f, 0.9f, 1f);
     private static readonly Color MissColor = Color.grey;
     private static readonly Color SpentColor = new Color(1f, 0.55f, 0.45f);
-    private static readonly Color BellLowColor = new Color(0.92f, 0.3f, 0.25f);
-    private static readonly Color BellFullColor = new Color(0.45f, 0.9f, 0.5f);
 
     private static int _nextId;
     private static float _landmarkTimer;
@@ -219,7 +215,6 @@ public static class FloatingText
         DrawLandmarks(style);
         DrawStatusLabels(style);
         DrawDamage(style);
-        DrawBellHealthBar(style);
 
         UnityEngine.GUI.color = Color.white;
     }
@@ -365,21 +360,6 @@ public static class FloatingText
             style.font?.RequestCharactersInTexture(label.Text, ScaledSize(WorldLabelSize), FontStyle.Bold);
             DrawText(style, screen, label.Text, label.Color, 1f, WorldLabelSize, true);
         }
-    }
-
-    private static void DrawBellHealthBar(GUIStyle style)
-    {
-        if (Main.SceneMode != SceneMode.Game || Intermission.Active) return;
-        DivingBellInfo bell = Dive.Bell;
-        if (bell == null || bell.Destroyed || bell.MaxHealth <= 0f) return;
-        if (!TryWorldToScreen(bell.position + Vector3.up * BellBarHeight, out Vector3 screen)) return;
-
-        float ratio = Mathf.Clamp01(bell.Health / bell.MaxHealth);
-        string text = $"Bell {AsciiBar.Plain(ratio, BellBarCells)} {Mathf.CeilToInt(bell.Health)}/{Mathf.CeilToInt(bell.MaxHealth)}";
-        Color color = Color.Lerp(BellLowColor, BellFullColor, ratio);
-
-        style.font?.RequestCharactersInTexture(text, ScaledSize(WorldLabelSize), FontStyle.Bold);
-        DrawText(style, screen, text, color, 1f, WorldLabelSize, true);
     }
 
     private static void UpdateDamageCache()

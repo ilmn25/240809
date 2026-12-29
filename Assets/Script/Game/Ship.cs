@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>The diving-bell ship: an unbreakable floor pad at the spawn point carrying the
-/// bell and the ship computer. Structures and loose items resting on the pad are snapshotted
+/// bell and the ship terminal. Structures and loose items resting on the pad are snapshotted
 /// into <see cref="DiveMeta.ShipStructures"/> and restored on the next landing.</summary>
 public static class Ship
 {
@@ -28,7 +28,7 @@ public static class Ship
         public int TopY => Origin.y + 1;
         public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
-        public Vector3Int ComputerCell => BellCell + new Vector3Int(BellSize, 0, 0);
+        public Vector3Int TerminalCell => BellCell + new Vector3Int(BellSize, 0, 0);
 
         public bool ContainsColumn(int x, int z) =>
             x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
@@ -37,7 +37,7 @@ public static class Ship
 
         public bool Reserved(Vector3Int cell)
         {
-            if (cell == ComputerCell) return true;
+            if (cell == TerminalCell) return true;
             return cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
                    cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
         }
@@ -73,7 +73,7 @@ public static class Ship
         if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
-        GenBlocks.PlaceEntity(world, layout.ComputerCell, ID.ShipComputer);
+        GenBlocks.PlaceEntity(world, layout.TerminalCell, ID.ShipComputer);
         Restore(world, layout);
     }
 

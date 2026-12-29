@@ -180,7 +180,7 @@ ends the landing: `Dive.Fail` (party wipe via `PlayerInfo.Die`/`CheckAllDowned`,
 / `DivingBellMachine.OnUpdate` host) loses the unbanked cargo, `Dive.Leave` banks it into
 `DiveMeta.Money`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
 (`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
-computes one `Layout` (origin/side, bell cell, computer cell) reused by `Build`, `Restore`, `Capture` and
+computes one `Layout` (origin/side, bell cell, terminal cell) reused by `Build`, `Restore`, `Capture` and
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
 structure and persistent loose item on the pad into `DiveMeta.ShipStructures` relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
@@ -192,7 +192,10 @@ pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quo
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
 `Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`).
-`ShipComputerMachine` in the hub opens `GUIMenu.OpenHub` (same Loadout screen); `Land` calls
+`ShipComputerMachine` (display name "Terminal") in the hub opens `GUIMenu.OpenHub`, the green monospace
+`TERMINAL` screen (`GUIMenu.IsTerminalScreen`); bank/quota/bell HP/landings live in the bottom-right
+`GUIRaid` HUD (`RaidHud.Text` + `RaidHud.Status`), which stays visible while the terminal is open
+(`GUIMenu.TerminalShowing`), not in the terminal menu; `Land` calls
 `Dive.Launch(moon)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
 `Dive.Resolve`: extraction banks cargo, wipe loses it; `CompleteLanding` quota miss resets `DiveMeta`
