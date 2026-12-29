@@ -142,6 +142,20 @@ public static class Trade
         return total;
     }
 
+    /// <summary>Total copper value of everything the given storage holds.</summary>
+    public static int Worth(Storage storage)
+    {
+        if (storage?.List == null) return 0;
+
+        int total = 0;
+        foreach (ItemSlot slot in storage.List)
+        {
+            if (slot == null || slot.ID == ID.Null || slot.Stack <= 0) continue;
+            total += Worth(slot.ID) * slot.Stack;
+        }
+        return total;
+    }
+
     public static bool TryPay(int coins) => TryPay(ID.Null, 0, coins);
 
     public static bool CanAfford(ID item, int amount, int coins)

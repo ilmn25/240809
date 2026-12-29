@@ -614,7 +614,7 @@ public partial class GUIMenu
     }
 
     private static string UpgradeCost(bool maxed, int cost) =>
-        maxed ? "MAX" : Trade.Colored(Trade.Format(cost), DiveMeta.Inst.Money >= cost);
+        maxed ? "MAX" : Trade.Colored(Trade.Format(cost), DiveMeta.Inst.CanAfford(cost));
 
     private void ConfirmLanding()
     {

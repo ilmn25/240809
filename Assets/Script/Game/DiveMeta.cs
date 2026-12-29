@@ -38,7 +38,9 @@ public class DiveMeta
     public int ShipCost => (ShipLevel + 1) * ShipBaseCost;
     public static int BellHealthFor(int armor) => BellBaseHealth + armor * BellHealthPerArmor;
 
-    public bool CanAfford(int cost) => Money >= cost;
+    public bool CanAfford(int cost) => Funds >= cost;
+
+    private int Funds => Money + Trade.Count(ItemRecipe.Sources());
 
     public void Bank(int copper)
     {
@@ -51,7 +53,7 @@ public class DiveMeta
     public void Spend(int cost)
     {
         if (cost <= 0) return;
-        Money -= cost;
+        Pay(cost);
         Save();
     }
 
@@ -60,11 +62,18 @@ public class DiveMeta
 
     private bool TryBuy(ref int level, int max, int cost)
     {
-        if (level >= max || Money < cost) return false;
-        Money -= cost;
+        if (level >= max || !CanAfford(cost)) return false;
+        Pay(cost);
         level++;
         Save();
         return true;
+    }
+
+    private void Pay(int cost)
+    {
+        int banked = Mathf.Min(Money, cost);
+        Money -= banked;
+        if (cost > banked) Trade.TryPay(cost - banked);
     }
 
     /// <summary>Counts one ended landing (extract or wipe). Returns true when the quota

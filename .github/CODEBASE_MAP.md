@@ -187,7 +187,7 @@ can hit it, `operationType None`, right-click opens its storage); `MobMachine.Fi
 targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
 `IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
 `Dive.Leave` > host extracts, clients send `IntentKind.LeaveDive` > `Dive.ServerLeave`. `Dive`
-(`Game/Dive.cs`) values bell contents with `Trade.Worth * stack` (`Cargo`). Its private `Resolve(bool)`
+(`Game/Dive.cs`) values bell contents with `Trade.Worth(Storage)` (`Cargo`). Its private `Resolve(bool)`
 ends the landing: `Dive.Fail` (party wipe via `PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy`
 / `DivingBellMachine.OnUpdate` host) loses the unbanked cargo, `Dive.Leave` banks it into
 `DiveMeta.Money`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
@@ -199,7 +199,7 @@ structure and persistent loose item on the pad into `Save.shipStructures` (per r
 pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
 `LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
 (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
-`DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `Resolve` broadcasts
+`DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `DiveMeta.CanAfford`/`Spend`/`TryBuy*` use the same `Trade` coin calculator as the shop (`Trade.Count(ItemRecipe.Sources())`): banked `Money` is spent first, carried coins cover the rest via `Trade.TryPay`. `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on

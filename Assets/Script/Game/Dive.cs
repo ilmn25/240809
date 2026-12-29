@@ -13,7 +13,7 @@ public static class Dive
 
     public static bool InDive => Save.Inst != null && Save.Inst.current == GenType.Abyss;
 
-    public static int Cargo => ValueOf(Bell?.Storage);
+    public static int Cargo => Trade.Worth(Bell?.Storage);
     public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
 
     public static void Reset()
@@ -23,19 +23,6 @@ public static class Dive
         LastExtracted = false;
         LastCargo = 0;
         QuotaMissed = false;
-    }
-
-    private static int ValueOf(Storage storage)
-    {
-        if (storage?.List == null) return 0;
-
-        int total = 0;
-        foreach (ItemSlot slot in storage.List)
-        {
-            if (slot == null || slot.ID == ID.Null || slot.Stack <= 0) continue;
-            total += Trade.Worth(slot.ID) * slot.Stack;
-        }
-        return total;
     }
 
     /// <summary>Surface the bell: banks the cargo and ends the landing.</summary>
