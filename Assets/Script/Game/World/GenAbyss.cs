@@ -15,7 +15,7 @@ public class GenAbyss : Gen
         // World pass: flatten the spawn pad, entrances, spawn statue + garden, surface
         // scatter, entities last.
         new GenTaskSpawnFlat(),
-        new GenDungeonEntrance(), new GenTaskSpawnStatue(),
+        new GenDungeonEntrance(), new GenTaskShip(), new GenTaskSpawnStatue(),
         new GenTaskSpawnGarden(),
         new GenTaskGraveyard(),
         new GenTaskBeehiveArea(), new GenTaskScavCamp(), new GenTaskPond(),

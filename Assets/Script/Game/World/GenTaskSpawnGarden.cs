@@ -24,6 +24,7 @@ public class GenTaskSpawnGarden : GenTaskScatter
 
         ForEachColumnAround(spawn, GardenRadius, (x, z) =>
         {
+            if (Ship.ColumnInside(x, z)) return;
             if (!TrySurfaceCell(world, x, z, out Vector3Int cell)) return;
             if (IsOccupied(world, cell)) return;
 
@@ -42,6 +43,7 @@ public class GenTaskSpawnGarden : GenTaskScatter
                 float angle = baseAngle + (float)(rng.NextDouble() - 0.5) * 0.8f;
                 int x = spawn.x + Mathf.RoundToInt(Mathf.Cos(angle) * GardenRadius);
                 int z = spawn.z + Mathf.RoundToInt(Mathf.Sin(angle) * GardenRadius);
+                if (Ship.ColumnInside(x, z)) continue;
                 if (!TrySurfaceCell(world, x, z, out Vector3Int cell)) continue;
                 if (IsOccupied(world, cell)) continue;
 

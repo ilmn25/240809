@@ -1,7 +1,7 @@
 using Mirror;
 using UnityEngine;
 
-public enum IntentKind : byte { PlaceStructure, DropItem, SetBlock }
+public enum IntentKind : byte { PlaceStructure, DropItem, SetBlock, LeaveDive }
 
 public struct ClientIntentMessage : NetworkMessage
 {
@@ -45,6 +45,9 @@ public static class Intents
                 Vector3Int cell = Vector3Int.FloorToInt(msg.position);
                 if (World.GetBlock(cell) == msg.id) return;
                 World.SetBlock(cell, msg.id);
+                break;
+            case IntentKind.LeaveDive:
+                Dive.ServerLeave();
                 break;
         }
     }

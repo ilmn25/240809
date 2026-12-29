@@ -53,6 +53,7 @@ public class Saves
     {
         if (Dive.Resolved) return;
         Questmaster.Reset();
+        Ship.Capture();
         EntityStaticLoad.SnapshotActiveToChunks();
         EntityItemLoad.UnloadWorld();
         Save data = Save.Inst;
@@ -115,18 +116,18 @@ public class Save
     public float windDirection;
     public GenType current;
     public int seed;
-    /// <summary>The phrase the player typed for the seed, if any (letters only).</summary>
-    public string seedText;
     /// <summary>How many mobs spawn and whether hostiles spawn at all.</summary>
     public MobDifficulty difficulty = MobDifficulty.Normal;
     /// <summary>How much scenery the generator scatters over the surface.</summary>
     public WorldDensity density = WorldDensity.Normal;
     /// <summary>Extra enemy difficulty tiers added by the chosen moon.</summary>
     public int enemyTierOffset;
-    /// <summary>Real-time length of a full in-game day.</summary>
-    public DayLength dayLength = DayLength.Normal;
     /// <summary>Name of the moon this save was started on.</summary>
     public string moonName;
+    /// <summary>Min corner of the ship platform (x, platform-block Y, z) generated for this landing.</summary>
+    public Vector3Int shipOrigin;
+    /// <summary>Side length of the ship platform generated for this landing; 0 when none.</summary>
+    public int shipSide;
     public QuestState quest = new();
     public List<PlayerInfo> players = new();
     /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
@@ -155,7 +156,6 @@ public class Save
         id = id,
         day = day,
         seed = seed,
-        seedText = seedText,
         current = current,
         playerCount = players.Count,
     };
@@ -187,11 +187,9 @@ public class Save
     public Save(GenType gen, NewGameOptions options)
     {
         current = gen;
-        seed = options.Seed ?? UnityEngine.Random.Range(1, 1000000);
-        seedText = options.SeedText;
+        seed = UnityEngine.Random.Range(1, 1000000);
         difficulty = options.Moon.Difficulty;
         density = options.Moon.Loot;
-        dayLength = options.Moon.DayLength;
         enemyTierOffset = options.Moon.EnemyTierOffset;
         moonName = options.Moon.Name;
 
@@ -207,7 +205,7 @@ public class Save
 
         Vector3 spawnPosition = worlds[gen].SpawnPoint;
 
-        for (int i = 0; i < Mathf.Clamp(options.Delvers, 1, DiveMeta.MaxDelvers); i++)
+        for (int i = 0; i < DiveMeta.PartySize; i++)
         {
             PlayerInfo player = (PlayerInfo)Entity.CreateInfo(ID.Player, spawnPosition);
             if (i == 1) player.CharSprite = ID.Yuuri; // the second delver wears the Yuuri sprite
@@ -220,17 +218,10 @@ public class Save
 /// <see cref="Save"/>'s constructor doesn't grow an ever-longer parameter list.</summary>
 public struct NewGameOptions
 {
-    /// <summary>Fixed world seed; null picks a random one.</summary>
-    public int? Seed;
-    /// <summary>Phrase the player typed for the seed, shown in save listings.</summary>
-    public string SeedText;
-    /// <summary>How many players start in this world (1-3).</summary>
-    public int Delvers;
     public Moon Moon;
 
     public static NewGameOptions Default => new()
     {
-        Delvers = 3,
         Moon = Moons.All[0],
     };
 }

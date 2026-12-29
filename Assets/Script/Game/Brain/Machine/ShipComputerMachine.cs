@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+
+public class ShipComputerInfo : StructureInfo
+{
+    public override bool IsWorkJob => false;
+}
+
+public class ShipComputerMachine : StructureMachine, IActionSecondaryInteract
+{
+    public static Info CreateInfo() => new ShipComputerInfo
+    {
+        Health = 500,
+        MaxHealth = 500,
+        Loot = ID.Null,
+        SfxHit = SfxID.HitMetal,
+        SfxDestroy = SfxID.HitMetal,
+        threshold = 99,
+        operationType = OperationType.None,
+        SpawnsRubble = false,
+        GlowOn = true,
+    };
+
+    public void OnActionSecondary(Info info)
+    {
+        if (Dive.Resolved || !Main.InGameplay) return;
+
+        if (!Dive.CanLeave)
+        {
+            BarkModule.Notify("Not while the dark is out. Surface by day.", BarkModule.WarnColor);
+            return;
+        }
+
+        Dialogue.Target = new Dialogue
+        {
+            Text = $"Surface the bell with {Trade.Format(Dive.Cargo)} in cargo?",
+            Next = new Dictionary<string, Dialogue>
+            {
+                { "Surface", new Dialogue { OnOpen = Surface } },
+                { "Back", new Dialogue { OnOpen = CloseDialogue } },
+            },
+        };
+        Dialogue.Source = null;
+        Dialogue.Show(true);
+        Audio.PlaySFX(SfxID.Text, transform.position);
+    }
+
+    private static void Surface()
+    {
+        CloseDialogue();
+        Dive.Leave();
+    }
+
+    private static void CloseDialogue() => Dialogue.Show(false);
+}

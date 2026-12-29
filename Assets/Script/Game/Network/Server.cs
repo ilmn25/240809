@@ -144,6 +144,7 @@ public static class Server
         PlanterSync.UnregisterHandlers();
         UpgradeSync.UnregisterHandlers();
         Lightning.UnregisterHandlers();
+        Dive.UnregisterHandlers();
     }
 
     private static void RegisterHandlers()
@@ -172,6 +173,7 @@ public static class Server
         PlanterSync.RegisterHandlers();
         UpgradeSync.RegisterHandlers();
         Lightning.RegisterHandlers();
+        Dive.RegisterHandlers();
         NetworkServer.OnConnectedEvent += serverConnectedHandler;
         NetworkServer.OnDisconnectedEvent += PlayerSync.OnServerDisconnected;
         NetTick.Start();

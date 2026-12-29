@@ -3,15 +3,12 @@ using UnityEngine;
 [System.Serializable]
 public class DivingBellInfo : ContainerInfo
 {
-    public int Quota;
-
     public override void Initialize()
     {
         base.Initialize();
         PlayerBuilt = true;
         operationType = OperationType.None;
         threshold = 99;
-        Quota = Dive.BaseQuota;
     }
 
     public override void OnDestroy(MobInfo info)
@@ -39,7 +36,6 @@ public class DivingBellMachine : ChestMachine
             SfxHit = SfxID.HitMetal,
             SfxDestroy = SfxID.HitMetal,
             Storage = new Storage(18),
-            Quota = Dive.BaseQuota,
             SpawnsRubble = false,
             GlowOn = true,
         };

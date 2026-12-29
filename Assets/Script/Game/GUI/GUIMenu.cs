@@ -4,7 +4,7 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private enum MenuScreen { Main, Host, Join, NewGame, Moon, Seed, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
+    private enum MenuScreen { Main, Host, Join, NewGame, Moon, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
     private enum ConfirmAction { None, Save, Load, Keybind }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
@@ -15,18 +15,15 @@ public partial class GUIMenu
     private MenuScreen _returnScreen;
     private MenuScreen _loadReturn = MenuScreen.Main;
     private MenuScreen _settingsReturn = MenuScreen.Pause;
-    private readonly TextInput _seedInput = new();
     private readonly TextInput _joinHostInput = new();
     private readonly TextInput _joinPortInput = new();
     private int _joinFocus;
-    private const int MaxSeedLength = 12;
     private CoroutineTask _scrollTask;
     private string _toast;
     private CoroutineTask _toastTask;
     private bool _dying;
     public bool Showing { get; private set; }
 
-    private int _delvers = NewGameOptions.Default.Delvers;
     private int _moonIndex;
 
     public void Show(bool isShow)
@@ -120,12 +117,6 @@ public partial class GUIMenu
 
         if (!Showing) return;
 
-        if (_screen == MenuScreen.Seed)
-        {
-            HandleSeedInput();
-            return;
-        }
-
         if (_screen == MenuScreen.Join)
         {
             HandleJoinInput();
@@ -193,9 +184,6 @@ public partial class GUIMenu
             case MenuScreen.NewGame:
                 TransitionTo(MenuScreen.Host);
                 break;
-            case MenuScreen.Seed:
-                TransitionTo(MenuScreen.NewGame);
-                break;
             case MenuScreen.Moon:
                 TransitionTo(MenuScreen.NewGame);
                 break;
@@ -254,11 +242,9 @@ public partial class GUIMenu
 
             case MenuScreen.NewGame:
                 if (n == 1) StartNewGame();
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Seed); }
+                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(0); }
-                else if (n == 4) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
-                else if (n == 5) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(1); }
-                else if (n == 6) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(2); }
+                else if (n == 4) { Audio.PlaySFX(SfxID.Text); CycleNewGameSetting(1); }
                 break;
 
             case MenuScreen.Moon:
@@ -376,12 +362,15 @@ public partial class GUIMenu
 
     private string RenderDeath()
     {
-        string result = Dive.Resolved
-            ? Dive.LastVictory
-                ? $"The bell surfaces with the haul: {Trade.Format(Dive.LastDeposited)}.\nBanked for the next dive.\n\n"
-                : $"Quota missed ({Trade.Format(Dive.LastDeposited)} / {Trade.Format(Dive.LastQuota)}).\nThe dive party is lost.\n" +
-                  (Dive.LastDeposited > 0 ? $"The bell still banks {Trade.Format(Dive.LastDeposited)}.\n\n" : "\n")
-            : "";
+        string result;
+        if (!Dive.Resolved) result = "";
+        else if (Dive.QuotaMissed)
+            result = "The quota went unmet. The company is done with you.\n\n";
+        else if (Dive.LastExtracted)
+            result = $"The bell surfaces with {Trade.Format(Dive.LastCargo)}.\nBanked.\n\n";
+        else
+            result = "The dive party is lost.\n" +
+                     (Dive.LastCargo > 0 ? $"Lost {Trade.Format(Dive.LastCargo)} in cargo.\n\n" : "\n");
         return result + "1 > Next Dive\n2 > Load\n3 > Main Menu";
     }
 
@@ -394,9 +383,8 @@ public partial class GUIMenu
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.NewGame => Header("Loadout") + RenderNewGame(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
-            MenuScreen.Seed => Header("Seed") + RenderSeed(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
-            MenuScreen.Death => Header(Dive.Resolved && Dive.LastVictory ? "Dive Complete" : "Game Over") + RenderDeath(),
+            MenuScreen.Death => Header(Dive.Resolved && Dive.LastExtracted ? "Dive Complete" : "Game Over") + RenderDeath(),
             MenuScreen.Settings => Header("Settings") + RenderSettings(),
             MenuScreen.Display => Header("Display") + RenderDisplay(),
             MenuScreen.Audio => Header("Audio") + RenderAudio(),
@@ -466,25 +454,6 @@ public partial class GUIMenu
         }
         done?.Invoke();
     }
-    /// <summary>Types letters into the seed field (Backspace erases); 1 (or Enter) confirms
-    /// the seed and returns to the setup screen, an empty field means a random seed.</summary>
-    private void HandleSeedInput()
-    {
-        InputResult result = _seedInput.Update(char.IsLetter, MaxSeedLength);
-        if (result == InputResult.Submitted || Input.GetKeyDown(KeyCode.Alpha1))
-        {
-            Audio.PlaySFX(SfxID.Text);
-            TransitionTo(MenuScreen.NewGame);
-            return;
-        }
-        if (result == InputResult.Changed) RenderNoScroll();
-    }
-
-    private string RenderSeed()
-    {
-        return $"Select Seed: {_seedInput.Render('|')}\n\n1 > Confirm\nArrows > Move cursor\nBackspace > Erase";
-    }
-
     private void HandleJoinInput()
     {
         if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow))
@@ -533,8 +502,6 @@ public partial class GUIMenu
 
     private void ResetNewGame()
     {
-        _seedInput.Set("");
-        _delvers = Mathf.Min(NewGameOptions.Default.Delvers, DiveMeta.MaxDelvers);
         _moonIndex = 0;
     }
 
@@ -543,15 +510,11 @@ public partial class GUIMenu
     {
         switch (index)
         {
-            case 0: // delvers: cycle 1..MaxDelvers
-                _delvers = _delvers % DiveMeta.MaxDelvers + 1;
-                break;
-            case 1: // larger party
-                DiveMeta.Inst.TryBuyParty();
-                _delvers = Mathf.Min(_delvers, DiveMeta.MaxDelvers);
-                break;
-            case 2: // bell armor
+            case 0: // bell armor
                 DiveMeta.Inst.TryBuyBellArmor();
+                break;
+            case 1: // ship size
+                DiveMeta.Inst.TryBuyShip();
                 break;
         }
         Render();
@@ -559,14 +522,15 @@ public partial class GUIMenu
 
     private string RenderNewGame() =>
         "1 > Begin\n" +
-        "2 > Seed: " + (_seedInput.Text.Length == 0 ? "random" : _seedInput.Text) + "\n" +
-        "3 > Delvers: " + _delvers + " / " + DiveMeta.MaxDelvers + "\n" +
-        "4 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
-        "5 > Larger party (" + DiveMeta.Inst.PartyBonus + "/" + DiveMeta.MaxPartyBonus + "): " +
-            UpgradeCost(DiveMeta.Inst.PartyBonus >= DiveMeta.MaxPartyBonus, DiveMeta.Inst.PartyCost) + "\n" +
-        "6 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
+        "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
+        "3 > Bell armor (" + DiveMeta.Inst.BellArmor + "/" + DiveMeta.MaxBellArmor + "): " +
             UpgradeCost(DiveMeta.Inst.BellArmor >= DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) + "\n" +
-        "\nBanked: " + Trade.Format(DiveMeta.Inst.Money);
+        "4 > Ship (" + Ship.Side + "x" + Ship.Side +
+            (DiveMeta.Inst.ShipLevel >= Ship.MaxLevel ? "" : " → " + (Ship.Side + 1) + "x" + (Ship.Side + 1)) + "): " +
+            UpgradeCost(DiveMeta.Inst.ShipLevel >= Ship.MaxLevel, DiveMeta.Inst.ShipCost) + "\n" +
+        "\nBanked: " + Trade.Format(DiveMeta.Inst.Money) +
+        "\nQuota: " + Trade.Format(DiveMeta.Inst.QuotaProgress) + " / " + Trade.Format(DiveMeta.Inst.Quota) +
+            " · " + DiveMeta.Inst.LandingsLeft + " landings left";
 
     private string RenderMoons()
     {
@@ -575,7 +539,7 @@ public partial class GUIMenu
         {
             Moon moon = Moons.All[i];
             string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
-            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()} · day {moon.DayLength.Label()}\n");
+            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}\n");
         }
         sb.Append("\nBanked: " + Trade.Format(DiveMeta.Inst.Money));
         return sb.ToString();
@@ -626,9 +590,6 @@ public partial class GUIMenu
         DiveMeta.Inst.Spend(moon.Cost);
         Save.Set(new Save(GenType.Abyss, new NewGameOptions
         {
-            Seed = _seedInput.Text.Length == 0 ? (int?)null : Gen.HashSeed(_seedInput.Text),
-            SeedText = _seedInput.Text,
-            Delvers = _delvers,
             Moon = moon,
         }));
         _ = new CoroutineTask(Server.StartHost());
@@ -645,8 +606,7 @@ public partial class GUIMenu
             int index = start + i;
             if (index >= Saves.Inst.List.Count) break;
             Save save = Saves.Inst.List[index];
-            string seed = string.IsNullOrEmpty(save.seedText) ? save.seed.ToString() : save.seedText;
-            sb.Append($"{i + 1} > Day {save.day} ({save.PlayerCount} players) #{seed}\n");
+            sb.Append($"{i + 1} > Day {save.day} ({save.PlayerCount} players) #{save.seed}\n");
         }
         return sb.ToString();
     }

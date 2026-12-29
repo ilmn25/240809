@@ -1,24 +1,25 @@
+using Mirror;
+
 public static class Dive
 {
     public const int BaseQuota = 5 * Trade.CopperPerSilver;
 
     public static DivingBellInfo Bell;
     public static bool Resolved;
-    public static bool LastVictory;
-    public static int LastDeposited;
-    public static int LastQuota;
+    public static bool LastExtracted;
+    public static int LastCargo;
+    public static bool QuotaMissed;
 
-    public static int Quota => Bell != null && Bell.Quota > 0 ? Bell.Quota : BaseQuota;
-    public static int Deposited => ValueOf(Bell?.Storage);
-    public static bool QuotaMet => Deposited >= Quota;
+    public static int Cargo => ValueOf(Bell?.Storage);
+    public static bool CanLeave => Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
 
     public static void Reset()
     {
         Bell = null;
         Resolved = false;
-        LastVictory = false;
-        LastDeposited = 0;
-        LastQuota = 0;
+        LastExtracted = false;
+        LastCargo = 0;
+        QuotaMissed = false;
     }
 
     public static int ValueOf(Storage storage)
@@ -34,22 +35,70 @@ public static class Dive
         return total;
     }
 
-    public static void Resolve()
+    public static void Leave()
+    {
+        if (!CanLeave) return;
+        if (Helper.IsHost()) ServerLeave();
+        else Intents.Send(IntentKind.LeaveDive, 0);
+    }
+
+    public static void ServerLeave()
+    {
+        if (!CanLeave) return;
+        Resolve(true);
+    }
+
+    public static void Resolve(bool extracted = false)
     {
         if (Resolved) return;
         Resolved = true;
-
-        LastQuota = Quota;
-        LastDeposited = Deposited;
-        LastVictory = LastDeposited >= LastQuota;
+        LastExtracted = extracted;
+        LastCargo = Cargo;
+        QuotaMissed = false;
         if (Helper.IsHost() && DiveMeta.Inst != null)
-            DiveMeta.Inst.AddMoney(LastDeposited);
+        {
+            Ship.Capture();
+            if (extracted) DiveMeta.Inst.Bank(LastCargo);
+            QuotaMissed = DiveMeta.Inst.CompleteLanding();
+        }
         if (Save.Inst != null)
         {
             Saves.DeleteSave(Save.Inst.id);
             Save.Inst.id = null;
         }
-
+        BroadcastResult();
         GUIMain.GUIMenu?.ShowDeath();
     }
+
+    public static void RegisterHandlers() => NetworkClient.ReplaceHandler<DiveResultMessage>(OnClientResult, false);
+    public static void UnregisterHandlers() => NetworkClient.UnregisterHandler<DiveResultMessage>();
+
+    private static void BroadcastResult()
+    {
+        if (!Helper.IsHost() || !NetworkServer.active || Main.SceneMode != SceneMode.Game) return;
+        NetworkServer.SendToAll(new DiveResultMessage
+        {
+            extracted = LastExtracted,
+            cargo = LastCargo,
+            quotaMissed = QuotaMissed,
+        });
+    }
+
+    private static void OnClientResult(DiveResultMessage msg)
+    {
+        if (Resolved) return;
+        Resolved = true;
+        LastExtracted = msg.extracted;
+        LastCargo = msg.cargo;
+        QuotaMissed = msg.quotaMissed;
+        if (Save.Inst != null) Save.Inst.id = null;
+        GUIMain.GUIMenu?.ShowDeath();
+    }
+}
+
+public struct DiveResultMessage : NetworkMessage
+{
+    public bool extracted;
+    public int cargo;
+    public bool quotaMissed;
 }

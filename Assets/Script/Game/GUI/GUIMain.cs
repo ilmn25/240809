@@ -363,11 +363,15 @@ public static class GUIMain
     private static string BellHudText()
     {
         if (Dive.Bell == null || Save.Inst == null || Save.Inst.current != GenType.Abyss) return "";
-        int quota = Dive.Quota;
-        int deposited = Dive.Deposited;
         int hp = Mathf.CeilToInt(Dive.Bell.Health);
         int hpMax = Mathf.CeilToInt(Dive.Bell.MaxHealth);
-        return $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(deposited, quota), quota, 12)} {deposited}/{quota}</color>\n" +
+        string quota = DiveMeta.Inst != null
+            ? $"<color=#FFEE58>Quota {AsciiBar.Of(Mathf.Min(DiveMeta.Inst.QuotaProgress, DiveMeta.Inst.Quota), DiveMeta.Inst.Quota, 12)} " +
+              $"{DiveMeta.Inst.QuotaProgress}/{DiveMeta.Inst.Quota} · {DiveMeta.Inst.LandingsLeft} landings left</color>\n"
+            : "";
+        string leave = Dive.CanLeave ? "<color=#8FE38F>Right-click the ship computer to surface</color>\n" : "";
+        return quota + leave +
+               $"<color=#8ECAE6>Cargo: {Trade.Format(Dive.Cargo)}</color>\n" +
                $"<color=#EF9A9A>Bell {AsciiBar.Of(hp, hpMax, 12)} {hp}/{hpMax}</color>";
     }
 

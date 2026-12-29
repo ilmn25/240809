@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -6,29 +7,41 @@ public class DiveMeta
     public static DiveMeta Inst;
 
     public int Money;
-    public int PartyBonus;
     public int BellArmor;
+    public int ShipLevel;
+    public int QuotaIndex;
+    public int QuotaProgress;
+    public int LandingsLeft;
+    public List<Info> ShipStructures = new();
 
-    public const int MaxPartyBonus = 2;
+    public const int LandingsPerQuota = 3;
     public const int MaxBellArmor = 3;
+    public const int PartySize = 3;
 
     private const int Silver = Trade.CopperPerSilver;
 
-    public static void Initialize() => Inst = Helper.FileLoad<DiveMeta>("DiveMeta") ?? new DiveMeta();
+    public static void Initialize()
+    {
+        Inst = Helper.FileLoad<DiveMeta>("DiveMeta") ?? new DiveMeta();
+        if (Inst.LandingsLeft <= 0) Inst.LandingsLeft = LandingsPerQuota;
+        Inst.ShipStructures ??= new List<Info>();
+    }
     public static void Save() => Helper.FileSave(Inst, "DiveMeta");
 
-    public int PartyCost => (PartyBonus + 1) * 10 * Silver;
-    public int BellArmorCost => (BellArmor + 1) * 5 * Silver;
+    public int Quota => QuotaFor(QuotaIndex);
+    public static int QuotaFor(int index) => Mathf.RoundToInt(Dive.BaseQuota * LandingsPerQuota * Mathf.Pow(1.5f, index));
 
-    public static int MaxDelvers => 3 + (Inst?.PartyBonus ?? 0);
+    public int BellArmorCost => (BellArmor + 1) * 5 * Silver;
+    public int ShipCost => (ShipLevel + 1) * 10 * Silver;
     public static int BellHealthFor(int armor) => 500 + armor * 350;
 
     public bool CanAfford(int cost) => Money >= cost;
 
-    public void AddMoney(int copper)
+    public void Bank(int copper)
     {
         if (copper <= 0) return;
         Money += copper;
+        QuotaProgress += copper;
         Save();
     }
 
@@ -39,14 +52,37 @@ public class DiveMeta
         Save();
     }
 
-    public bool TryBuyParty() => TryBuy(ref PartyBonus, MaxPartyBonus, PartyCost);
     public bool TryBuyBellArmor() => TryBuy(ref BellArmor, MaxBellArmor, BellArmorCost);
+    public bool TryBuyShip() => TryBuy(ref ShipLevel, Ship.MaxLevel, ShipCost);
 
     private bool TryBuy(ref int level, int max, int cost)
     {
         if (level >= max || Money < cost) return false;
         Money -= cost;
         level++;
+        Save();
+        return true;
+    }
+
+    /// <summary>Counts one ended landing (extract or wipe). Returns true when the quota
+    /// check fails and the company run is over (meta reset).</summary>
+    public bool CompleteLanding()
+    {
+        if (LandingsLeft > 1)
+        {
+            LandingsLeft--;
+            Save();
+            return false;
+        }
+        if (QuotaProgress >= Quota)
+        {
+            QuotaIndex++;
+            QuotaProgress = 0;
+            LandingsLeft = LandingsPerQuota;
+            Save();
+            return false;
+        }
+        Inst = new DiveMeta { LandingsLeft = LandingsPerQuota };
         Save();
         return true;
     }

@@ -54,6 +54,11 @@ public static class Raid
 
     private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.GiantWorm, 1f));
 
+    private static readonly ID[] Relics =
+    {
+        ID.PetrifiedDelver, ID.ThousandMenWedge, ID.StarCompass, ID.UnheardBell, ID.SunSphere, ID.BlazeReap,
+    };
+
     private static readonly string[][] RaidNames =
     {
         new[] { "Thrall Tide", "Shambling Tide" },
@@ -249,6 +254,15 @@ public static class Raid
         if (!_active || !enemy.Relentless || _kills >= Quota) return;
         _kills++;
         _lastKillTime = Time.time;
+        if (_kills >= Quota) DropRelic(enemy);
+    }
+
+    private static void DropRelic(EnemyInfo enemy)
+    {
+        if (!Helper.IsHost()) return;
+        Vector3 position = enemy.Machine != null ? enemy.Machine.transform.position : enemy.position;
+        Entity.SpawnItem(Relics[Random.Range(0, Relics.Length)], position);
+        BarkModule.Notify("The last of the raid falls — a relic is left behind.", BarkModule.RaidWarnColor);
     }
 
     private static void SpawnPack(PlayerInfo player, int count)

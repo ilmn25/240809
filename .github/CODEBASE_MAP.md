@@ -164,27 +164,38 @@ more), and `HarvestableInfo.OnHitInternal` → `Xp.Harvest` for `FallenTree`/`Mu
 (grass/plants and planter crops give none). `Natural` blocks player-built farming.
 `UpgradeCacheMachine` free picks are unchanged; the `OwlStatueMachine` shrine reports your level.
 
-**Diving bell and dive loop**
-The Abyss is a dive: `GenTaskSpawnStatue` places a `DivingBellMachine` at the spawn pad centre and the
-`OwlStatueMachine` beside it (the Guide is leashed to the statue via `GuardModule`). The bell is a
-`ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies can hit it, `operationType
-None` so players can't dismantle it): right-click opens its storage and players drag coins and any
-worth-bearing items in. `Dive` (`Game/Dive.cs`) values the contents (`Trade.Worth * stack`) against
-`Dive.BaseQuota` (`5 silver` = 200 copper); `MobMachine.FindNearestAggroTarget` also targets the bell, and
-`DivingBellInfo.OnDestroy` and `DivingBellMachine.OnUpdate` (host) call `Dive.Resolve` when the bell
-reaches 0 health or the party is wiped (`PlayerInfo.Die`). `Dive.Resolve` banks `LastDeposited` into
-`DiveMeta.Money` (host only) and shows the death/results screen; missing the quota loses the party.
-`DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) persists banked copper and two upgrades bought on
-the loadout screen (`MenuScreen.NewGame`): Larger party (raises `MaxDelvers`) and Bell armor (bell max HP
-via `BellHealthFor`). The loadout's only run setting is the moon: `Moons.All` (`Game/Moon.cs`) lists
-pickable moons (`MenuScreen.Moon`), each with a travel `Cost` paid from `DiveMeta.Money` in
-`BeginNewGame` plus `Difficulty`/`Loot` (`WorldDensity`)/`DayLength`/`EnemyTierOffset`, which fill
-`Save` (`MobDifficulty`/`density`/`dayLength`/`enemyTierOffset`). `Save.Set` calls `Dive.Reset`; the
-Death screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save:
-`SaveGameNow` assigns `Save.id` on the first save and reuses it to replace that id's file/list entry
-(no save piling); `Dive.Resolve` deletes the run's save via `Saves.DeleteSave` and resolved runs
-refuse to autosave (`SaveGameNow` bails on `Dive.Resolved`), so death can't be reloaded. Removed:
-the Maw (`MawQuota`, pit, door, world, entrance, facility).
+**Ship, diving bell and dive loop**
+The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
+`GenTaskSpawnStatue`: a `Ship.Side`-square (6 + `DiveMeta.ShipLevel`, max 10) unbreakable `ID.ShipFloor`
+block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingBellMachine` sits dead
+centre and a `ShipComputerMachine` one cell to its right; `GenTaskSpawnStatue` places the `OwlStatueMachine`
+just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` skips
+the pad columns. The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
+can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
+targets the bell. `ShipComputerMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
+`IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
+`Dive.Leave` → host `Dive.Resolve(extracted: true)`, clients send `IntentKind.LeaveDive`. `Dive`
+(`Game/Dive.cs`) values bell contents with `Trade.Worth * stack` (`Cargo`). Leaving banks the cargo into
+`DiveMeta.Money`/`QuotaProgress`; a party wipe (`PlayerInfo.Die`/`CheckAllDowned`) or bell destroyed
+(`DivingBellInfo.OnDestroy`, `DivingBellMachine.OnUpdate` host) resolves as failure and the unbanked
+cargo is lost. Surviving a night raid drops a random relic at the last enemy's death (`Raid.OnEnemyKilled`
+→ `DropRelic`), which can be carried back and banked. `Ship.Capture` (host, on `Saves.SaveGameNow` and in
+`Dive.Resolve`) snapshots every static structure and persistent loose item on the pad into
+`DiveMeta.ShipStructures` relative to the spawn anchor; `Ship.Build` restores clones on the next landing,
+so the ship persists across landings (anything off the pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file
+`DiveMeta`) also runs the quota: every `LandingsPerQuota` (3) ended landings (extract or wipe)
+`CompleteLanding` checks `QuotaProgress >= Quota` (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle);
+meeting it advances `QuotaIndex`, missing it resets `DiveMeta` (company over, `Dive.QuotaMissed`).
+`Dive.Resolve` broadcasts `DiveResultMessage` to clients and shows the death/results screen.
+Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
+`DiveMeta.Money` in `BeginNewGame` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
+`Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Party size
+is fixed (`DiveMeta.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
+the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Dive.Reset`; the Death
+screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save: `SaveGameNow`
+assigns `Save.id` on the first save and reuses it to replace that id's file/list entry (no save piling);
+`Dive.Resolve` deletes the run's save via `Saves.DeleteSave` and resolved runs refuse to autosave
+(`SaveGameNow` bails on `Dive.Resolved`), so death can't be reloaded.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.

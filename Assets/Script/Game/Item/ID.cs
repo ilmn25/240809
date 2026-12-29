@@ -333,5 +333,7 @@ public enum ID
     Thief,
     HealerTotem,
     ScavengerScout,
-    DivingBell
+    DivingBell,
+    ShipFloor,
+    ShipComputer
 }
