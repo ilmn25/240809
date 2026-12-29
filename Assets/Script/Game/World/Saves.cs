@@ -28,7 +28,7 @@ public class Saves
         Helper.FileSave(Inst, "SaveList");
     }
 
-    public static string NewId() => DateTime.Now.ToString("yyMMddHHmmssfff");
+    private static string NewId() => DateTime.Now.ToString("yyMMddHHmmssfff");
 
     /// <summary>Removes a run's single save from the list and disk.</summary>
     public static void DeleteSave(string id)
@@ -52,10 +52,7 @@ public class Saves
     public static void SaveGameNow()
     {
         if (Dive.Resolved) return;
-        Questmaster.Reset();
-        Ship.Capture();
-        EntityStaticLoad.SnapshotActiveToChunks();
-        EntityItemLoad.UnloadWorld();
+        CaptureLiveState();
         Save data = Save.Inst;
         foreach (World world in data.worlds.Values) world.PurgeTransientItems();
         if (string.IsNullOrEmpty(data.id)) data.id = NewId();
@@ -65,14 +62,29 @@ public class Saves
         SaveList();
         EntityItemLoad.OnChunkTraverse();
     }
-    
-    public static void LoadSave(Save save)
-    {   
-        Save loaded = save.id == null ? save : Helper.FileLoad<Save>(save.Path + SaveDataFile);
-        if (loaded == null) throw new FileNotFoundException($"Save {save.id} is missing.");
-        Save.Set(loaded);
-        Main.PlayerInfo = Save.Inst.players[0];
+
+    private static void CaptureLiveState()
+    {
+        Questmaster.Reset();
+        Ship.Capture();
+        EntityStaticLoad.SnapshotActiveToChunks();
+        EntityItemLoad.UnloadWorld();
     }
+
+    public static Save LoadFromDisk(Save entry)
+    {
+        Save loaded = Helper.FileLoad<Save>(entry.Path + SaveDataFile);
+        if (loaded == null) throw new FileNotFoundException($"Save {entry.id} is missing.");
+        return loaded;
+    }
+
+    public static void Activate(Save save)
+    {
+        Save.Set(save);
+        Main.PlayerInfo = save.players[0];
+    }
+
+    public static void LoadSave(Save entry) => Activate(LoadFromDisk(entry));
 
     /// <summary>Ensures a World exists for every GenType, and drops worlds whose type
     /// no longer exists (e.g. the removed Maw) so old saves keep loading.</summary>
@@ -85,10 +97,8 @@ public class Saves
             if (!Gen.Dictionary.ContainsKey(gen))
                 Save.Inst.worlds.Remove(gen);
         if (!Gen.Dictionary.ContainsKey(Save.Inst.current))
-            Save.Inst.current = GenType.Abyss;
-        foreach (GenType gen in System.Enum.GetValues(typeof(GenType)))
-            if (!Save.Inst.worlds.ContainsKey(gen))
-                Save.Inst.worlds[gen] = new World(gen);
+            Save.Inst.current = GenType.Ship;
+        Save.FillMissingWorlds(Save.Inst.worlds);
     }
 }
 
@@ -97,13 +107,10 @@ public class Save
 {
     public static Save Inst { get; private set; }
 
-    public static event Action Changed;
-
     public static void Set(Save save)
     {
         Inst = save;
         Dive.Reset();
-        Changed?.Invoke();
     }
     public string Path => id + "\\";
     public string id;
@@ -124,10 +131,6 @@ public class Save
     public int enemyTierOffset;
     /// <summary>Name of the moon this save was started on.</summary>
     public string moonName;
-    /// <summary>Min corner of the ship platform (x, platform-block Y, z) generated for this landing.</summary>
-    public Vector3Int shipOrigin;
-    /// <summary>Side length of the ship platform generated for this landing; 0 when none.</summary>
-    public int shipSide;
     public QuestState quest = new();
     public List<PlayerInfo> players = new();
     /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
@@ -147,7 +150,6 @@ public class Save
     public int exchangerRespawnDay;
 
     public Save(){}
-    public Save(GenType gen) : this(gen, NewGameOptions.Default) {}
 
     public int PlayerCount => players.Count > 0 ? players.Count : playerCount;
 
@@ -183,46 +185,38 @@ public class Save
     }
 
     /// <param name="gen">World type the save starts in.</param>
-    /// <param name="options">Choices made on the New Game screen.</param>
-    public Save(GenType gen, NewGameOptions options)
+    public Save(GenType gen)
     {
         current = gen;
         seed = UnityEngine.Random.Range(1, 1000000);
-        difficulty = options.Moon.Difficulty;
-        density = options.Moon.Loot;
-        enemyTierOffset = options.Moon.EnemyTierOffset;
-        moonName = options.Moon.Name;
-
-        players = new List<PlayerInfo>();
-        worlds = new Dictionary<GenType, World>()
-        {
-            { GenType.Abyss, new World(GenType.Abyss) },
-            { GenType.SuperFlat, new World(GenType.SuperFlat) },
-            { GenType.Backrooms, new World(GenType.Backrooms) },
-            { GenType.Dungeon, new World(GenType.Dungeon) },
-            { GenType.Edit, new World(GenType.Edit) },
-        };
+        worlds = new Dictionary<GenType, World>();
+        FillMissingWorlds(worlds);
 
         Vector3 spawnPosition = worlds[gen].SpawnPoint;
 
         for (int i = 0; i < DiveMeta.PartySize; i++)
-        {
-            PlayerInfo player = (PlayerInfo)Entity.CreateInfo(ID.Player, spawnPosition);
-            if (i == 1) player.CharSprite = ID.Yuuri; // the second delver wears the Yuuri sprite
-            players.Add(player);
-        }
+            players.Add(NewPlayer(i, spawnPosition));
     }
-}
 
-/// <summary>Everything the New Game screen lets the player choose. Kept as one value so
-/// <see cref="Save"/>'s constructor doesn't grow an ever-longer parameter list.</summary>
-public struct NewGameOptions
-{
-    public Moon Moon;
-
-    public static NewGameOptions Default => new()
+    public static void FillMissingWorlds(Dictionary<GenType, World> worlds)
     {
-        Moon = Moons.All[0],
-    };
+        foreach (GenType type in Enum.GetValues(typeof(GenType)))
+            if (!worlds.ContainsKey(type)) worlds[type] = new World(type);
+    }
+
+    public static PlayerInfo NewPlayer(int index, Vector3 position)
+    {
+        PlayerInfo player = (PlayerInfo)Entity.CreateInfo(ID.Player, position);
+        if (index == 1) player.CharSprite = ID.Yuuri; // the second delver wears the Yuuri sprite
+        return player;
+    }
+
+    public void SetMoon(Moon moon)
+    {
+        difficulty = moon.Difficulty;
+        density = moon.Loot;
+        enemyTierOffset = moon.EnemyTierOffset;
+        moonName = moon.Name;
+    }
 }
 

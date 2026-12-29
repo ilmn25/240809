@@ -60,6 +60,12 @@ public partial class GUIMenu
         Show(true);
     }
 
+    public void OpenHub()
+    {
+        _screen = MenuScreen.NewGame;
+        Show(true);
+    }
+
     public void ShowDeath()
     {
         if (_dying) return;
@@ -183,7 +189,7 @@ public partial class GUIMenu
                 TransitionTo(MenuScreen.Main);
                 break;
             case MenuScreen.NewGame:
-                TransitionTo(MenuScreen.Host);
+                Show(false);
                 break;
             case MenuScreen.Moon:
                 TransitionTo(MenuScreen.NewGame);
@@ -236,7 +242,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Host:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); TransitionTo(MenuScreen.NewGame); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); BeginNewGame(); }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
                 break;
@@ -261,7 +267,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); TransitionTo(MenuScreen.NewGame); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetNewGame(); BeginNewGame(); }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
                 break;
@@ -598,17 +604,16 @@ public partial class GUIMenu
 
     private void StartNewGame()
     {
-        if (!DiveMeta.Inst.CanAfford(Moons.All[_moonIndex].Cost))
+        Moon moon = Moons.All[_moonIndex];
+        if (!DiveMeta.Inst.CanAfford(moon.Cost))
         {
-            ShowToast("Not enough coin for " + Moons.All[_moonIndex].Name);
+            ShowNoFunds(moon.Name, moon.Cost);
             return;
         }
         Audio.PlaySFX(SfxID.Text);
-        _ = new CoroutineTask(LoadingThen(() =>
-        {
-            ScreenFade.FadeOut(0.3f);
-            BeginNewGame();
-        }));
+        Show(false);
+        if (Helper.IsHost()) Dive.Launch(moon);
+        else Intents.Send(IntentKind.LaunchDive, _moonIndex);
     }
 
     public void AutoStartNewGame()
@@ -621,12 +626,8 @@ public partial class GUIMenu
 
     private void BeginNewGame()
     {
-        Moon moon = Moons.All[_moonIndex];
-        DiveMeta.Inst.Spend(moon.Cost);
-        Save.Set(new Save(GenType.Abyss, new NewGameOptions
-        {
-            Moon = moon,
-        }));
+        Show(false);
+        Save.Set(new Save(GenType.Ship));
         _ = new CoroutineTask(Server.StartHost());
     }
 

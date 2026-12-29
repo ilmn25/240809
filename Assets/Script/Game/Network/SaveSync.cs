@@ -126,6 +126,19 @@ public static class SaveSync
         }
     }
 
+    /// <summary>Resends the full save (roster, fields and all worlds) to every ready client.</summary>
+    public static void BroadcastFullSave()
+    {
+        if (!NetworkServer.active || Save.Inst == null) return;
+
+        foreach (var kv in NetworkServer.connections)
+        {
+            if (kv.Value.connectionId == NetworkConnection.LocalConnectionId) continue;
+            if (!kv.Value.isReady) continue;
+            SendFullSave(kv.Value, Save.Inst);
+        }
+    }
+
     /// <summary>
     /// Broadcasts a world (dimension) switch to all connected clients.
     /// </summary>

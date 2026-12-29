@@ -35,7 +35,7 @@ public static class Wildlife
 
     public static void Update()
     {
-        if (!Helper.IsHost() || Main.CreativeMode || Save.Inst == null) return;
+        if (!Helper.IsHost() || Main.CreativeMode || Save.Inst == null || World.IsHub) return;
         if (Time.time < _nextPulse) return;
         _nextPulse = Time.time + Interval;
 

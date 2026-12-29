@@ -15,7 +15,7 @@ public class Scene
     public static readonly int LogicDistance = LogicRange * World.ChunkSize;
     public static bool Busy;
 
-    public static void SwitchWorld(GenType genType, Vector3Int? spawnPoint = null)
+    public static void SwitchWorld(GenType genType, Vector3Int? spawnPoint = null, bool fullSaveToClients = false)
     {  
         if (Busy) return;
         Busy = true;
@@ -35,8 +35,11 @@ public class Scene
                 Save.Inst.worlds[genType] = new World(genType);
             if (spawnPoint.HasValue)
                 Save.Inst.worlds[genType].SpawnPoint = spawnPoint.Value;
+            Gen.GenerateAllFor(Save.Inst.worlds[genType]);
             Start(false);
-            if (Helper.IsHost()) SaveSync.BroadcastWorldSwitch(genType);
+            if (!Helper.IsHost()) return;
+            if (fullSaveToClients) SaveSync.BroadcastFullSave();
+            else SaveSync.BroadcastWorldSwitch(genType);
         };
     }
 
@@ -64,7 +67,7 @@ public class Scene
         if (Busy) return;
         Busy = true;
         new CoroutineTask(Quit(true)).Finished += _ => {
-            Saves.LoadSave(save);
+            Saves.Activate(save.id == null ? save : Saves.LoadFromDisk(save));
             Start(false);
         };
     }
@@ -82,6 +85,7 @@ public class Scene
 
         // Saves from before a new world type was added won't have it — create it.
         Saves.EnsureWorlds();
+        Dive.Reset();
 
         Vector3 spawnPosition = World.Inst.SpawnPoint;
 
@@ -127,6 +131,7 @@ public class Scene
     public static void Update()
     {   
         if (!Main.Player) return;
+        if (World.IsHub) RecoverFallenPlayers();
         PlayerChunkPosition = World.GetChunkCoordinate(Main.Player.transform.position);
         RefreshPlayerChunks();
 
@@ -137,6 +142,18 @@ public class Scene
         }
     }
     
+    private static void RecoverFallenPlayers()
+    {
+        Vector3 spawn = World.Inst.SpawnPoint;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player?.Machine == null || player.Machine.transform.position.y >= 0f) continue;
+            player.position = spawn;
+            player.Velocity = Vector3.zero;
+            player.Machine.transform.position = spawn;
+        }
+    }
+
     /// <summary>Is any player within <paramref name="distance"/> (world units) of the given chunk coordinate?</summary>
     public static bool AnyPlayerInChunkRange(Vector3 chunkCoord, float distance)
     {

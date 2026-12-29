@@ -88,7 +88,7 @@ public static class Raid
         (_active || Environment.NightCountdown > 0f);
 
     private static bool RaidsDisabled =>
-        Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful;
+        Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful || World.IsHub;
 
     public static void Update()
     {

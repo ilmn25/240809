@@ -104,7 +104,7 @@ public static class Environment
         _strongWindWeight = Mathf.MoveTowards(_strongWindWeight, Weather.StrongWind ? 1f : 0f, weatherStep);
         EnvironmentType target = Forced ?? (Save.Inst.current == GenType.Backrooms
             ? EnvironmentType.Backrooms
-            : Save.Inst.weather);
+            : World.IsHub ? EnvironmentType.DayOvercast : Save.Inst.weather);
         if (target != _target)
         {
             _from = _shown;
@@ -149,7 +149,7 @@ public static class Environment
         {
             while (!Main.InGameplay) yield return null;
 
-            if (Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful)
+            if (World.IsHub || Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful)
             {
                 NightCountdown = 0f;
                 Save.Inst.weather = _dayType;

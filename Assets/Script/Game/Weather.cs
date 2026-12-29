@@ -68,7 +68,7 @@ public static class Weather
         ApplyPhenomena();
         EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
         EnvParticle.UpdateWind();
-        if (!Helper.IsHost() || !Main.InGameplay) return;
+        if (World.IsHub || !Helper.IsHost() || !Main.InGameplay) return;
         if (_rollInterval <= 0f) _rollInterval = NextInterval();
         _rollTimer += Time.deltaTime;
         if (_rollTimer < _rollInterval) return;

@@ -9,9 +9,12 @@ public class World
     public static event Vector3IntEvent MapUpdated;  
     public const int ChunkSize = 15; 
     public static World Inst => Save.Inst.worlds[Save.Inst.current];
+    public static bool IsHub => Save.Inst != null && Save.Inst.current == GenType.Ship;
  
     public GenType GenType;
     public Vector3Int SpawnPoint;
+    public Vector3Int ShipOrigin;
+    public int ShipSide;
     private Chunk[] _chunks; 
     public readonly Vector3Int Size;
     public readonly Vector3Int Bounds;

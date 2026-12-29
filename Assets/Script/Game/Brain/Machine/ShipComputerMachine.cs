@@ -22,9 +22,15 @@ public class ShipComputerMachine : StructureMachine, IActionSecondaryInteract
 
     public void OnActionSecondary(Info info)
     {
-        if (Dive.Resolved || !Main.InGameplay) return;
+        if (!Main.InGameplay) return;
 
-        if (!Dive.CanLeave)
+        if (World.IsHub)
+        {
+            if (!GUIMain.GUIMenu.Showing) GUIMain.GUIMenu.OpenHub();
+            return;
+        }
+
+        if (Dive.Resolved || !Dive.CanLeave)
         {
             BarkModule.Notify("Not while the dark is out. Surface by day.", BarkModule.WarnColor);
             return;

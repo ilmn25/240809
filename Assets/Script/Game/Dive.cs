@@ -1,4 +1,5 @@
 using Mirror;
+using UnityEngine;
 
 public static class Dive
 {
@@ -10,8 +11,10 @@ public static class Dive
     public static int LastCargo;
     public static bool QuotaMissed;
 
+    public static bool InDive => Save.Inst != null && Save.Inst.current == GenType.Abyss;
+
     public static int Cargo => ValueOf(Bell?.Storage);
-    public static bool CanLeave => Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
+    public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
 
     public static void Reset()
     {
@@ -50,7 +53,26 @@ public static class Dive
     }
 
     /// <summary>Party wiped or bell destroyed: ends the landing and loses the unbanked cargo.</summary>
-    public static void Fail() => Resolve(false);
+    public static void Fail()
+    {
+        if (!InDive) return;
+        Resolve(false);
+    }
+
+    /// <summary>Host: leaves the ship hub for the chosen moon on a freshly generated dive world.</summary>
+    public static void Launch(Moon moon)
+    {
+        if (!Helper.IsHost() || !World.IsHub || DiveMeta.Inst == null) return;
+        if (!DiveMeta.Inst.CanAfford(moon.Cost)) return;
+
+        DiveMeta.Inst.Spend(moon.Cost);
+        Ship.Capture();
+        Save save = Save.Inst;
+        save.seed = UnityEngine.Random.Range(1, 1000000);
+        save.SetMoon(moon);
+        save.worlds[GenType.Abyss] = new World(GenType.Abyss);
+        Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true);
+    }
 
     private static void Resolve(bool extracted)
     {
@@ -64,13 +86,30 @@ public static class Dive
             if (extracted) DiveMeta.Inst.Bank(cargo);
             quotaMissed = DiveMeta.Inst.CompleteLanding();
         }
-        if (Save.Inst != null)
+        if (quotaMissed)
         {
             Saves.DeleteSave(Save.Inst.id);
             Save.Inst.id = null;
         }
         BroadcastResult(extracted, cargo, quotaMissed);
         ShowResult(extracted, cargo, quotaMissed);
+    }
+
+    private static void ReturnToHub()
+    {
+        if (!Helper.IsHost() || Save.Inst == null) return;
+        RefillParty();
+        Ship.ResetHub();
+        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true);
+    }
+
+    private static void RefillParty()
+    {
+        Save save = Save.Inst;
+        save.players.RemoveAll(p => p == null || p.Destroyed);
+        Vector3 spawn = save.worlds[GenType.Ship].SpawnPoint;
+        while (save.players.Count < DiveMeta.PartySize)
+            save.players.Add(Save.NewPlayer(save.players.Count, spawn));
     }
 
     public static void RegisterHandlers() => NetworkClient.ReplaceHandler<DiveResultMessage>(OnClientResult, false);
@@ -98,8 +137,16 @@ public static class Dive
         LastExtracted = extracted;
         LastCargo = cargo;
         QuotaMissed = quotaMissed;
-        if (Save.Inst != null) Save.Inst.id = null;
-        GUIMain.GUIMenu?.ShowDeath();
+        if (quotaMissed)
+        {
+            GUIMain.GUIMenu?.ShowDeath();
+            return;
+        }
+        BarkModule.Notify(extracted
+            ? $"Surfaced with {Trade.Format(cargo)}. Banked."
+            : "The party was lost. Cargo lost.", BarkModule.WarnColor);
+        if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.None;
+        ReturnToHub();
     }
 }
 

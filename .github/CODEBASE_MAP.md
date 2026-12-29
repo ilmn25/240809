@@ -189,8 +189,22 @@ pad is lost). `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quo
 (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
 `DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
+Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
+terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`).
+`ShipComputerMachine` in the hub opens `GUIMenu.OpenHub` (same Loadout screen); `Land` calls
+`Dive.Launch(moon)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
+captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
+`Dive.Resolve`: extraction banks cargo, wipe loses it; `CompleteLanding` quota miss resets `DiveMeta`
+and shows the Death screen (terminal). Otherwise `ReturnToHub` refills the party to `PartySize`,
+`Ship.ResetHub` rebuilds a fresh hub world from `DiveMeta.ShipStructures`, and switches to `Ship`
+with a full-save resend to clients (roster changes). `Ship.Build` places the hub spawn on a clear
+pad corner and uses `spawn.y - 1` as the pad floor when `world.GenType == GenType.Ship`;
+`Scene.RecoverFallenPlayers` teleports players who fall off the pad back to spawn. `Scene.Start`
+calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/`Resolve` to the
+Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
-`DiveMeta.Money` in `BeginNewGame` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
+`DiveMeta.Money` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
 `Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Party size
 is fixed (`DiveMeta.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
 the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Dive.Reset`; the Death

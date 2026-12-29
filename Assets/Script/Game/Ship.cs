@@ -43,24 +43,24 @@ public static class Ship
         }
     }
 
-    private static Layout? SavedLayout()
-    {
-        if (Save.Inst == null || Save.Inst.shipSide <= 0) return null;
-        return new Layout(Save.Inst.shipOrigin, Save.Inst.shipSide);
-    }
+    private static Layout? SavedLayout(World world) =>
+        world.ShipSide <= 0 ? null : new Layout(world.ShipOrigin, world.ShipSide);
 
-    public static bool ColumnInside(int x, int z) =>
-        SavedLayout() is { } layout && layout.ContainsColumn(x, z);
+    public static bool ColumnInside(World world, int x, int z) =>
+        SavedLayout(world) is { } layout && layout.ContainsColumn(x, z);
 
     public static void Build(World world)
     {
+        bool hub = world.GenType == GenType.Ship;
         Vector3Int spawn = world.SpawnPoint;
-        int floorY = GenBlocks.FindSurfaceY(world, spawn.x, spawn.z);
+        int floorY = hub ? spawn.y - 1 : GenBlocks.FindSurfaceY(world, spawn.x, spawn.z);
         if (floorY < 0) return;
 
         int side = Side;
         Layout layout = new Layout(
             new Vector3Int(spawn.x - side / 2, floorY, spawn.z - side / 2), side);
+        world.ShipOrigin = layout.Origin;
+        world.ShipSide = side;
 
         int floor = Block.ConvertID(ID.ShipFloor);
         for (int x = 0; x < side; x++)
@@ -70,11 +70,7 @@ public static class Ship
                 GenBlocks.SetBlock(world, layout.Origin.x + x, layout.TopY, layout.Origin.z + z, 0);
             }
 
-        if (Save.Inst != null)
-        {
-            Save.Inst.shipOrigin = layout.Origin;
-            Save.Inst.shipSide = side;
-        }
+        if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
         GenBlocks.PlaceEntity(world, layout.ComputerCell, ID.ShipComputer);
@@ -100,12 +96,19 @@ public static class Ship
         }
     }
 
+    /// <summary>Host: replaces the hub world with a fresh empty world holding only the
+    /// platform and the structures restored from <see cref="DiveMeta.ShipStructures"/>.</summary>
+    public static void ResetHub()
+    {
+        if (Helper.IsHost() && Save.Inst != null) Save.Inst.worlds[GenType.Ship] = new World(GenType.Ship);
+    }
+
     /// <summary>Host: snapshot everything kept on the pad, relative to the ship anchor.</summary>
     public static void Capture()
     {
         if (!Helper.IsHost() || DiveMeta.Inst == null) return;
-        if (SavedLayout() is not { } layout) return;
-        if (!Save.Inst.worlds.TryGetValue(GenType.Abyss, out World world)) return;
+        World world = World.Inst;
+        if (SavedLayout(world) is not { } layout) return;
 
         EntityStaticLoad.SnapshotActiveToChunks();
 
