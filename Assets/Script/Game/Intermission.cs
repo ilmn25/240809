@@ -95,7 +95,6 @@ public static class Intermission
         ScreenFade.FadeIn(LandFadeDuration, LandFadeDelay);
         Active = false;
         Busy = false;
-        if (playIntro) yield break;
         yield return new WaitForSeconds(LandFadeDelay);
         yield return LandShake();
     }
