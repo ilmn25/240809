@@ -171,7 +171,10 @@ block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingB
 centre and a `TerminalMachine` one cell to its right; `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /
 `GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Both the
-bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
+bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). The bell's transform sits at the pad
+centre (`Layout.BellCenter`, not the footprint's min cell) so its sprite/collider center on the pad;
+`NavMap.SetEntity` anchors X/Z from `position - bounds * 0.5`, so a 2x2 entity placed at its centre still
+occupies the same 2x2 `BellCell` cells. The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
 targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
 `IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):

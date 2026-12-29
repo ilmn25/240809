@@ -181,11 +181,11 @@ public class NavMap
     public static void SetEntity(Entity entity, Vector3 position, byte value)
     {
         if (_map == null || (entity.Collision != Main.IndexCollide && entity.Collision != Main.IndexSemiCollide)) return;
-        int entityX = Mathf.FloorToInt(position.x);
-        int entityY = Mathf.FloorToInt(position.y);
-        int entityZ = Mathf.FloorToInt(position.z);
-
         Vector3Int bounds = Vector3Int.FloorToInt(entity.Bounds);
+        int entityX = Mathf.FloorToInt(position.x - bounds.x * 0.5f);
+        int entityY = Mathf.FloorToInt(position.y);
+        int entityZ = Mathf.FloorToInt(position.z - bounds.z * 0.5f);
+
         int entityEndX = entityX + bounds.x;
         int entityEndY = entityY + bounds.y;
         int entityEndZ = entityZ + bounds.z;
