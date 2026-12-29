@@ -47,7 +47,7 @@ public class GroundMovementModule : MovementModule
         // Host runs physics for all entities; client only for owned entities
         if (!Helper.IsHost() && !Info.IsOwner()) return;
 
-        if (Machine.transform.position.y < -1)
+        if (Machine.transform.position.y < -10)
         {
             MapCull.ForceRevertMesh();
             Info.FallBackToGround();
