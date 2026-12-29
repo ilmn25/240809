@@ -13,6 +13,9 @@ public static class Intermission
 
     private const float LandFadeDuration = 3f;
     private const float LandFadeDelay = 0.5f;
+    private const float LandShakeDuration = 0.35f;
+    private const float LandShakeSpeed = 140f;
+    private const float LandShakeStrength = 0.6f;
 
     private static readonly string[] NewGameIntro =
     {
@@ -84,6 +87,8 @@ public static class Intermission
         ScreenFade.FadeIn(LandFadeDuration, LandFadeDelay);
         Active = false;
         Busy = false;
+        yield return new WaitForSeconds(LandFadeDelay);
+        yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
     }
 
     private static void GenerateWorlds()
