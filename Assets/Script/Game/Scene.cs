@@ -6,7 +6,14 @@ using UnityEngine;
 
 public class Scene 
 { 
+    private const float ShakeDuration = 1.6f;
     private const float FadeOutDuration = 1f;
+    private const float ShakeStartSpeed = 25f;
+    private const float ShakeEndSpeed = 160f;
+    private const float ShakeStartStrength = 0.04f;
+    private const float ShakeEndStrength = 1.2f;
+    private const float FadeShakeSpeedScale = 1.4f;
+    private const float FadeShakeStrengthScale = 1.5f;
 
     public static Vector3Int PlayerChunkPosition;
     private static Vector3Int _playerChunkPositionPrevious;
@@ -69,11 +76,34 @@ public class Scene
         }
     }
 
-    /// <summary>Fades to black, then tears the old world down before running <paramref name="done"/>.</summary>
+    /// <summary>Ramps the screen shake up to a violent peak, keeps it escalating through the
+    /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
     private static IEnumerator SwitchOut(Action done)
     {
+        float elapsed = 0f;
+        while (elapsed < ShakeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / ShakeDuration);
+            ScreenShake.Shake(
+                Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t),
+                Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t),
+                0.12f);
+            yield return null;
+        }
         ScreenFade.FadeOut(FadeOutDuration);
-        yield return new WaitForSeconds(FadeOutDuration);
+        elapsed = 0f;
+        while (elapsed < FadeOutDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / FadeOutDuration);
+            ScreenShake.Shake(
+                Mathf.Lerp(ShakeEndSpeed, ShakeEndSpeed * FadeShakeSpeedScale, t),
+                Mathf.Lerp(ShakeEndStrength, ShakeEndStrength * FadeShakeStrengthScale, t),
+                0.12f);
+            yield return null;
+        }
+        yield return new WaitForSeconds(0.4f);
         World.UnloadWorld();
         GUIMain.OnGameEnd();
         Main.SceneMode = SceneMode.Menu;
