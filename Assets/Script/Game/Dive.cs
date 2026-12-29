@@ -99,6 +99,7 @@ public static class Dive
     private static void ReturnToHub()
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
+        if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
         RefillParty();
         Ship.ResetHub();
         Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true);
