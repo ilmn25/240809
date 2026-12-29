@@ -61,14 +61,17 @@ public class Scene
         {
             Save.Inst.current = genType;
             Start(false);
-            Vector3 spawn = World.Inst.SpawnPoint;
-            foreach (PlayerInfo player in Save.Inst.players)
-                if (player.Machine != null)
-                {
-                    player.Machine.transform.position = spawn;
-                    player.LastGroundPosition = spawn;
-                }
         }));
+    }
+
+    private static void PlacePlayersAt(Vector3 spawn)
+    {
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            player.position = spawn;
+            player.LastGroundPosition = spawn;
+            if (player.Machine != null) player.Machine.transform.position = spawn;
+        }
     }
 
     /// <summary>Ramps the screen shake up to a violent peak, then fades to black and tears
@@ -119,13 +122,7 @@ public class Scene
         Saves.EnsureWorlds();
         Dive.Reset();
 
-        Vector3 spawnPosition = World.Inst.SpawnPoint;
-
-        foreach (PlayerInfo player in Save.Inst.players)
-        {
-            player.position = spawnPosition;
-            player.LastGroundPosition = spawnPosition;
-        }
+        PlacePlayersAt(World.Inst.SpawnPoint);
 
         // Initialise NavMap before any chunk data is written into it.
         NavMap.Initialize();

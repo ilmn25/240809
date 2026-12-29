@@ -195,12 +195,9 @@ public class DynamicInfo : Info
 
     public void FallBackToGround()
     {
-        Vector3 target = LastGroundPosition;
-        if (World.Inst != null && !World.IsInWorldBounds(target))
-            target = World.Inst.SpawnPoint;
         Velocity = Vector3.zero;
-        position = target;
-        Machine.transform.position = target;
+        position = LastGroundPosition;
+        Machine.transform.position = LastGroundPosition;
         if (Health > 0) ApplyDamage(FallDamage);
     }
 

@@ -49,6 +49,7 @@ public class GroundMovementModule : MovementModule
 
         if (Machine.transform.position.y < -1)
         {
+            MapCull.ForceRevertMesh();
             Info.FallBackToGround();
             _abstractPos = Machine.transform.position;
             return;
@@ -105,7 +106,7 @@ public class GroundMovementModule : MovementModule
         }
  
         HandleMove();  
-        if (Info.IsGrounded && Info.Velocity.y == 0f && Machine.transform.position.y >= 0f)
+        if (Info.IsGrounded && Info.Velocity.y == 0f && World.IsInWorldBounds(Machine.transform.position))
             Info.LastGroundPosition = Machine.transform.position;
         _abstractPos = Machine.transform.position;
         Info.position = Machine.transform.position;

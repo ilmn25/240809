@@ -192,12 +192,6 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private void HandleInput()
     {
-        if (transform.position.y < -50)
-        {
-            MapCull.ForceRevertMesh();
-            Info.FallBackToGround();
-        }
-
         if (Info.Target != null && Info.ActionType.IsPickUpOrInteract() && AnyMoveKeyDown())
         {
             Info.CancelTarget();
