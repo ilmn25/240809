@@ -5,7 +5,7 @@ using UnityEngine;
 /// player comes close.</summary>
 public class CrowMachine : GroundMobMachine
 {
-    private const float ScareDistance = 6f;     // player this close sends it flying
+    private const float ScareDistance = 2.5f;   // player this close sends it flying
     private const float FlightHeight = 7f;      // how high it climbs on take-off
     private const float FleeDistance = 30f;     // how far it flies before despawning
     private const int GroundTimeMin = 60 * 20;  // pecks around for 20-40s before leaving
