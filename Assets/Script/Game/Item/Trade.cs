@@ -18,29 +18,29 @@ public static class Trade
     private static readonly int[] TierMinimums =
     {
         0,
-        Item.ValueUnit,
-        5 * Item.ValueUnit,
-        Item.LargeValue,
-        5 * Item.LargeValue,
+        5,
+        10,
+        100,
+        150,
     };
 
     private static readonly Dictionary<ID, int> FixedWorth = new Dictionary<ID, int>
     {
-        { ID.StoneBlock, 2 }, { ID.GrassBlock, 2 }, { ID.WoodBlock, 4 }, { ID.ForestBlock, 4 },
-        { ID.Wood, 4 }, { ID.MourningWood, 6 }, { ID.Sticks, 2 }, { ID.Sand, 2 }, { ID.Gravel, 2 },
-        { ID.Mud, 2 }, { ID.Flint, 3 }, { ID.Ash, 2 }, { ID.Shell, 3 }, { ID.Wool, 5 },
-        { ID.IronChunks, 6 }, { ID.LeadChunks, 5 }, { ID.Meteorite, 8 }, { ID.Acorn, 2 },
-        { ID.Cytoplasm, 4 }, { ID.SpiderWeb, 2 }, { ID.Silk, 3 }, { ID.BirdShit, 2 }, { ID.Geode, 15 },
-        { ID.Fossil, 20 }, { ID.Orchids, 2 }, { ID.Tulips, 2 }, { ID.Daisies, 2 },
-        { ID.Deathcap, 4 }, { ID.OysterShrooms, 4 }, { ID.Toadstool, 4 }, { ID.Berries, 2 },
-        { ID.Cotton, 3 },
-        { ID.Meat, 3 }, { ID.Egg, 3 }, { ID.Corn, 3 }, { ID.Pumpkin, 3 },
+        { ID.StoneBlock, 1 }, { ID.GrassBlock, 1 }, { ID.WoodBlock, 2 }, { ID.ForestBlock, 2 },
+        { ID.Wood, 2 }, { ID.MourningWood, 4 }, { ID.Sticks, 1 }, { ID.Sand, 1 }, { ID.Gravel, 1 },
+        { ID.Mud, 1 }, { ID.Flint, 2 }, { ID.Ash, 1 }, { ID.Shell, 1 }, { ID.Wool, 3 },
+        { ID.IronChunks, 4 }, { ID.LeadChunks, 5 }, { ID.Meteorite, 6 }, { ID.Acorn, 1 },
+        { ID.Cytoplasm, 2 }, { ID.SpiderWeb, 1 }, { ID.Silk, 2 }, { ID.BirdShit, 1 }, { ID.Geode, 5 },
+        { ID.Fossil, 8 }, { ID.Orchids, 1 }, { ID.Tulips, 1 }, { ID.Daisies, 1 },
+        { ID.Deathcap, 2 }, { ID.OysterShrooms, 2 }, { ID.Toadstool, 2 }, { ID.Berries, 1 },
+        { ID.Cotton, 2 },
+        { ID.Meat, 2 }, { ID.Egg, 2 }, { ID.Corn, 2 }, { ID.Pumpkin, 2 },
 
-        { ID.PetrifiedDelver, 3 * Item.LargeValue }, { ID.ThousandMenWedge, 5 * Item.LargeValue },
-        { ID.StarCompass, 8 * Item.LargeValue }, { ID.UnheardBell, 8 * Item.LargeValue },
-        { ID.SunSphere, 10 * Item.LargeValue }, { ID.BlazeReap, 15 * Item.LargeValue },
-        { ID.CradleOfBlood, 5 * Item.LargeValue }, { ID.HornOfPlenty, 5 * Item.LargeValue },
-        { ID.Everlung, 5 * Item.LargeValue }, { ID.Windstep, 5 * Item.LargeValue }, { ID.SecondWind, 5 * Item.LargeValue },
+        { ID.PetrifiedDelver, 150 }, { ID.ThousandMenWedge, 120 },
+        { ID.StarCompass, 180 }, { ID.UnheardBell, 180 },
+        { ID.SunSphere, 150 }, { ID.BlazeReap, 200 },
+        { ID.CradleOfBlood, 150 }, { ID.HornOfPlenty, 150 },
+        { ID.Everlung, 150 }, { ID.Windstep, 150 }, { ID.SecondWind, 150 },
     };
 
     private static readonly Dictionary<ID, int> WorthCache = new Dictionary<ID, int>();

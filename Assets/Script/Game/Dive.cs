@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class Dive
 {
-    public const int BaseQuota = 5 * Item.ValueUnit;
+    public const int BaseQuota = 1000;
 
     public static DivingBellInfo Bell;
     public static bool Resolved;

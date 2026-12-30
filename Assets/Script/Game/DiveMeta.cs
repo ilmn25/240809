@@ -31,7 +31,7 @@ public class DiveMeta
 
     public int Quota => QuotaFor(QuotaIndex);
     public static int QuotaFor(int index) =>
-        Mathf.RoundToInt(Dive.BaseQuota * LandingsPerQuota * Mathf.Pow(QuotaGrowth, index));
+        Mathf.RoundToInt(Dive.BaseQuota * Mathf.Pow(QuotaGrowth, index));
 
     public int BellArmorCost => (BellArmor + 1) * BellArmorBaseCost;
     public int ShipCost => (ShipLevel + 1) * ShipBaseCost;
