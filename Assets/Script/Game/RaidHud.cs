@@ -33,7 +33,7 @@ public static class RaidHud
         DiveMeta meta = DiveMeta.Inst;
         DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
         bool bellAlive = bell != null && !bell.Destroyed;
-        float bellMax = bellAlive ? bell.MaxHealth : DiveMeta.BellHealth;
+        float bellMax = bellAlive ? bell.MaxHealth : DiveMeta.BellHealthFor(meta.BellArmor);
         float bellHealth = bellAlive ? bell.Health : bellMax;
 
         int progress = Dive.QuotaProgress;

@@ -354,7 +354,7 @@ Game/ControlKey.cs:5 ControlKey | KeyDown:24, Key:30, KeyUp:36, ModifierActive:4
 Game/Craft/ItemRecipe.cs:5 ItemRecipe | GetRecipe:16, AddRecipe:19, Sources:32, AddPlayer:49, AddContainers:56, FarSources:71, Party:79, InReach:93, AddSource:101, AmountIn:107, RemoveFrom:115, HasIngredients:134, IsCraftable:143, DescribeIngredients:149, CraftNow:169, RollCraftStack:186, CreateCraftedSlot:193, GiveItem:200, TakeIngredients:224
 Game/Dive.cs:4 Dive | Reset:23, Leave:33, ServerLeave:41, Fail:47, Launch:54, Resolve:69, ReturnToHub:91, RefillParty:99, RegisterHandlers:108, UnregisterHandlers:109, BroadcastResult:111, OnClientResult:122, ShowResult:127
 Game/Dive.cs:146 DiveResultMessage
-Game/DiveMeta.cs:4 DiveMeta | Initialize:22, Save:27, QuotaFor:30, CanAfford:35, Bank:39, Spend:47, TryBuyShip:54, TryBuy:56, Pay:65, CompleteLanding:74, ResetRun:94, Reset:96
+Game/DiveMeta.cs:4 DiveMeta | Initialize:26, Save:31, QuotaFor:34, BellHealthFor:39, CanAfford:41, Bank:45, Spend:53, TryBuyBellArmor:60, TryBuyShip:61, TryBuy:63, Pay:72, CompleteLanding:81, ResetRun:101, Reset:103
 Game/EncounterDirector.cs:6 IEncounterAnnounce
 Game/EncounterDirector.cs:17 EncounterDirector
 Game/EncounterDirector.cs:19 Kind
@@ -420,7 +420,7 @@ Game/GUI/GUIEffect.cs:4 GUIEffect | FlyItem:23, Scale:58, Punch:72, Burst:89, Bu
 Game/GUI/GUIMain.cs:6 GUIMain | SetHover:42, Initialize:51, UpdateMenu:118, OnGameEnd:130, Update:138, SlideWindows:178, SyncInventoryLift:184, CheckAllDowned:194, UpdateHudText:210, Tint:222, UpdateRaidText:224, UpdateHoveredTooltip:358, Show:413, RefreshStorage:448, SyncBackpack:460, SyncHudVisibility:502, Scale:508, SlideAnchored:534, Slide:549
 Game/GUI/GUIMenu.cs:5 GUIMenu
 Game/GUI/GUIMenu.cs:7 MenuScreen
-Game/GUI/GUIMenu.cs:8 ConfirmAction | Show:38, ShowMain:47, LoadingBeforeMain:57, ShowPause:65, OpenHub:71, ShowDeath:77, DeathSequence:87, ResetToNeutral:102, ShowSettings:108, ShowKeybinds:114, Update:120, Back:189, Select:234, ConfirmExecute:335, Render:384, RenderNoScroll:393, HasBack:399, RenderDeath:409, BuildText:423, Header:447, ShowToast:449, ClearToast:457, TransitionTo:465, LoadingThen:480, PlayLoading:490, HandleJoinInput:504, CopyHostAddress:536, RenderJoin:543, ResetMoonSelection:550, ConfirmUpgrade:555, UpgradeDetails:565, ShowNoFunds:573, RenderHost:582, RenderHub:591, RenderUpgrades:596, UpgradeRow:599, RenderMoons:602, PickMoon:614, UpgradeCost:629, ConfirmLanding:632, StartDive:646, AutoStartNewGame:653, BeginNewGame:661, ContinueLatestSave:671, OpenJoin:682, RenderLoad:691, RenderConfirm:707, Quit:744, QuitToMenu:751, TearDownWorld:763
+Game/GUI/GUIMenu.cs:8 ConfirmAction | Show:38, ShowMain:47, LoadingBeforeMain:57, ShowPause:65, OpenHub:71, ShowDeath:77, DeathSequence:87, ResetToNeutral:102, ShowSettings:108, ShowKeybinds:114, Update:120, Back:189, Select:234, ConfirmExecute:336, Render:388, RenderNoScroll:397, HasBack:403, RenderDeath:413, BuildText:427, Header:451, ShowToast:453, ClearToast:461, TransitionTo:469, LoadingThen:484, PlayLoading:494, HandleJoinInput:508, CopyHostAddress:540, RenderJoin:547, ResetMoonSelection:554, ConfirmUpgrade:559, UpgradeDetails:569, ShowNoFunds:578, RenderHost:587, RenderHub:596, RenderUpgrades:601, UpgradeRow:605, RenderMoons:608, PickMoon:620, UpgradeCost:635, ConfirmLanding:638, StartDive:652, AutoStartNewGame:659, BeginNewGame:667, ContinueLatestSave:677, OpenJoin:688, RenderLoad:697, RenderConfirm:713, Quit:750, QuitToMenu:757, TearDownWorld:769
 Game/GUI/GUIMenu.Keybinds.cs:5 GUIMenu | readonly:7, RenderKeybinds:32, RenderKeybind:50, HandleKeybindSelect:56, ApplyKeybind:83, FindKeybindConflict:94, TryGetPressedKey:106
 Game/GUI/GUIMenu.Settings.cs:3 GUIMenu | RenderSettings:5, RenderDisplay:14, RenderAudio:25, RenderGameplay:34, CycleDisplay:45, CycleAudio:66, CycleGameplay:84, ApplySettings:108, CycleVolume:115
 Game/GUI/GUIPlayerList.cs:9 GUIPlayerList | Initialize:22, Update:50, HandleClick:69, FillParty:84, CancelTask:102, SetHovered:111, HoveredShortcuts:119
@@ -434,7 +434,7 @@ Game/GUI/TextInput.cs:4 InputResult
 Game/GUI/TextInput.cs:6 TextInput | Set:16, Update:23, Render:93, Repeat:99
 Game/GUI/TextScroller.cs:5 TextScroller | HandleScroll:7, PastOpenTag:44
 Game/HitStop.cs:3 HitStop | Crit:11, Kill:13, Update:15, Hold:25
-Game/Intermission.cs:7 Intermission | Start:25, Play:32, GenerateWorlds:96
+Game/Intermission.cs:7 Intermission | Start:25, Play:32, GenerateWorlds:97
 Game/Item/AmmoRegistry.cs:9 AmmoRegistry | IsGun:46, GetProjectile:47, PickFor:50, DescribeForGun:59, CanPay:69, TryTakeAmmo:78
 Game/Item/ID.cs:1 ID
 Game/Item/Item.cs:6 Item | Make:86, Register:102, AddMaterialDefinition:109, AddRelicDefinition:129, AddConsumableDefinition:135, AddBlockDefinition:165, AddToolDefinition:190, AddArmorDefinition:232, AddBackpackDefinition:255, AddStructureDefinition:268, InitializeStructureStats:295, TryGetStructureStats:308, GetItem:311
@@ -526,7 +526,7 @@ Game/Network/SaveSync.cs:9 HostToClientFullSaveMessage
 Game/Network/SaveSync.cs:20 HostToClientWorldSwitchMessage
 Game/Network/SaveSync.cs:29 ClientWorldUseMessage
 Game/Network/SaveSync.cs:34 SaveSync | RegisterHandlers:42, RequestWorldUse:49, OnClientWorldUse:55, ControlledPlayer:68, SendFullSave:83, BroadcastFullSave:103, BroadcastWorldSwitch:118, OnFullSaveMessage:148, OnWorldSwitchMessage:164, BeginReceive:187, FinishReceive:210, Clear:219
-Game/Network/Server.cs:10 Server | StartHost:27, StartClient:50, TryParseAddress:72, HostIp:87, HostEndpoint:89, LocalAddress:95, StopHost:115, UnregisterHandlers:124, RegisterHandlers:150, OnClientConnected:183, OnClientDisconnected:188, DisconnectCleanup:210, OnServerConnected:230, IsPortInUse:260
+Game/Network/Server.cs:10 Server | StartHost:27, PrintJoinPrompt:49, StartClient:51, TryParseAddress:73, HostIp:88, HostEndpoint:90, LocalAddress:96, StopHost:116, UnregisterHandlers:125, RegisterHandlers:151, OnClientConnected:184, OnClientDisconnected:189, DisconnectCleanup:211, OnServerConnected:231, IsPortInUse:261
 Game/Network/StorageSync.cs:11 StorageSyncMessage
 Game/Network/StorageSync.cs:24 StorageSync | RegisterHandlers:26, Send:40, SendTransfer:60, SendCraftUpdate:82, OnStorageChanged:102, ProcessServerMessage:111, OnServerStorageSync:119, OnClientStorageSync:128, ApplyMessage:135, ApplyOne:164, ResolveStorage:175, ResolveInfo:193, Clear:207
 Game/Network/TorchStandSync.cs:3 TorchStandRelayMessage

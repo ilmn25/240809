@@ -191,8 +191,8 @@ computes one `Layout` (origin/side, bell cell, terminal cell) reused by `Build`,
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
 structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
-pad is lost). Buying the Ship upgrade from the terminal calls `Ship.RebuildHub` (`Capture` >
-`ResetHub` > `Scene.SwitchWorld(GenType.Ship)`) so the wider pad appears in the hub
+pad is lost). Buying the Ship or Bell armor upgrade from the terminal calls `Ship.RebuildHub` (`Capture` >
+`ResetHub` > `Scene.SwitchWorld(GenType.Ship)`) so the wider pad and the re-armed bell appear in the hub
 immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
 `LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
 (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
@@ -202,7 +202,7 @@ Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
 `Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue only shows when `Save.Inst.id == null` (brand-new run).
 `TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
-Moon / Upgrades, with a Ship row in the `Upgrades` submenu; `Moon` and `Upgrades` return
+Moon / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
 to `Hub` on ESC); bank/quota/bell HP/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
 `RaidHud.Status`; the QUOTA line reads `Dive.QuotaProgress` (banked + unbanked `Dive.Cargo` while the
 dive is unresolved) so progress updates live), which stays visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
@@ -219,7 +219,7 @@ calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/
 Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
 `DiveMeta.Money` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
-`Save`) and Ship size (`ShipCost`, +1 block per side per level). Party size
+`Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Party size
 is fixed (`DiveMeta.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
 the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Dive.Reset`; the Death
 screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save: `SaveGameNow`

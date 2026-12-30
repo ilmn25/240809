@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class GUIMenu
 {
     private enum MenuScreen { Main, Host, Join, Hub, Moon, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
-    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, Ship, NoFunds, NewGame }
+    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, BellArmor, Ship, NoFunds, NewGame }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
     private bool _transitioning;
@@ -270,7 +270,8 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Upgrades:
-                if (n == 1) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
+                if (n == 1) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost);
+                else if (n == 2) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
                 break;
 
             case MenuScreen.Pause:
@@ -373,9 +374,12 @@ public partial class GUIMenu
         {
             TransitionTo(_returnScreen);
         }
-        else if (_confirmAction == ConfirmAction.Ship)
+        else if (_confirmAction == ConfirmAction.BellArmor || _confirmAction == ConfirmAction.Ship)
         {
-            if (DiveMeta.Inst.TryBuyShip()) Ship.RebuildHub();
+            bool bought = _confirmAction == ConfirmAction.BellArmor
+                ? DiveMeta.Inst.TryBuyBellArmor()
+                : DiveMeta.Inst.TryBuyShip();
+            if (bought) Ship.RebuildHub();
             _screen = _returnScreen;
             Render();
         }
@@ -564,10 +568,11 @@ public partial class GUIMenu
 
     private void UpgradeDetails(out string label, out int next, out int max, out int cost)
     {
-        label = $"Ship {Ship.Side}x{Ship.Side}";
-        next = DiveMeta.Inst.ShipLevel + 1;
-        max = Ship.MaxLevel;
-        cost = DiveMeta.Inst.ShipCost;
+        bool bell = _confirmAction == ConfirmAction.BellArmor;
+        label = bell ? "Bell armor" : $"Ship {Ship.Side}x{Ship.Side}";
+        next = (bell ? DiveMeta.Inst.BellArmor : DiveMeta.Inst.ShipLevel) + 1;
+        max = bell ? DiveMeta.MaxBellArmor : Ship.MaxLevel;
+        cost = bell ? DiveMeta.Inst.BellArmorCost : DiveMeta.Inst.ShipCost;
     }
 
     private void ShowNoFunds(string label, int cost)
@@ -594,7 +599,8 @@ public partial class GUIMenu
         "3 > Upgrades";
 
     private string RenderUpgrades() =>
-        UpgradeRow(1, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
+        UpgradeRow(1, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +
+        UpgradeRow(2, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
 
     private static string UpgradeRow(int number, string label, int level, int max, int cost) =>
         $"{number} > {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
@@ -731,7 +737,7 @@ public partial class GUIMenu
             Moon moon = Moons.All[_moonIndex];
             return $"Land on {moon.Name}?\n1 > Yes\n2 > No";
         }
-        if (_confirmAction == ConfirmAction.Ship)
+        if (_confirmAction is ConfirmAction.BellArmor or ConfirmAction.Ship)
         {
             UpgradeDetails(out string label, out int next, out int max, out int cost);
             return $"Buy {label} ({next}/{max}) for {Trade.Format(cost)}?\n1 > Yes\n2 > No";

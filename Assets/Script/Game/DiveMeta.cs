@@ -4,16 +4,20 @@ using UnityEngine;
 public class DiveMeta
 {
     public const int LandingsPerQuota = 3;
+    public const int MaxBellArmor = 3;
     public const int PartySize = 3;
-    public const int BellHealth = 150;
 
     private const int Silver = Trade.CopperPerSilver;
     private const float QuotaGrowth = 1.5f;
+    private const int BellArmorBaseCost = 5 * Silver;
     private const int ShipBaseCost = 10 * Silver;
+    private const int BellBaseHealth = 150;
+    private const int BellHealthPerArmor = 350;
 
     public static DiveMeta Inst;
 
     public int Money;
+    public int BellArmor;
     public int ShipLevel;
     public int QuotaIndex;
     public int QuotaProgress;
@@ -30,7 +34,9 @@ public class DiveMeta
     public static int QuotaFor(int index) =>
         Mathf.RoundToInt(Dive.BaseQuota * LandingsPerQuota * Mathf.Pow(QuotaGrowth, index));
 
+    public int BellArmorCost => (BellArmor + 1) * BellArmorBaseCost;
     public int ShipCost => (ShipLevel + 1) * ShipBaseCost;
+    public static int BellHealthFor(int armor) => BellBaseHealth + armor * BellHealthPerArmor;
 
     public bool CanAfford(int cost) => Funds >= cost;
 
@@ -51,6 +57,7 @@ public class DiveMeta
         Save();
     }
 
+    public bool TryBuyBellArmor() => TryBuy(ref BellArmor, MaxBellArmor, BellArmorCost);
     public bool TryBuyShip() => TryBuy(ref ShipLevel, Ship.MaxLevel, ShipCost);
 
     private bool TryBuy(ref int level, int max, int cost)
@@ -96,6 +103,7 @@ public class DiveMeta
     private void Reset()
     {
         Money = 0;
+        BellArmor = 0;
         ShipLevel = 0;
         QuotaIndex = 0;
         QuotaProgress = 0;
