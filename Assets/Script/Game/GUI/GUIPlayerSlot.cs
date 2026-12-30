@@ -66,10 +66,14 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             _panel.color = _panelColor;
             return;
         }
-        Color color = HighlightGlow;
-        color.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha,
+        // The slot's panel is an opaque card, unlike the hotbar's clear panel: tint it
+        // toward the hotbar yellow instead of fading its alpha so the world can't flash
+        // through and the hue matches the selected hotbar slot.
+        Color glow = HighlightGlow;
+        glow.a = _panelColor.a;
+        float blend = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha,
             Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f));
-        _panel.color = color;
+        _panel.color = Color.Lerp(_panelColor, glow, blend);
     }
 
     public void Set(PlayerInfo player)
@@ -173,7 +177,7 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (_panel != null)
         {
             GUIEffect.Punch(_panel.rectTransform, 0.35f, 0.15f);
-            _panel.color = HighlightGlow;
+            UpdateHighlight();
         }
         GUIPlayerList.SetHovered(this);
     }
