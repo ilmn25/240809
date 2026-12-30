@@ -111,6 +111,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
             Tutorial.OnCraft(Pending[0]);
             Pending.RemoveAt(0);
             _counter = 0;
+            StructureMachine.InteractFeedback(this);
 
             // Keep clients' pending queue (and crafting-machine glow) in sync
             // when a craft finishes, not just when a recipe is queued.

@@ -54,6 +54,11 @@ public class Storage
                 int id = Dictionary.Count;
                 Dictionary.Add(id, List);
         }
+        private void NotifyStored()
+        {
+                StructureMachine.InteractFeedback(info);
+                NotifyChanged();
+        }
         public void NotifyChanged()
         {
                 if (!SuppressSync) OnChanged?.Invoke(this);
@@ -260,7 +265,7 @@ public class Storage
                         List[priority].Add(newItemSlot);
                         if (newItemSlot.isEmpty())
                         {
-                                NotifyChanged();
+                                NotifyStored();
                                 return;
                         }
                 }
@@ -272,12 +277,13 @@ public class Storage
                                 slot.Add(newItemSlot);
                                 if (newItemSlot.isEmpty())
                                 {
-                                        NotifyChanged();
+                                        NotifyStored();
                                         return;
                                 }
                         }
                 }
 
+                bool stored = false;
                 while (!newItemSlot.isEmpty())
                 {
                         int slotID = GetEmptySlot();
@@ -289,9 +295,11 @@ public class Storage
                         }
 
                         List[slotID].Add(newItemSlot);
+                        stored = true;
                 }
 
-                NotifyChanged();
+                if (stored) NotifyStored();
+                else NotifyChanged();
         }
 
         /// <summary>Move whatever fits of <paramref name="slot"/> into this storage and leave
@@ -319,7 +327,7 @@ public class Storage
                         moved = true;
                 }
 
-                if (moved) NotifyChanged();
+                if (moved) NotifyStored();
                 return moved;
         }
 

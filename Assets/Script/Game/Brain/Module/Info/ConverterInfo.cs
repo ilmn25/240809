@@ -93,6 +93,7 @@ public abstract class ConverterInfo : ContainerInfo
         PayOut(target.ID);
         target.clear();
         Storage.NotifyChanged();
+        StructureMachine.InteractFeedback(this);
     }
 }
 
@@ -117,6 +118,7 @@ public abstract class BatchConverterInfo : ConverterInfo
         Consume(match.Value.ingredients);
         SpawnOutput(match.Value.output);
         Storage.NotifyChanged();
+        StructureMachine.InteractFeedback(this);
     }
 
     /// <summary>Takes the matched ingredients out of the storage, pulling from as many

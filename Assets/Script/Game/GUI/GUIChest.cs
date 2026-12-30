@@ -82,6 +82,7 @@ public class GUIChest : GUIStorage
             { 
                 Storage.List[CurrentSlotKey].Add(GUICursor.Data);
                 if (slot != null) GUIEffect.Punch(slot.Icon.rectTransform);
+                StructureMachine.InteractFeedback(Storage.info);
             } 
             else
             {
@@ -90,6 +91,7 @@ public class GUIChest : GUIStorage
                 GUICursor.Data.Add(Storage.List[CurrentSlotKey]);
                 Storage.List[CurrentSlotKey].Add(item);
                 FlyToCursor(slot);
+                StructureMachine.InteractFeedback(Storage.info);
             } 
         } 
         Audio.PlaySFX(SfxID.Item);

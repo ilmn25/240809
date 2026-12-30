@@ -242,6 +242,7 @@ assigns `Save.id` on the first save and reuses it to replace that id's file/list
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.
+Structure interactions use `StructureMachine.InteractFeedback` (bounce via `SwingFromInteraction` + `Smoke` at the structure): chests/shelf/bell/converter/station/lamp toggles, `ItemRecipe.CraftNow`, `CraftInfo.Update` on craft finish, `ConverterInfo.Update`/`BatchConverterInfo.Update` on payout, `Storage.NotifyStored` (deposits through `Storage.AddItem`/`TryStore` into a structure-owned storage), and the cursor-slot deposits in `GUIChest.ActionPrimaryDown`. `ItemRecipe.Reach` (craft/container range) is 9.
 Projectile landings shatter into local `SpriteDebris` shards (`RangedProjectileInfo.Land`, `ShardGrid` 2×2, 3×3 when `Radius >= 0.25`, egg 7×7; grenade/molotov/poop landings do the same) and ground hits add a `Spark` + `HitDust` puff.
 
 **Cooking**

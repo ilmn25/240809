@@ -27,7 +27,7 @@ public partial class ItemRecipe
         });
     }
 
-    public const float Reach = 6f;
+    public const float Reach = 9f;
 
     public static List<Storage> Sources()
     {
@@ -169,6 +169,8 @@ public partial class ItemRecipe
     public static bool CraftNow(ID stringID, CraftInfo station)
     {
         if (!TakeIngredients(stringID)) return false;
+
+        StructureMachine.InteractFeedback(station);
 
         ItemRecipe recipe = Dictionary[stringID];
         if (recipe.Time > 0 && Item.GetItem(stringID).Type != ItemType.Structure && station != null)

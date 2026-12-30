@@ -50,7 +50,7 @@ public class ConstructionStationMachine: StructureMachine, IActionSecondaryInter
         }
         SetActive(true);
         Audio.PlaySFX(SfxID.Item, transform.position);
-        SwingFromInteraction();
+        InteractFeedback();
         ConstructionPalette.Open(this);
     }
 

@@ -128,6 +128,17 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
 
     public void SwingFromInteraction() => Swing(InteractPopFrom);
 
+    public void InteractFeedback()
+    {
+        SwingFromInteraction();
+        Particle.Create(transform.position + Vector3.up * 0.5f, Particles.Smoke, false);
+    }
+
+    public static void InteractFeedback(Info info)
+    {
+        if (info?.Machine is StructureMachine structure) structure.InteractFeedback();
+    }
+
     private void Swing(float popFrom)
     {
         Sway(PlaceSwingAngle, PlaceSwingTime, PlaceSwingSpeed);
