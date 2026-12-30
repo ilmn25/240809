@@ -19,7 +19,7 @@ public class Settings
     public int FpsIndex = 2;
     public int AutoSaveIndex = 1; // 0 = off, 1 = on quit (default), 2 = every day
     public bool SkipTitleScreen = false;
-    public int HotbarScrollIndex = 2;
+    public int HotbarScrollIndex = 0;
     public bool HotbarScrollInitialized = true;
     public int RenderScaleIndex = 1;
 
@@ -28,7 +28,7 @@ public class Settings
     {
         if (!HotbarScrollInitialized)
         {
-            HotbarScrollIndex = 2;
+            HotbarScrollIndex = 0;
             HotbarScrollInitialized = true;
         }
     }
