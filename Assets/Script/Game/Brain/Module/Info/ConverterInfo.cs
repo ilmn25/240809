@@ -98,6 +98,7 @@ public abstract class ConverterInfo : ContainerInfo
 
 /// <summary>A converter that consumes a batch of ingredients from its storage and
 /// produces one output: the crock pot's dishes.</summary>
+[Serializable]
 public abstract class BatchConverterInfo : ConverterInfo
 {
     /// <summary>The batch this converter can run right now, or null when it can't.</summary>
@@ -133,6 +134,7 @@ public abstract class BatchConverterInfo : ConverterInfo
     }
 }
 
+[Serializable]
 public class CrockPotInfo : BatchConverterInfo
 {
     private static readonly (Dictionary<ID, int> Ingredients, ID Dish)[] Recipes = new[]

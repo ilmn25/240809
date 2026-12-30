@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -57,6 +58,7 @@ public class SprinklerMachine : StructureMachine
     }
 }
 
+[Serializable]
 public class SprinklerInfo : SpriteStructureInfo
 {
     protected override string Status => Machine is StructureMachine { Powered: true } ? "Watering" : "No power";

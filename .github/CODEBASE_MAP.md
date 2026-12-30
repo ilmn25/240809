@@ -10,6 +10,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 - `Assets/Script/Game/` gameplay; `Assets/Script/Utility/` shared helpers.
 - ~160 machine subclasses live in `Brain/Machine/`; almost all are thin config/state subclasses. Read base classes first, then grep the subclass by name.
 - Health scale: entity `HealthMax`, weapon/enemy `Damage`, healing and `Defense` are in half-heart points (2 = one heart; `GUIHealthBar` renders 2 units per icon with `GUIHeartHalf`). Structure `Health`/block `BreakCost`/`Breaking` and hunger are separate scales and are not half-hearts.
+- Every `Info` subclass that can be saved (structures, containers/converters, loose items) must carry `[Serializable]`; `BinaryFormatter` throws `SerializationException` on `Saves.SaveGameNow` (and kills the caller, e.g. quit-to-menu) if any type in the save graph lacks it. The attribute is not inherited, so mark intermediate abstract bases and concrete leaves.
 
 ## Core files
 

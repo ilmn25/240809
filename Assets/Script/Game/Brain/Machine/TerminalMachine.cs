@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 
+[Serializable]
 public class TerminalInfo : StructureInfo
 {
     public override bool IsWorkJob => false;

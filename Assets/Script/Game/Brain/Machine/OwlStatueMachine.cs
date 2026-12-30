@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 
+[Serializable]
 public class OwlStatueInfo : StructureInfo
 {
     public override bool IsWorkJob => false;
