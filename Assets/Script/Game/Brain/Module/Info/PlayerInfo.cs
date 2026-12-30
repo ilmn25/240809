@@ -34,9 +34,6 @@ public class PlayerInfo : MobInfo
     public float StaminaRegenBonus;
     public float UpgradeSpeedBonus;
     public int[] UpgradeLevels;
-    public int Xp;
-    public int Level = 1;
-    public int PendingLevelUps;
     public float UpgradeSpeedMultiplier => 1f + UpgradeSpeedBonus;
     public float StaminaCap => StaminaMax + StaminaMaxBonus + Guard.Stamina(Storage);
     public float SwingSpeedMultiplier => 1f + Guard.SwingSpeed(Storage);

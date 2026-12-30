@@ -29,9 +29,6 @@ public struct PlayerSyncMessage : NetworkMessage
     public int hungerMax;
     public float stamina;
     public float speedBonus;
-    public int xp;
-    public int level;
-    public int pendingLevelUps;
     public int playerStatus;
     public bool tired;
 
@@ -249,7 +246,6 @@ public static class PlayerSync
             mana = player.Mana, sanity = player.Sanity,
             hunger = player.Hunger, hungerMax = player.HungerMax,
             stamina = player.Stamina, speedBonus = player.UpgradeSpeedBonus,
-            xp = player.Xp, level = player.Level, pendingLevelUps = player.PendingLevelUps,
             playerStatus = (int)player.PlayerStatus,
             tired = player.IsTired,
             direction = player.Direction, isGrounded = player.IsGrounded,
@@ -445,9 +441,6 @@ public static class PlayerSync
             pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
             pi.Stamina = msg.stamina;
             pi.UpgradeSpeedBonus = msg.speedBonus;
-            pi.Xp = msg.xp;
-            pi.Level = msg.level;
-            pi.PendingLevelUps = msg.pendingLevelUps;
             pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
             pi.IsTired = msg.tired;
             pi.CharSprite = (ID)msg.charSprite;
@@ -643,9 +636,6 @@ public static class PlayerSync
         pi.Hunger = msg.hunger; pi.HungerMax = msg.hungerMax;
         pi.Stamina = msg.stamina;
         pi.UpgradeSpeedBonus = msg.speedBonus;
-        pi.Xp = msg.xp;
-        pi.Level = msg.level;
-        pi.PendingLevelUps = msg.pendingLevelUps;
         pi.PlayerStatus = (PlayerStatus)msg.playerStatus;
         pi.IsTired = msg.tired;
         pi.Latched = msg.latched;

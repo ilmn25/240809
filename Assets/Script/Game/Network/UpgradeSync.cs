@@ -7,7 +7,7 @@ public struct ClientUpgradePickMessage : NetworkMessage
     public int upgrade;
 }
 
-public struct ClientUpgradeChooseMessage : NetworkMessage
+public struct ClientUpgradeBuyMessage : NetworkMessage
 {
     public string playerUid;
     public int upgrade;
@@ -27,7 +27,7 @@ public static class UpgradeSync
     {
         if (_registered) return;
         NetworkServer.ReplaceHandler<ClientUpgradePickMessage>(OnServerPick, false);
-        NetworkServer.ReplaceHandler<ClientUpgradeChooseMessage>(OnServerChoose, false);
+        NetworkServer.ReplaceHandler<ClientUpgradeBuyMessage>(OnServerBuy, false);
         NetworkClient.ReplaceHandler<UpgradeAppliedMessage>(OnClientApplied, false);
         _registered = true;
     }
@@ -36,7 +36,7 @@ public static class UpgradeSync
     {
         if (!_registered) return;
         NetworkServer.UnregisterHandler<ClientUpgradePickMessage>();
-        NetworkServer.UnregisterHandler<ClientUpgradeChooseMessage>();
+        NetworkServer.UnregisterHandler<ClientUpgradeBuyMessage>();
         NetworkClient.UnregisterHandler<UpgradeAppliedMessage>();
         _registered = false;
     }
@@ -67,10 +67,10 @@ public static class UpgradeSync
         });
     }
 
-    public static void RequestChoose(string playerUid, UpgradeId upgrade)
+    public static void RequestBuy(string playerUid, UpgradeId upgrade)
     {
         if (!NetworkClient.isConnected) return;
-        NetworkClient.Send(new ClientUpgradeChooseMessage
+        NetworkClient.Send(new ClientUpgradeBuyMessage
         {
             playerUid = playerUid,
             upgrade = (int)upgrade,
@@ -88,12 +88,10 @@ public static class UpgradeSync
         cache.Destroy();
     }
 
-    private static void OnServerChoose(NetworkConnectionToClient conn, ClientUpgradeChooseMessage msg)
+    private static void OnServerBuy(NetworkConnectionToClient conn, ClientUpgradeBuyMessage msg)
     {
         if (!NetworkServer.active) return;
         if (!TryPlayer(msg.playerUid, msg.upgrade, out PlayerInfo player, out UpgradeId upgrade)) return;
-        if (player.PendingLevelUps <= 0 || Upgrades.IsMaxed(player, upgrade)) return;
-        player.PendingLevelUps--;
         Grant(player, upgrade);
     }
 

@@ -148,7 +148,6 @@ public static class GUIMain
         // Re-show the cursor now that we're in game mode (hidden while in menu).
         if (Main.GUICursor != null && !Main.GUICursor.activeSelf) Main.GUICursor.SetActive(true);
         Dialogue.Update(); 
-        Xp.UpdatePending();
         Cursor.Update();
         if (Showing) Cursor.HandleInteraction();
         StorageInv.Update();
@@ -347,13 +346,8 @@ public static class GUIMain
             ? ItemRecipe.GetRecipe(ConstructionPalette.Selected)?.DescribeIngredients(colored: true) ?? ""
             : "";
         UpdateHoveredTooltip();
-        int level = Mathf.Max(1, Main.PlayerInfo?.Level ?? 1);
-        int xp = Main.PlayerInfo?.Xp ?? 0;
-        int xpMax = Xp.MaxForLevel(level);
-        string xpRow = Tint($"Lv {level}  XP {AsciiBar.Of(xp, xpMax, 12)} {xp}/{xpMax}", Purple);
         Main.GUIHudText.text =
             $"{BuildTimeHudText()} | {BuildWeatherHudText()} | {BuildCameraDirText()}\n" +
-            xpRow + "\n" +
             (controlStatus.Length > 0 ? Tint(controlStatus, Yellow) + "\n" : "") +
             BuildTargetHudText(Main.PlayerInfo?.Target) +
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +

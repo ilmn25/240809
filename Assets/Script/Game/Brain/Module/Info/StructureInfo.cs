@@ -182,8 +182,6 @@ public class StructureInfo : Info
         if (Destroyed) return;
         Health -= damage;
         EntitySync.BroadcastStructureHealth(this);
-        if (damage > 0 && Natural && info is PlayerInfo player)
-            Xp.StructureHit(player, damage);
         if (damage > 0)
         {
             FloatingText.ShowDamage(position + Vector3.up * 0.9f, damage, crit, false, uid);

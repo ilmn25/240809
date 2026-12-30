@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
@@ -40,17 +41,54 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
         return guideInfo;
     }
 
+    private const int OfferCount = 3;
+
     public void OnActionSecondary(Info info)
     {
         if (Main.PlayerInfo == null) return;
-        PlayerInfo player = Main.PlayerInfo;
-        int level = Mathf.Max(1, player.Level);
-        Dialogue.Target = new Dialogue
-        {
-            Text = $"The owl's eyes gleam. Level {level} — {player.Xp}/{Xp.MaxForLevel(level)} XP.",
-        };
-        Dialogue.Source = null;
+        Dialogue.Target = BuildUpgradeDialogue(Info.uid, Main.PlayerInfo);
         Dialogue.Show(true);
         Audio.PlaySFX(SfxID.Text, transform.position);
+    }
+
+    private static Dialogue BuildUpgradeDialogue(string statueUid, PlayerInfo player)
+    {
+        Dialogue root = new Dialogue
+        {
+            Text = "Offer coin for strength.",
+            Next = new Dictionary<string, Dialogue>(),
+        };
+
+        foreach (UpgradeId upgrade in Upgrades.RollOffers(statueUid, OfferCount, player))
+        {
+            UpgradeId choice = upgrade;
+            root.Next[Upgrades.OfferLabel(player, choice)] = new Dialogue
+            {
+                Text = OfferResult(player, choice),
+                OnOpen = () => Buy(player, choice),
+            };
+        }
+        return root;
+    }
+
+    private static string OfferResult(PlayerInfo player, UpgradeId upgrade)
+    {
+        if (Upgrades.IsMaxed(player, upgrade)) return "The statue is silent. You already carry all it can give.";
+        if (!Trade.CanAfford(ID.Null, 0, Upgrades.Price(player, upgrade))) return "The statue's eyes dim. Not enough coin.";
+        return Upgrades.FoundText(upgrade);
+    }
+
+    private static void Buy(PlayerInfo player, UpgradeId upgrade)
+    {
+        if (player == null || Upgrades.IsMaxed(player, upgrade)) return;
+        if (!Trade.TryPay(Upgrades.Price(player, upgrade))) return;
+
+        if (Helper.IsHost())
+        {
+            UpgradeSync.Grant(player, upgrade);
+            return;
+        }
+
+        UpgradeSync.RequestBuy(player.uid, upgrade);
     }
 }

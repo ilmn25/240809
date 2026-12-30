@@ -245,8 +245,6 @@ public class DynamicInfo : Info
         int damage = projectile.GetDamage(out bool crit) - Defense;
         damage = AbsorbDamage(damage);
         ApplyDamage(damage, crit);
-        if (HitboxType == HitboxType.Enemy && projectile.SourceInfo is PlayerInfo player)
-            Xp.EnemyHit(player, damage);
         FlashHit();
         Shove(projectile);
         if (Main.PlayerInfo != null && projectile.SourceInfo == Main.PlayerInfo)

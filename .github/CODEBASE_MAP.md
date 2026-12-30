@@ -153,23 +153,12 @@ prints occasional local floating speech (`FloatingText.Say`, host-only like anim
 Silent enemies (slime, mimics, maggots, spitters, machines) are simply absent from the table; animal barks
 live in `AnimalMachine.BarkText`/`BarkRandomly`.
 
-**XP and upgrades**
-`Xp` (`Game/Xp.cs`) awards experience silently — no orbs, particles or pickup: the nearest
-human-controlled non-delver player (`EntityScan.FindNearestPlayer`, 24-block share radius; falls
-back to any non-delver) gets `PlayerInfo.Xp`. `Xp.MaxForLevel(level)` is the bar max
-(`60 + 40*(level-1)`); `Xp.Give` fills it and on overflow increments `Level` and `PendingLevelUps`.
-`GUIMain.UpdateHudText` shows it as its own fixed second HUD row (`Lv N  XP [===---] x/max`).
-`Xp.UpdatePending` (called from `GUIMain.Update`) opens a locked `Dialogue` with 3 rolled
-`Upgrades.RollOffers` for each pending level-up; choosing calls `UpgradeSync.Grant` (host) or
-`UpgradeSync.RequestChoose` > `ClientUpgradeChooseMessage` > `UpgradeSync.OnServerChoose` (spends
-`PendingLevelUps`, no cost), barks `Upgrades.FoundText` with `FloatingText.Say` and closes the
-dialogue instead of showing a result bubble. `Level`/`Xp`/`PendingLevelUps` sync in `PlayerSyncMessage`. Sources:
-per-hit XP on natural structures (`StructureInfo.Damage` > `Xp.StructureHit`) and enemies
-(`DynamicInfo.OnHitInternal` > `Xp.EnemyHit`), always at least 1 scaled by `damage * 0.25`;
-`EnemyInfo`/`PassiveInfo` death awards, `CraftInfo.Update` craft completion (smelted outputs pay
-more), and `HarvestableInfo.OnHitInternal` > `Xp.Harvest` for `FallenTree`/`MudPile`/`RockPile` only
-(grass/plants and planter crops give none). `Natural` blocks player-built farming.
-`UpgradeCacheMachine` free picks are unchanged; the `OwlStatueMachine` shrine reports your level.
+**Upgrades**
+`Upgrades` (`Game/Upgrades.cs`) defines the permanent stat upgrades (`UpgradeId`) and rolls 3 offers
+via `RollOffers(uid, count, player)`; `Price`/`OfferLabel` price the next level for coin.
+`OwlStatueMachine.OnActionSecondary` opens an upgrade-shrine `Dialogue` that charges coin
+(`Trade.TryPay`); `UpgradeCacheMachine` opens a free pick dialogue. Both call `UpgradeSync.Grant`
+(host) or `UpgradeSync.Request` / `RequestBuy`, which sync to the player via `UpgradeAppliedMessage`.
 
 **Ship, diving bell and dive loop**
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
