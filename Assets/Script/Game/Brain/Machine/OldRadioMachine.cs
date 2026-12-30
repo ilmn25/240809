@@ -16,5 +16,6 @@ public class OldRadioMachine : FurnitureMachine, IActionSecondaryInteract
         Dialogue.Target = new Dialogue { Text = "zzzZzZ..." };
         Dialogue.Show(true);
         Audio.PlaySFX(SfxID.Notification, transform.position);
+        InteractFeedback();
     }
 }

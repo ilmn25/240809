@@ -66,6 +66,7 @@ public class BarrelMachine : StructureMachine, IActionSecondaryInteract
             ? "empty"
             : Barrell.Liquid.ToString().ToLower();
         BarkModule.Warn(contents == "empty" ? "An empty barrel." : $"A barrel of {contents}.");
+        InteractFeedback();
     }
 
     public bool TryCollect(MobInfo source)

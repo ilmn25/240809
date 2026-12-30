@@ -24,5 +24,6 @@ public class SignMachine: StructureMachine, IActionSecondaryInteract
         } 
         else 
             SetState<DefaultState>();
+        InteractFeedback();
     }
 }

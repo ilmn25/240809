@@ -44,6 +44,7 @@ public class DoorMachine : StructureMachine, IActionSecondaryInteract
         }
 
         SetOpen(!_open);
+        InteractFeedback();
     }
 
     private void SetOpen(bool open)
