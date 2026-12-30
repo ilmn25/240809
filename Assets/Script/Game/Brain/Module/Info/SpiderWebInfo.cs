@@ -13,4 +13,12 @@ public class SpiderWebInfo : HarvestableInfo
             web.AlertSpiders(projectile.SourceInfo);
         return base.OnHitInternal(projectile);
     }
+
+    public void Break()
+    {
+        HarvestableDefinition definition = HarvestableRegistry.Get(id);
+        if (definition == null) return;
+        Particle.Create(position, Particles.HitDust, false);
+        OnHarvest(definition);
+    }
 }

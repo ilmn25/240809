@@ -34,7 +34,11 @@ public class SpiderWebMachine : HarvestableMachine
         if (playerOnWeb)
         {
             player.Machine?.GetModule<StatusEffectModule>()?.Apply(StatusEffects.Webbed);
-            if (!_playerOnWeb) AlertSpiders(player);
+            if (!_playerOnWeb)
+            {
+                AlertSpiders(player);
+                if (Info is SpiderWebInfo web) web.Break();
+            }
         }
         _playerOnWeb = playerOnWeb;
     }
