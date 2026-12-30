@@ -1,4 +1,4 @@
-/// <summary>A travelling trader who melts scrap down into coin: right-click it to open
+/// <summary>A travelling trader who melts scrap down into credit: right-click it to open
 /// what it buys and click a piece to sell it.</summary>
 public class CollectorMachine : TraderNPCMachine
 {

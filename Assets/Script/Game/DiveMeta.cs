@@ -7,16 +7,15 @@ public class DiveMeta
     public const int MaxBellArmor = 3;
     public const int PartySize = 3;
 
-    private const int Silver = Trade.CopperPerSilver;
     private const float QuotaGrowth = 1.5f;
-    private const int BellArmorBaseCost = 5 * Silver;
-    private const int ShipBaseCost = 10 * Silver;
+    private const int BellArmorBaseCost = 5 * Item.ValueUnit;
+    private const int ShipBaseCost = 10 * Item.ValueUnit;
     private const int BellBaseHealth = 150;
     private const int BellHealthPerArmor = 350;
 
     public static DiveMeta Inst;
 
-    public int Money;
+    public int Credit;
     public int BellArmor;
     public int ShipLevel;
     public int QuotaIndex;
@@ -38,22 +37,36 @@ public class DiveMeta
     public int ShipCost => (ShipLevel + 1) * ShipBaseCost;
     public static int BellHealthFor(int armor) => BellBaseHealth + armor * BellHealthPerArmor;
 
-    public bool CanAfford(int cost) => Funds >= cost;
+    public bool CanAfford(int cost) => Credit >= cost;
 
-    public int Funds => Money + Trade.Count(ItemRecipe.Sources());
-
-    public void Bank(int copper)
+    public void AddCredit(int amount)
     {
-        if (copper <= 0) return;
-        Money += copper;
-        QuotaProgress += copper;
+        if (amount <= 0) return;
+        Credit += amount;
+        Save();
+    }
+
+    public bool TryPay(int cost)
+    {
+        if (cost <= 0) return true;
+        if (Credit < cost) return false;
+        Credit -= cost;
+        Save();
+        return true;
+    }
+
+    public void Bank(int credits)
+    {
+        if (credits <= 0) return;
+        Credit += credits;
+        QuotaProgress += credits;
         Save();
     }
 
     public void Spend(int cost)
     {
         if (cost <= 0) return;
-        Pay(cost);
+        Credit -= cost;
         Save();
     }
 
@@ -63,17 +76,10 @@ public class DiveMeta
     private bool TryBuy(ref int level, int max, int cost)
     {
         if (level >= max || !CanAfford(cost)) return false;
-        Pay(cost);
+        Spend(cost);
         level++;
         Save();
         return true;
-    }
-
-    private void Pay(int cost)
-    {
-        int banked = Mathf.Min(Money, cost);
-        Money -= banked;
-        if (cost > banked) Trade.TryPay(cost - banked);
     }
 
     /// <summary>Counts one ended landing (extract or wipe). Returns true when the quota
@@ -102,7 +108,7 @@ public class DiveMeta
 
     private void Reset()
     {
-        Money = 0;
+        Credit = 0;
         BellArmor = 0;
         ShipLevel = 0;
         QuotaIndex = 0;

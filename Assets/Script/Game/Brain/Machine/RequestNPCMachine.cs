@@ -13,13 +13,13 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
     /// <summary>Item they ask for, or <see cref="ID.Null"/> for none.</summary>
     protected virtual ID RequestItem => ID.Null;
     protected virtual int RequestAmount => 1;
-    /// <summary>Copper they ask for, or 0 for none.</summary>
+    /// <summary>Credit they ask for, or 0 for none.</summary>
     protected virtual int RequestCoins => 0;
 
     /// <summary>Item they hand over, or <see cref="ID.Null"/> for none.</summary>
     protected virtual ID RewardItem => ID.Null;
     protected virtual int RewardAmount => 1;
-    /// <summary>Copper they hand over, or 0 for none.</summary>
+    /// <summary>Credit they hand over, or 0 for none.</summary>
     protected virtual int RewardCoins => 0;
 
     protected override EncounterDirector.Kind EncounterKind => EncounterDirector.Kind.Petitioner;
@@ -35,7 +35,7 @@ public abstract class RequestNPCMachine : TravellerNPCMachine
     private void Grant(PlayerInfo payer)
     {
         if (payer?.Storage == null) return;
-        if (RewardCoins > 0) Trade.Pay(payer.Storage, RewardCoins);
+        if (RewardCoins > 0) Trade.Give(RewardCoins);
         if (RewardItem != ID.Null) payer.Storage.CreateAndAddItem(RewardItem, RewardAmount);
     }
 

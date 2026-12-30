@@ -146,7 +146,7 @@ public class GUIChest : GUIStorage
 
         int worth = Trade.SellPrice(slot.ID) * slot.Stack;
         Storage.RemoveItem(slot.ID, slot.Stack, CurrentSlotKey);
-        Trade.Pay(Storage, worth);
+        Trade.Give(worth);
         GUIStorageSlot guiSlot = GetSlot(CurrentSlotKey);
         if (guiSlot != null) GUIEffect.Punch(guiSlot.Icon.rectTransform, 0.4f, 0.2f);
         return true;

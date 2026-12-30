@@ -14,6 +14,7 @@ public abstract class Quest
     public string CompleteText;
     /// <summary>Items dropped on the ground when the quest is completed.</summary>
     public Dictionary<ID, int> Rewards;
+    public int RewardCredits;
 
     public abstract QuestType Type { get; }
 
@@ -31,6 +32,7 @@ public abstract class Quest
     {
         state.type = Type;
         state.rewards = Rewards;
+        state.rewardCredits = RewardCredits;
     }
 
     /// <summary>Called when the quest becomes the active one (subscribe to events).</summary>
@@ -149,6 +151,7 @@ public class QuestState
     public int required;
     public int progress;
     public int completed;
+    public int rewardCredits;
     public Dictionary<ID, int> rewards = new();
 }
 
@@ -193,6 +196,7 @@ public static class Questmaster
         Quest done = _current;
         done.OnComplete();
         DropRewards(done.Rewards, dropPos);
+        if (done.RewardCredits > 0) Trade.Give(done.RewardCredits);
         _completed++;
         _current = null;
         WriteState(null);
@@ -236,7 +240,10 @@ public static class Questmaster
                 kill.SetProgress(state.progress);
                 return kill;
             case QuestType.Collect:
-                return new CollectQuest(state.target, state.required, state.rewards);
+                return new CollectQuest(state.target, state.required, state.rewards)
+                {
+                    RewardCredits = state.rewardCredits,
+                };
             default:
                 return null;
         }
@@ -283,6 +290,9 @@ public static class Questmaster
     {
         ID item = CollectPool[Mathf.Clamp(Tier / 2, 0, CollectPool.Length - 1)];
         int required = 5 + Tier * 3;
-        return new CollectQuest(item, required, Trade.Coins(3 * required * Trade.Worth(item)));
+        return new CollectQuest(item, required, null)
+        {
+            RewardCredits = 3 * required * Trade.Worth(item),
+        };
     }
 }

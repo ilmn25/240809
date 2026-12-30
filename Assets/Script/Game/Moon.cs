@@ -18,13 +18,13 @@ public sealed class Moon
 
 public static class Moons
 {
-    private const int Silver = Trade.CopperPerSilver;
+    private const int Unit = Item.ValueUnit;
 
     public static readonly Moon[] All =
     {
         new Moon("Shallows", 0, MobDifficulty.Normal, WorldDensity.Sparse),
-        new Moon("Trench", 10 * Silver, MobDifficulty.Normal, WorldDensity.Normal),
-        new Moon("Bone Fen", 20 * Silver, MobDifficulty.Overwhelming, WorldDensity.Normal, 1),
-        new Moon("Abyssal Deep", 35 * Silver, MobDifficulty.Overwhelming, WorldDensity.Lush, 2),
+        new Moon("Trench", 10 * Unit, MobDifficulty.Normal, WorldDensity.Normal),
+        new Moon("Bone Fen", 20 * Unit, MobDifficulty.Overwhelming, WorldDensity.Normal, 1),
+        new Moon("Abyssal Deep", 35 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 2),
     };
 }

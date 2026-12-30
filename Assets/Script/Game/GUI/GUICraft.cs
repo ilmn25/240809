@@ -136,7 +136,7 @@ public class GUICraft : GUIStorage
         Item item = Item.GetItem(id);
         if (item == null) return;
 
-        // A shop sells its stock for coins; a collector's window buys the clicked item;
+        // A shop sells its stock for credit; a collector's window buys the clicked item;
         // a station crafts from the recipe.
         if (Mode == TradeMode.Shop)
         {
@@ -219,13 +219,13 @@ public class GUICraft : GUIStorage
     }
 
     /// <summary>Sells one of the listed scrap out of the player's inventory, paying out
-    /// coins worth it.</summary>
+    /// credit worth it.</summary>
     private static void Sell(Item item)
     {
         Storage player = Main.PlayerInfo?.Storage;
         if (player == null || player.RemoveItem(item.ID, 1) > 0) return;
 
         Audio.PlaySFX(SfxID.Item);
-        Trade.Pay(player, Trade.Worth(item.ID));
+        Trade.Give(Trade.Worth(item.ID));
     }
 }

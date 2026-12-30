@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class MercenaryMachine : ContractableNPCMachine
 {
-    public const int HireCost = 5 * Trade.CopperPerSilver;
+    public const int HireCost = 5 * Item.ValueUnit;
 
     public MercenaryTentMachine Tent;
 

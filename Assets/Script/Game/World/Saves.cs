@@ -144,10 +144,6 @@ public class Save
     /// <summary>Clamped floor number: saves written before floors existed read back as 0.</summary>
     public int DungeonDepth => dungeonDepth < 1 ? 1 : dungeonDepth;
 
-    public bool exchangerArrived;
-    public GenType exchangerWorld;
-    public int exchangerRespawnDay;
-
     public Save(){}
 
     public int PlayerCount => players.Count > 0 ? players.Count : playerCount;

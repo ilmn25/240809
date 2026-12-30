@@ -41,7 +41,7 @@ public partial class Item
     public bool HealOnPickup;
     public bool Glow; // lights up the held tool's Glow light (torch, ...)
 
-    /// <summary>Trade value in copper, authored per item (0 = derive from the recipe,
+    /// <summary>Trade value in credit, authored per item (0 = derive from the recipe,
     /// see Trade).</summary>
     public int Worth;
 

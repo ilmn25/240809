@@ -72,6 +72,8 @@ public class QuestmasterState : DialogueState
         List<string> parts = new();
         foreach (KeyValuePair<ID, int> reward in quest.Rewards)
             parts.Add($"{reward.Value} {Helper.ToDisplayName(reward.Key)}");
+        if (quest.RewardCredits > 0)
+            parts.Add(Trade.PlainFormat(quest.RewardCredits));
         return string.Join(", ", parts);
     }
 

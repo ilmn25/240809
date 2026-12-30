@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class Dive
 {
-    public const int BaseQuota = 5 * Trade.CopperPerSilver;
+    public const int BaseQuota = 5 * Item.ValueUnit;
 
     public static DivingBellInfo Bell;
     public static bool Resolved;

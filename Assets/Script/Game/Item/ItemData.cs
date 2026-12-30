@@ -7,15 +7,8 @@ public enum ItemGesture { Swing, Thrust, Cast, Shoot}
 
 public partial class Item
 {
-    /// <summary>Coins per tier: 40 copper to a silver, 40 silver to a gold, so a full
-    /// stack of one tier is exactly one coin of the next. Coin worth is in copper, and
-    /// everything coin-related (prices, payouts, quota) is derived from these. Coins carry
-    /// that trade as their craft recipe, so the money changer's exchange (and any craft UI)
-    /// turns a full stack of a tier into one coin of the tier above.</summary>
-    public const int CoinsPerTier = 40;
-    public const int CopperWorth = 1;
-    public const int SilverWorth = CoinsPerTier * CopperWorth;
-    public const int GoldWorth = CoinsPerTier * SilverWorth;
+    public const int ValueUnit = 40;
+    public const int LargeValue = ValueUnit * ValueUnit;
 
     public static void Initialize()
     {
@@ -131,7 +124,6 @@ public partial class Item
         AddMaterialDefinition(ID.Meteorite, "Rare meteoric ore from a fallen meteor.", worth: 8);
         AddMaterialDefinition(ID.LeadChunks, "Chunks of lead ore for smelting.", worth: 5);
         AddMaterialDefinition(ID.Lead, "Strong forged lead for crafting and building.", materials: new Dictionary<ID, int> { { ID.LeadChunks, 1 }, { ID.Charcoal, 1 } }, time:2000);
-        AddMaterialDefinition(ID.Copper, "A minted copper coin, the smallest denomination.", stackSize: CoinsPerTier, worth: CopperWorth);
         AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Wood, 1 } }, time:1000);
         AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
         AddMaterialDefinition(ID.Slag, "Crusty residue left behind when ore is smelted. Pressed into brick blocks.", worth: 4);
@@ -151,19 +143,17 @@ public partial class Item
         AddMaterialDefinition(ID.BirdShit, "A lump of bird droppings dropped by a pigeon.", stackSize: 30, worth: 1);
         AddMaterialDefinition(ID.Geode, "A dense rock waiting to be cracked open. Crush it in a pulverizer.", worth: 15);
         AddMaterialDefinition(ID.Fossil, "A fossilized remnant shaken loose from a crushed geode.", worth: 20);
-        AddMaterialDefinition(ID.Gold, "A gleaming gold coin, the largest denomination.", materials: new Dictionary<ID, int> { { ID.Silver, CoinsPerTier } }, stackSize: CoinsPerTier, worth: GoldWorth);
-        AddMaterialDefinition(ID.Silver, "A polished silver coin, worth forty copper.", materials: new Dictionary<ID, int> { { ID.Copper, CoinsPerTier } }, stackSize: CoinsPerTier, worth: SilverWorth);
-        AddMaterialDefinition(ID.PetrifiedDelver, "The calcified or crystallized remains of an explorer from a bygone era. Their body has fused with the environment, and the relic is lodged in their chest or hands like a heart.", worth: 3 * GoldWorth);
-        AddConsumableDefinition(ID.CradleOfBlood, 0, "A dark cradle brimming with vital blood. Consuming it permanently increases your max health.", stackSize: 10, maxHpBonus: 4, worth: 5 * GoldWorth);
-        AddRelicDefinition(ID.StarCompass, "A relic of the Abyss that always points the way to the deepest treasures, no matter how far the descent.", ItemRarity.Epic, worth: 8 * GoldWorth);
-        AddRelicDefinition(ID.UnheardBell, "A relic of the Abyss that rings only in silence, its tone said to reveal what lies hidden in the dark.", ItemRarity.Epic, worth: 8 * GoldWorth);
-        AddRelicDefinition(ID.BlazeReap, "A relic of the Abyss that draws the fire of the deep, ready to rain destruction from on high.", ItemRarity.Legendary, worth: 15 * GoldWorth);
-        AddRelicDefinition(ID.ThousandMenWedge, "A relic of the Abyss, a vast spike driven into the stone where countless Delvers once gathered.", ItemRarity.Rare, worth: 5 * GoldWorth);
-        AddRelicDefinition(ID.SunSphere, "A relic of the Abyss that holds a sliver of the sun, faintly warm to the touch.", ItemRarity.Epic, worth: 10 * GoldWorth);
-        AddConsumableDefinition(ID.HornOfPlenty, 0, "An ever-brimming horn of abundance. Consuming it permanently increases your max hunger.", stackSize: 10, maxHungerBonus: 4, worth: 5 * GoldWorth);
-        AddConsumableDefinition(ID.Everlung, 0, "A deep-abyss lung that never fills. Consuming it permanently increases your max stamina.", stackSize: 10, maxStaminaBonus: 10f, worth: 5 * GoldWorth);
-        AddConsumableDefinition(ID.Windstep, 0, "A feather that hums with wind. Consuming it permanently increases your move speed.", stackSize: 10, moveSpeedBonus: 0.03f, worth: 5 * GoldWorth);
-        AddConsumableDefinition(ID.SecondWind, 0, "A bottled breath of the deep. Consuming it permanently increases your stamina regeneration.", stackSize: 10, staminaRegenBonus: 1f, worth: 5 * GoldWorth);
+        AddMaterialDefinition(ID.PetrifiedDelver, "The calcified or crystallized remains of an explorer from a bygone era. Their body has fused with the environment, and the relic is lodged in their chest or hands like a heart.", worth: 3 * LargeValue);
+        AddConsumableDefinition(ID.CradleOfBlood, 0, "A dark cradle brimming with vital blood. Consuming it permanently increases your max health.", stackSize: 10, maxHpBonus: 4, worth: 5 * LargeValue);
+        AddRelicDefinition(ID.StarCompass, "A relic of the Abyss that always points the way to the deepest treasures, no matter how far the descent.", ItemRarity.Epic, worth: 8 * LargeValue);
+        AddRelicDefinition(ID.UnheardBell, "A relic of the Abyss that rings only in silence, its tone said to reveal what lies hidden in the dark.", ItemRarity.Epic, worth: 8 * LargeValue);
+        AddRelicDefinition(ID.BlazeReap, "A relic of the Abyss that draws the fire of the deep, ready to rain destruction from on high.", ItemRarity.Legendary, worth: 15 * LargeValue);
+        AddRelicDefinition(ID.ThousandMenWedge, "A relic of the Abyss, a vast spike driven into the stone where countless Delvers once gathered.", ItemRarity.Rare, worth: 5 * LargeValue);
+        AddRelicDefinition(ID.SunSphere, "A relic of the Abyss that holds a sliver of the sun, faintly warm to the touch.", ItemRarity.Epic, worth: 10 * LargeValue);
+        AddConsumableDefinition(ID.HornOfPlenty, 0, "An ever-brimming horn of abundance. Consuming it permanently increases your max hunger.", stackSize: 10, maxHungerBonus: 4, worth: 5 * LargeValue);
+        AddConsumableDefinition(ID.Everlung, 0, "A deep-abyss lung that never fills. Consuming it permanently increases your max stamina.", stackSize: 10, maxStaminaBonus: 10f, worth: 5 * LargeValue);
+        AddConsumableDefinition(ID.Windstep, 0, "A feather that hums with wind. Consuming it permanently increases your move speed.", stackSize: 10, moveSpeedBonus: 0.03f, worth: 5 * LargeValue);
+        AddConsumableDefinition(ID.SecondWind, 0, "A bottled breath of the deep. Consuming it permanently increases your stamina regeneration.", stackSize: 10, staminaRegenBonus: 1f, worth: 5 * LargeValue);
 
         // Structures
         AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Wood, 10 } }, 100, description: "A storage chest for keeping loot safe.");
@@ -196,7 +186,7 @@ public partial class Item
         AddStructureDefinition(ID.TorchStand, new Dictionary<ID, int> { { ID.Sticks, 3 }, { ID.Wood, 2 } }, 100, description: "A wooden stand that holds a torch. Right-click with a lit torch to place it.", furniture: true);
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
         AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — right-click to offer flowers for a permanent upgrade.");
-        AddStructureDefinition(ID.DivingBell, null, 500, furniture: true, description: "The diving bell at the centre of the dive. Deposit coins and valuables to fill the quota before it surfaces.");
+        AddStructureDefinition(ID.DivingBell, null, 500, furniture: true, description: "The diving bell at the centre of the dive. Deposit valuables to fill the quota before it surfaces.");
         AddStructureDefinition(ID.Terminal, null, 500, furniture: true, description: "The ship's terminal. Surface the bell and bank its cargo before the dark comes.");
         AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");
         AddStructureDefinition(ID.BulletinBoard, null, 100, furniture: true, description: "A wooden bulletin board that serves as the Questmaster's home — the quest-giver lives and respawns here.");
@@ -225,7 +215,7 @@ public partial class Item
         AddStructureDefinition(ID.Landmine, new Dictionary<ID, int> { { ID.Gunpowder, 2 }, { ID.Steel, 2 }, { ID.Casing, 1 } }, 80, description: "A pressure-plate mine. Step on it and it detonates in a violent blast.");
         AddStructureDefinition(ID.LightningRod, new Dictionary<ID, int> { { ID.Lead, 3 }, { ID.Steel, 2 }, { ID.Stake, 2 } }, 100, description: "Attracts lightning during storms, protecting the surrounding area.");
         AddStructureDefinition(ID.Pulverizer, new Dictionary<ID, int> { { ID.Gravel, 10 }, { ID.Steel, 4 } }, 200, description: "Crushes geodes into ores and fossils.");
-        AddStructureDefinition(ID.Refinery, new Dictionary<ID, int> { { ID.Gravel, 12 }, { ID.Steel, 6 }, { ID.Glass, 2 } }, 200, description: "Melts valuable items down into coin.");
+        AddStructureDefinition(ID.Refinery, new Dictionary<ID, int> { { ID.Gravel, 12 }, { ID.Steel, 6 }, { ID.Glass, 2 } }, 200, description: "Melts valuable items down into credit.");
 
         // Armor grants its stats just by being carried; each blocked hit wears it down.
         AddArmorDefinition(ID.Beanie, 0, 0f, 8,

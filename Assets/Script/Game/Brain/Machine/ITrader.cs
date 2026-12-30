@@ -3,9 +3,9 @@ public enum TradeMode
 {
     /// <summary>Craft it from its recipe, like a crafting station (the money changer).</summary>
     Craft,
-    /// <summary>Buy it with coins (the merchant, the bandwagon leader).</summary>
+    /// <summary>Buy it with credit (the merchant, the bandwagon leader).</summary>
     Shop,
-    /// <summary>Sell it for coins worth it (the collector).</summary>
+    /// <summary>Sell it for credit worth it (the collector).</summary>
     Sell,
     /// <summary>Pick it as the active construction item (the construction station).</summary>
     Pick,

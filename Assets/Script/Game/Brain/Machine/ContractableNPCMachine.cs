@@ -6,8 +6,8 @@ public abstract class ContractableNPCMachine : RecruitmentNPCMachine
 
     protected override string RecruitTerms => $"{ContractWaves} waves";
 
-    protected static int WavesForCost(int copper) =>
-        Mathf.Clamp(10 + copper / Trade.CopperPerSilver * 2, 10, 20);
+    protected static int WavesForCost(int cost) =>
+        Mathf.Clamp(10 + cost / Item.ValueUnit * 2, 10, 20);
 
     protected override void OnRecruited() => HireCompanion();
 

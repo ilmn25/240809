@@ -4,9 +4,6 @@ using UnityEngine;
 [System.Serializable]
 public class EnemyInfo : MobInfo
 {
-    private const float CoinDropChance = 0.25f;
-    private const float CoinValueMinMultiplier = 0.075f;
-    private const float CoinValueMaxMultiplier = 0.25f;
     private const float HeartDropChance = 0.15f;
     private const float StuckRecoverTime = 4f;
     private const int StuckBlinkDistance = 6;
@@ -62,7 +59,6 @@ public class EnemyInfo : MobInfo
             Vector3 position = Machine.transform.position;
             Killed?.Invoke(this);
             Loot.Gettable(id).Spawn(position, lucky: true);
-            DropCoins(position);
             DropHeart(position);
             SpriteDebris.Spawn(SpriteCharRenderer);
             Destroy();
@@ -95,14 +91,6 @@ public class EnemyInfo : MobInfo
         position = cell;
         if (Machine.GetState<MobChase>() != null) Machine.SetState<MobChase>();
         else PathingStatus = PathingStatus.Pending;
-    }
-
-    private void DropCoins(Vector3 position)
-    {
-        if (UnityEngine.Random.value > CoinDropChance) return;
-
-        int copper = Mathf.Max(1, (int)(HealthMax * UnityEngine.Random.Range(CoinValueMinMultiplier, CoinValueMaxMultiplier)));
-        Trade.SpawnCoins(position, copper);
     }
 
     private void DropHeart(Vector3 position)

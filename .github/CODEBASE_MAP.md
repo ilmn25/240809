@@ -137,9 +137,9 @@ when the pointer leaves all UI) so a disabled widget cannot leave the world plac
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
 HP/hunger bars: `GUIBar.Tick` (from `GUIMain.Update`) drives the heartbeat pulse, faster low-health pulse, low-state shiver, damage jolt, and heal pop/ring burst; `GUIPlayerSlot` mirrors health changes with red/green flash + `GUIEffect.Burst`, and hovering its `Status` icon pulses/highlights it with a burst.
-Spending and crafting feedback: `ItemRecipe.RemoveFrom` and `Trade.TrySpend` aggregate what each player's
-storage/backpack actually lost and call `FloatingText.ShowSpentText` once per player (`-N <Item>` / `-<coins>`
-above them); non-player sources (containers, stations) stay silent.
+Spending and crafting feedback: `ItemRecipe.RemoveFrom` aggregates what each player's
+storage/backpack actually lost and calls `FloatingText.ShowSpentText` once per player (`-N <Item>` above them);
+non-player sources (containers, stations) stay silent. `Trade.Spend` shows `-<credits> credit` above `Main.PlayerInfo`.
 
 **World hover text**
 `Control.HandleInput` raycasts `MouseTarget` and calls `FloatingText.SetHover(Info)` (`HoveredInfo`, within
@@ -151,10 +151,10 @@ pop and fade (`FloatingText.HoverRevealCharsPerSecond`/`HoverPopTime`, reset per
 recolors the text in place without re-scrolling). Overrides: `BlockInfo` (mining markers/%
 progress), `StructureInfo` (world status, construction-station hint, damaged HP), `ContainerInfo`/`CraftInfo`
 (RMB hints), `PlanterInfo` (crop/water/harvest), `ItemInfo` (drop title + pick-up hint), `MobInfo`/`PlayerInfo`
-(HP). Multi-item `TraderNPCMachine` (Merchant, Nomad, Collector, Exchanger) implement `IHoverText`: hovering one
+(HP). Multi-item `TraderNPCMachine` (Merchant, Nomad, Collector) implement `IHoverText`: hovering one
 makes it say its greeting as floating speech (`FloatingText.SetHover` > `Say`), and right-click opens the trade
 window with no dialogue popup. Single-request buyers (`RequestNPCMachine`: ScrapTinker, Hunter, FamishedBeggar,
-ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 copper like the other coin-paying
+ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 credit like the other credit-paying
 request buyers.
 
 **Enemy barks**
@@ -195,7 +195,7 @@ targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Na
 (`Game/Dive.cs`) values bell contents with `Trade.Worth(Storage)` (`Cargo`). Its private `Resolve(bool)`
 ends the landing: `Dive.Fail` (party wipe via `PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy`
 / `DivingBellMachine.OnUpdate` host) loses the unbanked cargo, `Dive.Leave` banks it into
-`DiveMeta.Money`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
+`DiveMeta.Credit`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
 (`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
 computes one `Layout` (origin/side, bell cell, terminal cell) reused by `Build`, `Restore`, `Capture` and
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
@@ -206,7 +206,7 @@ pad is lost). Buying the Ship or Bell armor upgrade from the terminal calls `Shi
 immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
 `LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
 (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
-`DiveMeta` (money/upgrades/ship cleared, company over, `Dive.QuotaMissed`). `DiveMeta.CanAfford`/`Spend`/`TryBuy*` use the same `Trade` coin calculator as the shop (`Trade.Count(ItemRecipe.Sources())`): banked `Money` is spent first, carried coins cover the rest via `Trade.TryPay`. `RaidHud`'s BANK line shows `DiveMeta.Funds` (banked + carried). `Resolve` broadcasts
+`DiveMeta` (credit/upgrades/ship cleared, company over, `Dive.QuotaMissed`). Credit is a single abstract number on `DiveMeta.Credit` (no currency items, no enemy drops); `Trade.CanAfford`/`TryPay` and `Trade.Give` read/write it, and `DiveMeta.CanAfford`/`Spend`/`TryBuy*` operate on it directly. `RaidHud`'s CREDIT line shows `DiveMeta.Credit` directly. `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
@@ -228,7 +228,7 @@ Fall-off-map: `GroundMovementModule` tracks each entity's `DynamicInfo.LastGroun
 calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/`Resolve` to the
 Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
-`DiveMeta.Money` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
+`DiveMeta.Credit` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
 `Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Party size
 is fixed (`DiveMeta.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
 the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Dive.Reset`; the Death
@@ -376,11 +376,11 @@ raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (
 **Daily encounters and friendly NPCs**
 `EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.
 
-**Resident money changer and Guide respawn**
-`ExchangerResidency` (subscribed in `Event.Initialize`) spawns the resident `Exchanger` beside the current world's `SpawnPoint` the first time the player carries more than a stack of copper (`Item.CoinsPerTier`), and keeps him there like a Terraria town NPC: he stays at dusk (`ExchangerMachine.LeavesAtDusk` false), wanders randomly within a `GuardModule` leash (`NPCMachine.Wanders` > `RoamOrIdle`), and lives in `Save.exchangerWorld` (`exchangerArrived`/`exchangerRespawnDay`). `ExchangerInfo.Destroy` records `OnDied` (host) and he returns 3 days later; the dead Guide likewise waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`.
+**Resident NPC respawn**
+The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `DiveMeta`; the three-tier coin items and the money-changer NPC that traded them were removed (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` remain as unused enum slots).
 
 **Ally loot storing**
-`PlayerMachine.TryStoreLootInContainer` sends carried loot and coins to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.DivingBell`); `StoreLoot` accepts both loot and coins for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.” There is no dedicated coin box: coins stack into the same chests as other stowed loot.
+`PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.DivingBell`); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

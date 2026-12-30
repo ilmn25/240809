@@ -273,7 +273,6 @@ public class Entity
                 loot = new (ID.Chest);
                 loot.Add(1, 1, ID.IronChunks);
                 loot.Add(0.6f, 2, ID.Steel);
-                loot.Add(0.6f, 2, ID.Copper);
                 loot.Add(1, 3, ID.Slag); 
                 loot.Add(0.7f, 1, ID.Charcoal, ID.Flint);
                 loot.Add(1, 1, ID.Spear, ID.LeadHatchet); 
@@ -285,7 +284,6 @@ public class Entity
                 loot.Add(1, 3, ID.Sticks);
                 loot.Add(0.8f, 2, ID.Flint);
                 loot.Add(0.6f, 1, ID.Charcoal);
-                loot.Add(0.5f, 1, ID.Copper);
                 loot.Add(0.4f, 1, ID.IronChunks);
                 loot.Add(0.6f, 3, ID.Arrow);
                 loot.Add(0.4f, 1, ID.ShortBow, ID.LeadHatchet);
@@ -294,7 +292,6 @@ public class Entity
                 loot = new (ID.DungeonChest);
                 loot.Add(1, 1, ID.IronChunks);
                 loot.Add(0.6f, 2, ID.Steel);
-                loot.Add(0.6f, 2, ID.Copper);
                 loot.Add(1, 3, ID.Slag);
                 loot.Add(0.7f, 1, ID.Charcoal, ID.Flint);
                 loot.Add(1, 1, ID.Spear, ID.LeadHatchet);
@@ -419,7 +416,6 @@ public class Entity
                 loot.Add(1, 2, ID.Plank);
                 loot.Add(0.7f, 1, ID.Stake); 
                 loot = new (ID.Generator);
-                loot.Add(1, 1, ID.Copper);
                 loot.Add(1, 1, ID.Glass);
                 loot.Add(0.5f, 2, ID.Stake); 
                  
@@ -481,8 +477,6 @@ public class Entity
                 AddMob<CollectorMachine>(ID.Collector);
                 loot = new (ID.Collector); // the collector drops nothing
 
-                AddMob<ExchangerMachine>(ID.Exchanger);
-                loot = new (ID.Exchanger); // the money changer drops nothing
 
                 AddMob<QuestmasterMachine>(ID.Questmaster);
                 loot = new (ID.Questmaster); // the questmaster drops nothing
@@ -675,7 +669,6 @@ public class Entity
                         });
                 loot = new (ID.Cyclops);
                 loot.Add(1, 2, ID.DiamondAxe);
-                loot.Add(0.7f, 1, ID.Gold);
                 loot.Add(0.5f, 3, ID.Meat);
                 loot.Add(0.4f, 1, ID.OldRadio);
 
@@ -869,7 +862,6 @@ public class Entity
 
                 AddMob<GiantWormMachine>(ID.GiantWorm);
                 loot = new (ID.GiantWorm);
-                loot.Add(1, 2, ID.Gold);
                 loot.Add(1, 2, ID.Meat);
                 loot.Add(0.5f, 1, ID.OrganIntestines);
 
@@ -877,7 +869,6 @@ public class Entity
 
                 AddMob<BaelMachine>(ID.Bael);
                 loot = new (ID.Bael);
-                loot.Add(1, 2, ID.Gold);
                 loot.Add(0.5f, 1, ID.CradleOfBlood);
                 loot.Add(0.7f, 1, ID.Steel);
 

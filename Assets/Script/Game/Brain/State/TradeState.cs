@@ -1,5 +1,5 @@
 /// <summary>Opens a trader's window through the craft UI — the merchant's and the bandwagon
-/// leader's stock, the money changer's coin trades, the collector's scrap. Mirrors
+/// leader's stock, the collector's scrap. Mirrors
 /// InCraftState, but the menu and what clicking it does come from the machine (see ITrader)
 /// instead of the entity's own Info.</summary>
 public class TradeState : State

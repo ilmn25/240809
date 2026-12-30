@@ -564,9 +564,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (Time.time < _nextShelfScan) return false;
         _nextShelfScan = Time.time + ShelfScanInterval;
 
-        bool carryingLoot = Info.Storage.List.Exists(IsStorableCarried);
-        bool carryingCoins = Info.Storage.List.Exists(IsCarriedCoin);
-        if (!carryingLoot && !carryingCoins) return false;
+        if (!Info.Storage.List.Exists(IsStorableCarried)) return false;
 
         var deposit = FindDepositTarget(ID.Carriage, CanDepositAnythingTo, CarriageRange);
         deposit ??= FindDepositTarget(IsChest, CanDepositAnythingTo, ShelfRange);
@@ -724,10 +722,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private bool CanDepositAnythingTo(Storage wagon) =>
         Info.Storage.List.Exists(slot =>
-            (IsStorableCarried(slot) || IsCarriedCoin(slot)) && wagon.CanFit(slot));
-
-    private static bool IsCarriedCoin(ItemSlot slot) =>
-        slot is { Stack: > 0, Info: not null } && Trade.IsCoin(slot.ID);
+            IsStorableCarried(slot) && wagon.CanFit(slot));
 
     private bool IsStorableCarried(ItemSlot slot) =>
         HasStorableLoot(slot) && !ReferenceEquals(slot, Info.Equipment);
@@ -740,7 +735,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         bool moved = false;
         foreach (ItemSlot slot in Info.Storage.List)
         {
-            bool storable = rack ? IsSpareTool(slot) : IsStorableCarried(slot) || IsCarriedCoin(slot);
+            bool storable = rack ? IsSpareTool(slot) : IsStorableCarried(slot);
             if (!storable) continue;
             if (shelf.TryStore(slot)) moved = true;
         }
@@ -756,7 +751,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     }
 
     private static bool HasStorableLoot(ItemSlot slot) =>
-        slot is { Stack: > 0 } && slot.Info != null && !Trade.IsCoin(slot.ID) &&
+        slot is { Stack: > 0 } && slot.Info != null &&
         slot.Info.Type is ItemType.Material or ItemType.Block;
 
     private const float OrganizeInterval = 1f;
@@ -795,7 +790,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private bool IsGiftable(ItemSlot slot) =>
         slot is { Stack: > 0, Info: not null } && !slot.Locked &&
-        !ReferenceEquals(slot, Info.Equipment) && !Trade.IsCoin(slot.ID) &&
+        !ReferenceEquals(slot, Info.Equipment) &&
         slot.Info.Type is ItemType.Material or ItemType.Block or ItemType.Consumable;
 
     private PlayerInfo FindGiftRecipient(ItemSlot gift, bool allowNewStack)

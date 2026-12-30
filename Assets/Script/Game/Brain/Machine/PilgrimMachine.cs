@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class PilgrimMachine : ContractableNPCMachine
 {
-    public const int HireCost = 3 * Trade.CopperPerSilver;
+    public const int HireCost = 3 * Item.ValueUnit;
 
     public override string Announce => "A wandering pilgrim is hailing me, offering an escort...";
     protected override string Greeting => "\"Roads are bad tonight. My axe is yours for a fair price.\"";

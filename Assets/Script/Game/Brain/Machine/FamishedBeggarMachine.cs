@@ -16,5 +16,5 @@ public class FamishedBeggarMachine : RequestNPCMachine
     protected override string Thanks => "\"Bless you. Here — every coin I've got.\"";
     protected override ID RequestItem => ID.Meat;
     protected override int RequestAmount => 2;
-    protected override int RewardCoins => 30; // 1 silver, 10 copper
+    protected override int RewardCoins => 30;
 }
