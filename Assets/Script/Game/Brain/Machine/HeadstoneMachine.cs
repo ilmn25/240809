@@ -42,6 +42,6 @@ public class HeadstoneMachine : StructureMachine, IActionSecondaryInteract
     {
         if (IsCurrentState<DefaultState>())
             SetState<MessageState>();
-        InteractFeedback();
+        SwingFromInteraction();
     }
 }

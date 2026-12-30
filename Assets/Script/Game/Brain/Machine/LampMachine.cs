@@ -13,7 +13,7 @@ public class LampMachine : FurnitureMachine, IActionSecondaryInteract
 
         structureInfo.GlowOn = !structureInfo.GlowOn;
         Audio.PlaySFX(SfxID.Item, transform.position);
-        InteractFeedback();
+        SwingFromInteraction();
 
         LampSync.Toggle(this, structureInfo);
     }

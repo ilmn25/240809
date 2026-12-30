@@ -83,6 +83,7 @@ public abstract class NPCMachine : GroundMobMachine
     protected void BeginInteraction()
     {
         if (Info.Target is EnemyInfo) Info.CancelTarget();
+        InteractBounce();
     }
 
     protected virtual bool ShouldLeave() => LeavesAtDusk && Environment.IsDusk;
@@ -114,6 +115,7 @@ public abstract class NPCMachine : GroundMobMachine
         DialogueState state = GetState<DialogueState>();
         state.DialogueData = dialogue;
         SetState<DialogueState>();
+        InteractBounce();
     }
 
     protected void ToggleStation<T>() where T : State
@@ -121,10 +123,12 @@ public abstract class NPCMachine : GroundMobMachine
         if (IsCurrentState<T>())
         {
             SetState<DefaultState>();
+            InteractBounce();
             return;
         }
 
         SetState<T>();
+        InteractBounce();
     }
 
     protected bool UpdateThreat()

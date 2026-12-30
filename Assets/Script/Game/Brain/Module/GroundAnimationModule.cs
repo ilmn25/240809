@@ -17,6 +17,12 @@ public class GroundAnimationModule : MobModule
     private Vector3 _originalScale;
     private Vector3 _flatScale;
     private Vector3 _targetScale;
+    private ScalePop _pop = new(PopFrom);
+    private float _lastPop = 1f;
+
+    private const float PopFrom = 0.82f;
+
+    public void Bounce() => _pop.Restart(PopFrom);
 
     public override void Initialize()
     {
@@ -29,6 +35,7 @@ public class GroundAnimationModule : MobModule
     public override void Update()
     {
         if (Info is PlayerInfo && ((PlayerInfo)Info).PlayerStatus != PlayerStatus.Active) return;
+        _pop.Advance(Time.deltaTime);
         if (Info.IsInRenderRange)
         {
             bool faceTarget = Info.FaceTarget;
@@ -48,6 +55,7 @@ public class GroundAnimationModule : MobModule
             HandleBounceAndTrail();
             HandleFlipCheck();
             HandleScaling();
+            ApplyPop();
         } 
     }
  
@@ -132,6 +140,14 @@ public class GroundAnimationModule : MobModule
                 _currentScaleState = 1;
             }
         }
+    }
+
+    private void ApplyPop()
+    {
+        float pop = _pop.Scale;
+        if (Mathf.Approximately(pop, _lastPop)) return;
+        Info.Sprite.localScale *= pop / _lastPop;
+        _lastPop = pop;
     }
 
     void HandleScaling()

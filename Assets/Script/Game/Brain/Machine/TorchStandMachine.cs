@@ -47,7 +47,7 @@ public class TorchStandMachine : FurnitureMachine, IActionSecondaryInteract
         if (held.Stack <= 0) held.clear();
         player.Storage.NotifyChanged();
         Apply();
-        InteractFeedback();
+        SwingFromInteraction();
     }
 
     private void TakeTorch(PlayerInfo player)
@@ -61,7 +61,7 @@ public class TorchStandMachine : FurnitureMachine, IActionSecondaryInteract
         player.Storage.AddItem(new ItemSlot(ID.Torch) { Durability = Info.TorchDurability });
         Info.TorchDurability = 0;
         Apply();
-        InteractFeedback();
+        SwingFromInteraction();
     }
 
     private void Apply()

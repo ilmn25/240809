@@ -28,7 +28,7 @@ public class TerminalMachine : StructureMachine, IActionSecondaryInteract
 
         if (World.IsHub)
         {
-            InteractFeedback();
+            SwingFromInteraction();
             if (!GUIMain.GUIMenu.Showing) GUIMain.GUIMenu.OpenHub();
             return;
         }
@@ -51,7 +51,7 @@ public class TerminalMachine : StructureMachine, IActionSecondaryInteract
         Dialogue.Source = null;
         Dialogue.Show(true);
         Audio.PlaySFX(SfxID.Text, transform.position);
-        InteractFeedback();
+        SwingFromInteraction();
     }
 
     private static void Surface()

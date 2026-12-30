@@ -29,7 +29,7 @@ public abstract class ChestMachine : StructureMachine, IActionSecondaryInteract,
             SetState<InContainerState>();
         else 
             SetState<DefaultState>();
-        InteractFeedback();
+        SwingFromInteraction();
     }
 
     private bool TryTriggerMimic()

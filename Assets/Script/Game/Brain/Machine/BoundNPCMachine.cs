@@ -42,6 +42,7 @@ public class BoundNPCMachine : GroundMobMachine, IActionSecondaryInteract
             Sprite = Cache.LoadSprite("Sprite/BoundNPC"),
         };
         Dialogue.Show(true);
+        InteractBounce();
 
         Vector3 pos = transform.position;
         // Persisted so the rescued ally survives save/load (see DelverMachine).

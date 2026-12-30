@@ -303,6 +303,7 @@ public class PlayerInfo : MobInfo
     public override void AcquireTarget(Info target)
     {
         if (controllerId == -1) return;
+        if (target is MobInfo mob && mob is not PlayerInfo) mob.MarkHostile();
         // Hitting a structure is an order to work on it, kept after control moves on.
         if (target is StructureInfo { IsWorkJob: true } job)
         {

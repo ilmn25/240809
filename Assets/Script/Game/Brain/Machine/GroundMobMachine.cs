@@ -22,6 +22,8 @@ public abstract class GroundMobMachine : MobMachine
             AddModule(new ProjectileDodgeModule());
     }
 
+    public void InteractBounce() => GetModule<GroundAnimationModule>()?.Bounce();
+
     public void OnDrawGizmos()
     {
         if (Camera.current != Camera.main)
