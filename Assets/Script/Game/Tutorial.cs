@@ -73,7 +73,7 @@ public static class Tutorial
         if (!Settings.Inst.TutorialEnabled || !Dive.InDive || _progress >= StepCount) return "";
 
         string color = ColorUtility.ToHtmlStringRGB(Color.Lerp(StepColor, StepFlashColor, _stepFlash / StepFlashTime));
-        return "\n> <color=#" + color + ">" + BuildLabel(_progress) + "</color>" + ProgressSuffix();
+        return "\n<color=#" + color + ">> " + BuildLabel(_progress) + "</color>";
     }
 
     private static void Advance(int next)
@@ -94,14 +94,4 @@ public static class Tutorial
         _ => "",
     };
 
-    private static string ProgressSuffix()
-    {
-        return _progress switch
-        {
-            2 => $" <color=#9AA0A6>(furnace {(_furnacePlaced ? 1 : 0)}/1)</color>",
-            3 => $" <color=#9AA0A6>(planks {(_plankCrafted ? 1 : 0)}/1)</color>",
-            4 => $" <color=#9AA0A6>(shelf {(_shelfPlaced ? 1 : 0)}/1)</color>",
-            _ => "",
-        };
-    }
 }
