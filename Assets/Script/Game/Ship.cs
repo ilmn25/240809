@@ -80,6 +80,18 @@ public static class Ship
 
     private static void Restore(World world, Layout layout)
     {
+        List<ShipBlock> blocks = Save.Inst?.shipBlocks;
+        if (blocks != null)
+        {
+            foreach (ShipBlock entry in blocks)
+            {
+                if (entry == null) continue;
+                Vector3Int cell = layout.Origin + entry.offset;
+                if (!layout.Contains(cell) || layout.Reserved(cell)) continue;
+                GenBlocks.SetBlock(world, cell, entry.block);
+            }
+        }
+
         List<Info> stored = Save.Inst?.shipStructures;
         if (stored == null) return;
 
@@ -145,6 +157,19 @@ public static class Ship
             if (machine != null) Consider(machine.Info);
 
         Save.Inst.shipStructures = captured;
+
+        List<ShipBlock> blocks = new List<ShipBlock>();
+        for (int y = layout.TopY; y < world.Bounds.y; y++)
+            for (int x = layout.Origin.x; x < layout.Origin.x + layout.Side; x++)
+                for (int z = layout.Origin.z; z < layout.Origin.z + layout.Side; z++)
+                {
+                    Vector3Int cell = new Vector3Int(x, y, z);
+                    if (layout.Reserved(cell)) continue;
+                    int block = World.GetBlock(cell);
+                    if (block == 0) continue;
+                    blocks.Add(new ShipBlock { offset = cell - layout.Origin, block = block });
+                }
+        Save.Inst.shipBlocks = blocks;
     }
 
     private static bool Kept(Info info) => info switch

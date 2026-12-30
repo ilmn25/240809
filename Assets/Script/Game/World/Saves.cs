@@ -89,6 +89,7 @@ public class Saves
         // Saves written before pets existed have no list to spawn companions from.
         Save.Inst.pets ??= new();
         Save.Inst.shipStructures ??= new();
+        Save.Inst.shipBlocks ??= new();
         foreach (GenType gen in new List<GenType>(Save.Inst.worlds.Keys))
             if (!Gen.Dictionary.ContainsKey(gen))
                 Save.Inst.worlds.Remove(gen);
@@ -133,6 +134,7 @@ public class Save
     /// from the party: pets are never controlled and never carry a bag.</summary>
     public List<MobInfo> pets = new();
     public List<Info> shipStructures = new();
+    public List<ShipBlock> shipBlocks = new();
     public Dictionary<GenType, World> worlds = new();
     public int playerCount;
 
@@ -168,6 +170,7 @@ public class Save
         playerCount = playerTotal;
         players?.Clear();
         worlds?.Clear();
+        shipBlocks?.Clear();
         return true;
     }
 
@@ -215,5 +218,12 @@ public class Save
         enemyTierOffset = moon.EnemyTierOffset;
         moonName = moon.Name;
     }
+}
+
+[Serializable]
+public class ShipBlock
+{
+    public Vector3Int offset;
+    public int block;
 }
 
