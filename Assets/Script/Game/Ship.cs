@@ -42,6 +42,11 @@ public static class Ship
             return cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
                    cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
         }
+
+        public bool AboveBell(Vector3Int cell) =>
+            cell.y >= BellCell.y + BellSize &&
+            cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
+            cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
     }
 
     private static Layout? SavedLayout(World world) =>
@@ -49,6 +54,9 @@ public static class Ship
 
     public static bool ColumnInside(World world, int x, int z) =>
         SavedLayout(world) is { } layout && layout.ContainsColumn(x, z);
+
+    public static bool AboveBell(World world, Vector3Int cell) =>
+        SavedLayout(world) is { } layout && layout.AboveBell(cell);
 
     public static void Build(World world)
     {

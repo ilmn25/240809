@@ -334,7 +334,7 @@ public static class Terraform
 
     private static bool IsPlaceableCell(Vector3Int cell)
     {
-        if (!World.IsInWorldBounds(cell))
+        if (!World.IsInWorldBounds(cell) || Ship.AboveBell(World.Inst, cell))
             return false;
 
         return Target == ID.MiningBox
