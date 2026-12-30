@@ -17,6 +17,7 @@ public class Scene
     private const float ShakeBangDuration = 0.35f;
     private const float FadeShakeSpeedScale = 1.4f;
     private const float FadeShakeStrengthScale = 1.5f;
+    private const float DiveFallRate = 600;
 
     public static Vector3Int PlayerChunkPosition;
     private static Vector3Int _playerChunkPositionPrevious;
@@ -83,6 +84,12 @@ public class Scene
     /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
     private static IEnumerator SwitchOut(Action done)
     {
+        bool leavingHub = World.IsHub;
+        if (leavingHub)
+        {
+            EnvParticle.SetRate(EnvParticles.Fall, 0f);
+            EnvParticle.SetActive(EnvParticles.Fall, true);
+        }
         yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength, ShakeBangDuration);
         float elapsed = 0f;
         while (elapsed < ShakeDuration)
@@ -93,6 +100,7 @@ public class Scene
                 Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t),
                 Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t),
                 0.12f);
+            if (leavingHub) SetFallEmission(elapsed);
             yield return null;
         }
         ScreenFade.FadeOut(FadeOutDuration);
@@ -105,13 +113,25 @@ public class Scene
                 Mathf.Lerp(ShakeEndSpeed, ShakeEndSpeed * FadeShakeSpeedScale, t),
                 Mathf.Lerp(ShakeEndStrength, ShakeEndStrength * FadeShakeStrengthScale, t),
                 0.12f);
+            if (leavingHub) SetFallEmission(ShakeDuration + elapsed);
             yield return null;
+        }
+        if (leavingHub)
+        {
+            EnvParticle.SetRate(EnvParticles.Fall, 0f);
+            EnvParticle.SetActive(EnvParticles.Fall, false);
         }
         yield return new WaitForSeconds(0.4f);
         World.UnloadWorld();
         GUIMain.OnGameEnd();
         Main.SceneMode = SceneMode.Menu;
         done();
+    }
+
+    private static void SetFallEmission(float elapsed)
+    {
+        float progress = Mathf.Clamp01(elapsed / (ShakeDuration + FadeOutDuration));
+        EnvParticle.SetRate(EnvParticles.Fall, DiveFallRate * Mathf.Pow(progress, 1.5f));
     }
 
     public static void SwitchSave(Save save)

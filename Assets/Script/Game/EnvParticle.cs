@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-public enum EnvParticles {Null, Rain, Leaf, Snow}
+public enum EnvParticles {Null, Rain, Leaf, Snow, Fall}
 
 public static class EnvParticle
 {
@@ -36,6 +36,12 @@ public static class EnvParticle
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             Systems.Add(target, system);
 
+            if (target == EnvParticles.Fall)
+            {
+                particleObject.SetActive(false);
+                continue;
+            }
+
             if (target != EnvParticles.Leaf) continue;
             ParticleSystem.RotationOverLifetimeModule rotation = Systems[target].rotationOverLifetime;
             rotation.enabled = true;
@@ -59,7 +65,7 @@ public static class EnvParticle
     {
         Vector3 wind = Wind.Active ? Wind.Direction * (Wind.Gust * Wind.ParticleScale) : Vector3.zero;
         SetLeafWind(wind);
-        foreach (EnvParticles target in Systems.Keys)
+        foreach (EnvParticles target in WindForce.Keys)
         {
             ParticleSystem system = Systems[target];
             ParticleSystem.ForceOverLifetimeModule force = system.forceOverLifetime;

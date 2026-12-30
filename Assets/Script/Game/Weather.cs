@@ -65,10 +65,18 @@ public static class Weather
     public static void Update()
     {
         if (Save.Inst == null) return;
+        if (World.IsHub)
+        {
+            EnvParticle.SetActive(EnvParticles.Rain, false);
+            EnvParticle.SetActive(EnvParticles.Snow, false);
+            EnvParticle.SetActive(EnvParticles.Leaf, false);
+            EnvParticle.UpdateWind();
+            return;
+        }
         ApplyPhenomena();
         EnvParticle.SetRate(EnvParticles.Leaf, LeafEmission);
         EnvParticle.UpdateWind();
-        if (World.IsHub || !Helper.IsHost() || !Main.InGameplay) return;
+        if (!Helper.IsHost() || !Main.InGameplay) return;
         if (_rollInterval <= 0f) _rollInterval = NextInterval();
         _rollTimer += Time.deltaTime;
         if (_rollTimer < _rollInterval) return;
