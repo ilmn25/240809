@@ -217,7 +217,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
             if (Info.IsRestrained)
             {
-                if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
+                if (Info.CanAttack && Control.Inst.ActionPrimary.Key() && !GUIMain.PointerOverUI)
                     Attack();
                 return;
             }
@@ -228,7 +228,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
                 return;
             }
 
-            if (GUIMain.IsHover || GUIStorage.HoveringSlot) return;
+            if (GUIMain.IsHover || GUIMain.PointerOverUI || GUIStorage.HoveringSlot) return;
             if (ConstructionPalette.Placing || Terraform.ClickConsumed) return;
             if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
                 Attack();

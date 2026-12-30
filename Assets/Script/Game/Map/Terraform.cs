@@ -59,7 +59,7 @@ public static class Terraform
         bool heldDown = Control.Inst.ActionPrimary.Key();
         if (!heldDown) _clickConsumed = false;
 
-        if (GUIStorage.HoveringSlot || GUIMain.IsHover)
+        if (GUIStorage.HoveringSlot || GUIMain.IsHover || GUIMain.PointerOverUI)
         {
             HidePreview();
             return;

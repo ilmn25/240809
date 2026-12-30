@@ -6,7 +6,7 @@ using UnityEngine;
 public class OwlStatueInfo : StructureInfo
 {
     public override bool IsWorkJob => false;
-    public bool UpgradeClaimed;
+    public int BlessingCount;
 }
 
 public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInteract
@@ -14,7 +14,7 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
     protected override int RespawnDelayDays => 3;
 
     private const float GuideLeash = 8f;
-    private const int FlowerCost = 10;
+    private const int BaseFlowerCost = 10;
     private static readonly ID[] FlowerTypes = { ID.Orchids, ID.Tulips, ID.Daisies };
 
     public static Info CreateInfo()
@@ -46,35 +46,37 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
         PlayerInfo player = Main.PlayerInfo;
         OwlStatueInfo statue = (OwlStatueInfo)Info;
 
+        int blessings = statue.BlessingCount + 1;
+        int flowerCost = BaseFlowerCost * blessings;
+
         Dialogue root = new Dialogue
         {
-            Text = "The owl's eyes gleam. Offer flowers, and receive a single blessing.",
+            Text = "The owl's eyes gleam. Each offering asks for more flowers and grants a greater blessing.",
             Next = new Dictionary<string, Dialogue>(),
         };
 
-        if (!statue.UpgradeClaimed)
+        List<Storage> sources = ItemRecipe.Sources();
+        int shortfall = FlowerShortfall(sources, flowerCost);
+        string cost = Trade.Colored(
+            shortfall == 0
+                ? $"Offer flowers ({flowerCost} flowers for {BlessingsText(blessings)})"
+                : $"Offer flowers ({flowerCost} flowers, {shortfall} short)",
+            shortfall == 0);
+        if (shortfall == 0)
         {
-            List<Storage> sources = ItemRecipe.Sources();
-            int shortfall = FlowerShortfall(sources);
-            string cost = Trade.Colored(
-                shortfall == 0 ? $"Offer flowers ({FlowerCost} flowers)" : $"Offer flowers ({FlowerCost} flowers, {shortfall} short)",
-                shortfall == 0);
-            if (shortfall == 0)
+            UpgradeId[] rewards = RollRewards(blessings);
+            root.Next[cost] = new Dialogue
             {
-                UpgradeId choice = Upgrades.RandomUpgrade();
-                root.Next[cost] = new Dialogue
-                {
-                    Text = Upgrades.FoundText(choice),
-                    OnOpen = () => Offer(player, statue, sources, choice),
-                };
-            }
-            else
+                Text = RewardText(rewards),
+                OnOpen = () => Offer(player, statue, sources, flowerCost, rewards),
+            };
+        }
+        else
+        {
+            root.Next[cost] = new Dialogue
             {
-                root.Next[cost] = new Dialogue
-                {
-                    Text = $"The owl clicks its beak. It needs {FlowerCost} flowers of any kind — {shortfall} more to go.",
-                };
-            }
+                Text = $"The owl clicks its beak. It needs {flowerCost} flowers of any kind — {shortfall} more to go.",
+            };
         }
 
         Dialogue.Target = root;
@@ -83,11 +85,31 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
         Audio.PlaySFX(SfxID.Text, transform.position);
     }
 
-    private static void Offer(PlayerInfo player, OwlStatueInfo statue, List<Storage> sources, UpgradeId upgrade)
-    {
-        if (player == null || statue.UpgradeClaimed || FlowerShortfall(sources) > 0) return;
+    private static string BlessingsText(int count) => count == 1 ? "1 blessing" : $"{count} blessings";
 
-        int left = FlowerCost;
+    private static UpgradeId[] RollRewards(int count)
+    {
+        UpgradeId[] rewards = new UpgradeId[count];
+        for (int i = 0; i < count; i++) rewards[i] = Upgrades.RandomUpgrade();
+        return rewards;
+    }
+
+    private static string RewardText(UpgradeId[] rewards)
+    {
+        string text = "";
+        foreach (UpgradeId reward in rewards)
+        {
+            if (text.Length > 0) text += " ";
+            text += Upgrades.FoundText(reward);
+        }
+        return text;
+    }
+
+    private static void Offer(PlayerInfo player, OwlStatueInfo statue, List<Storage> sources, int flowerCost, UpgradeId[] rewards)
+    {
+        if (player == null || FlowerShortfall(sources, flowerCost) > 0) return;
+
+        int left = flowerCost;
         foreach (ID flower in FlowerTypes)
         {
             int take = Mathf.Min(left, ItemRecipe.AmountIn(sources, flower));
@@ -95,16 +117,19 @@ public class OwlStatueMachine : SpawnerStructureMachine, IActionSecondaryInterac
             left -= take;
         }
 
-        statue.UpgradeClaimed = true;
-        if (Helper.IsHost()) UpgradeSync.Grant(player, upgrade);
-        else UpgradeSync.RequestUpgrade(player.uid, upgrade);
+        foreach (UpgradeId reward in rewards)
+        {
+            if (Helper.IsHost()) UpgradeSync.Grant(player, reward);
+            else UpgradeSync.RequestUpgrade(player.uid, reward);
+        }
+        statue.BlessingCount++;
     }
 
-    private static int FlowerShortfall(List<Storage> sources)
+    private static int FlowerShortfall(List<Storage> sources, int flowerCost)
     {
         int total = 0;
         foreach (ID flower in FlowerTypes)
             total += ItemRecipe.AmountIn(sources, flower);
-        return Mathf.Max(0, FlowerCost - total);
+        return Mathf.Max(0, flowerCost - total);
     }
 }

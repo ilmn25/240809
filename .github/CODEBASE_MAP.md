@@ -129,11 +129,15 @@ windows (`GUIStorage.MarksUsable`) paint a faint green panel box on usable slots
 the pulsing yellow panel glow on hover/selection; the craft window
 refreshes every 0.2s while shown and on any storage change (all storages, not just mob storages), and an
 unavailable>available transition punches the slot icon and bounces the whole craft window, and the reverse
-transition does a weaker slot pop (`GUIStorage.OnUsableLost`, no window bounce). `GUIMain.IsHover` is a set of hovered GUI sources (cleared
+transition does a weaker slot pop (`GUIStorage.OnUsableLost`, no window bounce).
 `GUIPlayerSlot` (party list) mirrors the slot feedback: pulsing yellow `Panel` + pop on hover, icon punch on
-click; `GUIPlayerList.HandleClick` drives clicks from `Control.ActionPrimary.KeyDown` (works while the cursor
-holds an item) to `ContainerWindow.Toggle`, or `CancelTask` when the pointer is over the status icon. `GUIMain.IsHover` is a set of hovered GUI sources (cleared
-when the pointer leaves all UI) so a disabled widget cannot leave the world placement preview stuck hidden. Never toggle `Main.GUICursor` active state per frame
+click, and the currently controlled player's slot (`GUIPlayerSlot.IsCurrentPlayer`) keeps that yellow pulse
+while the list is shown; `GUIPlayerList.HandleClick` drives clicks from `Control.ActionPrimary.KeyDown` (works
+while the cursor holds an item) to `ContainerWindow.Toggle`, or `CancelTask` when the pointer is over the
+status icon. World mouse actions are suppressed over UI by `GUIMain.IsHover` (a set of hovered GUI sources,
+cleared when the pointer leaves all UI) **and** `GUIMain.PointerOverUI` (`EventSystem.IsPointerOverGameObject`,
+needed because pointer-enter hover is a frame late); `Control.HandleAttack`/`HandleInput`, `PlayerMachine.OnUpdate`
+and `Terraform.Update` check both. Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
 HP/hunger bars: `GUIBar.Tick` (from `GUIMain.Update`) drives the heartbeat pulse, faster low-health pulse, low-state shiver, damage jolt, and heal pop/ring burst; `GUIPlayerSlot` mirrors health changes with red/green flash + `GUIEffect.Burst`, and hovering its `Status` icon pulses/highlights it with a burst.
@@ -171,11 +175,12 @@ Consumable relics grant them permanently on eating: `CradleOfBlood` (+4 max HP),
 (+4 max hunger), `Everlung` (+10 max stamina), `Windstep` (+3% move speed), `SecondWind` (+1 stamina
 regen), applied in `MobConsume.Consume` from the item fields `MaxHpBonus`/`MaxHungerBonus`/
 `MaxStaminaBonus`/`StaminaRegenBonus`/`MoveSpeedBonus`; the three new relics join `Loot.Jackpots`,
-`Trade.FixedWorth` and `CraftInfo.RelicWants`. `OwlStatueMachine.OnActionSecondary` offers 10 flowers
-of any kind (`Orchids`/`Tulips`/`Daisies`) once per statue (`OwlStatueInfo.UpgradeClaimed`) for one
-random `Upgrades.RandomUpgrade` via `UpgradeSync.Grant` (host) or `RequestUpgrade` >
-`ClientUpgradeRequestMessage` > `OnServerRequest` > `UpgradeAppliedMessage`. The Guide instead takes
-2 `Meat` for an escort.
+`Trade.FixedWorth` and `CraftInfo.RelicWants`. `OwlStatueMachine.OnActionSecondary` sells escalating
+blessings: the next offering costs `10 * (OwlStatueInfo.BlessingCount + 1)` flowers of any kind
+(`Orchids`/`Tulips`/`Daisies`) and grants that many random `Upgrades.RandomUpgrade` via
+`UpgradeSync.Grant` (host) or one `RequestUpgrade` each > `ClientUpgradeRequestMessage` >
+`OnServerRequest` > `UpgradeAppliedMessage`; `BlessingCount` increments per offering (unbounded). The
+Guide instead takes 2 `Meat` for an escort.
 
 **Ship, diving bell and dive loop**
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
@@ -189,6 +194,13 @@ bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). Multi-cell st
 its min cell gets a transform centred on the footprint (sprite, `BoxCollider`, `PlacementPreview` all centre
 on the transform); `Entity.MinCell` is the shared inverse used by `NavMap.SetEntity` and
 `GenTaskScatter.Contains`, so 2x2/3x3+ structures behave like 1x1 ones.
+Static-entity pitfall: `GenBlocks.PlaceEntity` files the info in the min-cell chunk, but
+`EntityStaticLoad` indexes machines by `GetChunkCoordinate(transform.position)`. For an even-footprint
+structure (the 2x2 bell sits exactly on a chunk boundary: cell 119 → centre 120) those are different
+chunks, so the bell's `InviteEntity` can open the centre chunk's `ActiveEntities` entry early with a
+throwaway list. `EntityStaticLoad.LoadEntitiesInChunk` therefore rebinds every existing entry's `Item1`
+to the chunk's real `StaticEntity` list and merges orphans; without that, unloading the bell's chunk
+dumped the info into the throwaway list and the bell/terminal vanished on return.
 The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
 can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
 targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,

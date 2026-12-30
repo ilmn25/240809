@@ -39,6 +39,7 @@ public static class GUIMain
     public static bool Showing = true;
     public static bool HudHidden;
     public static bool IsHover => HoverSources.Count > 0;
+    public static bool PointerOverUI => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
     public static void SetHover(object source, bool hovered)
     {

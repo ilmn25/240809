@@ -33,10 +33,19 @@ public class EntityStaticLoad
     public static void LoadEntitiesInChunk(Vector3Int chunkCoordinate)
     {  
         List<Info> activeEntities = World.Inst[chunkCoordinate].StaticEntity;
-        if (!ActiveEntities.ContainsKey(chunkCoordinate))
+        if (ActiveEntities.TryGetValue(chunkCoordinate, out var existing))
+        {
+            // A multi-cell structure is listed under its min-cell chunk but registers
+            // through its centre position, which can open this chunk's entry early with
+            // an orphan list. Rebind to the chunk list so unloading cannot lose it.
+            if (!ReferenceEquals(existing.Item1, activeEntities))
+                foreach (Info orphan in existing.Item1) AddStatic(activeEntities, orphan);
+            ActiveEntities[chunkCoordinate] = (activeEntities, existing.Item2);
+        }
+        else
         {
             ActiveEntities[chunkCoordinate] = (activeEntities, new List<EntityMachine>());
-        } 
+        }
         foreach (Info info in activeEntities)
         {
             Entity.SpawnFromInfo(info);

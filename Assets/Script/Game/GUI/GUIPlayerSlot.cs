@@ -53,7 +53,19 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             _image.color = Color.Lerp(Color.white, _flashColor, remaining);
         }
         UpdateStatusHover();
-        if (!_hovered || _panel == null) return;
+        UpdateHighlight();
+    }
+
+    private bool IsCurrentPlayer => Player != null && ReferenceEquals(Player, Main.PlayerInfo);
+
+    private void UpdateHighlight()
+    {
+        if (_panel == null) return;
+        if (!_hovered && !IsCurrentPlayer)
+        {
+            _panel.color = _panelColor;
+            return;
+        }
         Color color = HighlightGlow;
         color.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha,
             Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f));
@@ -186,7 +198,7 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void ClearHover()
     {
         _hovered = false;
-        if (_panel != null) _panel.color = _panelColor;
+        UpdateHighlight();
     }
 
     public void PlayClickEffect()

@@ -208,7 +208,7 @@ public class Control
 
     private static void HandleAttack()
     {
-        if (!Inst.ActionPrimary.KeyDown() || GUIMain.IsHover || GUIMain.CursorActive) return;
+        if (!Inst.ActionPrimary.KeyDown() || GUIMain.IsHover || GUIMain.PointerOverUI || GUIMain.CursorActive) return;
         if (ConstructionPalette.Placing || Terraform.ClickConsumed) return;
         if (Main.PlayerInfo?.CanAttack != true) return;
         if (Main.PlayerInfo.Machine is not EntityMachine em) return;
@@ -307,7 +307,7 @@ public class Control
             return;
         }
 
-        bool clicked = Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover;
+        bool clicked = Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover && !GUIMain.PointerOverUI;
         if (clicked && HandleDialogueClick()) return;
 
         HoverInteract = HoveringWorld() && !Dialogue.Showing && IsHoverInteractable(MouseTarget);
