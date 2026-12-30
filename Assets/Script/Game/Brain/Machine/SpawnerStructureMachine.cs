@@ -21,6 +21,8 @@ public abstract class SpawnerStructureMachine : StructureMachine
     /// <summary>Days a dead unit stays gone before the spawner may bring it back.</summary>
     protected virtual int RespawnDelayDays => 1;
 
+    protected virtual int MaxExtraUnits => 0;
+
     /// <summary>Hostile spawners (raider tents, hives, spider nests) stay empty in
     /// peaceful worlds; friendly ones (guide, mercenaries) still show up.</summary>
     protected virtual bool SpawnsHostiles => false;
@@ -83,6 +85,18 @@ public abstract class SpawnerStructureMachine : StructureMachine
     /// spawns out across the available slots. Return the spawned Info, or null if
     /// nothing was (or could be) spawned.</summary>
     protected abstract Info SpawnUnit(int index);
+
+    protected Info SpawnExtraUnit()
+    {
+        if (!Helper.IsHost()) return null;
+        _units.RemoveAll(u => !IsAlive(u));
+        if (Spent || _units.Count >= MaxUnits + MaxExtraUnits) return null;
+        if (Info is StructureInfo structure && Save.Inst != null && Save.Inst.day < structure.UnitRespawnDay) return null;
+        if (SpawnsHostiles && Save.Inst?.difficulty == MobDifficulty.Peaceful) return null;
+        Info unit = SpawnUnit(_units.Count);
+        if (unit != null) _units.Add(unit);
+        return unit;
+    }
 
     /// <summary>Drops dead units and spawns just enough to reach MaxUnits. Safe to
     /// call at any time — it only ever tops up the shortfall.</summary>
