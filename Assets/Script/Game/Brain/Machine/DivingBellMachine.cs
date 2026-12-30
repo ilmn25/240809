@@ -26,6 +26,9 @@ public class DivingBellMachine : ChestMachine
     private const float ChainShuffleSpeed = 22f;
     private static readonly Vector3 ChainOffset = new Vector3(0f, 1.6f, 0f);
 
+    protected override Color PointLightColor => new Color(0.66f, 0.58f, 0.5f);
+    protected override Color SpotLightColor => Helper.GetColor(164, 164, 196);
+
     private DivingBellInfo BellInfo => (DivingBellInfo)Info;
     private float _checkTimer;
     private float _chainShuffleTime;
