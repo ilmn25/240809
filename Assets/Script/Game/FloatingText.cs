@@ -31,6 +31,11 @@ public static class FloatingText
     private const int WorldLabelSize = 20;
     private const float WorldLabelHeight = 1.9f;
     private const float WorldLabelRadius = 12f;
+    private const float HoverRevealCharsPerSecond = 42f;
+    private const float HoverFadeInTime = 0.12f;
+    private const float HoverPopTime = 0.16f;
+    private const float HoverPopScale = 1.12f;
+    private const float HoverRise = 0.08f;
     private static readonly Color DamageLabelColor = new Color(1f, 0.45f, 0.3f);
 
     private static readonly ID[] Landmarks = { ID.OwlStatue };
@@ -53,6 +58,10 @@ public static class FloatingText
     private static GUIStyle _style;
     private static Info _nameTarget;
     private static Info _hoverTarget;
+    private static string _hoverLabelKey;
+    private static float _hoverLabelAge;
+    private static string _nameKey;
+    private static float _nameAge;
 
     public static void ShowDamage(Vector3 world, int damage, bool crit, bool onPlayer, string targetKey = null)
     {
@@ -150,6 +159,7 @@ public static class FloatingText
 
     public static void Update()
     {
+        UpdateNameTimers();
         _landmarkTimer -= Time.deltaTime;
         if (_landmarkTimer <= 0f)
         {
@@ -246,6 +256,26 @@ public static class FloatingText
             entry.IsSpeech);
     }
 
+    private static void UpdateNameTimers()
+    {
+        bool hoverVisible = _hoverTarget != null && !_hoverTarget.Destroyed;
+        string hoverKey = hoverVisible ? _hoverTarget.uid + "|" + _hoverTarget.HoverTitle : null;
+        if (hoverKey != _hoverLabelKey)
+        {
+            _hoverLabelKey = hoverKey;
+            _hoverLabelAge = 0f;
+        }
+        else if (hoverKey != null) _hoverLabelAge += Time.deltaTime;
+
+        string nameKey = !hoverVisible && _nameTarget != null ? _nameTarget.uid : null;
+        if (nameKey != _nameKey)
+        {
+            _nameKey = nameKey;
+            _nameAge = 0f;
+        }
+        else if (nameKey != null) _nameAge += Time.deltaTime;
+    }
+
     private static void DrawName(GUIStyle style)
     {
         if (_hoverTarget != null && !_hoverTarget.Destroyed)
@@ -254,29 +284,61 @@ public static class FloatingText
             return;
         }
         if (_nameTarget == null) return;
-        if (!TryWorldToScreen(_nameTarget.position + Vector3.up * NameHeight, out Vector3 screen)) return;
+        float rise = HoverRise * (1f - EaseOut(_nameAge / HoverPopTime));
+        if (!TryWorldToScreen(_nameTarget.position + Vector3.up * (NameHeight + rise), out Vector3 screen)) return;
 
-        string text = Helper.ToDisplayName(_nameTarget.id);
-        style.font?.RequestCharactersInTexture(text, ScaledSize(SpeechSize), FontStyle.Bold);
-        DrawText(style, screen, text, Color.white, 1f, SpeechSize, true);
+        string full = Helper.ToDisplayName(_nameTarget.id);
+        string text = Reveal(full, _nameAge);
+        if (text.Length == 0) return;
+        style.font?.RequestCharactersInTexture(full, ScaledSize(SpeechSize), FontStyle.Bold);
+        DrawText(style, screen, text, Color.white, HoverAlpha(_nameAge),
+            Mathf.RoundToInt(SpeechSize * HoverScale(_nameAge)), true);
     }
 
     private static void DrawHoverLabel(GUIStyle style, Info target)
     {
-        if (!TryWorldToScreen(target.position + Vector3.up * NameHeight, out Vector3 screen)) return;
+        float rise = HoverRise * (1f - EaseOut(_hoverLabelAge / HoverPopTime));
+        if (!TryWorldToScreen(target.position + Vector3.up * (NameHeight + rise), out Vector3 screen)) return;
 
+        float alpha = HoverAlpha(_hoverLabelAge);
+        float scale = HoverScale(_hoverLabelAge);
         string title = target.HoverTitle;
+        float titleTime = 0f;
         if (!string.IsNullOrEmpty(title))
         {
+            string shown = Reveal(title, _hoverLabelAge);
             style.font?.RequestCharactersInTexture(title, ScaledSize(SpeechSize), FontStyle.Bold);
-            DrawText(style, screen, title, Color.white, 1f, SpeechSize, true);
+            if (shown.Length > 0)
+                DrawText(style, screen, shown, Color.white, alpha,
+                    Mathf.RoundToInt(SpeechSize * scale), true);
+            titleTime = title.Length / HoverRevealCharsPerSecond;
         }
 
         string details = target.HoverDetails;
         if (string.IsNullOrEmpty(details)) return;
+        string shownDetails = Reveal(details, _hoverLabelAge - titleTime);
         style.font?.RequestCharactersInTexture(details, ScaledSize(WorldLabelSize), FontStyle.Bold);
+        if (shownDetails.Length == 0) return;
         float offset = (ScaledSize(SpeechSize) + ScaledSize(WorldLabelSize)) * 0.5f + ScaledSize(4);
-        DrawText(style, screen - Vector3.up * offset, details, new Color(1f, 0.92f, 0.7f), 1f, WorldLabelSize, true);
+        DrawText(style, screen - Vector3.up * offset, shownDetails, new Color(1f, 0.92f, 0.7f), alpha,
+            Mathf.RoundToInt(WorldLabelSize * scale), true);
+    }
+
+    private static string Reveal(string text, float age)
+    {
+        int length = Mathf.Clamp(Mathf.FloorToInt(age * HoverRevealCharsPerSecond), 0, text.Length);
+        return text.Substring(0, length);
+    }
+
+    private static float HoverAlpha(float age) => Mathf.Clamp01(age / HoverFadeInTime);
+
+    private static float HoverScale(float age) =>
+        Mathf.Lerp(HoverPopScale, 1f, EaseOut(age / HoverPopTime));
+
+    private static float EaseOut(float t)
+    {
+        t = Mathf.Clamp01(t);
+        return 1f - (1f - t) * (1f - t);
     }
 
     private static void DrawLandmarks(GUIStyle style)

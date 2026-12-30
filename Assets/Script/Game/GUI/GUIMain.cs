@@ -23,6 +23,7 @@ public static class GUIMain
     private static string _hoveredText;
     private static string _hoveredDetails;
     private static bool _menuWasShowing;
+    private static int _tutorialStep = -1;
     private static int _backpackSlots;
     private static bool _backpackVisible;
     private static float _craftRefreshAt;
@@ -380,17 +381,22 @@ public static class GUIMain
         }
 
         bool hovering = text.Length > 0;
+        bool tutorialShown = !hovering && !GUIMenu.Showing && !Intermission.Active;
+        int tutorialStep = tutorialShown ? Tutorial.Progress : -1;
+        bool tutorialStepChanged = tutorialStep != _tutorialStep;
         string menuText = hovering || GUIMenu.Showing || Intermission.Active
             ? text
             : Tutorial.BuildHudText();
 
         bool targetChanged = !Equals(target, _hoverTarget) || _menuWasShowing != GUIMenu.Showing;
+        bool revealChanged = targetChanged || tutorialStepChanged;
         bool scrolling = _tooltipScroll is { Running: true };
-        bool textChanged = menuText != _hoveredText && (!scrolling || targetChanged);
+        bool textChanged = menuText != _hoveredText && (!scrolling || revealChanged);
         bool detailsChanged = details != _hoveredDetails;
         _hoverTarget = target;
         _menuWasShowing = GUIMenu.Showing;
-        if (!targetChanged && !textChanged && !detailsChanged) return;
+        _tutorialStep = tutorialStep;
+        if (!textChanged && !detailsChanged && !revealChanged) return;
 
         _hoveredText = menuText;
         _hoveredDetails = details;
@@ -399,11 +405,11 @@ public static class GUIMain
         // has nothing to show, so the tooltip never shifts.
         Main.GUIRecipe.gameObject.SetActive(hovering);
         Main.GUIRecipe.text = details;
-        if (!targetChanged && !textChanged) return;
+        if (!textChanged && !revealChanged) return;
 
-        if (targetChanged) _tooltipScroll?.Stop();
+        if (revealChanged) _tooltipScroll?.Stop();
         Main.GUIMenu.text = menuText;
-        if (!targetChanged || !hovering || GUIMenu.Showing) return;
+        if (!revealChanged || menuText.Length == 0 || GUIMenu.Showing) return;
 
         float mult = Settings.ScrollSpeeds[Settings.Inst.ScrollSpeedIndex];
         int speed = Mathf.RoundToInt(213 * mult);

@@ -138,7 +138,11 @@ above them); non-player sources (containers, stations) stay silent.
 **World hover text**
 `Control.HandleInput` raycasts `MouseTarget` and calls `FloatingText.SetHover(Info)` (`HoveredInfo`, within
 `HoverRange`) each frame; `FloatingText.DrawName` draws `Info.HoverTitle` + `Info.HoverDetails` above the hovered
-entity (falling back to the nearest named entity from `SetName`). Overrides: `BlockInfo` (mining markers/%
+entity (falling back to the nearest named entity from `SetName`), revealing the title then details with a typewriter,
+pop and fade (`FloatingText.HoverRevealCharsPerSecond`/`HoverPopTime`, reset per target uid + title).
+`GUIMain.UpdateHoveredTooltip` runs `TextScroller.HandleScroll` on `Main.GUIMenu` for both hover tooltips and the
+`Tutorial.BuildHudText` line, restarting only on target change or `Tutorial.Progress` step change (the step flash
+recolors the text in place without re-scrolling). Overrides: `BlockInfo` (mining markers/%
 progress), `StructureInfo` (world status, construction-station hint, damaged HP), `ContainerInfo`/`CraftInfo`
 (RMB hints), `PlanterInfo` (crop/water/harvest), `ItemInfo` (drop title + pick-up hint), `MobInfo`/`PlayerInfo`
 (HP). Multi-item `TraderNPCMachine` (Merchant, Nomad, Collector, Exchanger) implement `IHoverText`: hovering one
@@ -163,7 +167,7 @@ regen), applied in `MobConsume.Consume` from the item fields `MaxHpBonus`/`MaxHu
 of any kind (`Orchids`/`Tulips`/`Daisies`) once per statue (`OwlStatueInfo.UpgradeClaimed`) for one
 random `Upgrades.RandomUpgrade` via `UpgradeSync.Grant` (host) or `RequestUpgrade` >
 `ClientUpgradeRequestMessage` > `OnServerRequest` > `UpgradeAppliedMessage`. The Guide instead takes
-10 `Meat` for an escort.
+2 `Meat` for an escort.
 
 **Ship, diving bell and dive loop**
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before

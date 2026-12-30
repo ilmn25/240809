@@ -17,6 +17,8 @@ public static class Tutorial
     private static bool _shelfPlaced;
     private static bool _skewerEaten;
 
+    public static int Progress => _progress;
+
     public static void Reset()
     {
         _progress = 0;

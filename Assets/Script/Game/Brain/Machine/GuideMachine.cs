@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class GuideMachine : ContractableNPCMachine
 {
-    public const int MeatCost = 10;
+    public const int MeatCost = 2;
 
     public StructureInfo Home;
 
