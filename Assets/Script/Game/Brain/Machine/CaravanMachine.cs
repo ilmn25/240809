@@ -43,7 +43,7 @@ public class CaravanMachine : GroundMobMachine
         // A pair of cattle tags along too, trailing the wagon like the nomads.
         for (int i = 0; i < CowCount; i++)
         {
-            Info cowInfo = Entity.Spawn(ID.Cow, SpawnPlacement.Around(here, FollowerSpread, 5));
+            Info cowInfo = Entity.Spawn(ID.Cow, SpawnPlacement.Around(here, FollowerSpread));
             if (cowInfo?.Machine is CowMachine cow)
                 cow.Caravan = this;
         }
@@ -53,7 +53,7 @@ public class CaravanMachine : GroundMobMachine
     /// wagon to trail. Returns null when the spawn failed.</summary>
     private T SpawnFollower<T>(ID id, Vector3Int here) where T : NPCMachine
     {
-        if (Entity.Spawn(id, SpawnPlacement.Around(here, FollowerSpread, 5))?.Machine is T follower)
+        if (Entity.Spawn(id, SpawnPlacement.Around(here, FollowerSpread))?.Machine is T follower)
         {
             follower.Caravan = this;
             return follower;

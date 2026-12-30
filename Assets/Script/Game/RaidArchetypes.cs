@@ -40,7 +40,7 @@ public static class RaidArchetypes
     {
         if (archetype is RaidArchetype.Burrower or RaidArchetype.Worm)
             return BurrowPoint(origin, angle);
-        // Structures stand on the ground: the off-screen spawn point is in the air.
+        // Structures are placed near the player rather than off-screen.
         if (archetype is RaidArchetype.Structure)
             return BurrowPoint(origin, angle);
         return SpawnPlacement.OffScreen(origin, angle);

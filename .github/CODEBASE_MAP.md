@@ -363,8 +363,7 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 - `HealerTotemMachine` (`ID.HealerTotem`, `StructureInfo`, `OperationType.Chopping`, threshold 1,
   `SpawnsRubble = false`): heals `EnemyInfo` in radius every 2s. Allies never target structures, so only the
   player chops it; it removes itself from the chunk's `StaticEntity` and `Destroy()`s at daybreak. Raids spawn it
-  through `RaidArchetype.Structure` (`RaidArchetypes` places it on a surface — `SpawnPlacement.OffScreen` is
-  mid-air and structures do not fall).
+  through `RaidArchetype.Structure` (`RaidArchetypes` places it on a surface near the player).
 
 **Ambient gameplay lifecycle**
 `Main.InGameplay` (`SceneMode.Game && !Intermission.Blocking`) gates `Main.Update` gameplay, `Environment.UpdateAmbient`
