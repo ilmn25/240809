@@ -22,7 +22,7 @@ public static class Moons
 
     public static readonly Moon[] All =
     {
-        new Moon("Shallows", 0, MobDifficulty.Normal, WorldDensity.Sparse),
+        new Moon("Shallows", 0, MobDifficulty.Normal, WorldDensity.Normal),
         new Moon("Trench", 10 * Unit, MobDifficulty.Normal, WorldDensity.Normal),
         new Moon("Bone Fen", 20 * Unit, MobDifficulty.Overwhelming, WorldDensity.Normal, 1),
         new Moon("Abyssal Deep", 35 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 2),
