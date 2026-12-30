@@ -3,7 +3,7 @@ using UnityEngine;
 public class GUI
 { 
     protected const float ShownScale = 0.9f;
-    protected float ShowSpeed = 0.246f;
+    protected float ShowSpeed = 0.31f;
     protected float HideSpeed = 0.2f;
     
     protected RectTransform Rect;

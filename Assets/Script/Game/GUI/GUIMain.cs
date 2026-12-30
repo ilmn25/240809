@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 
 public static class GUIMain 
 { 
-    private const float ShowDuration = 0.246f;
+    private const float ShowDuration = 0.31f;
     private const float HideDuration = 0.2f;
     private const float CraftRefreshInterval = 0.2f;
     private static readonly Vector2 InventoryBottom = new Vector2(0, -225);
