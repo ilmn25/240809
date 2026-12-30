@@ -38,7 +38,7 @@ public static class FloatingText
     private const float HoverRise = 0.08f;
     private static readonly Color DamageLabelColor = new Color(1f, 0.45f, 0.3f);
 
-    private static readonly ID[] Landmarks = { ID.OwlStatue };
+    private static readonly ID[] Landmarks = { ID.OwlStatue, ID.DivingBell };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
     private static readonly Dictionary<string, WorldLabel> StatusCache = new();
     private static readonly Dictionary<string, WorldLabel> DamageCache = new();
@@ -445,21 +445,14 @@ public static class FloatingText
 
     private static void UpdateLandmarkCache()
     {
+        LandmarkCache.Clear();
         foreach (Info info in Info.Dictionary.Values)
         {
             if (!IsLandmark(info)) continue;
             LandmarkCache[info.uid] = new Landmark(info.id, info.position);
         }
-
-        List<string> stale = null;
-        foreach (KeyValuePair<string, Landmark> kv in LandmarkCache)
-        {
-            if (Info.Dictionary.ContainsKey(kv.Key)) continue;
-            if (stale == null) stale = new List<string>();
-            stale.Add(kv.Key);
-        }
-        if (stale == null) return;
-        foreach (string uid in stale) LandmarkCache.Remove(uid);
+        if (Dive.Bell != null && !Dive.Bell.Destroyed)
+            LandmarkCache[Dive.Bell.uid] = new Landmark(ID.DivingBell, Dive.Bell.position);
     }
 
     private static bool IsLandmark(Info info)

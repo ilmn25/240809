@@ -155,7 +155,9 @@ progress), `StructureInfo` (world status, construction-station hint, damaged HP)
 makes it say its greeting as floating speech (`FloatingText.SetHover` > `Say`), and right-click opens the trade
 window with no dialogue popup. Single-request buyers (`RequestNPCMachine`: ScrapTinker, Hunter, FamishedBeggar,
 ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 credit like the other credit-paying
-request buyers.
+request buyers. `FloatingText.DrawLandmarks` draws off-screen edge arrows + distance labels for
+`ID.OwlStatue` and `ID.DivingBell` (landmarks found in `Info.Dictionary`, which only holds loaded chunks);
+the bell landmark is also sourced from `Dive.Bell`, so it stays visible at any distance after its chunk unloads.
 
 **Enemy barks**
 `MobBarkModule` (added in `EntityMachine.Initialize` for `EnemyInfo` ids present in its per-ID line table)
