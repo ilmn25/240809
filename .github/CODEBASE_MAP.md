@@ -49,6 +49,12 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 
 ## Reusable flows
 
+**Set pieces**
+`SetPiece.LoadSetPieceFile` (`Resources/Set/*.json`) > `SetPiece.Paste` > `GenBlocks.SetBlock`.
+Block values: `0` clears cells to air, `-1` (`ID.OverlayBlock`) leaves terrain, positive places that block.
+Exported air outside a structure's footprint must be `-1`, not `0`: a `0` column carved a pit around
+`Tower.json` once `GenTaskTower` buried it below the surface (fixed in data; keep exterior columns `-1`).
+
 **Block placement**
 `Terraform.Update` > `Aim.Cell` > `PlacementPreview.Show` > `Terraform.Place`
 > `World.SetBlock` > `BlockSync.OnBlockChanged` (host broadcast / client `IntentKind.SetBlock`)
