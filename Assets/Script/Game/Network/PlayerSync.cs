@@ -482,6 +482,7 @@ public static class PlayerSync
             Main.SceneMode = SceneMode.Game;
             Environment.Release();
             ScreenFade.FadeIn(1f, 2f);
+            if (Save.Inst.current == GenType.Abyss) BarkModule.OnLanding();
         }
     }
 

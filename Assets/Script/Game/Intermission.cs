@@ -91,7 +91,10 @@ public static class Intermission
         onLanded?.Invoke();
         yield return new WaitForSeconds(LandFadeDelay);
         if (Save.Inst.current == GenType.Abyss)
+        {
+            BarkModule.OnLanding();
             yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
+        }
     }
 
     private static void GenerateWorlds()

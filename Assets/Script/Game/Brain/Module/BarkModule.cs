@@ -125,6 +125,12 @@ public class BarkModule : DynamicModule
         "My ears are ringing!", "The thunder shook my bones!",
     };
 
+    private static readonly string[] LandingLines =
+    {
+        "Let's do this!", "Down we go!", "Time to dive!", "Alright, let's get to work.",
+        "Let's find something worth digging up.", "Here we go again.",
+    };
+
     private static float _thunderAt;
 
     private string[] _chatter;
@@ -221,9 +227,12 @@ public class BarkModule : DynamicModule
         Notify(PlayerThunder[Random.Range(0, PlayerThunder.Length)], WarnColor);
     }
 
+    public static void OnLanding() =>
+        Notify(LandingLines[Random.Range(0, LandingLines.Length)], WarnColor);
+
     private void UpdateNeeds(PlayerInfo player)
     {
-        if (Time.time < _needAt) return;
+        if (World.IsHub || Time.time < _needAt) return;
 
         string[] need = player.IsLowHealth && !CarriesHeal(player) ? _needHeal : NextNeed(player);
         if (need == null) return;
