@@ -59,7 +59,7 @@ public static class Terraform
         bool heldDown = Control.Inst.ActionPrimary.Key();
         if (!heldDown) _clickConsumed = false;
 
-        if (GUIStorage.HoveringSlot || GUIMain.IsHover || GUIMain.PointerOverUI)
+        if (GUIStorage.HoveringSlot || GUIMain.IsHover)
         {
             HidePreview();
             return;
@@ -86,7 +86,7 @@ public static class Terraform
         else _hasStableCell = false;
 
         BlockInfo marker = mining && cellValid ? FindMarker(cell) : null;
-        bool press = Control.Inst.ActionPrimary.KeyDown();
+        bool press = Control.Inst.ActionPrimary.KeyDown() && !GUIMain.PointerOverInteractiveUI();
         bool cancelling = press && marker != null;
         bool stationAllowed = item is { Type: ItemType.Structure } ||
                               cellValid && ConstructionStationMachine.Covers(cell);

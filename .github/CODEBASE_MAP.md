@@ -135,9 +135,11 @@ click, and the currently controlled player's slot (`GUIPlayerSlot.IsCurrentPlaye
 while the list is shown; `GUIPlayerList.HandleClick` drives clicks from `Control.ActionPrimary.KeyDown` (works
 while the cursor holds an item) to `ContainerWindow.Toggle`, or `CancelTask` when the pointer is over the
 status icon. World mouse actions are suppressed over UI by `GUIMain.IsHover` (a set of hovered GUI sources,
-cleared when the pointer leaves all UI) **and** `GUIMain.PointerOverUI` (`EventSystem.IsPointerOverGameObject`,
-needed because pointer-enter hover is a frame late); `Control.HandleAttack`/`HandleInput`, `PlayerMachine.OnUpdate`
-and `Terraform.Update` check both. Never toggle `Main.GUICursor` active state per frame
+cleared when the pointer leaves all UI) **and** `GUIMain.PointerOverInteractiveUI()` (a synchronous
+`EventSystem.RaycastAll` that only counts hits whose ancestor implements `IPointerEnterHandler`, i.e. real
+widgets — never use `IsPointerOverGameObject` here: the cursor graphic sits under the mouse and HUD panels
+raycast, so it is always true); `Control.HandleAttack`/`HandleInput`, `PlayerMachine.OnUpdate`, `Terraform`
+and `Dialogue.Update` check it on the click path only. Never toggle `Main.GUICursor` active state per frame
 (`GUIMain.UpdateMenu`/`Update`): deactivating it each frame suppresses `Update` on its components, so
 effects attached to the cursor icon never animate.
 HP/hunger bars: `GUIBar.Tick` (from `GUIMain.Update`) drives the heartbeat pulse, faster low-health pulse, low-state shiver, damage jolt, and heal pop/ring burst; `GUIPlayerSlot` mirrors health changes with red/green flash + `GUIEffect.Burst`, and hovering its `Status` icon pulses/highlights it with a burst.

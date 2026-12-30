@@ -123,7 +123,7 @@ public class Dialogue
         // Right clicking empty world space advances like the interact key, so
         // pages can be flipped without reaching for F.
         bool advance = Control.Inst.ActionSecondaryNear.KeyDown() ||
-            (Control.Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover && !GUIMain.PointerOverUI && Control.CursorOverEmptiness());
+            (Control.Inst.ActionSecondary.KeyDown() && !GUIMain.IsHover && !GUIMain.PointerOverInteractiveUI() && Control.CursorOverEmptiness());
 
         List<KeyValuePair<string, Dialogue>> choices = GetChoices(Target);
 

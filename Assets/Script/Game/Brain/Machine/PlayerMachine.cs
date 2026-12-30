@@ -217,7 +217,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
             if (Info.IsRestrained)
             {
-                if (Info.CanAttack && Control.Inst.ActionPrimary.Key() && !GUIMain.PointerOverUI)
+                if (Info.CanAttack && Control.Inst.ActionPrimary.Key() && !GUIMain.PointerOverInteractiveUI())
                     Attack();
                 return;
             }
@@ -228,11 +228,12 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
                 return;
             }
 
-            if (GUIMain.IsHover || GUIMain.PointerOverUI || GUIStorage.HoveringSlot) return;
+            if (GUIMain.IsHover || GUIStorage.HoveringSlot) return;
             if (ConstructionPalette.Placing || Terraform.ClickConsumed) return;
-            if (Info.CanAttack && Control.Inst.ActionPrimary.Key())
+            if (Info.CanAttack && Control.Inst.ActionPrimary.Key() && !GUIMain.PointerOverInteractiveUI())
                 Attack();
-            else if (Info.Equipment?.Info.Type == ItemType.Consumable && Control.Inst.ActionPrimary.KeyDown())
+            else if (Info.Equipment?.Info.Type == ItemType.Consumable &&
+                     Control.Inst.ActionPrimary.KeyDown() && !GUIMain.PointerOverInteractiveUI())
                 SetState<MobConsume>();
             return;
         }

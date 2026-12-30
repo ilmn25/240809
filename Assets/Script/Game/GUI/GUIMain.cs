@@ -39,7 +39,24 @@ public static class GUIMain
     public static bool Showing = true;
     public static bool HudHidden;
     public static bool IsHover => HoverSources.Count > 0;
-    public static bool PointerOverUI => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
+    private static PointerEventData _pointerData;
+    private static readonly List<RaycastResult> PointerRaycasts = new();
+
+    /// <summary>True while the cursor is over a widget that listens for pointer enter (slots,
+    /// buttons, player slots). The always-under-the-mouse cursor graphic and decorative HUD
+    /// panels are not interactive, so they never swallow world input.</summary>
+    public static bool PointerOverInteractiveUI()
+    {
+        if (EventSystem.current == null) return false;
+        _pointerData ??= new PointerEventData(EventSystem.current);
+        _pointerData.position = Input.mousePosition;
+        PointerRaycasts.Clear();
+        EventSystem.current.RaycastAll(_pointerData, PointerRaycasts);
+        foreach (RaycastResult hit in PointerRaycasts)
+            if (hit.gameObject.GetComponentInParent<IPointerEnterHandler>() != null) return true;
+        return false;
+    }
 
     public static void SetHover(object source, bool hovered)
     {
