@@ -48,9 +48,6 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
     private const float PlaceSwingAngle = 12f;
     private const float PlaceSwingTime = 0.45f;
     private const float PlaceSwingSpeed = 18f;
-    private const float InteractSwingAngle = 3.5f;
-    private const float InteractSwingTime = 0.28f;
-    private const float InteractSwingSpeed = 30f;
     private const float PlacePopFrom = 0.6f;
     private const float InteractPopFrom = 0.82f;
     private float _swayTime = HitSwayTime;
@@ -129,7 +126,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
 
     public void SwingIntoPlace() => Swing(PlacePopFrom, PlaceSwingAngle, PlaceSwingTime, PlaceSwingSpeed);
 
-    public void SwingFromInteraction() => Swing(InteractPopFrom, InteractSwingAngle, InteractSwingTime, InteractSwingSpeed);
+    public void SwingFromInteraction() => Swing(InteractPopFrom, HitSwayAngle, HitSwayTime, HitSwaySpeed);
 
     public void InteractFeedback()
     {
