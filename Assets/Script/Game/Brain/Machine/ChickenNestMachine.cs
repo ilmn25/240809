@@ -6,7 +6,7 @@ public class ChickenNestMachine : SpawnerStructureMachine
 {
     protected override int MaxUnits => 4;
 
-    public static Info CreateInfo() => CreateSpawnerInfo(60, ID.ChickenNest);
+    public static Info CreateInfo() => CreateSpawnerInfo(30, ID.ChickenNest);
 
     protected override Info SpawnUnit(int index)
     {

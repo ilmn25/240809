@@ -43,7 +43,7 @@ public class MoleMachine : HostileMeleeMachine
     {
         return new MoleInfo
         {
-            HealthMax = 20,
+            HealthMax = 10,
             DistAttack = 2,
             DistAlert = 24,
             DistDisengage = 40,

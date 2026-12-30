@@ -11,6 +11,7 @@ public static class Wildlife
     private const int Attempts = 3;
     private const int Cap = 36;
     private const int CapPerPlayer = 5;
+    private const int DayCapDivisor = 2;
     private const int GroupScatter = 3;
 
     private static readonly Pool DefaultPool =
@@ -39,7 +40,8 @@ public static class Wildlife
         if (Time.time < _nextPulse) return;
         _nextPulse = Time.time + Interval;
 
-        int cap = Mathf.Min(Cap, Mathf.Max(1, Save.Inst.players.Count) * CapPerPlayer);
+        int cap = DayCap(Mathf.Min(Cap, Mathf.Max(1, Save.Inst.players.Count) * CapPerPlayer));
+        int perPlayer = DayCap(CapPerPlayer);
         float nearSqr = Scene.LogicDistance * Scene.LogicDistance;
 
         foreach (PlayerInfo player in Save.Inst.players)
@@ -56,7 +58,7 @@ public static class Wildlife
                 if ((entity.transform.position - origin).sqrMagnitude <= nearSqr) near++;
             }
 
-            for (int i = 0; i < Attempts && total < cap && near < CapPerPlayer; i++)
+            for (int i = 0; i < Attempts && total < cap && near < perPlayer; i++)
             {
                 int spawned = Spawn(origin);
                 total += spawned;
@@ -64,6 +66,9 @@ public static class Wildlife
             }
         }
     }
+
+    private static int DayCap(int cap) =>
+        Environment.IsNight(Save.Inst.weather) ? cap : Mathf.Max(1, cap / DayCapDivisor);
 
     private static int Spawn(Vector3 origin)
     {
