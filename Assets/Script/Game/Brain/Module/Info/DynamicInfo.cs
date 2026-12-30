@@ -66,6 +66,7 @@ public class DynamicInfo : Info
     [NonSerialized] private CoroutineTask _hitFlash;
  
     public const int FallDamage = 2;
+    public const float PlayerFallBackY = -20f;
     [NonSerialized] public Vector3 Velocity = Vector3.zero;
     [NonSerialized] public bool IsGrounded = false;
     [NonSerialized] public bool Burrowing = false;
@@ -198,7 +199,9 @@ public class DynamicInfo : Info
         Velocity = Vector3.zero;
         position = LastGroundPosition;
         Machine.transform.position = LastGroundPosition;
-        if (Health > 0) ApplyDamage(FallDamage);
+        if (Health <= 0) return;
+        Audio.PlaySFX(HitSfx, Machine.transform.position);
+        ApplyDamage(FallDamage);
     }
 
     private void RefreshHealthBar()

@@ -4,6 +4,7 @@ public class GroundMovementModule : MovementModule
 {  
     private const int UnstickRadius = 8;   // how far to look for an open cell
     private const float UnstickSpeed = 6f; // blocks/sec while climbing out of solid rock
+    private const float EntityFallBackY = -10f;
 
     public GroundMovementModule() { updateMode = UpdateMode.Everyone; }
 
@@ -47,7 +48,7 @@ public class GroundMovementModule : MovementModule
         // Host runs physics for all entities; client only for owned entities
         if (!Helper.IsHost() && !Info.IsOwner()) return;
 
-        if (Machine.transform.position.y < -10)
+        if (Machine.transform.position.y < (Info is PlayerInfo ? DynamicInfo.PlayerFallBackY : EntityFallBackY))
         {
             MapCull.ForceRevertMesh();
             Info.FallBackToGround();

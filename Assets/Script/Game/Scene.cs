@@ -215,7 +215,7 @@ public class Scene
     {
         foreach (PlayerInfo player in Save.Inst.players)
         {
-            if (player?.Machine == null || player.Machine.transform.position.y >= 0f) continue;
+            if (player?.Machine == null || player.Machine.transform.position.y >= DynamicInfo.PlayerFallBackY) continue;
             player.FallBackToGround();
         }
     }
