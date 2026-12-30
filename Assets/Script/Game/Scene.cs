@@ -164,7 +164,7 @@ public class Scene
             Main.SceneMode = SceneMode.Game;
             Environment.Release();
             Busy = false;
-            Intermission.Start(playIntro);
+            Intermission.Start(playIntro, playIntro && Save.Inst.current == GenType.Ship ? (System.Action)Server.PrintJoinPrompt : null);
         }
         Session.Start();
     }

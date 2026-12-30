@@ -41,11 +41,12 @@ public static class Server
         if (transport != null) transport.Port = (ushort)port;
 
         NetworkManager.singleton.StartHost();
-        Console.Print($"IP: {LocalAddress()}:{port}\nUse this address to join your game");
         networkSpawned = false;
         Scene.LoadWorld();
         RegisterHandlers();
     }
+
+    public static void PrintJoinPrompt() => Console.Print($"IP: {HostEndpoint()}\nUse this address to join your game");
 
     public static IEnumerator StartClient(string address = null)
     {

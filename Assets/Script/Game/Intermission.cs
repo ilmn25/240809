@@ -22,14 +22,14 @@ public static class Intermission
         "They are coming...",
     };
 
-    public static void Start(bool playIntro = false)
+    public static void Start(bool playIntro = false, System.Action onLanded = null)
     {
         Busy = true;
         Weather.Stop();
-        new CoroutineTask(Play(playIntro));
+        new CoroutineTask(Play(playIntro, onLanded));
     }
 
-    private static IEnumerator Play(bool playIntro)
+    private static IEnumerator Play(bool playIntro, System.Action onLanded)
     {
         bool skip = Settings.Inst.SkipTitleScreen;
         Active = playIntro && !skip;
@@ -88,6 +88,7 @@ public static class Intermission
         ScreenFade.FadeIn(LandFadeDuration, LandFadeDelay);
         Active = false;
         Busy = false;
+        onLanded?.Invoke();
         yield return new WaitForSeconds(LandFadeDelay);
         if (Save.Inst.current == GenType.Abyss)
             yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
