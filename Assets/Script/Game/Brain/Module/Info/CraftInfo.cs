@@ -32,7 +32,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     private static readonly Dictionary<ID, PoolDef> PoolDefs = new Dictionary<ID, PoolDef>
     {
         // Tier 1 — hand tools and the first stations.
-        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.Workbench, ID.FieldStation) },
+        { ID.Desk, new PoolDef(0, true, ID.Furnace, ID.Sawmill, ID.Hammer, ID.LeadPickaxe, ID.LeadHatchet, ID.Javelin, ID.Workbench, ID.FieldStation, ID.Anvil) },
 
         // Tier 2 — machines, bows and general building.
         { ID.Workbench, new PoolDef(0, true, ID.WoodenBracers, ID.Smelter, ID.Anvil, ID.MasonryWorkbench, ID.CarpenterWorkbench, ID.CrockPot, ID.Grill, ID.Bucket, ID.Backpack,  ID.WoodenBoots) },
@@ -49,7 +49,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         { ID.Sawmill, new PoolDef(0, true, ID.Stake, ID.Plank, ID.Chest, ID.Barrel, ID.WoodenCrate, ID.WoodSpikeTrap, ID.WoodenBracers, ID.ToolRack) },
         { ID.Stonecutter, new PoolDef(0, true, ID.Brick, ID.BrickBlock) },
         { ID.Loom, new PoolDef(0, true, ID.Fabric, ID.Bandages, ID.Beanie, ID.FurHat, ID.Backpack, ID.LargeBackpack) },
-        { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.MetalSpikeTrap) },
+        { ID.Anvil, new PoolDef(0, true, ID.SteelSword, ID.SteelAxe, ID.SteelPickaxe, ID.CompoundBow, ID.Crossbow, ID.MetalSpikeTrap, ID.LightningRod) },
 
         { ID.Merchant, new PoolDef(5, false, MaterialWants, ID.LeadPickaxe, ID.LeadHatchet, ID.Sledgehammer, ID.Spear, ID.SteelSword, ID.SteelAxe, ID.DiamondAxe, ID.Bed, ID.Lamp) },
         { ID.Nomad, new PoolDef(4, false, RelicWants, ID.DiamondAxe, ID.Rapier, ID.SteelAxe, ID.Spear, ID.Dagger, ID.Bandages, ID.Sulphur, ID.Casing, ID.Paper) },

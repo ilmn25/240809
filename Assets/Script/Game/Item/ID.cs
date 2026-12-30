@@ -337,5 +337,6 @@ public enum ID
     Terminal,
     Everlung,
     Windstep,
-    SecondWind
+    SecondWind,
+    Webbed
 }

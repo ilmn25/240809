@@ -68,6 +68,9 @@ public static class StatusEffects
         Visual = Particles.Acid,
         VisualInterval = 0.35f,
     };
+
+    public static readonly StatusEffect Webbed = new StatusEffect(
+        ID.Webbed, EffectType.Slow, duration: 1f, tickInterval: 1f, speedAmount: 0.5f, name: "Webbed");
 }
 
 /// <summary>On-hit status effects carried by weapons. Shared instances: re-applying the same

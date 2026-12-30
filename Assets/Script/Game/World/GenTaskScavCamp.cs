@@ -6,8 +6,8 @@ using UnityEngine;
 public class GenTaskScavCamp : GenTaskScatter
 {
     private const int CampCount = 2;
-    private const int MinTents = 2;
-    private const int MaxTents = 3;
+    private const int MinTents = 3;
+    private const int MaxTents = 5;
     private const int ClusterRadius = 4;
     /// <summary>Width of the flat square a camp needs (ClusterRadius on both sides of its centre).</summary>
     private const int CampSize = ClusterRadius * 2 + 1;

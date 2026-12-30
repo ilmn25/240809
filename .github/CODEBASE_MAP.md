@@ -245,7 +245,13 @@ Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles
 Projectile landings shatter into local `SpriteDebris` shards (`RangedProjectileInfo.Land`, `ShardGrid` 2×2, 3×3 when `Radius >= 0.25`, egg 7×7; grenade/molotov/poop landings do the same) and ground hits add a `Spark` + `HitDust` puff.
 
 **Cooking**
-Station recipe lists are the `PoolDefs` entries in `CraftInfo`: `Campfire` cooks charcoal, skewers (`MeatSkewer`/`VeggieSkewer`/`MixedSkewer`/`ChickenSkewer`) and `CookedDeathcap`; `Grill` (`GrillMachine`, crafted at the Workbench) is the only station listing `CookedMeat`/`CookedChicken`/`CookedEgg`; `CrockPot` runs batch dish recipes in `CrockPotInfo`. Skewer recipes live in `ItemData` and tutorial step 5 advances on eating any skewer.
+Station recipe lists are the `PoolDefs` entries in `CraftInfo` (shared `RandomCount == 0` pools must fit the 2x6 grid, max 12): `Desk` lists `Anvil`, `Anvil` lists `LightningRod`; `Campfire` cooks charcoal, skewers (`MeatSkewer`/`VeggieSkewer`/`MixedSkewer`/`ChickenSkewer`) and `CookedDeathcap`; `Grill` (`GrillMachine`, crafted at the Workbench) is the only station listing `CookedMeat`/`CookedChicken`/`CookedEgg`; `CrockPot` runs batch dish recipes in `CrockPotInfo`. Skewer recipes live in `ItemData` and tutorial step 5 advances on eating any skewer.
+
+**Spiders and webs**
+`SpiderMachine` (and `Viper`) lobs `WebProjectileInfo` via `MobLob` every 3.5s at 2–9 cells: it damages the player (2, `HitEffect = StatusEffects.Webbed`) and spawns `ID.SpiderWeb` in the air cell it lands in. `SpiderWebMachine` (`HarvestableMachine`, `SpiderWebInfo`) harvests with an empty `HarvestableDefinition` (drops nothing, breaks down), and stepping within 1.2 applies `Webbed` (50% slow, 1s) to the player and alerts spiders within 20.
+
+**Scav camps**
+`GenTaskScavCamp` scatters camps of 3–5 `ScavTent` around a `ScavCampChest`; `ScavTentMachine.MaxUnits` 2 leashes a scavenger/scavenger archer per slot (leash 8), so a camp fields 6–10 scavs.
 
 **Planter farm**
 `PlanterMachine.OnActionSecondary` plants seeds / harvests; `Water()` runs from water splash or sprinkler.
@@ -309,7 +315,7 @@ rejecting spots too close to where it dug in, so burrowers never resurface at th
 `GiantWormMachine` boss uses the same pick for its tunnel-then-leap and tramples along its leap arc. Its body is a chain of
 `GiantWormSegmentMachine` entities (`ID.GiantWormSegment`, own HP equal to the head's `BodyPartHealth`, shake/flash/gore on hit) driven by `WormBodyModule`, which spawns them on the host and
 adopts them when a segment dies and splits the tail into a new worm. Both `Mole` and `Risen` map to
-`RaidArchetype.Burrower`; `Mole` is the raid pool's index-13 burrower.
+`RaidArchetype.Burrower`; `Mole` sits at index 3 so burrowers reach the day-5 raid pool.
 
 **Suicide bombers**
 `SuicideBomberMachine` (abstract `GroundMobMachine`) chases its target and, inside `TriggerDistance`,
@@ -372,7 +378,7 @@ Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to 
 The hub (`World.IsHub`) hides ambient `EnvParticle`s; `Scene.SwitchOut` activates `EnvParticles.Fall` when leaving the hub and ramps its emission 0→250 until the fade to black completes, then hides it.
 `Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in. `Environment.Cycle`'s inner countdown loops bail on `CyclePaused` (hub/creative/peaceful) so switching from the Abyss to the hub clears the leftover `NightCountdown` instead of carrying the raid countdown into the hub; `Raid.Visible` also excludes `World.IsHub`.
 `Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
-raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndRaid` spawns no bonus structures.
+raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndRaid` spawns no bonus structures. Day-5 pool carries the wall-bypassing mobs: flyers `DemonEye`/`Harpy`/`Hornet`, burrowers `Mole`/`Risen`/`Undead`, and the `MaggotEgg` spawner (`Maggot` itself is excluded because it despawns on a timer); `BabySlime` (2) and `ScavengerScout` (5) also joined `Raid.Enemies`.
 
 **Daily encounters and friendly NPCs**
 `EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.

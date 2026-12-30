@@ -95,9 +95,7 @@ public static class HarvestableRegistry
         table.Add(0.5f, 2, ID.Sticks);
         Register(ID.Table, new HarvestableDefinition(table));
 
-        Loot web = new Loot(ID.SpiderWeb);
-        web.Add(1f, 1, ID.Silk);
-        Register(ID.SpiderWeb, new HarvestableDefinition(web));
+        Register(ID.SpiderWeb, new HarvestableDefinition(new Loot(ID.SpiderWeb)));
 
         Loot skeleton = new Loot(ID.Skeleton);
         skeleton.Add(0.4f, 1, ID.Flint);

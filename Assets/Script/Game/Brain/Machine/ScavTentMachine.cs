@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 /// these.</summary>
 public class ScavTentMachine : SpawnerStructureMachine
 {
-    protected override int MaxUnits => 1;
+    protected override int MaxUnits => 2;
     protected override bool SpawnsHostiles => true;
 
     private const float GuardLeash = 8;

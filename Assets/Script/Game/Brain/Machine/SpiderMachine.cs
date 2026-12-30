@@ -18,10 +18,29 @@ public class SpiderMachine : GroundMobMachine
     /// override this to add their venom.</summary>
     protected virtual StatusEffect BiteHitEffect => null;
 
+    private const float WebShotRange = 9f;
+    private const float WebShotInterval = 3.5f;
+    private const float WebShotInitialDelay = 1f;
+
+    private static readonly ProjectileInfo WebShot = new WebProjectileInfo
+    {
+        Damage = 2,
+        Knockback = 4,
+        CritChance = 5,
+        Radius = 0.35f,
+        Speed = 12f,
+        Gravity = -18f,
+        LifeSpan = 300,
+        Sprite = ID.SpiderWeb,
+        Class = ProjectileClass.Ranged,
+        HitEffect = StatusEffects.Webbed,
+    };
+
     private int _strafeTimer;
     private int _webTimer;
     private int _websLaid;                 // how many webs this spider has laid
     private const int MaxWebs = 3;         // hard cap per spider
+    private float _nextWebShot;
 
     public static Info CreateInfo()
     {
@@ -52,7 +71,9 @@ public class SpiderMachine : GroundMobMachine
         AddState(new MobHit());
         _biteProjectile.HitEffect = BiteHitEffect;
         AddState(new MobAttackSwing(_biteProjectile));
+        AddState(new MobLob(WebShot));
         AddState(new EquipSelectState());
+        _nextWebShot = Time.time + WebShotInitialDelay;
     }
 
     /// <summary>Alerted by a web: head toward the player who stepped on it.</summary>
@@ -85,6 +106,18 @@ public class SpiderMachine : GroundMobMachine
         // relentless and hunt the party down.
         if (!IsCurrentState<DefaultState>()) return;
         if (Info is EnemyInfo { Relentless: true }) UpdateAggro();
+
+        if (Info.Target != null && Time.time >= _nextWebShot)
+        {
+            float distance = Vector3.Distance(Info.Target.position, transform.position);
+            if (distance >= Info.DistAttack && distance <= WebShotRange)
+            {
+                _nextWebShot = Time.time + WebShotInterval;
+                Info.AimPosition = Info.Target.position;
+                SetState<MobLob>();
+                return;
+            }
+        }
 
         // Erratic: dart sideways every so often while closing in.
         if (Info.Target != null && Info.PathingStatus != PathingStatus.Stuck &&

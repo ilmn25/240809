@@ -31,8 +31,11 @@ public class SpiderWebMachine : HarvestableMachine
 
         PlayerInfo player = EntityScan.FindNearestPlayer(transform.position, WebRadius);
         bool playerOnWeb = player != null;
-        if (playerOnWeb && !_playerOnWeb)
-            AlertSpiders(player);
+        if (playerOnWeb)
+        {
+            player.Machine?.GetModule<StatusEffectModule>()?.Apply(StatusEffects.Webbed);
+            if (!_playerOnWeb) AlertSpiders(player);
+        }
         _playerOnWeb = playerOnWeb;
     }
 
