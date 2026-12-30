@@ -15,8 +15,7 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private const float GlowPulseSpeed = 4f;
     private const float GlowMinAlpha = 0.35f;
     private const float GlowMaxAlpha = 0.75f;
-    private const float CurrentTintMin = 0.2f;
-    private const float CurrentTintMax = 0.45f;
+    private const float CurrentTint = 0.9f;
     private const float FlashDuration = 0.28f;
     private const float StatusPulseSpeed = 9f;
     private Image _image;
@@ -70,10 +69,9 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
         Color glow = HighlightGlow;
         glow.a = _panelColor.a;
-        float pulse = Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f);
         float blend = _hovered
-            ? Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, pulse)
-            : Mathf.Lerp(CurrentTintMin, CurrentTintMax, pulse);
+            ? Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f))
+            : CurrentTint;
         _panel.color = Color.Lerp(_panelColor, glow, blend);
     }
 
