@@ -66,13 +66,11 @@ public class GUIPlayerSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
             _panel.color = _panelColor;
             return;
         }
-        // The slot's panel is an opaque card, unlike the hotbar's clear panel: tint it
-        // toward the hotbar yellow instead of fading its alpha so the world can't flash
-        // through and the hue matches the selected hotbar slot.
         Color glow = HighlightGlow;
         glow.a = _panelColor.a;
-        float blend = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha,
-            Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f));
+        float blend = _hovered
+            ? Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, Mathf.PingPong(Time.unscaledTime * GlowPulseSpeed, 1f))
+            : GlowMaxAlpha;
         _panel.color = Color.Lerp(_panelColor, glow, blend);
     }
 
