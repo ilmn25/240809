@@ -33,7 +33,7 @@ public static class FloatingText
     private const float WorldLabelRadius = 12f;
     private static readonly Color DamageLabelColor = new Color(1f, 0.45f, 0.3f);
 
-    private static readonly ID[] Landmarks = { ID.OwlStatue, ID.UpgradeCache };
+    private static readonly ID[] Landmarks = { ID.OwlStatue };
     private static readonly Dictionary<string, Landmark> LandmarkCache = new();
     private static readonly Dictionary<string, WorldLabel> StatusCache = new();
     private static readonly Dictionary<string, WorldLabel> DamageCache = new();

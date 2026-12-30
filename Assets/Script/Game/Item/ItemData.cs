@@ -161,6 +161,9 @@ public partial class Item
         AddRelicDefinition(ID.ThousandMenWedge, "A relic of the Abyss, a vast spike driven into the stone where countless Delvers once gathered.", ItemRarity.Rare, worth: 5 * GoldWorth);
         AddRelicDefinition(ID.SunSphere, "A relic of the Abyss that holds a sliver of the sun, faintly warm to the touch.", ItemRarity.Epic, worth: 10 * GoldWorth);
         AddConsumableDefinition(ID.HornOfPlenty, 0, "An ever-brimming horn of abundance. Consuming it permanently increases your max hunger.", stackSize: 10, maxHungerBonus: 4, worth: 5 * GoldWorth);
+        AddConsumableDefinition(ID.Everlung, 0, "A deep-abyss lung that never fills. Consuming it permanently increases your max stamina.", stackSize: 10, maxStaminaBonus: 10f, worth: 5 * GoldWorth);
+        AddConsumableDefinition(ID.Windstep, 0, "A feather that hums with wind. Consuming it permanently increases your move speed.", stackSize: 10, moveSpeedBonus: 0.03f, worth: 5 * GoldWorth);
+        AddConsumableDefinition(ID.SecondWind, 0, "A bottled breath of the deep. Consuming it permanently increases your stamina regeneration.", stackSize: 10, staminaRegenBonus: 1f, worth: 5 * GoldWorth);
 
         // Structures
         AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Wood, 10 } }, 100, description: "A storage chest for keeping loot safe.");
@@ -192,7 +195,7 @@ public partial class Item
         AddStructureDefinition(ID.Lamp, new Dictionary<ID, int> {{ ID.Stake, 2 }, { ID.Cytoplasm, 2 }}, 100, description: "A placeable lamp. Right-click to toggle the light on and off.", furniture: true);
         AddStructureDefinition(ID.TorchStand, new Dictionary<ID, int> { { ID.Sticks, 3 }, { ID.Wood, 2 } }, 100, description: "A wooden stand that holds a torch. Right-click with a lit torch to place it.", furniture: true);
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
-        AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home and an upgrade shrine — right-click to trade coin for permanent upgrades.");
+        AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — right-click to offer flowers for a permanent upgrade.");
         AddStructureDefinition(ID.DivingBell, null, 500, furniture: true, description: "The diving bell at the centre of the dive. Deposit coins and valuables to fill the quota before it surfaces.");
         AddStructureDefinition(ID.Terminal, null, 500, furniture: true, description: "The ship's terminal. Surface the bell and bank its cargo before the dark comes.");
         AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");

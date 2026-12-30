@@ -58,6 +58,7 @@ public static class Trade
         { ID.StarCompass, 8 * CopperPerGold }, { ID.UnheardBell, 8 * CopperPerGold },
         { ID.SunSphere, 10 * CopperPerGold }, { ID.BlazeReap, 15 * CopperPerGold },
         { ID.CradleOfBlood, 5 * CopperPerGold }, { ID.HornOfPlenty, 5 * CopperPerGold },
+        { ID.Everlung, 5 * CopperPerGold }, { ID.Windstep, 5 * CopperPerGold }, { ID.SecondWind, 5 * CopperPerGold },
     };
 
     private static readonly Dictionary<ID, int> WorthCache = new Dictionary<ID, int>();

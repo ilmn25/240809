@@ -24,7 +24,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
     private static readonly ID[] RelicWants =
     {
         ID.PetrifiedDelver, ID.ThousandMenWedge, ID.StarCompass, ID.UnheardBell, ID.SunSphere,
-        ID.BlazeReap, ID.CradleOfBlood, ID.HornOfPlenty,
+        ID.BlazeReap, ID.CradleOfBlood, ID.HornOfPlenty, ID.Everlung, ID.Windstep, ID.SecondWind,
     };
 
     // Craft stations are ordered by progression tier. Every pool here is drawn on a

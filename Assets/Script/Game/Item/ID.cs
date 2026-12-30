@@ -300,7 +300,7 @@ public enum ID
     SteelPickaxe,
     Carriage,
     Horse,
-    UpgradeCache,
+    UpgradeCache, // unused: upgrade caches were removed; kept so later IDs don't shift
     WoodenCrate,
     CoalBoulder,
     Backpack,
@@ -334,5 +334,8 @@ public enum ID
     ScavengerScout,
     DivingBell,
     PlatformBlock,
-    Terminal
+    Terminal,
+    Everlung,
+    Windstep,
+    SecondWind
 }

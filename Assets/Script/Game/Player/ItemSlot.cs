@@ -145,6 +145,12 @@ public class ItemSlot
             yield return Info.MaxHpBonus + " max health permanently";
         if (Info.MaxHungerBonus > 0)
             yield return Info.MaxHungerBonus + " max hunger permanently";
+        if (Info.MaxStaminaBonus > 0)
+            yield return "+" + Info.MaxStaminaBonus.ToString("0") + " max stamina permanently";
+        if (Info.StaminaRegenBonus > 0)
+            yield return "+" + Info.StaminaRegenBonus.ToString("0") + " stamina regen permanently";
+        if (Info.MoveSpeedBonus > 0)
+            yield return "+" + Mathf.RoundToInt(Info.MoveSpeedBonus * 100f) + "% move speed permanently";
     }
 
     private IEnumerable<string> BackpackStats()

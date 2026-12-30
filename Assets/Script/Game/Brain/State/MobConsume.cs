@@ -31,7 +31,9 @@ class MobConsume : MobState
     private void Consume()
     {
         if (_consumable == null ||
-            (_consumable.HungerValue <= 0 && _consumable.HealValue <= 0 && _consumable.DamageValue <= 0 && _consumable.MaxHpBonus <= 0 && _consumable.MaxHungerBonus <= 0)) return;
+            (_consumable.HungerValue <= 0 && _consumable.HealValue <= 0 && _consumable.DamageValue <= 0 &&
+             _consumable.MaxHpBonus <= 0 && _consumable.MaxHungerBonus <= 0 &&
+             _consumable.MaxStaminaBonus <= 0 && _consumable.StaminaRegenBonus <= 0 && _consumable.MoveSpeedBonus <= 0)) return;
         if (Info is not PlayerInfo player) return;
 
         Tutorial.OnConsume(_consumable.ID);
@@ -51,6 +53,19 @@ class MobConsume : MobState
             player.HungerMax += _consumable.MaxHungerBonus;
             player.Hunger += _consumable.MaxHungerBonus;
         }
+
+        // Permanent max-stamina boost — also fills stamina for the same amount.
+        if (_consumable.MaxStaminaBonus > 0)
+        {
+            player.StaminaMaxBonus += _consumable.MaxStaminaBonus;
+            player.Stamina = Mathf.Min(player.StaminaCap, player.Stamina + _consumable.MaxStaminaBonus);
+        }
+
+        if (_consumable.StaminaRegenBonus > 0)
+            player.StaminaRegenBonus += _consumable.StaminaRegenBonus;
+
+        if (_consumable.MoveSpeedBonus > 0)
+            player.UpgradeSpeedBonus = Mathf.Min(Upgrades.MoveSpeedBonusCap, player.UpgradeSpeedBonus + _consumable.MoveSpeedBonus);
 
         // Direct heal (bandages, cooked mushroom) applies first.
         if (_consumable.HealValue > 0)

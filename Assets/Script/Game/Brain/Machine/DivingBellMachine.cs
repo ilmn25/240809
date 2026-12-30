@@ -33,7 +33,7 @@ public class DivingBellMachine : ChestMachine
 
     public static Info CreateInfo()
     {
-        int health = DiveMeta.BellHealthFor(DiveMeta.Inst?.BellArmor ?? 0);
+        int health = DiveMeta.BellHealth;
         return new DivingBellInfo
         {
             Health = health,

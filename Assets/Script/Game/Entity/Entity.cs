@@ -304,7 +304,6 @@ public class Entity
                 AddStructure<CyclopsChestMachine>(ID.CyclopsChest, Vector3Int.one, Main.IndexCollide);
 
                 AddStructure<SkeletonMachine>(ID.Skeleton, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
-                AddStructure<UpgradeCacheMachine>(ID.UpgradeCache, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
                 
                 AddStructure<HarvestableMachine>(ID.Bush, Vector3Int.one, Main.IndexNoCollide);
                 // Harvestable plants need a non-zero bounds so a collider is added

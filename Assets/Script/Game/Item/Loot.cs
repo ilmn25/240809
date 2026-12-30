@@ -26,7 +26,8 @@ public class Loot
     private static readonly ID[] Jackpots =
     {
         ID.DiamondAxe, ID.Pistol, ID.LongBow, ID.StarCompass, ID.UnheardBell,
-        ID.SunSphere, ID.CradleOfBlood, ID.HornOfPlenty, ID.PetrifiedDelver, ID.ThousandMenWedge,
+        ID.SunSphere, ID.CradleOfBlood, ID.HornOfPlenty, ID.Everlung, ID.Windstep, ID.SecondWind,
+        ID.PetrifiedDelver, ID.ThousandMenWedge,
     };
 
     private static readonly Dictionary<ID, Loot> Dictionary = new Dictionary<ID, Loot>();

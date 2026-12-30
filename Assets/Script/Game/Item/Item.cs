@@ -29,6 +29,9 @@ public partial class Item
     public int DamageValue; // damage dealt to the eater when consumed (0 = safe)
     public int MaxHpBonus; // permanent max-health increase when consumed (0 = none)
     public int MaxHungerBonus; // permanent max-hunger increase when consumed (0 = none)
+    public float MaxStaminaBonus; // permanent max-stamina increase when consumed (0 = none)
+    public float StaminaRegenBonus; // permanent stamina-regen increase when consumed (0 = none)
+    public float MoveSpeedBonus; // permanent move-speed increase when consumed (0 = none)
     public int GuardHearts; // guard hearts this armor grants while carried (0 = none)
     public float EvadeChance; // chance to dodge a hit while this armor is carried (0 = none)
     public int StaminaBonus; // extra max stamina this armor grants while carried
@@ -141,6 +144,9 @@ public partial class Item
         int damageValue = 0,
         int maxHpBonus = 0,
         int maxHungerBonus = 0,
+        float maxStaminaBonus = 0,
+        float staminaRegenBonus = 0,
+        float moveSpeedBonus = 0,
         int worth = 0)
     {
         Item itemData = Make(id, ItemType.Consumable, description, stackSize);
@@ -149,6 +155,9 @@ public partial class Item
         itemData.DamageValue = damageValue;
         itemData.MaxHpBonus = maxHpBonus;
         itemData.MaxHungerBonus = maxHungerBonus;
+        itemData.MaxStaminaBonus = maxStaminaBonus;
+        itemData.StaminaRegenBonus = staminaRegenBonus;
+        itemData.MoveSpeedBonus = moveSpeedBonus;
         itemData.Worth = worth;
         Register(itemData, materials, craftStack, time);
     }

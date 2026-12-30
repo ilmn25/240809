@@ -3,11 +3,9 @@ using UnityEngine;
 
 public class GuideMachine : ContractableNPCMachine
 {
-    public const int FlowerCost = 10;
+    public const int MeatCost = 10;
 
     public StructureInfo Home;
-
-    private static readonly ID[] FlowerTypes = { ID.Orchids, ID.Tulips, ID.Daisies };
 
     private static readonly (ID[] AnyOf, string Tip)[] GearTips =
     {
@@ -40,15 +38,15 @@ public class GuideMachine : ContractableNPCMachine
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
 
         List<Storage> sources = ItemRecipe.Sources();
-        int shortfall = FlowerShortfall(sources);
+        int shortfall = MeatShortfall(sources);
         string cost = Trade.Colored(
-            shortfall == 0 ? $"Recruit for {FlowerCost} flowers" : $"Recruit ({FlowerCost} flowers, {shortfall} short)",
+            shortfall == 0 ? $"Recruit for {MeatCost} meat" : $"Recruit ({MeatCost} meat, {shortfall} short)",
             shortfall == 0);
         if (shortfall == 0)
         {
             options[cost] = new Dialogue
             {
-                Text = $"\"I'll walk with you a while.\" The Guide takes the flowers and joins you for {ContractWaves} waves.",
+                Text = $"\"I'll walk with you a while.\" The Guide takes the meat and joins you for {ContractWaves} waves.",
                 Sprite = portrait,
                 OnOpen = CompleteRecruit,
             };
@@ -57,7 +55,7 @@ public class GuideMachine : ContractableNPCMachine
         {
             options[cost] = new Dialogue
             {
-                Text = $"\"I need {FlowerCost} flowers of any kind — {shortfall} more to go.\"",
+                Text = $"\"I need {MeatCost} meat — {shortfall} more to go.\"",
                 Sprite = portrait,
             };
         }
@@ -67,7 +65,7 @@ public class GuideMachine : ContractableNPCMachine
 
         ShowDialogue(new Dialogue
         {
-            Text = $"\"Need a hand? {FlowerCost} flowers of any kind buys you a short escort.\"",
+            Text = $"\"Need a hand? {MeatCost} meat buys you a short escort.\"",
             Sprite = portrait,
             Next = options,
         });
@@ -76,28 +74,17 @@ public class GuideMachine : ContractableNPCMachine
     private void CompleteRecruit()
     {
         List<Storage> sources = ItemRecipe.Sources();
-        if (FlowerShortfall(sources) > 0) return;
+        if (MeatShortfall(sources) > 0) return;
 
-        int left = FlowerCost;
-        foreach (ID flower in FlowerTypes)
-        {
-            int take = Mathf.Min(left, ItemRecipe.AmountIn(sources, flower));
-            if (take > 0) ItemRecipe.RemoveFrom(sources, flower, take);
-            left -= take;
-        }
+        ItemRecipe.RemoveFrom(sources, ID.Meat, MeatCost);
 
         HireCompanion();
         if (Home != null) Home.Spent = true;
         Depart();
     }
 
-    private static int FlowerShortfall(List<Storage> sources)
-    {
-        int total = 0;
-        foreach (ID flower in FlowerTypes)
-            total += ItemRecipe.AmountIn(sources, flower);
-        return Mathf.Max(0, FlowerCost - total);
-    }
+    private static int MeatShortfall(List<Storage> sources) =>
+        Mathf.Max(0, MeatCost - ItemRecipe.AmountIn(sources, ID.Meat));
 
     private static Dialogue CreateGuideDialogue(List<Storage> sources)
     {
