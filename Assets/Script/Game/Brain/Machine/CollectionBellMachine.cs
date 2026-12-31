@@ -31,7 +31,6 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
     protected override float DropDelay => _dropDelay > 0f ? _dropDelay : (_dropDelay = DropDelayFromUid());
     protected override float DropDuration => 0.4f;
     protected override float RemainingSeconds => Bell.Remaining;
-    protected override bool AllowsHostAdvance => !Dive.Resolved;
 
     public static Info CreateInfo() => new CollectionBellInfo
     {
@@ -73,7 +72,10 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
         BroadcastState();
     }
 
-    protected override void OnFinishingAscent() => Dive.BankExtracted();
+    protected override void OnFinishingAscent()
+    {
+        if (!Dive.Resolved || Dive.LastExtracted) Dive.BankExtracted();
+    }
 
     protected override void UpdateLandedHost()
     {

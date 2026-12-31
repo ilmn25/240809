@@ -235,7 +235,7 @@ ground cell about 7 blocks from the ship edge (`CollectionBell.MinShipDistance`/
 on the info and host broadcasts them via `BellSync` (one handler for both bells); `SummonBellMachine`
 (shared drop/land/ascend base of `CollectionBellMachine` and `BroadcastBellMachine`) drives the drop/rise visual
 (`StructureMachine.SpriteOffset`; `DropDelay` parks the sprite at `HoverHeight` 120 (off screen) and `DropDuration` is the fall from `DropHeight` —
-the collection bell hovers for a random 7–13 s `DropDelay` hashed from its `Info.uid` so host and clients agree, then slams down in 0.4 s), the shared landing bang every summon bell slams with (`ExplosionProjectileInfo` spawned by the host in the base, clients play thunder + shake; with
+the collection bell hovers for a random 7–13 s `DropDelay` hashed from its `Info.uid` so host and clients agree, then slams down in 0.4 s). `SyncPhase` resets `_phaseTime` on every phase change (so a `PullUp` from outside `OnUpdate` still plays the 1.3 s ascent), a pull-up while still `Dropping` routes through the `Dip` telegraph phase (0.3 s fall from the current height to `DipDepth` -1) before `Ascending`, and the bell collider is enabled only in `Landed` so a mid-air bell can't be interacted with. The shared landing bang every summon bell slams with (`ExplosionProjectileInfo` spawned by the host in the base, clients play thunder + shake; with
 `EnvironmentOnly`, `AffectsStructures = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
 `Ignites`: damages nearby non-bell structures without cratering terrain or killing the ship bell),
 screen shake + thunder, a `FloatingText` landing bark (`Extraction bell active. Thirty seconds. Load

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum BellDropPhase : byte { Idle, Dropping, Landed, Ascending }
+public enum BellDropPhase : byte { Idle, Dropping, Landed, Ascending, Dip }
 
 public abstract class SummonBellMachine : BellMachine
 {
@@ -8,6 +8,8 @@ public abstract class SummonBellMachine : BellMachine
     private const float HoverHeight = 120f;
     private const float AscendDuration = 1.3f;
     private const float AscendHeight = 22f;
+    private const float DipTime = 0.3f;
+    private const float DipDepth = -1f;
     protected const float LandShakeSpeed = 120f;
     protected const float LandShakeStrength = 0.55f;
     protected const float LandShakeDuration = 0.6f;
@@ -45,13 +47,15 @@ public abstract class SummonBellMachine : BellMachine
     private readonly MobInfo _bangSource = CreateProjectileSource(HitboxType.All);
 
     private float _phaseTime;
+    private float _pullFrom;
+    private float _ascendFrom;
+    private Collider _hitbox;
     private BellDropPhase _seenPhase;
 
     protected abstract BellDropPhase Phase { get; set; }
     protected virtual float DropDelay => 0f;
     protected virtual float DropDuration => 0.9f;
     protected virtual float RemainingSeconds => 0f;
-    protected virtual bool AllowsHostAdvance => true;
     protected float PhaseTime => _phaseTime;
 
     public override void OnStart()
@@ -60,12 +64,13 @@ public abstract class SummonBellMachine : BellMachine
         if (Phase == BellDropPhase.Idle) Phase = BellDropPhase.Dropping;
         _seenPhase = Phase;
         _phaseTime = 0f;
+        _hitbox = GetComponent<Collider>();
     }
 
     public override void OnUpdate()
     {
         base.OnUpdate();
-        if (!Helper.IsHost() || !AllowsHostAdvance) return;
+        if (!Helper.IsHost()) return;
 
         switch (Phase)
         {
@@ -80,6 +85,13 @@ public abstract class SummonBellMachine : BellMachine
                 UpdateLandedHost();
                 break;
 
+            case BellDropPhase.Dip:
+                if (_phaseTime < DipTime) return;
+                Phase = BellDropPhase.Ascending;
+                SyncPhase();
+                BroadcastState();
+                break;
+
             case BellDropPhase.Ascending:
                 if (_phaseTime < AscendDuration) return;
                 FinishAscent();
@@ -91,13 +103,14 @@ public abstract class SummonBellMachine : BellMachine
     {
         SyncPhase();
         _phaseTime += Time.deltaTime;
+        if (_hitbox != null) _hitbox.enabled = Phase == BellDropPhase.Landed;
         base.LateUpdate();
     }
 
     public virtual void PullUp()
     {
-        if (Phase == BellDropPhase.Ascending) return;
-        Phase = BellDropPhase.Ascending;
+        if (Phase is BellDropPhase.Ascending or BellDropPhase.Dip) return;
+        Phase = Phase == BellDropPhase.Dropping ? BellDropPhase.Dip : BellDropPhase.Ascending;
         SyncPhase();
         BroadcastState();
     }
@@ -112,8 +125,12 @@ public abstract class SummonBellMachine : BellMachine
     private void SyncPhase()
     {
         if (_seenPhase == Phase) return;
+        BellDropPhase previous = _seenPhase;
+        if (Phase == BellDropPhase.Dip && previous == BellDropPhase.Dropping) _pullFrom = DroppingHeight;
         _seenPhase = Phase;
         _phaseTime = 0f;
+        if (Phase == BellDropPhase.Ascending)
+            _ascendFrom = previous == BellDropPhase.Dip ? DipDepth : 0f;
         OnPhaseEntered(Phase);
     }
 
@@ -126,16 +143,27 @@ public abstract class SummonBellMachine : BellMachine
             switch (Phase)
             {
                 case BellDropPhase.Dropping:
-                    float fall = _phaseTime - DropDelay;
-                    if (fall <= 0f) return new Vector3(0f, HoverHeight, 0f);
-                    float drop = Mathf.Clamp01(fall / DropDuration);
-                    return new Vector3(0f, DropHeight * (1f - drop * drop), 0f);
+                    return new Vector3(0f, DroppingHeight, 0f);
+                case BellDropPhase.Dip:
+                    float dip = Mathf.Clamp01(_phaseTime / DipTime);
+                    return new Vector3(0f, Mathf.Lerp(_pullFrom, DipDepth, dip * dip), 0f);
                 case BellDropPhase.Ascending:
                     float rise = Mathf.Clamp01(_phaseTime / AscendDuration);
-                    return new Vector3(0f, AscendHeight * rise * rise, 0f);
+                    return new Vector3(0f, Mathf.Lerp(_ascendFrom, AscendHeight, rise * rise), 0f);
                 default:
                     return Vector3.zero;
             }
+        }
+    }
+
+    private float DroppingHeight
+    {
+        get
+        {
+            float fall = _phaseTime - DropDelay;
+            if (fall <= 0f) return HoverHeight;
+            float drop = Mathf.Clamp01(fall / DropDuration);
+            return DropHeight * (1f - drop * drop);
         }
     }
 
