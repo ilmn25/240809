@@ -136,6 +136,7 @@ public abstract class SummonBellMachine : BellMachine
         switch (phase)
         {
             case BellDropPhase.Landed:
+                SwingFromInteraction();
                 if (Helper.IsHost()) SpawnLandingBang();
                 else
                 {
@@ -158,6 +159,12 @@ public abstract class SummonBellMachine : BellMachine
     protected abstract void UpdateLandedHost();
 
     protected virtual void OnFinishingAscent() { }
+
+    protected void Bark(string text, Color color)
+    {
+        FloatingText.Say(Info, text, color);
+        SwingFromInteraction();
+    }
 
     private void SpawnLandingBang()
     {

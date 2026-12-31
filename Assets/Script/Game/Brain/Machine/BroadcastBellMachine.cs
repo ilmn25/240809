@@ -101,7 +101,7 @@ public class BroadcastBellMachine : SummonBellMachine
         while (_lineIndex + 1 < Instructions.Length && PhaseTime >= LineStarts[_lineIndex + 1])
         {
             _lineIndex++;
-            FloatingText.Say(Info, Instructions[_lineIndex], BarkColor);
+            Bark(Instructions[_lineIndex], BarkColor);
         }
     }
 
