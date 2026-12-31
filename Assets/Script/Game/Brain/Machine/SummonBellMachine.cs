@@ -56,6 +56,7 @@ public abstract class SummonBellMachine : BellMachine
         if (Phase == BellDropPhase.Idle) Phase = BellDropPhase.Dropping;
         _seenPhase = Phase;
         _phaseTime = 0f;
+        if (SpriteRenderer != null) SpriteRenderer.enabled = true;
     }
 
     public override void OnUpdate()
@@ -91,6 +92,8 @@ public abstract class SummonBellMachine : BellMachine
             OnPhaseEntered(Phase);
         }
         _phaseTime += Time.deltaTime;
+        if (SpriteRenderer != null)
+            SpriteRenderer.enabled = Phase != BellDropPhase.Dropping || _phaseTime >= DropDelay;
         base.LateUpdate();
     }
 
