@@ -2,7 +2,7 @@
 
 public struct ScalePop
 {
-    public const float DefaultDuration = 0.3f;
+    private const float DefaultDuration = 0.3f;
 
     private float _from;
     private float _duration;

@@ -4,7 +4,6 @@
 public class BroadcastBellInfo : StructureInfo
 {
     public BellDropPhase Phase;
-    public bool FastAscent;
 
     public override void Initialize()
     {
@@ -46,7 +45,6 @@ public class BroadcastBellMachine : SummonBellMachine
 
     private BroadcastBellInfo Bell => (BroadcastBellInfo)Info;
     protected override BellDropPhase Phase { get => Bell.Phase; set => Bell.Phase = value; }
-    protected override bool FastAscent { get => Bell.FastAscent; set => Bell.FastAscent = value; }
     protected override float DropDelay => DropDelaySeconds;
 
     public static Info CreateInfo() => new BroadcastBellInfo
@@ -78,7 +76,7 @@ public class BroadcastBellMachine : SummonBellMachine
     protected override void UpdateLandedHost()
     {
         if (PhaseTime < SpeechEnd) return;
-        PullUp(false);
+        PullUp();
     }
 
     protected override void OnFinishingAscent() => BroadcastBell.Unregister(Bell);

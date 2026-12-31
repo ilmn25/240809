@@ -5,7 +5,6 @@ public struct BellStateMessage : NetworkMessage
     public string uid;
     public byte phase;
     public float remaining;
-    public bool fastAscent;
 }
 
 public static class BellSync
@@ -26,7 +25,7 @@ public static class BellSync
         _registered = false;
     }
 
-    public static void Broadcast(Info info, BellDropPhase phase, float remaining, bool fastAscent)
+    public static void Broadcast(Info info, BellDropPhase phase, float remaining)
     {
         if (!Helper.IsHost() || !NetworkServer.active || info == null) return;
         NetworkServer.SendToReady(new BellStateMessage
@@ -34,7 +33,6 @@ public static class BellSync
             uid = info.uid,
             phase = (byte)phase,
             remaining = remaining,
-            fastAscent = fastAscent,
         });
     }
 
@@ -47,12 +45,10 @@ public static class BellSync
             case CollectionBellInfo collection:
                 collection.Phase = (BellDropPhase)msg.phase;
                 collection.Remaining = msg.remaining;
-                collection.FastAscent = msg.fastAscent;
                 break;
 
             case BroadcastBellInfo broadcast:
                 broadcast.Phase = (BellDropPhase)msg.phase;
-                broadcast.FastAscent = msg.fastAscent;
                 break;
         }
     }

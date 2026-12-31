@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class BellSignal
 {
-    public const int MaxBars = 4;
+    private const int MaxBars = 4;
 
     private const int FirstQueue = 200;
     private const int LogLines = 4;
@@ -41,7 +41,6 @@ public static class BellSignal
     private static bool _acked;
 
     public static int Version { get; private set; }
-    public static int Bars => _bars;
     public static bool RateLimited => Time.time < _rateLimitedUntil;
 
     public static void Reset()

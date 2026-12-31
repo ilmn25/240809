@@ -5,7 +5,6 @@ public class CollectionBellInfo : ContainerInfo
 {
     public BellDropPhase Phase;
     public float Remaining;
-    public bool FastAscent;
 
     public override void Initialize()
     {
@@ -29,7 +28,6 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
 
     private CollectionBellInfo Bell => (CollectionBellInfo)Info;
     protected override BellDropPhase Phase { get => Bell.Phase; set => Bell.Phase = value; }
-    protected override bool FastAscent { get => Bell.FastAscent; set => Bell.FastAscent = value; }
     protected override float DropDelay => _dropDelay > 0f ? _dropDelay : (_dropDelay = DropDelayFromUid());
     protected override float DropDuration => 0.4f;
     protected override float RemainingSeconds => Bell.Remaining;
@@ -83,7 +81,6 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
         _syncTimer += Time.deltaTime;
         if (Bell.Remaining <= 0f)
         {
-            Bell.FastAscent = false;
             _syncTimer = 0f;
             SetPhase(BellDropPhase.Ascending);
         }

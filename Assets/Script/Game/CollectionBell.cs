@@ -31,9 +31,9 @@ public static class CollectionBell
 
     public static void ServerCallExtract() => HostCallExtract();
 
-    public static void PullUp(bool fast)
+    public static void PullUp()
     {
-        if (Current?.Machine is CollectionBellMachine machine) machine.PullUp(fast);
+        if (Current?.Machine is CollectionBellMachine machine) machine.PullUp();
     }
 
     private static void HostCallExtract()

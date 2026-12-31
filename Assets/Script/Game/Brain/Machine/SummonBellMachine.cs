@@ -7,7 +7,6 @@ public abstract class SummonBellMachine : BellMachine
     private const float DropHeight = 14f;
     private const float HoverHeight = 120f;
     private const float AscendDuration = 1.3f;
-    private const float FastAscendDuration = 0.45f;
     private const float AscendHeight = 22f;
     protected const float LandShakeSpeed = 120f;
     protected const float LandShakeStrength = 0.55f;
@@ -15,9 +14,6 @@ public abstract class SummonBellMachine : BellMachine
     private const float AscendShakeSpeed = 70f;
     private const float AscendShakeStrength = 0.3f;
     private const float AscendShakeDuration = 0.3f;
-    private const float FastAscendShakeSpeed = 140f;
-    private const float FastAscendShakeStrength = 0.65f;
-    private const float FastAscendShakeDuration = 0.5f;
     private const float SlamPop = 0.45f;
     private const float SlamPopTime = 0.75f;
     private const float SlamSwayAngle = 16f;
@@ -52,14 +48,11 @@ public abstract class SummonBellMachine : BellMachine
     private BellDropPhase _seenPhase;
 
     protected abstract BellDropPhase Phase { get; set; }
-    protected abstract bool FastAscent { get; set; }
     protected virtual float DropDelay => 0f;
     protected virtual float DropDuration => 0.9f;
     protected virtual float RemainingSeconds => 0f;
     protected virtual bool AllowsHostAdvance => true;
     protected float PhaseTime => _phaseTime;
-
-    private float AscendDurationForPhase => FastAscent ? FastAscendDuration : AscendDuration;
 
     public override void OnStart()
     {
@@ -87,7 +80,7 @@ public abstract class SummonBellMachine : BellMachine
                 break;
 
             case BellDropPhase.Ascending:
-                if (_phaseTime < AscendDurationForPhase) return;
+                if (_phaseTime < AscendDuration) return;
                 FinishAscent();
                 break;
         }
@@ -105,11 +98,10 @@ public abstract class SummonBellMachine : BellMachine
         base.LateUpdate();
     }
 
-    public virtual void PullUp(bool fast)
+    public virtual void PullUp()
     {
         if (Phase == BellDropPhase.Ascending) return;
         Phase = BellDropPhase.Ascending;
-        FastAscent = fast;
         BroadcastState();
     }
 
@@ -119,7 +111,7 @@ public abstract class SummonBellMachine : BellMachine
         BroadcastState();
     }
 
-    protected void BroadcastState() => BellSync.Broadcast(Info, Phase, RemainingSeconds, FastAscent);
+    protected void BroadcastState() => BellSync.Broadcast(Info, Phase, RemainingSeconds);
 
     protected override Vector3 SpriteOffset
     {
@@ -133,7 +125,7 @@ public abstract class SummonBellMachine : BellMachine
                     float drop = Mathf.Clamp01(fall / DropDuration);
                     return new Vector3(0f, DropHeight * (1f - drop * drop), 0f);
                 case BellDropPhase.Ascending:
-                    float rise = Mathf.Clamp01(_phaseTime / AscendDurationForPhase);
+                    float rise = Mathf.Clamp01(_phaseTime / AscendDuration);
                     return new Vector3(0f, AscendHeight * rise * rise, 0f);
                 default:
                     return Vector3.zero;
@@ -157,10 +149,7 @@ public abstract class SummonBellMachine : BellMachine
 
             case BellDropPhase.Ascending:
                 Audio.PlaySFX(SfxID.Thunder, transform.position);
-                if (FastAscent)
-                    ScreenShake.Shake(FastAscendShakeSpeed, FastAscendShakeStrength, FastAscendShakeDuration);
-                else
-                    ScreenShake.Shake(AscendShakeSpeed, AscendShakeStrength, AscendShakeDuration);
+                ScreenShake.Shake(AscendShakeSpeed, AscendShakeStrength, AscendShakeDuration);
                 break;
         }
     }

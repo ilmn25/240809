@@ -3,7 +3,7 @@
 Game/Audio.cs:4 Audio
 Game/Audio.cs:27 Voice | ApplyVolume:33, Initialize:39, PlayBGM:59, PlayAmbience:71, PlaySFX:86, PlaySFX:91, StopSFX:96, Update:109, ApplyVolumeSettings:126, PlaySfx:143, Falloff:161, FindIdle:171, CreateVoice:180, BaseVolume:185
 Game/BellHud.cs:3 BellHud | Text:9
-Game/BellSignal.cs:6 BellSignal | Reset:47, Update:64, Cancel:85, Send:95, Text:132, Hud:145, Bar:149, Drift:155, Resolve:166, AddLog:187
+Game/BellSignal.cs:6 BellSignal | Reset:46, Update:63, Cancel:84, Send:94, Text:131, Hud:144, Bar:148, Drift:154, Resolve:165, AddLog:186
 Game/Block/Block.cs:5 Block | Initialize:26, Dispose:37, HandleTextureAtlas:44, AddBlockDefinition:73, GetBlock:81, GetBlock:86, ConvertID:91, ConvertID:96, TryConvertID:105, GetTileRect:117
 Game/Block/BlockDamage.cs:4 BlockDamage | Damage:8, Clear:36
 Game/Block/BlockData.cs:2 Block
@@ -26,8 +26,8 @@ Game/Brain/Machine/BloaterMachine.cs:3 BloaterMachine | CreateInfo:21
 Game/Brain/Machine/BlockMachine.cs:3 BlockMachine | CreateInfo:15, OnStart:23, SwingIntoPlace:34, LateUpdate:36, OnActionSecondary:55, Unload:68
 Game/Brain/Machine/BookshelfMachine.cs:1 BookshelfMachine | CreateInfo:3, OnActionSecondary:8
 Game/Brain/Machine/BoundNPCMachine.cs:3 BoundNPCMachine | CreateInfo:5, OnStart:11, OnActionSecondary:20, OnUpdate:25, Rescue:35
-Game/Brain/Machine/BroadcastBellMachine.cs:4 BroadcastBellInfo | Initialize:9
-Game/Brain/Machine/BroadcastBellMachine.cs:22 BroadcastBellMachine | CreateInfo:52, OnStart:63, Unload:70, OnLandedHost:76, UpdateLandedHost:78, OnFinishingAscent:84, LateUpdate:86, OnPhaseEntered:93, UpdateSpeech:99, LineReadTime:108, BuildLineStarts:110
+Game/Brain/Machine/BroadcastBellMachine.cs:4 BroadcastBellInfo | Initialize:8
+Game/Brain/Machine/BroadcastBellMachine.cs:21 BroadcastBellMachine | CreateInfo:50, OnStart:61, Unload:68, OnLandedHost:74, UpdateLandedHost:76, OnFinishingAscent:82, LateUpdate:84, OnPhaseEntered:91, UpdateSpeech:97, LineReadTime:106, BuildLineStarts:108
 Game/Brain/Machine/BulletinBoardMachine.cs:7 BulletinBoardMachine | CreateInfo:9, OnSetup:20, SpawnUnit:28
 Game/Brain/Machine/BurnedTreeMachine.cs:2 BurnedTreeMachine | CreateInfo:4
 Game/Brain/Machine/CampfireMachine.cs:4 CampfireMachine | CreateInfo:15, OnStart:20, HealRoutine:26
@@ -46,8 +46,8 @@ Game/Brain/Machine/ChestMachine.cs:113 CyclopsChestMachine | CreateInfo:117, OnS
 Game/Brain/Machine/ChickenNestMachine.cs:5 ChickenNestMachine | CreateInfo:9, SpawnUnit:11
 Game/Brain/Machine/ChickMachine.cs:3 ChickMachine | SetNest:9, OnActionSecondary:11, CreateInfo:17, OnStart:31, OnUpdate:37, FollowHen:54
 Game/Brain/Machine/CoalBoulderMachine.cs:2 CoalBoulderMachine | CreateInfo:4
-Game/Brain/Machine/CollectionBellMachine.cs:4 CollectionBellInfo | Initialize:10
-Game/Brain/Machine/CollectionBellMachine.cs:19 CollectionBellMachine | CreateInfo:38, OnStart:50, Unload:58, OnActionSecondary:64, OnLandedHost:71, OnFinishingAscent:78, UpdateLandedHost:80, OnPhaseEntered:97, DropDelayFromUid:104
+Game/Brain/Machine/CollectionBellMachine.cs:4 CollectionBellInfo | Initialize:9
+Game/Brain/Machine/CollectionBellMachine.cs:18 CollectionBellMachine | CreateInfo:36, OnStart:48, Unload:56, OnActionSecondary:62, OnLandedHost:69, OnFinishingAscent:76, UpdateLandedHost:78, OnPhaseEntered:94, DropDelayFromUid:101
 Game/Brain/Machine/CollectorMachine.cs:3 CollectorMachine | CreateInfo:9
 Game/Brain/Machine/ContractableNPCMachine.cs:3 ContractableNPCMachine | WavesForCost:9, OnRecruited:12, HireCompanion:14
 Game/Brain/Machine/ConverterMachine.cs:3 ConverterMachine | OnStart:8, AddContainerState:19, LateUpdate:28, OnActionSecondary:35
@@ -202,7 +202,7 @@ Game/Brain/Machine/StonecutterMachine.cs:1 StonecutterMachine | CreateInfo:3
 Game/Brain/Machine/StructureMachine.cs:6 StructureMachine | SetPowered:65, OnPoweredChanged:72, CreateProjectileSource:76, OnSetup:79, OnStart:95, LateUpdate:116, ShakeOnHit:124, SwingIntoPlace:126, SwingFromInteraction:128, InteractFeedback:130, InteractFeedback:136, Swing:141, Bounce:143, Sway:149, UpdateSway:159, SetPointLight:170, PulsePointLight:176, ResetPointLight:182, ResetSpritePosition:188, UpdateConvertVisuals:198, WorkOffset:209, ApplySpriteTransform:211, WorkJitter:240, SetAttachment:246, StartEmitConvertParticles:254, EmitConvertParticle:268
 Game/Brain/Machine/SuicideBomberMachine.cs:3 SuicideBomberMachine | OnStart:17, OnUpdate:28, Arm:54, Halt:62, Detonate:69
 Game/Brain/Machine/SummonBellMachine.cs:3 BellDropPhase
-Game/Brain/Machine/SummonBellMachine.cs:5 SummonBellMachine | OnStart:64, OnUpdate:72, LateUpdate:96, PullUp:108, SetPhase:116, BroadcastState:122, OnPhaseEntered:144, OnLandedHost:168, UpdateLandedHost:169, OnFinishingAscent:171, Bark:173, SpawnLandingBang:179, FinishAscent:187
+Game/Brain/Machine/SummonBellMachine.cs:5 SummonBellMachine | OnStart:57, OnUpdate:65, LateUpdate:89, PullUp:101, SetPhase:108, BroadcastState:114, OnPhaseEntered:136, OnLandedHost:157, UpdateLandedHost:158, OnFinishingAscent:160, Bark:162, SpawnLandingBang:168, FinishAscent:176
 Game/Brain/Machine/ThresholdPortalMachine.cs:6 ThresholdPortalMachine | CreateInfo:10, OnActionSecondary:25
 Game/Brain/Machine/TickMachine.cs:3 TickMachine | CreateInfo:13, OnUpdate:29, OnReleased:39, Drain:41
 Game/Brain/Machine/ToolRackMachine.cs:1 ToolRackMachine | CreateInfo:5
@@ -497,7 +497,7 @@ Game/Network/BarrelSync.cs:4 BarrelStateMessage
 Game/Network/BarrelSync.cs:11 BarrelRelayMessage
 Game/Network/BarrelSync.cs:21 BarrelSync | RegisterHandlers:25, UnregisterHandlers:33, Clear:41, Send:48, OnServerRelay:68, OnClientState:77
 Game/Network/BellSync.cs:3 BellStateMessage
-Game/Network/BellSync.cs:11 BellSync | RegisterHandlers:15, UnregisterHandlers:22, Broadcast:29, OnClientState:41
+Game/Network/BellSync.cs:10 BellSync | RegisterHandlers:14, UnregisterHandlers:21, Broadcast:28, OnClientState:39
 Game/Network/BlockSync.cs:4 BlockChangeMessage
 Game/Network/BlockSync.cs:12 BlockSync | RegisterHandlers:16, OnBlockChanged:21, OnClientBlockChange:30
 Game/Network/Chat.cs:3 ClientToServerTextMessage

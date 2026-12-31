@@ -21,9 +21,9 @@ public static class BroadcastBell
             Entity.Spawn(ID.BroadcastBell, cell);
     }
 
-    public static void PullUp(bool fast)
+    public static void PullUp()
     {
         if (Current?.Machine is BroadcastBellMachine machine)
-            machine.PullUp(fast);
+            machine.PullUp();
     }
 }
