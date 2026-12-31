@@ -22,6 +22,6 @@ public static class BellHud
         float countdown = CollectionBell.Countdown;
         if (countdown > 0f)
             text += $"\n<color={ExtractColor}>EXTRACT</color> {Mathf.CeilToInt(countdown)}s";
-        return text;
+        return text + "\n" + BellSignal.Hud();
     }
 }

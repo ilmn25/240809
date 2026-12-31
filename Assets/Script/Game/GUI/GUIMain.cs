@@ -183,6 +183,7 @@ public static class GUIMain
         }
         ConstructionPalette.Update();
         PlayerList.Update();
+        BellSignal.Update();
         GUIBar.Tick();
         UpdateQuotaBounce();
         UpdateHudText();

@@ -3,7 +3,7 @@ public static class BroadcastBell
     public static BroadcastBellInfo Current;
 
     public static bool HasBell => Current != null && !Current.Destroyed;
-    public static bool Active => HasBell && Current.Phase is BroadcastBellPhase.Dropping or BroadcastBellPhase.Landed;
+    public static bool Active => HasBell && Current.Phase is BellDropPhase.Dropping or BellDropPhase.Landed;
 
     public static void Register(BroadcastBellInfo info) => Current = info;
 
@@ -21,9 +21,9 @@ public static class BroadcastBell
             Entity.Spawn(ID.BroadcastBell, cell);
     }
 
-    public static void PullUp()
+    public static void PullUp(bool fast)
     {
         if (Current?.Machine is BroadcastBellMachine machine)
-            machine.PullUp(true);
+            machine.PullUp(fast);
     }
 }

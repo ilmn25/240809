@@ -212,16 +212,29 @@ dumped the info into the throwaway list and the bell vanished on return. `World.
 The bell is a `BellMachine` (chain-rigged base, shared with the collection bell) and `DivingBellInfo` is a
 plain `StructureInfo` (`PlayerBuilt`, `operationType None`, unbreakable-ish threshold 99). There is no
 separate terminal structure: `DivingBellMachine.OnActionSecondary` barks `*click*` (`FloatingText.Say`)
-and is the ship terminal. `MobMachine.FindNearestAggroTarget` also targets the bell. In the hub it opens
-`GUIMenu.OpenHub`; in a dive (`Dive.CanLeave` = not `Raid.Active`) it offers Surface
-and Call Extract. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
+and is the ship terminal; hub and dive both open the same HUD menu screen `GUIMenu.OpenTerminal` (no
+dialogue), rendered per `World.IsHub`. `MobMachine.FindNearestAggroTarget` also targets the bell. In a
+dive (`Dive.CanLeave` = not `Raid.Active`) the terminal offers `1 > Ping · Call Extraction Bell` /
+`2 > Ping · Surface`, or only `1 > Ping · Surface` while a bell is out. `BellSignal` (`Game/BellSignal.cs`)
+is the ping console behind every terminal action (Land / Call Deposit Bell / Extract / Call Extraction
+Bell / Surface): each ping gets a queue number from 200 (`> ping 200 · label`), answers after a latency
+scaled by the 1..4 `SIGNAL` bars with `200 ack · queue 200 · link up` (chance `BaseSuccess +
+SuccessPerBar * bars`) and then runs the action, or fails with `timeout`/`503 no carrier` and does
+nothing, so the player must ping again; more than `PingLimit` pings in `PingWindow` return
+`429 rate limited` and throttle for `RateCooldown` at 1 bar. Bars drift every few seconds and a second
+ping while one is open returns `409 busy`; closing the terminal cancels an open ping (`BellSignal.Cancel`). `BellSignal.Version` drives `GUIMenu.RenderLive` so the
+terminal text (signal block + last log lines) refreshes without restarting the scroll, and the bars are
+mirrored in `BellHud`. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
 ContainerInfo`, right-click opens a chest storage like the old bell) is the loot container: in the hub
-the terminal shows `4 > Call Deposit Bell` until one is called (`CollectionBell.CallExtract` >
-`Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it drops from above like the dive bell; in a
+the terminal shows `4 > Ping · Call Deposit Bell` until one is called (`CollectionBell.CallExtract` >
+`Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it descends from above; in a
 dive Call Extract (`IntentKind.CallExtract` > `CollectionBell.ServerCallExtract`) drops one at a random 2x2
-ground cell about 12 blocks from the ship edge. Phase (`Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
-on the info and host broadcasts them via `CollectionBellSync`; the machine drives the drop/rise visual
-(`StructureMachine.SpriteOffset`, fast 0.4s drop), landing bang (`ExplosionProjectileInfo` with
+ground cell about 7 blocks from the ship edge (`CollectionBell.MinShipDistance`/`MaxShipDistance`). Phase
+(`BellDropPhase`: `Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
+on the info and host broadcasts them via `BellSync` (one handler for both bells); `SummonBellMachine`
+(shared drop/land/ascend base of `CollectionBellMachine` and `BroadcastBellMachine`) drives the drop/rise visual
+(`StructureMachine.SpriteOffset`; `DropDelay` holds the bell at `DropHeight`, `DropDuration` is the fall —
+the collection bell hovers for a random 7–13 s `DropDelay` hashed from its `Info.uid` so host and clients agree, then slams down in 0.4 s), landing bang (`ExplosionProjectileInfo` with
 `EnvironmentOnly`, `AffectsStructures = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
 `Ignites`: damages nearby non-bell structures without cratering terrain or killing the ship bell),
 screen shake + thunder, a `FloatingText` landing bark (`Extraction bell active. Thirty seconds. Load
@@ -229,7 +242,7 @@ cargo.`) and a `FloatingText` landmark while `Landed`/`Ascending`. `Dive.Cargo` 
 unresolved, so depositing bumps the quota (`GUIMain.UpdateQuotaBounce` punches `GUIRaid`/`GUIBell`).
 `CollectionBell.CountdownSeconds` (30s, both hub and dive) -> host `FinishAscent` banks cargo minus the `Extraction fee`
 (`Dive.ExtractionFeeRate`: 25% in a dive, 10% in the hub); `Dive.Leave` > host `Resolve` pulls the bell up
-fast (`PullUp(true)`) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
+fast (`Dive.PullUpBells` pulls both bells up, so a leaving/launching player never leaves one hanging) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
 `Dive.ServerLeave`); hub `Terminal` screen `4 > Extract` (`GUIMenu.ExtractBell` > `Dive.Extract`) banks
 the hanging hub bell at the lower rate. `Dive` (`Game/Dive.cs`) values collection-bell contents with
 `Trade.Worth(Storage)` (`Cargo`). `Resolve(bool)` ends the landing: `Dive.Fail` (party wipe via
@@ -255,8 +268,8 @@ is abandoned (no field reset; Next Dive creates a new `Save`). `Quota` and `Days
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
-`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`), so New Game starts a fresh company. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission on a new game shows a randomly generated archived past-dive report (`DiveRecord.Generate`) via `Dialogue.ShowEventChain`; it is requested explicitly: `BeginNewGame` → `Server.StartHost(newGame: true)` → `Scene.LoadWorld(newGame)` → `Scene.Start(playIntro, newGame)` → `Intermission.Start(..., newGame)`; load/continue pass false. `Server.StartHost` assigns `id` via `SaveGameNow` immediately, so it must not be inferred from `id == null`. After the first hub landing (`Intermission.Play`, `newGame && World.IsHub`) the host spawns a `BroadcastBell` (`Game/BroadcastBell.cs`; `BroadcastBellMachine` / `BroadcastBellInfo : StructureInfo`) at `Ship.Layout.BroadcastBellCell` (opposite side of the pad from the collection bell): it drops like the extractor bell, barks its `Instructions` line by line via `FloatingText.Say` in corporate manual tone, then ascends and destroys itself. Phase and `FastAscent` live on the info and are synced by `BroadcastBellSync`; `Dive.Launch` calls `BroadcastBell.PullUp()` so a dive started mid-broadcast retracts the bell fast. It is excluded from ship capture.
-`DivingBellMachine` in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`), so New Game starts a fresh company. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission on a new game shows a randomly generated archived past-dive report (`DiveRecord.Generate`) via `Dialogue.ShowEventChain`; it is requested explicitly: `BeginNewGame` → `Server.StartHost(newGame: true)` → `Scene.LoadWorld(newGame)` → `Scene.Start(playIntro, newGame)` → `Intermission.Start(..., newGame)`; load/continue pass false. `Server.StartHost` assigns `id` via `SaveGameNow` immediately, so it must not be inferred from `id == null`. After the first hub landing (`Intermission.Play`, `newGame && World.IsHub`) the host spawns a `BroadcastBell` (`Game/BroadcastBell.cs`; `BroadcastBellMachine` / `BroadcastBellInfo : StructureInfo`) at `Ship.Layout.BroadcastBellCell` (opposite side of the pad from the collection bell): it hovers for `DropDelay` 3 s before the 0.9 s drop, waits `SpeechStartDelay` 1.4 s after landing, barks its `Instructions` one per `LineStarts` (line read time + `LineGap` 1.2 s) via `FloatingText.Say` in corporate manual tone, then ascends and destroys itself. Phase and `FastAscent` live on the info and are synced by `BellSync`; `Dive.Launch` calls `Dive.PullUpBells(true)` so a dive started mid-broadcast retracts it (and the hub deposit bell) fast. It is excluded from ship capture.
+`DivingBellMachine` opens `GUIMenu.OpenTerminal`; in the hub that is the `Terminal` screen (Land /
 Moon / Upgrades / Extract, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
 to `Hub` on ESC); bank/quota/days live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
 `RaidHud.Status`; the QUOTA line reads `Dive.QuotaProgress` (banked + unbanked `Dive.Cargo` while the

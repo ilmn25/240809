@@ -69,6 +69,7 @@ public static class Dive
         Bell = null;
         CollectionBell.Reset();
         BroadcastBell.Reset();
+        BellSignal.Reset();
         Resolved = false;
         LastExtracted = false;
         LastCargo = 0;
@@ -109,7 +110,7 @@ public static class Dive
         Weather.Set(moon.Weathers[UnityEngine.Random.Range(0, moon.Weathers.Length)]);
         Saves.SaveGameNow();
         if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
-        BroadcastBell.PullUp();
+        PullUpBells(true);
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }
 
@@ -118,8 +119,7 @@ public static class Dive
         if (Resolved) return;
 
         if (Helper.IsHost() && Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
-        if (extracted && Helper.IsHost() && CollectionBell.Current?.Machine is CollectionBellMachine extractBell)
-            extractBell.PullUp(fast: true);
+        if (Helper.IsHost()) PullUpBells(true);
         int payout = 0;
         bool quotaMissed = false;
         if (Helper.IsHost() && Save.Inst != null)
@@ -135,6 +135,12 @@ public static class Dive
         }
         BroadcastResult(extracted, payout, quotaMissed);
         ShowResult(extracted, payout, quotaMissed);
+    }
+
+    private static void PullUpBells(bool fast)
+    {
+        CollectionBell.PullUp(fast);
+        BroadcastBell.PullUp(fast);
     }
 
     private static void ReturnToHub()

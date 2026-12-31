@@ -460,7 +460,7 @@ public static class FloatingText
         if (info.Destroyed) return false;
         if (info is DynamicInfo { IsNPC: true }) return true;
         if (info is CollectionBellInfo bell)
-            return bell.Phase is CollectionBellPhase.Landed or CollectionBellPhase.Ascending;
+            return bell.Phase is BellDropPhase.Landed or BellDropPhase.Ascending;
         foreach (ID landmark in Landmarks)
             if (landmark == info.id) return true;
         return false;

@@ -1,11 +1,9 @@
-using UnityEngine;
-
-public enum BroadcastBellPhase : byte { Idle, Dropping, Landed, Ascending }
+﻿using UnityEngine;
 
 [System.Serializable]
 public class BroadcastBellInfo : StructureInfo
 {
-    public BroadcastBellPhase Phase;
+    public BellDropPhase Phase;
     public bool FastAscent;
 
     public override void Initialize()
@@ -21,22 +19,11 @@ public class BroadcastBellInfo : StructureInfo
     public override bool ShowsHealth => false;
 }
 
-public class BroadcastBellMachine : BellMachine
+public class BroadcastBellMachine : SummonBellMachine
 {
-    private const float DropDuration = 0.9f;
-    private const float DropHeight = 14f;
-    private const float AscendDuration = 1.3f;
-    private const float FastAscendDuration = 0.45f;
-    private const float AscendHeight = 22f;
-    private const float LandShakeSpeed = 120f;
-    private const float LandShakeStrength = 0.55f;
-    private const float LandShakeDuration = 0.6f;
-    private const float AscendShakeSpeed = 70f;
-    private const float AscendShakeStrength = 0.3f;
-    private const float AscendShakeDuration = 0.3f;
-    private const float FastAscendShakeSpeed = 140f;
-    private const float FastAscendShakeStrength = 0.65f;
-    private const float FastAscendShakeDuration = 0.5f;
+    private const float DropDelaySeconds = 3f;
+    private const float SpeechStartDelay = 1.4f;
+    private const float LineGap = 1.2f;
 
     private static readonly Color BarkColor = new Color(1f, 0.86f, 0.45f);
 
@@ -52,14 +39,15 @@ public class BroadcastBellMachine : BellMachine
         "Try not to die. Replacements are expensive. You are not.",
     };
 
-    private static readonly float[] LineEnds = BuildLineEnds();
+    private static readonly float[] LineStarts = BuildLineStarts();
+    private static readonly float SpeechEnd = LineStarts[LineStarts.Length - 1] + LineReadTime(Instructions[Instructions.Length - 1]);
 
-    private float _phaseTime;
-    private BroadcastBellPhase _seenPhase;
-    private int _lineIndex;
+    private int _lineIndex = -1;
 
     private BroadcastBellInfo Bell => (BroadcastBellInfo)Info;
-    private float AscendDurationForPhase => Bell.FastAscent ? FastAscendDuration : AscendDuration;
+    protected override BellDropPhase Phase { get => Bell.Phase; set => Bell.Phase = value; }
+    protected override bool FastAscent { get => Bell.FastAscent; set => Bell.FastAscent = value; }
+    protected override float DropDelay => DropDelaySeconds;
 
     public static Info CreateInfo() => new BroadcastBellInfo
     {
@@ -75,12 +63,8 @@ public class BroadcastBellMachine : BellMachine
     public override void OnStart()
     {
         base.OnStart();
-        if (Bell.Phase == BroadcastBellPhase.Idle)
-            Bell.Phase = BroadcastBellPhase.Dropping;
         BroadcastBell.Register(Bell);
-        _seenPhase = BroadcastBellPhase.Idle;
-        _phaseTime = 0f;
-        _lineIndex = 0;
+        _lineIndex = -1;
     }
 
     public override void Unload()
@@ -89,118 +73,49 @@ public class BroadcastBellMachine : BellMachine
         base.Unload();
     }
 
-    public override void OnUpdate()
+    protected override void OnLandedHost() => BroadcastState();
+
+    protected override void UpdateLandedHost()
     {
-        base.OnUpdate();
-        if (!Helper.IsHost()) return;
-
-        switch (Bell.Phase)
-        {
-            case BroadcastBellPhase.Dropping:
-                if (_phaseTime < DropDuration) break;
-                Bell.Phase = BroadcastBellPhase.Landed;
-                BroadcastBellSync.Broadcast(Bell);
-                break;
-
-            case BroadcastBellPhase.Landed:
-                if (_phaseTime < LineEnds[LineEnds.Length - 1]) break;
-                PullUp(false);
-                break;
-
-            case BroadcastBellPhase.Ascending:
-                if (_phaseTime < AscendDurationForPhase) break;
-                FinishAscent();
-                break;
-        }
+        if (PhaseTime < SpeechEnd) return;
+        PullUp(false);
     }
+
+    protected override void OnFinishingAscent() => BroadcastBell.Unregister(Bell);
 
     public override void LateUpdate()
     {
-        if (_seenPhase != Bell.Phase)
-        {
-            _seenPhase = Bell.Phase;
-            _phaseTime = 0f;
-            OnPhaseEntered(Bell.Phase);
-        }
-        _phaseTime += Time.deltaTime;
-        if (Bell.Phase == BroadcastBellPhase.Landed)
-            UpdateSpeech();
         base.LateUpdate();
+        if (Phase == BellDropPhase.Landed)
+            UpdateSpeech();
     }
 
-    public void PullUp(bool fast)
+    protected override void OnPhaseEntered(BellDropPhase phase)
     {
-        if (!Helper.IsHost() || Bell.Phase == BroadcastBellPhase.Ascending) return;
-        Bell.Phase = BroadcastBellPhase.Ascending;
-        Bell.FastAscent = fast;
-        BroadcastBellSync.Broadcast(Bell);
-    }
-
-    protected override Vector3 SpriteOffset
-    {
-        get
-        {
-            switch (Bell.Phase)
-            {
-                case BroadcastBellPhase.Dropping:
-                    float drop = Mathf.Clamp01(_phaseTime / DropDuration);
-                    return new Vector3(0f, DropHeight * (1f - drop * drop), 0f);
-                case BroadcastBellPhase.Ascending:
-                    float rise = Mathf.Clamp01(_phaseTime / AscendDurationForPhase);
-                    return new Vector3(0f, AscendHeight * rise * rise, 0f);
-                default:
-                    return Vector3.zero;
-            }
-        }
+        base.OnPhaseEntered(phase);
+        if (phase == BellDropPhase.Landed) _lineIndex = -1;
     }
 
     private void UpdateSpeech()
     {
-        while (_lineIndex + 1 < Instructions.Length && _phaseTime >= LineEnds[_lineIndex])
+        while (_lineIndex + 1 < Instructions.Length && PhaseTime >= LineStarts[_lineIndex + 1])
         {
             _lineIndex++;
             FloatingText.Say(Info, Instructions[_lineIndex], BarkColor);
         }
     }
 
-    private void OnPhaseEntered(BroadcastBellPhase phase)
-    {
-        switch (phase)
-        {
-            case BroadcastBellPhase.Landed:
-                Audio.PlaySFX(SfxID.Thunder, transform.position);
-                ScreenShake.Shake(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
-                _lineIndex = 0;
-                FloatingText.Say(Info, Instructions[0], BarkColor);
-                break;
+    private static float LineReadTime(string line) => Mathf.Clamp(line.Length / 26f + 2.2f, 2.4f, 5.2f);
 
-            case BroadcastBellPhase.Ascending:
-                Audio.PlaySFX(SfxID.Thunder, transform.position);
-                if (Bell.FastAscent)
-                    ScreenShake.Shake(FastAscendShakeSpeed, FastAscendShakeStrength, FastAscendShakeDuration);
-                else
-                    ScreenShake.Shake(AscendShakeSpeed, AscendShakeStrength, AscendShakeDuration);
-                break;
-        }
-    }
-
-    private void FinishAscent()
+    private static float[] BuildLineStarts()
     {
-        BroadcastBell.Unregister(Bell);
-        if (World.IsInWorldBounds(Info.position))
-            World.Inst[World.GetChunkCoordinate(Info.position)].StaticEntity.Remove(Info);
-        Info.Destroy();
-    }
-
-    private static float[] BuildLineEnds()
-    {
-        float[] ends = new float[Instructions.Length];
-        float total = 0f;
+        float[] starts = new float[Instructions.Length];
+        float t = SpeechStartDelay;
         for (int i = 0; i < Instructions.Length; i++)
         {
-            total += Mathf.Clamp(Instructions[i].Length / 26f + 2.2f, 2.4f, 5.2f);
-            ends[i] = total;
+            starts[i] = t;
+            t += LineReadTime(Instructions[i]) + LineGap;
         }
-        return ends;
+        return starts;
     }
 }

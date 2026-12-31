@@ -144,8 +144,7 @@ public static class Server
         TorchStandSync.UnregisterHandlers();
         BarrelSync.UnregisterHandlers();
         PlanterSync.UnregisterHandlers();
-        CollectionBellSync.UnregisterHandlers();
-        BroadcastBellSync.UnregisterHandlers();
+        BellSync.UnregisterHandlers();
         UpgradeSync.UnregisterHandlers();
         Lightning.UnregisterHandlers();
         Dive.UnregisterHandlers();
@@ -175,8 +174,7 @@ public static class Server
         TorchStandSync.RegisterHandlers();
         BarrelSync.RegisterHandlers();
         PlanterSync.RegisterHandlers();
-        CollectionBellSync.RegisterHandlers();
-        BroadcastBellSync.RegisterHandlers();
+        BellSync.RegisterHandlers();
         UpgradeSync.RegisterHandlers();
         Lightning.RegisterHandlers();
         Dive.RegisterHandlers();

@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 [System.Serializable]
 public class DivingBellInfo : StructureInfo
@@ -53,51 +52,15 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
         FloatingText.Say(Info, "*click*");
         SwingFromInteraction();
 
-        if (World.IsHub)
-        {
-            if (!GUIMain.GUIMenu.Showing) GUIMain.GUIMenu.OpenHub();
-            return;
-        }
-
-        if (Dive.Resolved || !Dive.CanLeave)
+        if (!World.IsHub && (Dive.Resolved || !Dive.CanLeave))
         {
             BarkModule.Notify("Not during a raid. Wait for the break.", BarkModule.WarnColor);
             return;
         }
-
-        var next = new Dictionary<string, Dialogue>
-        {
-            { "Surface", new Dialogue { OnOpen = Surface } },
-        };
-        if (!CollectionBell.HasBell)
-            next["Call Extract"] = new Dialogue { OnOpen = CallExtract };
-        next["Back"] = new Dialogue { OnOpen = CloseDialogue };
-
-        Dialogue.Target = new Dialogue
-        {
-            Text = CollectionBell.HasBell
-                ? $"Extraction bell out. {Trade.Format(Dive.Cargo)} in its hold."
-                : "The dive terminal. Call an extraction bell to send cargo up.",
-            Next = next,
-        };
-        Dialogue.Source = null;
-        Dialogue.Show(true);
+        if (GUIMain.GUIMenu.Showing) return;
         Audio.PlaySFX(SfxID.Text, transform.position);
+        GUIMain.GUIMenu.OpenTerminal();
     }
-
-    private static void CallExtract()
-    {
-        Dialogue.Show(false);
-        CollectionBell.CallExtract();
-    }
-
-    private static void Surface()
-    {
-        Dialogue.Show(false);
-        Dive.Leave();
-    }
-
-    private static void CloseDialogue() => Dialogue.Show(false);
 
     public override void OnUpdate()
     {

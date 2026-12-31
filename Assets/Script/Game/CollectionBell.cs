@@ -5,14 +5,14 @@ public static class CollectionBell
     public const float CountdownSeconds = 30f;
 
     private const int LandingAttempts = 32;
-    private const float MinShipDistance = 11f;
-    private const float MaxShipDistance = 13f;
+    private const float MinShipDistance = 6f;
+    private const float MaxShipDistance = 8f;
 
     public static CollectionBellInfo Current;
 
     public static bool HasBell => Current != null && !Current.Destroyed;
     public static int Cargo => HasBell ? Trade.Worth(Current.Storage) : 0;
-    public static float Countdown => HasBell && Current.Phase == CollectionBellPhase.Landed ? Current.Remaining : 0f;
+    public static float Countdown => HasBell && Current.Phase == BellDropPhase.Landed ? Current.Remaining : 0f;
 
     public static void Register(CollectionBellInfo info) => Current = info;
 
@@ -30,6 +30,11 @@ public static class CollectionBell
     }
 
     public static void ServerCallExtract() => HostCallExtract();
+
+    public static void PullUp(bool fast)
+    {
+        if (Current?.Machine is CollectionBellMachine machine) machine.PullUp(fast);
+    }
 
     private static void HostCallExtract()
     {

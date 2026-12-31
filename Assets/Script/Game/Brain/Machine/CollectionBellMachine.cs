@@ -1,11 +1,9 @@
-using UnityEngine;
-
-public enum CollectionBellPhase : byte { Idle, Dropping, Landed, Ascending }
+﻿using UnityEngine;
 
 [System.Serializable]
 public class CollectionBellInfo : ContainerInfo
 {
-    public CollectionBellPhase Phase;
+    public BellDropPhase Phase;
     public float Remaining;
     public bool FastAscent;
 
@@ -18,23 +16,11 @@ public class CollectionBellInfo : ContainerInfo
     }
 }
 
-public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
+public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
 {
-    private const float DropDuration = 0.4f;
-    private const float DropHeight = 14f;
-    private const float AscendDuration = 1.3f;
-    private const float FastAscendDuration = 0.45f;
-    private const float AscendHeight = 22f;
     private const float SyncInterval = 0.25f;
-    private const float LandShakeSpeed = 120f;
-    private const float LandShakeStrength = 0.55f;
-    private const float LandShakeDuration = 0.6f;
-    private const float AscendShakeSpeed = 70f;
-    private const float AscendShakeStrength = 0.3f;
-    private const float AscendShakeDuration = 0.3f;
-    private const float FastAscendShakeSpeed = 140f;
-    private const float FastAscendShakeStrength = 0.65f;
-    private const float FastAscendShakeDuration = 0.5f;
+    private const float MinDropSeconds = 7f;
+    private const float MaxDropSeconds = 13f;
 
     private static readonly Color AnnouncementColor = new Color(1f, 0.86f, 0.45f);
 
@@ -57,12 +43,16 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
 
     private readonly MobInfo _bangSource = CreateProjectileSource(HitboxType.All);
 
-    private float _phaseTime;
     private float _syncTimer;
-    private CollectionBellPhase _seenPhase;
+    private float _dropDelay;
 
     private CollectionBellInfo Bell => (CollectionBellInfo)Info;
-    private float AscendDurationForPhase => Bell.FastAscent ? FastAscendDuration : AscendDuration;
+    protected override BellDropPhase Phase { get => Bell.Phase; set => Bell.Phase = value; }
+    protected override bool FastAscent { get => Bell.FastAscent; set => Bell.FastAscent = value; }
+    protected override float DropDelay => _dropDelay > 0f ? _dropDelay : (_dropDelay = DropDelayFromUid());
+    protected override float DropDuration => 0.4f;
+    protected override float RemainingSeconds => Bell.Remaining;
+    protected override bool AllowsHostAdvance => !Dive.Resolved;
 
     public static Info CreateInfo() => new CollectionBellInfo
     {
@@ -81,10 +71,6 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
         base.OnStart();
         AddState(new InContainerState { Storage = ((ContainerInfo)Info).Storage });
         CollectionBell.Register(Bell);
-        if (Bell.Phase == CollectionBellPhase.Idle)
-            Bell.Phase = CollectionBellPhase.Dropping;
-        _seenPhase = Bell.Phase;
-        _phaseTime = 0f;
         _syncTimer = 0f;
     }
 
@@ -101,118 +87,61 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
         SwingFromInteraction();
     }
 
-    public override void OnUpdate()
+    protected override void OnLandedHost()
     {
-        base.OnUpdate();
-        if (!Helper.IsHost() || Dive.Resolved) return;
+        Bell.Remaining = CollectionBell.CountdownSeconds;
+        _syncTimer = 0f;
+        BroadcastState();
+    }
 
-        switch (Bell.Phase)
+    protected override void OnFinishingAscent() => Dive.BankExtracted();
+
+    protected override void UpdateLandedHost()
+    {
+        Bell.Remaining = Mathf.Max(0f, Bell.Remaining - Time.deltaTime);
+        _syncTimer += Time.deltaTime;
+        if (Bell.Remaining <= 0f)
         {
-            case CollectionBellPhase.Dropping:
-                if (_phaseTime < DropDuration) break;
-                Bell.Phase = CollectionBellPhase.Landed;
-                Bell.Remaining = CollectionBell.CountdownSeconds;
-                _syncTimer = 0f;
-                CollectionBellSync.Broadcast(Bell);
-                break;
-
-            case CollectionBellPhase.Landed:
-                Bell.Remaining = Mathf.Max(0f, Bell.Remaining - Time.deltaTime);
-                _syncTimer += Time.deltaTime;
-                if (Bell.Remaining <= 0f)
-                {
-                    Bell.Phase = CollectionBellPhase.Ascending;
-                    Bell.FastAscent = false;
-                    _syncTimer = 0f;
-                    CollectionBellSync.Broadcast(Bell);
-                }
-                else if (_syncTimer >= SyncInterval)
-                {
-                    _syncTimer = 0f;
-                    CollectionBellSync.Broadcast(Bell);
-                }
-                break;
-
-            case CollectionBellPhase.Ascending:
-                if (_phaseTime < AscendDurationForPhase) break;
-                FinishAscent();
-                break;
+            Bell.FastAscent = false;
+            _syncTimer = 0f;
+            SetPhase(BellDropPhase.Ascending);
+        }
+        else if (_syncTimer >= SyncInterval)
+        {
+            _syncTimer = 0f;
+            BroadcastState();
         }
     }
 
-    public override void LateUpdate()
+    protected override void OnPhaseEntered(BellDropPhase phase)
     {
-        if (_seenPhase != Bell.Phase)
+        if (phase != BellDropPhase.Landed)
         {
-            _seenPhase = Bell.Phase;
-            _phaseTime = 0f;
-            OnPhaseEntered(Bell.Phase);
+            base.OnPhaseEntered(phase);
+            return;
         }
-        _phaseTime += Time.deltaTime;
-        base.LateUpdate();
+        if (Helper.IsHost()) SpawnLandingBang();
+        else base.OnPhaseEntered(phase);
+        FloatingText.Say(Info, "Extraction bell active. Thirty seconds. Load cargo.", AnnouncementColor);
     }
 
-    public void PullUp(bool fast)
+    private float DropDelayFromUid()
     {
-        if (Bell.Phase == CollectionBellPhase.Ascending) return;
-        Bell.Phase = CollectionBellPhase.Ascending;
-        Bell.FastAscent = fast;
-        CollectionBellSync.Broadcast(Bell);
-    }
-
-    protected override Vector3 SpriteOffset
-    {
-        get
+        uint hash = 2166136261;
+        string uid = Info.uid;
+        for (int i = 0; i < uid.Length; i++)
         {
-            switch (Bell.Phase)
-            {
-                case CollectionBellPhase.Dropping:
-                    float drop = Mathf.Clamp01(_phaseTime / DropDuration);
-                    return new Vector3(0f, DropHeight * (1f - drop * drop), 0f);
-                case CollectionBellPhase.Ascending:
-                    float rise = Mathf.Clamp01(_phaseTime / AscendDurationForPhase);
-                    return new Vector3(0f, AscendHeight * rise * rise, 0f);
-                default:
-                    return Vector3.zero;
-            }
+            hash ^= uid[i];
+            hash *= 16777619;
         }
+        return Mathf.Lerp(MinDropSeconds, MaxDropSeconds, (hash & 0xFFFF) / 65535f);
     }
 
-    private void OnPhaseEntered(CollectionBellPhase phase)
+    private void SpawnLandingBang()
     {
-        switch (phase)
-        {
-            case CollectionBellPhase.Landed:
-                if (Helper.IsHost())
-                {
-                    LandingBang.IgnoreUid = Info.uid;
-                    Projectile.Spawn(transform.position + Vector3.up * 0.4f, transform.position + Vector3.forward,
-                        LandingBang, HitboxType.All, _bangSource);
-                    LandingBang.IgnoreUid = null;
-                }
-                else
-                {
-                    Audio.PlaySFX(SfxID.Thunder, transform.position);
-                    ScreenShake.Shake(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
-                }
-                FloatingText.Say(Info, "Extraction bell active. Thirty seconds. Load cargo.", AnnouncementColor);
-                break;
-
-            case CollectionBellPhase.Ascending:
-                Audio.PlaySFX(SfxID.Thunder, transform.position);
-                if (Bell.FastAscent)
-                    ScreenShake.Shake(FastAscendShakeSpeed, FastAscendShakeStrength, FastAscendShakeDuration);
-                else
-                    ScreenShake.Shake(AscendShakeSpeed, AscendShakeStrength, AscendShakeDuration);
-                break;
-        }
-    }
-
-    private void FinishAscent()
-    {
-        Dive.BankExtracted();
-        if (World.IsInWorldBounds(Info.position))
-            World.Inst[World.GetChunkCoordinate(Info.position)].StaticEntity.Remove(Info);
-        Info.Destroy();
+        LandingBang.IgnoreUid = Info.uid;
+        Projectile.Spawn(transform.position + Vector3.up * 0.4f, transform.position + Vector3.forward,
+            LandingBang, HitboxType.All, _bangSource);
+        LandingBang.IgnoreUid = null;
     }
 }

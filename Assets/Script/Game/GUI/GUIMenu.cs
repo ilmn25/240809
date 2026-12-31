@@ -35,12 +35,17 @@ public partial class GUIMenu
         (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Moon || _returnScreen == MenuScreen.MoonDetail || _returnScreen == MenuScreen.Upgrades));
 
     private int _moonIndex;
+    private int _signalVersion = -1;
     private int _moonDetailIndex;
 
     public void Show(bool isShow)
     {
         Showing = isShow;
-        if (!isShow) _scrollTask?.Stop();
+        if (!isShow)
+        {
+            _scrollTask?.Stop();
+            BellSignal.Cancel();
+        }
         if (Main.GUIMenu != null)
             Main.GUIMenu.gameObject.SetActive(isShow);
         if (isShow) Render();
@@ -70,7 +75,7 @@ public partial class GUIMenu
         Show(true);
     }
 
-    public void OpenHub()
+    public void OpenTerminal()
     {
         _screen = MenuScreen.Hub;
         Show(true);
@@ -133,6 +138,8 @@ public partial class GUIMenu
         }
 
         if (!Showing) return;
+
+        if (_screen == MenuScreen.Hub && BellSignal.Version != _signalVersion) RenderLive();
 
         if (_screen == MenuScreen.Join)
         {
@@ -265,10 +272,8 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Hub:
-                if (n == 1) ConfirmLanding();
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
-                else if (n == 4) HubBellAction();
+                if (World.IsHub) SelectHubTerminal(n);
+                else SelectDiveTerminal(n);
                 break;
 
             case MenuScreen.Moon:
@@ -406,7 +411,7 @@ public partial class GUIMenu
     private void Render()
     {
         _scrollTask?.Stop();
-        Main.GUIMenu.text = BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : "");
+        RenderLive();
         float mult = Settings.ScrollSpeeds[Settings.Inst.ScrollSpeedIndex];
         int speed = Mathf.RoundToInt(1150 * mult);
         _scrollTask = TextScroller.HandleScroll(Main.GUIMenu, speed: speed);
@@ -415,6 +420,12 @@ public partial class GUIMenu
     private void RenderNoScroll()
     {
         _scrollTask?.Stop();
+        RenderLive();
+    }
+
+    private void RenderLive()
+    {
+        _signalVersion = BellSignal.Version;
         Main.GUIMenu.text = BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : "");
     }
 
@@ -449,7 +460,7 @@ public partial class GUIMenu
             MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Settings\n3 > Quit Game",
             MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.Hub => Header("Terminal") + RenderHub(),
+            MenuScreen.Hub => Header("Terminal") + BellSignal.Text() + "\n\n" + RenderTerminal(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
             MenuScreen.MoonDetail => Header(Moons.All[_moonDetailIndex].Name) + RenderMoonDetail(),
             MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
@@ -607,31 +618,101 @@ public partial class GUIMenu
         return options + "\n\nIP: " + Server.HostEndpoint() + "\n" + copy;
     }
 
-    private string RenderHub()
+    private string RenderTerminal() => World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
+
+    private string RenderHubTerminal()
     {
         string extract = !CollectionBell.HasBell
-            ? "4 > Call Deposit Bell\n"
+            ? "4 > Ping · Call Deposit Bell\n"
             : Dive.Cargo > 0
-                ? $"4 > Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
-                : "4 > Extract (bell empty)\n";
+                ? $"4 > Ping · Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
+                : "4 > Ping · Extract (bell empty)\n";
         Moon moon = Moons.All[_moonIndex];
         string locked = Save.Inst.IsUnlocked(moon) ? "" : " (locked)";
-        return "1 > Land\n" +
+        return "1 > Ping · Land\n" +
                "2 > Moon: " + moon.Name + locked + "\n" +
                "3 > Upgrades\n" +
                extract;
     }
 
-    private void HubBellAction()
+    private string RenderDiveTerminal()
     {
         if (!CollectionBell.HasBell)
+            return "1 > Ping · Call Extraction Bell\n2 > Ping · Surface\n";
+
+        string hold = $"Extraction bell out · {Trade.Format(Dive.Cargo)} in its hold";
+        float countdown = CollectionBell.Countdown;
+        if (countdown > 0f) hold += $" · {Mathf.CeilToInt(countdown)}s";
+        return hold + "\n1 > Ping · Surface\n";
+    }
+
+    private void SelectHubTerminal(int n)
+    {
+        if (n == 1) PingLanding();
+        else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
+        else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
+        else if (n == 4) PingHubBell();
+    }
+
+    private void SelectDiveTerminal(int n)
+    {
+        if (CollectionBell.HasBell)
         {
-            Audio.PlaySFX(SfxID.Text);
-            CollectionBell.CallExtract();
-            ShowToast("Deposit bell called.");
+            if (n == 1) PingSurface();
             return;
         }
-        ExtractBell();
+        if (n == 1) PingExtractionBell();
+        else if (n == 2) PingSurface();
+    }
+
+    private void PingLanding()
+    {
+        Moon moon = Moons.All[_moonIndex];
+        if (!Save.Inst.IsUnlocked(moon)) { ShowLocked(moon); return; }
+        if (!Save.Inst.CanAfford(moon.Cost)) { ShowNoFunds(moon.Name, moon.Cost); return; }
+        Audio.PlaySFX(SfxID.Text);
+        int index = _moonIndex;
+        BellSignal.Send($"land · {moon.Name}", () => ConfirmLanding(index));
+    }
+
+    private void PingHubBell()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        if (!CollectionBell.HasBell)
+        {
+            BellSignal.Send("call deposit bell", () =>
+            {
+                CollectionBell.CallExtract();
+                ShowToast("Deposit bell called.");
+            });
+            return;
+        }
+        if (Dive.Cargo <= 0)
+        {
+            ShowToast("The bell is empty.");
+            return;
+        }
+        BellSignal.Send($"extract {Trade.Format(Dive.ExtractValue)}", ExtractBell);
+    }
+
+    private void PingExtractionBell()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("call extraction bell", () =>
+        {
+            CollectionBell.CallExtract();
+            ShowToast("Extraction bell called.");
+        });
+    }
+
+    private void PingSurface()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("surface", () =>
+        {
+            Show(false);
+            Dive.Leave();
+        });
     }
 
     private void ExtractBell()
@@ -729,9 +810,11 @@ public partial class GUIMenu
     private static string UpgradeCost(bool maxed, int cost) =>
         maxed ? "MAX" : Trade.Colored(Trade.Format(cost), Save.Inst.CanAfford(cost));
 
-    private void ConfirmLanding()
+    private void ConfirmLanding(int index)
     {
-        Moon moon = Moons.All[_moonIndex];
+        if (!Showing || !World.IsHub) return;
+        Moon moon = Moons.All[index];
+        _moonIndex = index;
         if (!Save.Inst.IsUnlocked(moon))
         {
             ShowLocked(moon);
@@ -748,11 +831,13 @@ public partial class GUIMenu
         TransitionTo(MenuScreen.Confirm);
     }
 
-    private void StartDive()
+    private void StartDive() => StartDive(_moonIndex);
+
+    private void StartDive(int index)
     {
         Show(false);
-        if (Helper.IsHost()) Dive.Launch(Moons.All[_moonIndex]);
-        else Intents.Send(IntentKind.LaunchDive, _moonIndex);
+        if (Helper.IsHost()) Dive.Launch(Moons.All[index]);
+        else Intents.Send(IntentKind.LaunchDive, index);
     }
 
     public void AutoStartNewGame()
