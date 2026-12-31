@@ -5,7 +5,7 @@ using UnityEngine;
 public partial class GUIMenu
 {
     private enum MenuScreen { Main, Host, Join, Hub, Moon, MoonDetail, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
-    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, BellArmor, Ship, NoFunds, Locked, NewGame }
+    private enum ConfirmAction { None, Save, Load, Keybind, Moon, BellArmor, Ship, NoFunds, Locked, NewGame }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
     private bool _transitioning;
@@ -380,10 +380,6 @@ public partial class GUIMenu
             _moonIndex = _confirmIndex;
             TransitionTo(MenuScreen.Hub);
         }
-        else if (_confirmAction == ConfirmAction.Land)
-        {
-            StartDive();
-        }
         else if (_confirmAction == ConfirmAction.NewGame)
         {
             _moonIndex = 0;
@@ -672,7 +668,7 @@ public partial class GUIMenu
         if (!Save.Inst.CanAfford(moon.Cost)) { ShowNoFunds(moon.Name, moon.Cost); return; }
         Audio.PlaySFX(SfxID.Text);
         int index = _moonIndex;
-        BellSignal.Send($"land · {moon.Name}", () => ConfirmLanding(index));
+        BellSignal.Send($"land · {moon.Name}", () => Land(index));
     }
 
     private void PingHubBell()
@@ -810,7 +806,7 @@ public partial class GUIMenu
     private static string UpgradeCost(bool maxed, int cost) =>
         maxed ? "MAX" : Trade.Colored(Trade.Format(cost), Save.Inst.CanAfford(cost));
 
-    private void ConfirmLanding(int index)
+    private void Land(int index)
     {
         if (!Showing || !World.IsHub) return;
         Moon moon = Moons.All[index];
@@ -825,13 +821,8 @@ public partial class GUIMenu
             ShowNoFunds(moon.Name, moon.Cost);
             return;
         }
-        Audio.PlaySFX(SfxID.Text);
-        _confirmAction = ConfirmAction.Land;
-        _returnScreen = MenuScreen.Hub;
-        TransitionTo(MenuScreen.Confirm);
+        StartDive(index);
     }
-
-    private void StartDive() => StartDive(_moonIndex);
 
     private void StartDive(int index)
     {
@@ -917,11 +908,6 @@ public partial class GUIMenu
         {
             Moon moon = Moons.All[_confirmIndex];
             return $"Travel to {moon.Name} for {Trade.Format(moon.Cost)}?\n1 > Yes\n2 > No";
-        }
-        if (_confirmAction == ConfirmAction.Land)
-        {
-            Moon moon = Moons.All[_moonIndex];
-            return $"Land on {moon.Name}?\n1 > Yes\n2 > No";
         }
         if (_confirmAction is ConfirmAction.BellArmor or ConfirmAction.Ship)
         {
