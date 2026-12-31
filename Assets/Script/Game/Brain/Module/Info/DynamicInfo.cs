@@ -66,7 +66,7 @@ public class DynamicInfo : Info
     [NonSerialized] private CoroutineTask _hitFlash;
  
     public const int FallDamage = 2;
-    public const float PlayerFallBackY = -20f;
+    public const float FallBackY = -15f;
     [NonSerialized] public Vector3 Velocity = Vector3.zero;
     [NonSerialized] public bool IsGrounded = false;
     [NonSerialized] public bool Burrowing = false;
