@@ -335,5 +335,6 @@ public enum ID
     Webbed,
     CollectionBell,
     CrashedBell,
-    Stargazer
+    Stargazer,
+    BroadcastBell
 }

@@ -342,6 +342,7 @@ public class Entity
                 AddStructure<OwlStatueMachine>(ID.OwlStatue, Vector3Int.one, Main.IndexCollide);
                 AddStructure<DivingBellMachine>(ID.DivingBell, new Vector3Int(2, 2, 2), Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<CollectionBellMachine>(ID.CollectionBell, new Vector3Int(2, 2, 2), Main.IndexSemiCollide, NavMap.Semi);
+                AddStructure<BroadcastBellMachine>(ID.BroadcastBell, new Vector3Int(2, 2, 2), Main.IndexSemiCollide, NavMap.Semi);
                 AddStructure<CrashedBellMachine>(ID.CrashedBell, new Vector3Int(2, 2, 2), Main.IndexSemiCollide, NavMap.Semi);
                 loot = new (ID.CrashedBell);
                 loot = new (ID.OwlStatue);

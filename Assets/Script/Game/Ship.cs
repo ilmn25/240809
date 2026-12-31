@@ -30,6 +30,7 @@ public static class Ship
         public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
         public Vector3Int CollectionBellCell => new Vector3Int(Origin.x - BellSize, TopY + 1, Origin.z + (Side - BellSize) / 2);
+        public Vector3Int BroadcastBellCell => new Vector3Int(Origin.x + Side, TopY + 1, Origin.z + (Side - BellSize) / 2);
 
         public bool ContainsColumn(int x, int z) =>
             x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
@@ -87,6 +88,17 @@ public static class Ship
         if (SavedLayout(World.Inst) is { } layout)
         {
             cell = layout.CollectionBellCell;
+            return true;
+        }
+        cell = default;
+        return false;
+    }
+
+    public static bool TryGetBroadcastBellCell(out Vector3Int cell)
+    {
+        if (SavedLayout(World.Inst) is { } layout)
+        {
+            cell = layout.BroadcastBellCell;
             return true;
         }
         cell = default;
@@ -183,7 +195,7 @@ public static class Ship
     {
         ItemInfo item => item.Persists,
         BlockInfo => false,
-        StructureInfo => info.id != ID.DivingBell && info.id != ID.CollectionBell,
+        StructureInfo => info.id != ID.DivingBell && info.id != ID.CollectionBell && info.id != ID.BroadcastBell,
         _ => false,
     };
 

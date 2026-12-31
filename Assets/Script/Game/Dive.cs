@@ -68,6 +68,7 @@ public static class Dive
     {
         Bell = null;
         CollectionBell.Reset();
+        BroadcastBell.Reset();
         Resolved = false;
         LastExtracted = false;
         LastCargo = 0;
@@ -108,6 +109,7 @@ public static class Dive
         Weather.Set(moon.Weathers[UnityEngine.Random.Range(0, moon.Weathers.Length)]);
         Saves.SaveGameNow();
         if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
+        BroadcastBell.PullUp();
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }
 

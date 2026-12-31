@@ -20,13 +20,11 @@ public class CollectionBellInfo : ContainerInfo
 
 public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
 {
-    private const float DropDuration = 0.9f;
+    private const float DropDuration = 0.4f;
     private const float DropHeight = 14f;
     private const float AscendDuration = 1.3f;
     private const float FastAscendDuration = 0.45f;
     private const float AscendHeight = 22f;
-    private const float HubLowerDuration = 1.6f;
-    private const float HubLowerHeight = 8f;
     private const float SyncInterval = 0.25f;
     private const float LandShakeSpeed = 120f;
     private const float LandShakeStrength = 0.55f;
@@ -38,6 +36,8 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
     private const float FastAscendShakeStrength = 0.65f;
     private const float FastAscendShakeDuration = 0.5f;
 
+    private static readonly Color AnnouncementColor = new Color(1f, 0.86f, 0.45f);
+
     private static readonly ExplosionProjectileInfo LandingBang = new ExplosionProjectileInfo
     {
         Damage = 90,
@@ -47,7 +47,9 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
         SpawnFireParticles = false,
         SplashParticle = Particles.HitDust,
         EnvironmentOnly = true,
-        BreaksBlocks = true,
+        AffectsStructures = true,
+        AffectsBells = false,
+        BreaksBlocks = false,
         ShakeSpeed = LandShakeSpeed,
         ShakeStrength = LandShakeStrength,
         ShakeDuration = LandShakeDuration,
@@ -57,7 +59,6 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
 
     private float _phaseTime;
     private float _syncTimer;
-    private float _lowerTime;
     private CollectionBellPhase _seenPhase;
 
     private CollectionBellInfo Bell => (CollectionBellInfo)Info;
@@ -80,12 +81,11 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
         base.OnStart();
         AddState(new InContainerState { Storage = ((ContainerInfo)Info).Storage });
         CollectionBell.Register(Bell);
-        if (!World.IsHub && Bell.Phase == CollectionBellPhase.Idle)
+        if (Bell.Phase == CollectionBellPhase.Idle)
             Bell.Phase = CollectionBellPhase.Dropping;
         _seenPhase = Bell.Phase;
         _phaseTime = 0f;
         _syncTimer = 0f;
-        _lowerTime = 0f;
     }
 
     public override void Unload()
@@ -104,7 +104,7 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
     public override void OnUpdate()
     {
         base.OnUpdate();
-        if (!Helper.IsHost() || World.IsHub || Dive.Resolved) return;
+        if (!Helper.IsHost() || Dive.Resolved) return;
 
         switch (Bell.Phase)
         {
@@ -149,8 +149,6 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
             OnPhaseEntered(Bell.Phase);
         }
         _phaseTime += Time.deltaTime;
-        if (World.IsHub && Bell.Phase == CollectionBellPhase.Idle && _lowerTime < HubLowerDuration)
-            _lowerTime += Time.deltaTime;
         base.LateUpdate();
     }
 
@@ -166,9 +164,6 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
     {
         get
         {
-            if (World.IsHub && Bell.Phase == CollectionBellPhase.Idle)
-                return new Vector3(0f, HubLowerHeight * (1f - Mathf.Clamp01(_lowerTime / HubLowerDuration)), 0f);
-
             switch (Bell.Phase)
             {
                 case CollectionBellPhase.Dropping:
@@ -200,6 +195,7 @@ public class CollectionBellMachine : BellMachine, IActionSecondaryInteract
                     Audio.PlaySFX(SfxID.Thunder, transform.position);
                     ScreenShake.Shake(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
                 }
+                FloatingText.Say(Info, "Extraction bell active. Thirty seconds. Load cargo.", AnnouncementColor);
                 break;
 
             case CollectionBellPhase.Ascending:

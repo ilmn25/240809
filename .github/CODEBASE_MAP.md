@@ -217,15 +217,17 @@ and is the ship terminal. `MobMachine.FindNearestAggroTarget` also targets the b
 and Call Extract. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
 ContainerInfo`, right-click opens a chest storage like the old bell) is the loot container: in the hub
 the terminal shows `4 > Call Deposit Bell` until one is called (`CollectionBell.CallExtract` >
-`Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it lowers from above; in a
+`Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it drops from above like the dive bell; in a
 dive Call Extract (`IntentKind.CallExtract` > `CollectionBell.ServerCallExtract`) drops one at a random 2x2
-ground cell near spawn. Phase (`Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
+ground cell about 12 blocks from the ship edge. Phase (`Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
 on the info and host broadcasts them via `CollectionBellSync`; the machine drives the drop/rise visual
-(`StructureMachine.SpriteOffset`), landing bang (`ExplosionProjectileInfo` with `EnvironmentOnly`,
-`BreaksBlocks`, no `Ignites`), screen shake + thunder and a `FloatingText` landmark while
-`Landed`/`Ascending`. `Dive.Cargo` is `CollectionBell.Cargo` and `Dive.QuotaProgress` adds it live while
+(`StructureMachine.SpriteOffset`, fast 0.4s drop), landing bang (`ExplosionProjectileInfo` with
+`EnvironmentOnly`, `AffectsStructures = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
+`Ignites`: damages nearby non-bell structures without cratering terrain or killing the ship bell),
+screen shake + thunder, a `FloatingText` landing bark (`Extraction bell active. Thirty seconds. Load
+cargo.`) and a `FloatingText` landmark while `Landed`/`Ascending`. `Dive.Cargo` is `CollectionBell.Cargo` and `Dive.QuotaProgress` adds it live while
 unresolved, so depositing bumps the quota (`GUIMain.UpdateQuotaBounce` punches `GUIRaid`/`GUIBell`).
-`CollectionBell.CountdownSeconds` (60s) -> host `FinishAscent` banks cargo minus the `Extraction fee`
+`CollectionBell.CountdownSeconds` (30s, both hub and dive) -> host `FinishAscent` banks cargo minus the `Extraction fee`
 (`Dive.ExtractionFeeRate`: 25% in a dive, 10% in the hub); `Dive.Leave` > host `Resolve` pulls the bell up
 fast (`PullUp(true)`) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
 `Dive.ServerLeave`); hub `Terminal` screen `4 > Extract` (`GUIMenu.ExtractBell` > `Dive.Extract`) banks
@@ -235,7 +237,7 @@ the hanging hub bell at the lower rate. `Dive` (`Game/Dive.cs`) values collectio
 loses the unbanked cargo, extraction banks `ExtractionFee`-deducted payout into
 `Save.Credit`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
 (`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
-computes one `Layout` (origin/side, bell cell, hanging collection-bell cell) reused by `Build`, `Restore`, `Capture` and
+computes one `Layout` (origin/side, bell cell, hanging collection-bell cell, broadcast-bell cell) reused by `Build`, `Restore`, `Capture` and
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
 structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
@@ -253,7 +255,7 @@ is abandoned (no field reset; Next Dive creates a new `Save`). `Quota` and `Days
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
-`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`), so New Game starts a fresh company. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue (`Intermission.NewGameIntro`, a multi-page system briefing) is requested explicitly: `BeginNewGame` → `Server.StartHost(newGame: true)` → `Scene.LoadWorld(newGame)` → `Scene.Start(playIntro, newGame)` → `Intermission.Start(..., newGame)`; load/continue pass false. `Server.StartHost` assigns `id` via `SaveGameNow` immediately, so it must not be inferred from `id == null`.
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`), so New Game starts a fresh company. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission on a new game shows a randomly generated archived past-dive report (`DiveRecord.Generate`) via `Dialogue.ShowEventChain`; it is requested explicitly: `BeginNewGame` → `Server.StartHost(newGame: true)` → `Scene.LoadWorld(newGame)` → `Scene.Start(playIntro, newGame)` → `Intermission.Start(..., newGame)`; load/continue pass false. `Server.StartHost` assigns `id` via `SaveGameNow` immediately, so it must not be inferred from `id == null`. After the first hub landing (`Intermission.Play`, `newGame && World.IsHub`) the host spawns a `BroadcastBell` (`Game/BroadcastBell.cs`; `BroadcastBellMachine` / `BroadcastBellInfo : StructureInfo`) at `Ship.Layout.BroadcastBellCell` (opposite side of the pad from the collection bell): it drops like the extractor bell, barks its `Instructions` line by line via `FloatingText.Say` in corporate manual tone, then ascends and destroys itself. Phase and `FastAscent` live on the info and are synced by `BroadcastBellSync`; `Dive.Launch` calls `BroadcastBell.PullUp()` so a dive started mid-broadcast retracts the bell fast. It is excluded from ship capture.
 `DivingBellMachine` in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
 Moon / Upgrades / Extract, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
 to `Hub` on ESC); bank/quota/days live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +

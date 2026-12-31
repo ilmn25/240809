@@ -17,19 +17,6 @@ public static class Intermission
     private const float LandShakeSpeed = 160f;
     private const float LandShakeStrength = 2.5f;
 
-    private static readonly string[] NewGameIntro =
-    {
-        "Ship terminal online. Winch, chain, bell: nominal.",
-        "Welcome aboard, Delver. The company has a quota, and the deep will not meet it for you.",
-        "The diving bell is your terminal. Pick a moon at it and land; the bell comes down with you.",
-        "At the diving bell, call an extraction bell. It drops nearby — fill it with what the deep is worth.",
-        "It hauls back up after a minute, or surface at the diving bell to pull it up fast. The deep takes an extraction fee.",
-        "Between dives, call the collection bell from the terminal. Load it and extract before you land.",
-        "Night belongs to them. Fall in the dark and the unbanked cargo is lost.",
-        "Meet the quota before your days run out. Miss it, and the company finds someone else.",
-        "Try not to die. It's expensive.",
-    };
-
     public static void Start(bool playIntro = false, System.Action onLanded = null, bool newGame = false)
     {
         Busy = true;
@@ -47,7 +34,7 @@ public static class Intermission
         {
             Environment.Force(EnvironmentType.Dim);
             ScreenFade.FadeIn(1f, 0.3f);
-            Dialogue.ShowEventChain(NewGameIntro);
+            Dialogue.ShowEventChain(DiveRecord.Generate());
         }
 
         Gen.GenerateAllFor(World.Inst);
@@ -98,6 +85,11 @@ public static class Intermission
         Busy = false;
         onLanded?.Invoke();
         yield return new WaitForSeconds(LandFadeDelay);
+        if (newGame && World.IsHub)
+        {
+            yield return new WaitForSeconds(LandFadeDuration * 0.5f);
+            BroadcastBell.ShowInstructions();
+        }
         if (Save.Inst.current == GenType.Abyss)
         {
             BarkModule.OnLanding();

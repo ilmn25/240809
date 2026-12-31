@@ -11,6 +11,10 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public bool Ignites;
     /// <summary>Only damage structures and blocks, never mobs or players.</summary>
     public bool EnvironmentOnly;
+    /// <summary>Whether structure entities take environmental damage.</summary>
+    public bool AffectsStructures = true;
+    /// <summary>Whether company bells take environmental damage.</summary>
+    public bool AffectsBells = true;
     /// <summary>Structure uid the blast must not damage (the blast's own source).</summary>
     public string IgnoreUid;
     public bool BreaksBlocks;
@@ -57,8 +61,10 @@ public class ExplosionProjectileInfo : ProjectileInfo
                 Info info = ((Machine)target).GetModule<Info>();
                 if (IgnoreUid != null && info.uid == IgnoreUid) continue;
                 if (EnvironmentOnly && info is not StructureInfo) continue;
+                if (!AffectsBells && info is DivingBellInfo or CollectionBellInfo or BroadcastBellInfo) continue;
                 if (info is StructureInfo structure)
                 {
+                    if (!AffectsStructures) continue;
                     int damage = projectile.GetDamage(out bool crit);
                     structure.ApplyEnvironmentalDamage(damage, crit, projectile.SourceInfo);
                 }

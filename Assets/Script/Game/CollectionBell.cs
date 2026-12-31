@@ -2,11 +2,11 @@ using UnityEngine;
 
 public static class CollectionBell
 {
-    public const float CountdownSeconds = 60f;
+    public const float CountdownSeconds = 30f;
 
     private const int LandingAttempts = 32;
-    private const float MinLandingDistance = 4f;
-    private const float MaxLandingDistance = 10f;
+    private const float MinShipDistance = 11f;
+    private const float MaxShipDistance = 13f;
 
     public static CollectionBellInfo Current;
 
@@ -47,10 +47,11 @@ public static class CollectionBell
     private static bool TryFindLandingCell(World world, out Vector3Int cell)
     {
         Vector3Int spawn = world.SpawnPoint;
+        float shipRadius = world.ShipSide * 0.5f;
         for (int attempt = 0; attempt < LandingAttempts; attempt++)
         {
             float angle = UnityEngine.Random.value * Mathf.PI * 2f;
-            float distance = UnityEngine.Random.Range(MinLandingDistance, MaxLandingDistance);
+            float distance = shipRadius + UnityEngine.Random.Range(MinShipDistance, MaxShipDistance);
             int x = spawn.x + Mathf.RoundToInt(Mathf.Cos(angle) * distance);
             int z = spawn.z + Mathf.RoundToInt(Mathf.Sin(angle) * distance);
             if (!World.IsInWorldBounds(x, 0, z) || FootprintTouchesShip(world, x, z)) continue;
