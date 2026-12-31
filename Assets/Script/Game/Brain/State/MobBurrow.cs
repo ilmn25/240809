@@ -13,12 +13,18 @@ class MobBurrow : MobState
     private const float DustInterval = 0.12f;
 
     private readonly float _emergeTelegraph;
+    private readonly float _relocateMin;
+    private readonly float _relocateMax;
+    private readonly float _relocateSeparation;
     private CoroutineTask _task;
     private Collider _collider;
 
-    public MobBurrow(float emergeTelegraph = 0f)
+    public MobBurrow(float emergeTelegraph = 0f, float relocateMin = RelocateMin, float relocateMax = RelocateMax, float relocateSeparation = RelocateSeparation)
     {
         _emergeTelegraph = emergeTelegraph;
+        _relocateMin = relocateMin;
+        _relocateMax = relocateMax;
+        _relocateSeparation = relocateSeparation;
     }
 
     public override void OnEnterState()
@@ -113,6 +119,6 @@ class MobBurrow : MobState
     private Vector3 PickDestination(Vector3 origin)
     {
         Vector3 anchor = Info.Target != null && !Info.Target.Destroyed ? Info.Target.position : origin;
-        return BurrowSpot.Pick(origin, anchor, RelocateMin, RelocateMax, RelocateSeparation);
+        return BurrowSpot.Pick(origin, anchor, _relocateMin, _relocateMax, _relocateSeparation);
     }
 }

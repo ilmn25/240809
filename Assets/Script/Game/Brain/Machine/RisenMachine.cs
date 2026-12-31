@@ -5,6 +5,9 @@ public class RisenMachine : HostileMeleeMachine
     private const float RiseDepth = 2.5f;
     private const float SurfaceDuration = 7f;
     private const float EmergeTelegraph = 0.9f;
+    private const float EmergeMinRange = 2.5f;
+    private const float EmergeMaxRange = 4.5f;
+    private const float EmergeSeparation = 2f;
 
     private float _nextBurrow;
 
@@ -29,7 +32,7 @@ public class RisenMachine : HostileMeleeMachine
         base.OnStart();
         SnapToSurface();
         AddState(new MobRise(RiseDepth));
-        AddState(new MobBurrow(EmergeTelegraph));
+        AddState(new MobBurrow(EmergeTelegraph, EmergeMinRange, EmergeMaxRange, EmergeSeparation));
         SetState<MobRise>();
     }
 

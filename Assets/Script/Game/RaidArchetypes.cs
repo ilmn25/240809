@@ -9,8 +9,15 @@ public static class RaidArchetypes
     private const float BurrowDistanceMax = 9f;
     private const int BurrowSurfaceTolerance = 6;
     private const int UndeadGroupSize = 5;
+    private const int ThrallHordeMin = 3;
+    private const int ThrallHordeMax = 6;
 
-    public static int GroupSize(ID id) => id is ID.Undead ? UndeadGroupSize : 1;
+    public static int GroupSize(ID id) => id switch
+    {
+        ID.Undead => UndeadGroupSize,
+        ID.Thrall => Random.Range(ThrallHordeMin, ThrallHordeMax + 1),
+        _ => 1,
+    };
 
     private static RaidArchetype Of(ID id) => id switch
     {
@@ -22,18 +29,16 @@ public static class RaidArchetypes
         _ => RaidArchetype.Fighter,
     };
 
-    public static Info Spawn(ID id, PlayerInfo player, float angle)
+    public static int Spawn(ID id, PlayerInfo player, float angle)
     {
-        Info first = null;
         int groupSize = GroupSize(id);
         for (int i = 0; i < groupSize; i++)
         {
             float memberAngle = angle + i * (Mathf.PI * 2f / groupSize);
             Info info = Entity.Spawn(id, Placement(Of(id), player.Machine.transform.position, memberAngle));
             if (info is EnemyInfo enemy) enemy.Hunt(player);
-            if (first == null) first = info;
         }
-        return first;
+        return groupSize;
     }
 
     private static Vector3Int Placement(RaidArchetype archetype, Vector3 origin, float angle)

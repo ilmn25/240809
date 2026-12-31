@@ -272,8 +272,7 @@ public static class Raid
         for (int i = 0; i < count; i++)
         {
             ID id = WeightedPool.Pick(_waveRules.Mobs);
-            RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
-            _spawned += RaidArchetypes.GroupSize(id);
+            _spawned += RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
         }
     }
 
