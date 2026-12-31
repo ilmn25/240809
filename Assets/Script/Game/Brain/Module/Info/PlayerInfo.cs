@@ -126,7 +126,7 @@ public class PlayerInfo : MobInfo
     private float _coyoteTimer;
     public PlayerStatus PlayerStatus = PlayerStatus.Respawn;
 
-    [NonSerialized] private readonly List<MobInfo> _latchers = new();
+    [NonSerialized] private List<MobInfo> _latchers = new();
     [NonSerialized] public bool Latched;
     [NonSerialized] public bool Restrained;
     [NonSerialized] public float PanicUntil;
@@ -156,7 +156,8 @@ public class PlayerInfo : MobInfo
     public override void Initialize()
     { 
         base.Initialize(); 
-        _latchers.Clear();
+        if (_latchers == null) _latchers = new List<MobInfo>();
+        else _latchers.Clear();
         Latched = false;
         Restrained = false;
         PanicUntil = 0f;

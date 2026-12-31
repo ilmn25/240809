@@ -11,6 +11,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 - ~160 machine subclasses live in `Brain/Machine/`; almost all are thin config/state subclasses. Read base classes first, then grep the subclass by name.
 - Health scale: entity `HealthMax`, weapon/enemy `Damage`, healing and `Defense` are in half-heart points (2 = one heart; `GUIHealthBar` renders 2 units per icon with `GUIHeartHalf`). Structure `Health`/block `BreakCost`/`Breaking` and hunger are separate scales and are not half-hearts.
 - Every `Info` subclass that can be saved (structures, containers/converters, loose items) must carry `[Serializable]`; `BinaryFormatter` throws `SerializationException` on `Saves.SaveGameNow` (and kills the caller, e.g. quit-to-menu) if any type in the save graph lacks it. The attribute is not inherited, so mark intermediate abstract bases and concrete leaves.
+- Saved infos come back from `BinaryFormatter` without their constructors or field initializers, so a `[NonSerialized]` reference (`PlayerInfo._latchers`) is null on a continued load. A throw inside `Info.Initialize` aborts `EntityMachine.Initialize` before `AddModule(new StatusEffectModule())`, and every later update then NREs in `GetModule<StatusEffectModule>()`; re-init such fields in `Initialize`, as with `PlayerInfo.Backpack`.
 
 ## Core files
 
