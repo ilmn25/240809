@@ -24,13 +24,13 @@ public static class Server
         NetworkManager.singleton.spawnPrefabs.Add(networkPrefab);
     }
 
-    public static IEnumerator StartHost()
+    public static IEnumerator StartHost(bool newGame = false)
     {
         if (NetworkClient.isConnected)
             NetworkManager.singleton.StopClient();
 
         if (Save.Inst == null)
-            Save.Set(new Save(GenType.SuperFlat));
+            Save.Set(new Save(GenType.Ship));
 
         ScreenFade.FadeOut(0.5f);
         yield return new WaitForSeconds(0.7f);
@@ -42,7 +42,8 @@ public static class Server
 
         NetworkManager.singleton.StartHost();
         networkSpawned = false;
-        Scene.LoadWorld();
+        Scene.LoadWorld(newGame);
+        Saves.SaveGameNow();
         RegisterHandlers();
     }
 

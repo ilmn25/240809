@@ -9,5 +9,5 @@ public static class GenHelpBiome
     /// island coastline.
     /// </summary>
     public static BiomeType GetBiomeType(int x, int z)
-        => GenTopology.GetBiome(x, z);
+        => World.Inst is { GenType: GenType.Abyss } ? GenTopology.GetBiome(x, z) : BiomeType.Grass;
 }

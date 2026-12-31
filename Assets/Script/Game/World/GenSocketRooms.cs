@@ -22,12 +22,21 @@ public abstract class GenSocketRooms : Gen
     /// <summary>Salt for the deterministic layout seed.</summary>
     protected abstract string LayoutSalt { get; }
 
-    /// <summary>The rendered layout of the current world; valid from <see cref="BuildLayout"/> on.</summary>
-    protected DungeonPlan Plan { get; private set; }
+    protected readonly struct RoomLayout
+    {
+        public readonly DungeonPlan Plan;
+        public readonly int Width;
+        public readonly int Depth;
+        public readonly int Seed;
 
-    protected int LayoutWidth { get; private set; }
-    protected int LayoutDepth { get; private set; }
-    protected int LayoutSeed { get; private set; }
+        public RoomLayout(DungeonPlan plan, int width, int depth, int seed)
+        {
+            Plan = plan;
+            Width = width;
+            Depth = depth;
+            Seed = seed;
+        }
+    }
 
     public override Vector3Int GetSize() => new Vector3Int(20, 1, 20);
 
@@ -39,7 +48,7 @@ public abstract class GenSocketRooms : Gen
         return new Vector3Int(c, 2, c);
     }
 
-    protected override void GenChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    protected override void GenChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
         if (currentCoordinate.y != 0) return;
 
@@ -54,15 +63,14 @@ public abstract class GenSocketRooms : Gen
 
     /// <summary>Grows the layout and renders it — pastes every room's piece and carves
     /// the doorways between them.</summary>
-    protected void BuildLayout(World world)
+    protected RoomLayout BuildLayout(World world)
     {
-        LayoutWidth = world.Size.x * World.ChunkSize;
-        LayoutDepth = world.Size.z * World.ChunkSize;
-        // The salt keeps a world's layout stable for its save; the nonce is what makes a
-        // world rebuilt on every visit (the dungeon) draw a fresh layout each time.
-        LayoutSeed = unchecked((int)GetDeterministicOffset(LayoutSalt) ^ world.LayoutNonce);
-        Plan = DungeonLayout.Generate(LayoutWidth, LayoutDepth, MaxRooms, LayoutSeed,
-                                      RoomPieces, AnchorPiece);
-        DungeonLayout.Render(world, Plan);
+        int width = world.Size.x * World.ChunkSize;
+        int depth = world.Size.z * World.ChunkSize;
+        int seed = Gen.CreateWorldRandom(LayoutSalt).Next();
+        DungeonPlan plan = DungeonLayout.Generate(width, depth, MaxRooms, seed,
+                                                   RoomPieces, AnchorPiece);
+        DungeonLayout.Render(world, plan);
+        return new RoomLayout(plan, width, depth, seed);
     }
 }

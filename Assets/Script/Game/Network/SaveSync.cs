@@ -2,6 +2,13 @@ using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
+[System.Serializable]
+public class SaveSnapshot
+{
+    public Save save;
+    public World world;
+}
+
 /// <summary>
 /// Sent when a client first connects — transfers the entire Save object
 /// (all worlds / dimensions).
@@ -84,7 +91,7 @@ public static class SaveSync
     {
         if (!NetworkServer.active || conn == null || save == null) return;
 
-        byte[] bytes = Helper.SerializeObject(save);
+        byte[] bytes = Helper.SerializeObject(new SaveSnapshot { save = save, world = World.Inst });
         byte[][] chunks = Helper.SplitBytes(bytes, Server.MaxSnapshotChunkSize);
         int totalChunks = chunks.Length;
 
@@ -119,9 +126,7 @@ public static class SaveSync
     {
         if (!NetworkServer.active) return;
 
-        World world = Save.Inst.worlds[worldType];
-        if (world == null) return;
-
+        World world = World.Get(worldType);
         byte[] bytes = Helper.SerializeObject(world);
         byte[][] chunks = Helper.SplitBytes(bytes, Server.MaxSnapshotChunkSize);
         int total = chunks.Length;
@@ -153,11 +158,14 @@ public static class SaveSync
         if (_receivedChunks.Count < _expectedChunks) return;
 
         byte[] allBytes = FinishReceive();
-        Save save = Helper.DeserializeObject<Save>(allBytes);
+        SaveSnapshot snapshot = Helper.DeserializeObject<SaveSnapshot>(allBytes);
+        Save save = snapshot?.save;
         if (save == null) return;
 
         save.id = null;
+        save.current = snapshot.world != null ? snapshot.world.GenType : GenType.Ship;
         Save.Set(save);
+        if (snapshot.world != null) World.Adopt(snapshot.world);
         Scene.SwitchSave(save);
     }
 
@@ -174,7 +182,7 @@ public static class SaveSync
         World world = Helper.DeserializeObject<World>(allBytes);
         if (world == null) return;
 
-        Save.Inst.worlds[worldType] = world;
+        World.Adopt(world);
         ItemSync.Clear();
         EntitySync.ClearNonPlayers();
         Scene.SwitchWorldFromHost(worldType);

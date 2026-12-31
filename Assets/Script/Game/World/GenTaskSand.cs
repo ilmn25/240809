@@ -2,32 +2,30 @@ using UnityEngine;
 
 public class GenTaskSand : IGenTask
 {
-    private static float _x, _z, _value;
-    private static int _height;
     private const float Scale = 0.03f;
-    private static readonly float Offset = Gen.GetDeterministicOffset("Sand");
     private static int _id;
     private static int Sand => _id == 0 ? Block.ConvertID(ID.SandBlock) : _id;
     private const int VerticalScale  = World.ChunkSize;
 
     
-    public void RunChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    public void RunChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
+        float offset = Gen.GetDeterministicOffset("Sand");
+        int baseHeight = (world.Size.y - 3) * World.ChunkSize;
         for (int x = 0; x < World.ChunkSize; x++)
         {
-            _x = (currentCoordinate.x + x) * Scale + Offset;
+            float fx = (currentCoordinate.x + x) * Scale + offset;
 
             for (int z = 0; z < World.ChunkSize; z++)
             {
                 if (GenHelpBiome.GetBiomeType(currentCoordinate.x + x, currentCoordinate.z + z) != BiomeType.Desert) continue; 
-                _z = (currentCoordinate.z + z) * Scale + Offset;
-                _value = Mathf.PerlinNoise(_x, _z);
-                _height = Mathf.FloorToInt(_value * VerticalScale + (World.Inst.Size.y - 3) * World.ChunkSize);
+                float fz = (currentCoordinate.z + z) * Scale + offset;
+                int height = Mathf.FloorToInt(Mathf.PerlinNoise(fx, fz) * VerticalScale + baseHeight);
                 
                 for (int y = 0; y < World.ChunkSize; y++)
                 {
                     if (currentChunk[x, y, z] != 0 &&
-                        y + currentCoordinate.y > _height - 15)
+                        y + currentCoordinate.y > height - 15)
                     {
                         currentChunk[x, y, z] = Sand;
                     }

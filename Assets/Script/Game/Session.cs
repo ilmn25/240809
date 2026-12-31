@@ -12,6 +12,7 @@ public static class Session
         ReleasePlayers();
         ClearSync();
         World.UnloadWorld();
+        World.Clear();
         Ended?.Invoke();
     }
 

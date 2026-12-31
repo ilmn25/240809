@@ -24,35 +24,35 @@ public static class Intermission
         "The diving bell is your terminal. Pick a moon at it and land; the bell comes down with you.",
         "At the diving bell, call an extraction bell. It drops nearby — fill it with what the deep is worth.",
         "It hauls back up after a minute, or surface at the diving bell to pull it up fast. The deep takes an extraction fee.",
-        "Between dives the collection bell hangs beside the platform. Load it and extract from the terminal before you land.",
+        "Between dives, call the collection bell from the terminal. Load it and extract before you land.",
         "Night belongs to them. Fall in the dark and the unbanked cargo is lost.",
-        "Meet the quota before your landings run out. Miss it, and the company finds someone else.",
+        "Meet the quota before your days run out. Miss it, and the company finds someone else.",
         "Try not to die. It's expensive.",
     };
 
-    public static void Start(bool playIntro = false, System.Action onLanded = null)
+    public static void Start(bool playIntro = false, System.Action onLanded = null, bool newGame = false)
     {
         Busy = true;
         Weather.Stop();
-        new CoroutineTask(Play(playIntro, onLanded));
+        new CoroutineTask(Play(playIntro, onLanded, newGame));
     }
 
-    private static IEnumerator Play(bool playIntro, System.Action onLanded)
+    private static IEnumerator Play(bool playIntro, System.Action onLanded, bool newGame)
     {
         bool skip = Settings.Inst.SkipTitleScreen;
+        bool intro = newGame && !skip;
         Active = playIntro && !skip;
 
-        if (playIntro && !skip)
+        if (intro)
         {
             Environment.Force(EnvironmentType.Dim);
             ScreenFade.FadeIn(1f, 0.3f);
-            if (Save.Inst.id == null)
-                Dialogue.ShowEventChain(NewGameIntro);
+            Dialogue.ShowEventChain(NewGameIntro);
         }
 
-        GenerateWorlds();
+        Gen.GenerateAllFor(World.Inst);
 
-        if (playIntro && !skip)
+        if (intro)
             while (Dialogue.Showing) yield return null;
 
         if (!skip)
@@ -102,14 +102,6 @@ public static class Intermission
         {
             BarkModule.OnLanding();
             yield return ScreenShake.Decay(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
-        }
-    }
-
-    private static void GenerateWorlds()
-    {
-        foreach (var kv in Save.Inst.worlds)
-        {
-            Gen.GenerateAllFor(kv.Value);
         }
     }
 }

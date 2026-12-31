@@ -29,27 +29,23 @@ public class Scene
     public static readonly int LogicDistance = LogicRange * World.ChunkSize;
     public static bool Busy;
 
-    public static void SwitchWorld(GenType genType, Vector3Int? spawnPoint = null, bool fullSaveToClients = false)
+    public static void SwitchWorld(GenType genType, Vector3Int? spawnPoint = null, bool fullSaveToClients = false, Action onSwitched = null, bool resetDestination = false)
     {  
         if (Busy) return;
         Busy = true;
-        // The player machine survives the switch (Quit(false)), but its transform
-        // stays at the old world's coordinates until the new world finishes loading
-        // — where that column may be void/high and lethal. Grant spawn protection
-        // for the whole transition so players can't fall to their death.
         if (Save.Inst != null)
             foreach (PlayerInfo player in Save.Inst.players)
                 player?.GrantWorldSwitchProtection();
         _ = new CoroutineTask(SwitchOut(() => {
             Save.Inst.current = genType;
-            // Worlds that are rebuilt on every visit (the dungeon) are thrown away here,
-            // after the old one has unloaded, so this visit generates a fresh one.
-            if (Gen.Dictionary[genType].RegenerateOnVisit)
-                Save.Inst.worlds[genType] = new World(genType);
+            if (resetDestination || Gen.Dictionary[genType].RegenerateOnVisit)
+                World.Reset(genType);
+            World world = World.Get(genType);
             if (spawnPoint.HasValue)
-                Save.Inst.worlds[genType].SpawnPoint = spawnPoint.Value;
-            Gen.GenerateAllFor(Save.Inst.worlds[genType]);
+                world.SpawnPoint = spawnPoint.Value;
+            Gen.GenerateAllFor(world);
             Start(false);
+            onSwitched?.Invoke();
             if (!Helper.IsHost()) return;
             if (fullSaveToClients) SaveSync.BroadcastFullSave();
             else SaveSync.BroadcastWorldSwitch(genType);
@@ -139,19 +135,19 @@ public class Scene
         if (Busy) return;
         Busy = true;
         new CoroutineTask(Quit(true)).Finished += _ => {
-            Saves.Activate(save.id == null ? save : Saves.LoadFromDisk(save));
+            Save.Set(save);
             Start(false);
         };
     }
     
-    public static void LoadWorld()
+    public static void LoadWorld(bool newGame = false)
     {  
         if (Busy) return;
         Busy = true;
-        Start(true);
+        Start(true, newGame);
     }
     
-    private static void Start(bool playIntro = false)
+    private static void Start(bool playIntro = false, bool newGame = false)
     {
         Tutorial.Reset();
 
@@ -182,7 +178,7 @@ public class Scene
             Main.SceneMode = SceneMode.Game;
             Environment.Release();
             Busy = false;
-            Intermission.Start(playIntro, playIntro && Save.Inst.current == GenType.Ship ? (System.Action)Server.PrintJoinPrompt : null);
+            Intermission.Start(playIntro, playIntro && Save.Inst.current == GenType.Ship ? (System.Action)Server.PrintJoinPrompt : null, newGame);
         }
         Session.Start();
     }

@@ -33,7 +33,13 @@ public static class CollectionBell
 
     private static void HostCallExtract()
     {
-        if (World.IsHub || !Dive.InDive || Dive.Resolved || HasBell) return;
+        if (HasBell) return;
+        if (World.IsHub)
+        {
+            if (Ship.TryGetHubBellCell(out Vector3Int hubCell)) Entity.Spawn(ID.CollectionBell, hubCell);
+            return;
+        }
+        if (!Dive.InDive || Dive.Resolved) return;
         if (!TryFindLandingCell(World.Inst, out Vector3Int cell)) return;
         Entity.Spawn(ID.CollectionBell, cell);
     }

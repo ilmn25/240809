@@ -47,15 +47,14 @@ public class GenTaskEntity : IGenTask
     private const double DirtRockPileChance = 0.006;
     private const double DirtToadstoolChance = 0.003;
     private const double DirtCottonChance = 0.004;
-    private static readonly float PathOffset = Gen.GetDeterministicOffset("ForestPath");
     private const float PathScale = 0.02f;
     private const float PathWidth = 0.03f;
 
     /// <summary>Deterministic check for whether a world position lies on a clear path
     /// (a narrow winding band of Perlin noise) where no trees grow.</summary>
-    private static bool IsOnPath(int x, int z)
+    private static bool IsOnPath(int x, int z, float pathOffset)
     {
-        float noise = Mathf.PerlinNoise(x * PathScale + PathOffset, z * PathScale + PathOffset);
+        float noise = Mathf.PerlinNoise(x * PathScale + pathOffset, z * PathScale + pathOffset);
         return noise > 0.5f - PathWidth && noise < 0.5f + PathWidth;
     }
 
@@ -70,6 +69,7 @@ public class GenTaskEntity : IGenTask
     private void SpawnChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk, Vector3Int spawn)
     {
         System.Random rng = Gen.CreateChunkRandom("Entity", currentCoordinate);
+        float pathOffset = Gen.GetDeterministicOffset("ForestPath");
 
         // Structures placed by earlier world tasks (raider tent, headstone, outpost,
         // ...) live in chunk.StaticEntity but NOT in the terrain Map, so the surface
@@ -120,7 +120,7 @@ public class GenTaskEntity : IGenTask
                         if (currentChunk[x, y, z] == Forest)
                         {
                             // Forest biome: dense trees, but never on the clear paths.
-                            if (IsOnPath(position.x, position.z))
+                            if (IsOnPath(position.x, position.z, pathOffset))
                                 continue;
 
                             double chance = ForestTreeChance;

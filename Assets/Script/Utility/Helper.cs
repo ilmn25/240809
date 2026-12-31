@@ -11,6 +11,7 @@ public static class Helper
 {
     private static readonly string SavePath =
         System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "\\Downloads\\Save\\";
+    public static string SaveDirectory => SavePath;
     private const string SaveFormat = ".data";
     public static readonly BinaryFormatter BinaryFormatter = new BinaryFormatter();
 

@@ -4,82 +4,64 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-[Serializable]
 public class Saves
 {
-    public static Saves Inst; 
-    public readonly List<Save> List = new();
-    
+    private const string CompanyFolder = "Companies/";
+
+    public static Saves Inst;
+
+    public List<Save> List = new();
+
     public static void Initialize()
     {
-        Inst = Helper.FileLoad<Saves>("SaveList") ?? new();
-        bool shrunk = false;
-        foreach (Save entry in Inst.List)
-            shrunk |= entry.StripWorldData();
-        if (shrunk) SaveList();
-    }
-    public static void SaveList()
-    {
-        Helper.FileSave(Inst, "SaveList");
+        Inst = new Saves();
+        string root = Helper.SaveDirectory + CompanyFolder;
+        if (!Directory.Exists(root)) return;
+        foreach (string directory in Directory.GetDirectories(root))
+        {
+            Save save = Helper.FileLoad<Save>(CompanyFolder + Path.GetFileName(directory) + "/Save");
+            if (save != null) Inst.List.Add(save);
+        }
+        Inst.List.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
     }
 
     private static string NewId() => DateTime.Now.ToString("yyMMddHHmmssfff");
 
-    /// <summary>Removes a run's single save from the list and disk.</summary>
     public static void DeleteSave(string id)
     {
-        if (string.IsNullOrEmpty(id)) return;
+        if (string.IsNullOrEmpty(id) || Inst == null) return;
         Inst.List.RemoveAll(entry => entry.id == id);
-        Helper.DeleteSaveFolder(id);
-        SaveList();
+        Helper.DeleteSaveFolder(CompanyFolder + id);
     }
-    
+
     public static void SaveGame()
     {
         _ = new CoroutineTask(SaveGameCoroutine());
         IEnumerator SaveGameCoroutine()
-        { 
-            yield return new WaitForEndOfFrame();  
+        {
+            yield return new WaitForEndOfFrame();
             SaveGameNow();
         }
     }
 
     public static void SaveGameNow()
     {
-        if (Dive.Resolved) return;
-        CaptureLiveState();
         Save data = Save.Inst;
-        foreach (World world in data.worlds.Values) world.PurgeTransientItems();
-        if (string.IsNullOrEmpty(data.id)) data.id = NewId();
-        Inst.List.RemoveAll(entry => entry.id == data.id);
-        Inst.List.Add(data.ToListEntry());
-        Helper.FileSave(data, data.FilePath);
-        SaveList();
-        EntityItemLoad.OnChunkTraverse();
-    }
-
-    private static void CaptureLiveState()
-    {
-        Questmaster.Reset();
+        if (data == null || !Helper.IsHost() || !World.IsHub) return;
         Ship.Capture();
-        EntityStaticLoad.SnapshotActiveToChunks();
-        EntityItemLoad.UnloadWorld();
+        if (string.IsNullOrEmpty(data.id)) data.id = NewId();
+        Helper.FileSave(data, CompanyFolder + data.id + "/Save");
+        Inst.List.RemoveAll(entry => entry.id == data.id);
+        Inst.List.Add(data);
     }
 
-    public static Save LoadFromDisk(Save entry)
+    public static void LoadSave(Save entry)
     {
-        Save loaded = Helper.FileLoad<Save>(entry.FilePath);
+        Save loaded = Helper.FileLoad<Save>(CompanyFolder + entry.id + "/Save");
         if (loaded == null) throw new FileNotFoundException($"Save {entry.id} is missing.");
-        return loaded;
+        loaded.current = GenType.Ship;
+        Save.Set(loaded);
     }
-
-    public static void Activate(Save save)
-    {
-        Save.Set(save);
-        Main.PlayerInfo = save.players[0];
-    }
-
-    public static void LoadSave(Save entry) => Activate(LoadFromDisk(entry));
 }
 
 [Serializable]
@@ -89,10 +71,10 @@ public class Save
 
     public static void Set(Save save)
     {
+        if (!ReferenceEquals(Inst, save)) World.Clear();
         Inst = save;
-        Dive.Reset();
     }
-    public string FilePath => id + "\\Save";
+
     public string id;
     public int day = 1;
     public int wave;
@@ -101,16 +83,11 @@ public class Save
     public EnvironmentType weather = EnvironmentType.Sunrise;
     public WeatherPhenomena phenomena;
     public float windDirection;
-    public GenType current;
-    public int seed;
-    /// <summary>How many mobs spawn and whether hostiles spawn at all.</summary>
-    public MobDifficulty difficulty = MobDifficulty.Normal;
-    /// <summary>How much scenery the generator scatters over the surface.</summary>
-    public WorldDensity density = WorldDensity.Normal;
-    /// <summary>Extra enemy difficulty tiers added by the chosen moon.</summary>
-    public int enemyTierOffset;
-    /// <summary>Name of the moon this save was started on.</summary>
-    public string moonName;
+    [NonSerialized] public GenType current;
+    public int moonIndex;
+    public Moon Moon => Moons.All[moonIndex];
+    public MobDifficulty Difficulty => Moon.Difficulty;
+    public WorldDensity Density => Moon.Loot;
     public QuestState quest = new();
     public List<PlayerInfo> players = new();
     /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
@@ -118,8 +95,6 @@ public class Save
     public List<MobInfo> pets = new();
     public List<Info> shipStructures = new();
     public List<ShipBlock> shipBlocks = new();
-    public Dictionary<GenType, World> worlds = new();
-    public int playerCount;
 
     /// <summary>Which floor of the dungeon the current run is on (1 = first floor below
     /// the surface). Reset whenever a run starts from the surface.</summary>
@@ -127,27 +102,95 @@ public class Save
 
     public Save(){}
 
-    public int PlayerCount => players.Count > 0 ? players.Count : playerCount;
+    public int PlayerCount => players.Count;
 
-    public Save ToListEntry() => new()
-    {
-        id = id,
-        day = day,
-        seed = seed,
-        current = current,
-        playerCount = players.Count,
-    };
+    public const int DaysPerQuota = 3;
+    public const int MaxBellArmor = 3;
+    public const int PartySize = 3;
 
-    /// <summary>Drops world and player graphs so a save can be kept in the save list
-    /// as metadata only. Returns false when there was nothing to drop.</summary>
-    public bool StripWorldData()
+    private const float QuotaGrowth = 1.5f;
+    private const int BellArmorBaseCost = 5 * Item.ValueUnit;
+    private const int ShipBaseCost = 10 * Item.ValueUnit;
+    private const int BellBaseHealth = 60;
+    private const int BellHealthPerArmor = 350;
+
+    public int Credit;
+    public int BellArmor;
+    public int ShipLevel;
+    public int QuotaProgress;
+    public MoonUnlock Unlocked;
+
+    private int QuotaDay => day - 1;
+    public int Quota => QuotaFor(QuotaDay / DaysPerQuota);
+    public int DaysLeft => DaysPerQuota - QuotaDay % DaysPerQuota;
+    public static int QuotaFor(int index) =>
+        Mathf.RoundToInt(Dive.BaseQuota * Mathf.Pow(QuotaGrowth, index));
+
+    public int BellArmorCost => (BellArmor + 1) * BellArmorBaseCost;
+    public int ShipCost => (ShipLevel + 1) * ShipBaseCost;
+    public static int BellHealthFor(int armor) => BellBaseHealth + armor * BellHealthPerArmor;
+
+    public bool CanAfford(int cost) => Credit >= cost;
+
+    public bool Has(MoonUnlock unlock) => (Unlocked & unlock) == unlock;
+    public bool IsUnlocked(Moon moon) => moon.Unlock == MoonUnlock.None || Has(moon.Unlock);
+
+    public bool Unlock(MoonUnlock source)
     {
-        int playerTotal = players?.Count ?? 0;
-        if (playerTotal == 0 && (worlds == null || worlds.Count == 0)) return false;
-        playerCount = playerTotal;
-        players?.Clear();
-        worlds?.Clear();
-        shipBlocks?.Clear();
+        if (source == MoonUnlock.None || Has(source)) return false;
+        Unlocked |= source;
+        return true;
+    }
+
+    public void AddCredit(int amount)
+    {
+        if (amount <= 0) return;
+        Credit += amount;
+    }
+
+    public bool TryPay(int cost)
+    {
+        if (cost <= 0) return true;
+        if (Credit < cost) return false;
+        Credit -= cost;
+        return true;
+    }
+
+    public void Bank(int credits)
+    {
+        if (credits <= 0) return;
+        Credit += credits;
+        QuotaProgress += credits;
+    }
+
+    public void Spend(int cost)
+    {
+        if (cost <= 0) return;
+        Credit -= cost;
+    }
+
+    public bool TryBuyBellArmor() => TryBuy(ref BellArmor, MaxBellArmor, BellArmorCost);
+    public bool TryBuyShip() => TryBuy(ref ShipLevel, Ship.MaxLevel, ShipCost);
+
+    private bool TryBuy(ref int level, int max, int cost)
+    {
+        if (level >= max || !CanAfford(cost)) return false;
+        Spend(cost);
+        level++;
+        return true;
+    }
+
+    public bool CompleteDay()
+    {
+        bool deadline = QuotaDay % DaysPerQuota == DaysPerQuota - 1;
+        int quotaIndex = QuotaDay / DaysPerQuota;
+        day++;
+        if (!deadline) return false;
+        if (QuotaProgress >= QuotaFor(quotaIndex))
+        {
+            QuotaProgress = 0;
+            return false;
+        }
         return true;
     }
 
@@ -165,20 +208,10 @@ public class Save
     public Save(GenType gen)
     {
         current = gen;
-        seed = UnityEngine.Random.Range(1, 1000000);
-        worlds = new Dictionary<GenType, World>();
-        FillMissingWorlds(worlds);
+        Vector3 spawnPosition = Gen.Dictionary[gen].GetSpawnPoint();
 
-        Vector3 spawnPosition = worlds[gen].SpawnPoint;
-
-        for (int i = 0; i < DiveMeta.PartySize; i++)
+        for (int i = 0; i < PartySize; i++)
             players.Add(NewPlayer(i, spawnPosition));
-    }
-
-    public static void FillMissingWorlds(Dictionary<GenType, World> worlds)
-    {
-        foreach (GenType type in Enum.GetValues(typeof(GenType)))
-            if (!worlds.ContainsKey(type)) worlds[type] = new World(type);
     }
 
     public static PlayerInfo NewPlayer(int index, Vector3 position)
@@ -188,13 +221,7 @@ public class Save
         return player;
     }
 
-    public void SetMoon(Moon moon)
-    {
-        difficulty = moon.Difficulty;
-        density = moon.Loot;
-        enemyTierOffset = moon.EnemyTierOffset;
-        moonName = moon.Name;
-    }
+    public void SetMoon(Moon moon) => moonIndex = Array.IndexOf(Moons.All, moon);
 }
 
 [Serializable]

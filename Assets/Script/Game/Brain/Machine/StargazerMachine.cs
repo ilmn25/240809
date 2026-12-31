@@ -16,7 +16,7 @@ public class StargazerMachine : TravellerNPCMachine
     protected override void Interact(PlayerInfo payer)
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
-        if (DiveMeta.Inst != null && DiveMeta.Inst.Has(MoonUnlock.Stargazer))
+        if (Save.Inst != null && Save.Inst.Has(MoonUnlock.Stargazer))
         {
             options["Ask about the far moons"] = Line("\"You already carry the light of Lantern Reef. Keep it dry.\"");
         }
@@ -36,8 +36,8 @@ public class StargazerMachine : TravellerNPCMachine
 
     private void Reveal()
     {
-        if (DiveMeta.Inst == null) return;
-        DiveMeta.Inst.Unlock(MoonUnlock.Stargazer);
+        if (Save.Inst == null) return;
+        Save.Inst.Unlock(MoonUnlock.Stargazer);
         Audio.PlaySFX(SfxID.Notification, transform.position);
     }
 }

@@ -187,10 +187,11 @@ Guide instead takes 2 `Meat` for an escort.
 
 **Ship, diving bell and dive loop**
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
-`GenTaskSpawnStatue`: a `Ship.Side`-square (6 + 2 * `DiveMeta.ShipLevel`, max 14; always even so the 2x2 bell centres in it) unbreakable `ID.PlatformBlock`
+`GenTaskSpawnStatue`: a `Ship.Side`-square (6 + 2 * `Save.ShipLevel`, max 14; always even so the 2x2 bell centres in it) unbreakable `ID.PlatformBlock`
 block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingBellMachine` sits dead
 centre; in the hub a 2x2 `CollectionBellMachine` hangs beside the pad (`Ship.Layout.CollectionBellCell`,
-just off the platform edge, lowered when the hub loads; excluded from ship capture); the bell's 4 footprint columns above it are unbuildable (`Ship.AboveBell`, checked by `Terraform.IsPlaceableCell`); `GenTaskSpawnStatue` places the `OwlStatueMachine`
+just off the platform edge, spawned/lowered only when called from the hub terminal's `Call Deposit Bell`
+option — see below; excluded from ship capture); the bell's 4 footprint columns above it are unbuildable (`Ship.AboveBell`, checked by `Terraform.IsPlaceableCell`); `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /
 `GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Both the
 bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). Multi-cell structures: `Entity.FootprintOffset`
@@ -204,16 +205,20 @@ structure (the 2x2 bell sits exactly on a chunk boundary: cell 119 → centre 12
 chunks, so the bell's `InviteEntity` can open the centre chunk's `ActiveEntities` entry early with a
 throwaway list. `EntityStaticLoad.LoadEntitiesInChunk` therefore rebinds every existing entry's `Item1`
 to the chunk's real `StaticEntity` list and merges orphans; without that, unloading the bell's chunk
-dumped the info into the throwaway list and the bell vanished on return.
+dumped the info into the throwaway list and the bell vanished on return. `World.UnloadWorld` calls
+`EntityStaticLoad.UnloadWorld` (unloads and clears every `ActiveEntities` entry, not just chunks in
+`MapLoad.ActiveChunks`) so entries opened in unrendered chunks cannot leak across world switches;
+`ForgetEntity`/`UnloadEntitiesInChunk` tolerate a missing entry.
 The bell is a `BellMachine` (chain-rigged base, shared with the collection bell) and `DivingBellInfo` is a
 plain `StructureInfo` (`PlayerBuilt`, `operationType None`, unbreakable-ish threshold 99). There is no
 separate terminal structure: `DivingBellMachine.OnActionSecondary` barks `*click*` (`FloatingText.Say`)
 and is the ship terminal. `MobMachine.FindNearestAggroTarget` also targets the bell. In the hub it opens
-`GUIMenu.OpenHub`; in a dive (daytime, `Dive.CanLeave` = not `Environment.IsNightTime`) it offers Surface
+`GUIMenu.OpenHub`; in a dive (`Dive.CanLeave` = not `Raid.Active`) it offers Surface
 and Call Extract. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
 ContainerInfo`, right-click opens a chest storage like the old bell) is the loot container: in the hub
-`Ship.Build` hangs one beside the platform (`Layout.CollectionBellCell`, lowered from above); in a dive
-Call Extract (`IntentKind.CallExtract` > `CollectionBell.ServerCallExtract`) drops one at a random 2x2
+the terminal shows `4 > Call Deposit Bell` until one is called (`CollectionBell.CallExtract` >
+`Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it lowers from above; in a
+dive Call Extract (`IntentKind.CallExtract` > `CollectionBell.ServerCallExtract`) drops one at a random 2x2
 ground cell near spawn. Phase (`Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
 on the info and host broadcasts them via `CollectionBellSync`; the machine drives the drop/rise visual
 (`StructureMachine.SpriteOffset`), landing bang (`ExplosionProjectileInfo` with `EnvironmentOnly`,
@@ -228,54 +233,85 @@ the hanging hub bell at the lower rate. `Dive` (`Game/Dive.cs`) values collectio
 `Trade.Worth(Storage)` (`Cargo`). `Resolve(bool)` ends the landing: `Dive.Fail` (party wipe via
 `PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy` / `DivingBellMachine.OnUpdate` host)
 loses the unbanked cargo, extraction banks `ExtractionFee`-deducted payout into
-`DiveMeta.Credit`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
+`Save.Credit`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
 (`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
 computes one `Layout` (origin/side, bell cell, hanging collection-bell cell) reused by `Build`, `Restore`, `Capture` and
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
 structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
 pad is lost). Buying the Ship or Bell armor upgrade from the terminal calls `Ship.RebuildHub` (`Capture` >
-`ResetHub` > `Scene.SwitchWorld(GenType.Ship)`) so the wider pad and the re-armed bell appear in the hub
-immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file `DiveMeta`) also runs the quota: every
-`LandingsPerQuota` (3) ended landings (extract or wipe) `CompleteLanding` checks `QuotaProgress >= Quota`
-(starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it advances `QuotaIndex`, missing it `Reset`s
-`DiveMeta` (credit/upgrades/ship cleared, company over, `Dive.QuotaMissed`). Credit is a single abstract number on `DiveMeta.Credit` (no currency items, no enemy drops); `Trade.CanAfford`/`TryPay` and `Trade.Give` read/write it, and `DiveMeta.CanAfford`/`Spend`/`TryBuy*` operate on it directly. `RaidHud`'s CREDIT line shows `DiveMeta.Credit` directly. `Resolve` broadcasts
+`Scene.SwitchWorld(GenType.Ship, resetDestination: true)`) so the wider pad and the re-armed bell appear in the hub
+immediately instead of on the next landing. `Scene.SwitchWorld` resets the destination world inside the
+post-unload callback (`resetDestination` or `RegenerateOnVisit`), never before `SwitchOut`, so
+`World.UnloadWorld` always writes active entities into the outgoing world's chunks. `Save` also runs the quota: every
+`DaysPerQuota` (3) ended landings (extract or wipe) `CompleteDay` advances `day` and checks
+`QuotaProgress >= QuotaFor(index)` (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it keeps
+the company, missing it deletes the company (`Saves.DeleteSave`, `Dive.QuotaMissed`) and the old `Save`
+is abandoned (no field reset; Next Dive creates a new `Save`). `Quota` and `DaysLeft` are derived from
+`day` (`(day-1)/DaysPerQuota`), `Difficulty`/`Density` from `Moon`; no stored `QuotaIndex`/`DaysLeft`/
+`difficulty`/`density` fields. Credit is a single abstract number on `Save.Credit` (no currency items, no enemy drops); `Trade.CanAfford`/`TryPay` and `Trade.Give` read/write it, and `Save.CanAfford`/`Spend`/`TryBuy*` operate on it directly. `RaidHud`'s CREDIT line shows `Save.Credit` directly. `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
-`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue (`Intermission.NewGameIntro`, a multi-page system briefing) only shows when `Save.Inst.id == null` (brand-new run).
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`), so New Game starts a fresh company. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue (`Intermission.NewGameIntro`, a multi-page system briefing) is requested explicitly: `BeginNewGame` → `Server.StartHost(newGame: true)` → `Scene.LoadWorld(newGame)` → `Scene.Start(playIntro, newGame)` → `Intermission.Start(..., newGame)`; load/continue pass false. `Server.StartHost` assigns `id` via `SaveGameNow` immediately, so it must not be inferred from `id == null`.
 `DivingBellMachine` in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
 Moon / Upgrades / Extract, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
-to `Hub` on ESC); bank/quota/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
+to `Hub` on ESC); bank/quota/days live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
 `RaidHud.Status`; the QUOTA line reads `Dive.QuotaProgress` (banked + unbanked `Dive.Cargo` while the
 dive is unresolved) so progress updates live), bell HP and the extraction countdown live in the sibling
 `GUIBell` HUD (`BellHud.Text`, wired as `Main.GUIBell`); both stay visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
 terminal menu; `Land` calls
 `Dive.Launch(moon)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
-`Dive.Resolve`: extraction banks cargo, wipe loses it; `CompleteLanding` quota miss resets `DiveMeta`
-and shows the Death screen (terminal). Otherwise `ReturnToHub` refills the party to `PartySize`,
-`Ship.ResetHub` rebuilds a fresh hub world from `Save.shipStructures`, and switches to `Ship`
-with a full-save resend to clients (roster changes). `Ship.Build` places the hub spawn on a clear
+`Dive.Resolve`: extraction banks cargo, wipe loses it; `CompleteDay` quota miss deletes the save and
+shows the Death screen (terminal). Otherwise `ReturnToHub` refills the party to `PartySize` and
+switches to `Ship` with `resetDestination: true` (fresh hub world from `Save.shipStructures`) and a
+full-save resend to clients (roster changes). `Ship.Build` places the hub spawn on a clear
 pad corner and uses `spawn.y - 1` as the pad floor when `world.GenType == GenType.Ship`;
 Fall-off-map: `GroundMovementModule` tracks each entity's `DynamicInfo.LastGroundPosition` (grounded, `Velocity.y == 0`, `y >= 0`) and, when `y < DynamicInfo.FallBackY` (`-15`, shared by players and entities), calls `DynamicInfo.FallBackToGround` (teleports to the last ground spot, plays `HitSfx`, `-2` HP via `ApplyDamage`); `Scene.RecoverFallenPlayers` (hub) uses the same threshold and helper. Void damage has no `OnHitInternal`, so the SFX is played inside `FallBackToGround`, not by the hit path. `ViewPort.HandlePlayerFollow` clamps the viewport `y` to `MinDepth` (`0`, world bottom) so a falling entity leaves the screen before the fall-back fires. `Scene.Start`
 calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/`Resolve` to the
 Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
-`DiveMeta.Credit` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
-`Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Moon data
-(`MoonUnlock` flags on `DiveMeta.Unlocked`, cleared by `DiveMeta.Reset`): `Trench`←tune `OldRadio`
+`Save.Credit` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`) and `moonIndex` filling
+`Save`; each `Moon` carries an `EnemyTier` and a `Weathers` list, and `MoonEnemyPool` builds the
+weighted raid/boss pool from one shared tiered catalog (tiers below the moon attenuate by 0.55 per
+tier, higher tiers by 0.1, min weight 0.02) so easier mobs still appear on harder moons; ambient
+hostile `Wildlife` uses `MoonEnemyPool.Allows` (tier <= moon+1); `Dive.Launch` rolls the landing's
+fixed `WeatherPhenomena`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Moon data
+(`MoonUnlock` flags on `Save.Unlocked`, cleared by `Save.Reset`): `Trench`←tune `OldRadio`
 interact; `Bone Fen`←search `Bookshelf`; `Abyssal Deep`←inspect world-gen `CrashedBell`
 (`GenTaskCrashedBell`); `Lantern Reef`←ask `Stargazer` NPC (`EncounterDirector` petitioner). `GUIMenu`
 Moon list → `MoonDetail` shows `Moon.Flavor` and `MoonUnlocks.HintFor`; locked moons blocked in
 `PickMoon`/`ConfirmLanding`/`Dive.Launch`. Party size
-is fixed (`DiveMeta.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
-the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Dive.Reset`; the Death
-screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save: `SaveGameNow`
-assigns `Save.id` on the first save and reuses it to replace that id's file/list entry (no save piling);
-`Dive.Resolve` deletes the run's save via `Saves.DeleteSave` and resolved runs refuse to autosave
-(`SaveGameNow` bails on `Dive.Resolved`), so death can't be reloaded. Closing the app mid-run
-(Alt+F4) deletes the run's save (`Main.OnApplicationQuit` > `Saves.DeleteSave`) instead of autosaving.
+is fixed (`Save.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
+the Maw (`MawQuota`, pit, door, world, entrance, facility). `Scene.Start` calls `Dive.Reset`; the Death
+screen offers Next Dive/Load/Main Menu and reports the result. Company saves (`Saves`): binary
+`Companies/<id>/Save` file per company; `Saves.List` holds the loaded `Save`s found by scanning
+`Companies/` (no index file, no separate slot summary); company meta (credit/quota/upgrades/unlocks)
+lives directly on `Save`. Worlds are runtime-only: `World.Cache` (in `World.cs`) holds visited
+worlds, `World.Inst` = `World.Get(Save.Inst.current)`, `World.Reset` replaces a world
+(`RegenerateOnVisit`, hub reset, dive launch), `World.Adopt` installs a client/console world,
+`World.Clear` runs when the active save changes (`Save.Set`) or a session ends (`Session.End`);
+only the current world is generated (`Gen.GenerateAllFor(World.Inst)` in `Intermission`).
+Worldgen inputs are `Save.Inst` (`density`/`dungeonDepth`) plus the generated `World` itself; each
+`World` instance rolls its own random `Seed` in its constructor (no company/save seed — a fresh
+Abyss/hub/dungeon world means a fresh layout, Lethal Company style; cached worlds keep their seed
+and are sent to clients inside the serialized `World`). `Gen` singletons cache their `IGenTask`
+pipeline once (`Tasks` must not allocate per chunk), `Gen.GetDeterministicOffset`/`Create*Random`
+derive from `World.Inst.Seed` and cache per (salt, seed), `GenSocketRooms.BuildLayout` derives its
+full-entropy layout seed from `CreateWorldRandom(LayoutSalt)` and returns a `RoomLayout` instead of
+storing per-run state on the shared `Gen` singleton, `IGenTask.RunChunk` takes the `World`, and
+`GenTopology` caches on (seed, bounds) — only Abyss uses it (`GenHelpBiome.GetBiomeType` returns
+`Grass` outside Abyss, so runtime biome queries in Backrooms/Dungeon cannot regenerate or clobber
+Abyss topology).
+`MapLoad` chunk mesh loads capture `World.Inst` before `Task.Run` and discard the result if the
+world changed during the await.
+Saving is hub-only and explicit: `SaveGameNow` ignores non-hub/non-host calls, captures the hub ship,
+writes the company; called at host start (`Server.StartHost`), dive launch, hub return
+(`Dive.ReturnToHub` `Scene.SwitchWorld` `onSwitched`), upgrade purchase, terminal extract, and
+hub pause/autosave/quit; mid-dive pause Save is blocked; quit/Alt+F4 keeps the last hub save
+(`Main.OnApplicationQuit`), quota miss deletes the company (`Saves.DeleteSave`). Multiplayer
+`SaveSync` sends a `SaveSnapshot` (company `Save` + current `World`) via BinaryFormatter.
 
 **Adding feedback/effects**
 Local player feedback belongs in `Terraform.PlaceFeedback`; replicated particles use `Particle.Create` (host enqueues via `EffectSync`). Don't emit synced particles from hooks that run on every peer (`World.SetBlock`, `EntitySync` receive) or they double-spawn.
@@ -379,7 +415,7 @@ blocks the player (`PlayerInfo.OnUpdate` freezes movement, `Control`/`Terraform`
 leap-and-latch attack that calls `ILatcher.Latch` on contact. A latched `EnemyInfo` skips `Retaliate` so other players can
 damage it without knocking it off; death/unload exits `MobLatched` and clears the victim. `LatchingMachine.Release` flees for
 a short cooldown; `TickMachine` drains 1 HP/s while latched without restraining. Both spawn ambiently at night via `Wildlife`
-and in raids via `Raid.Enemies` (difficulty 6); Tick uses `Maggot.png` copied as `Tick.png` as a placeholder sprite.
+and in raids via the current moon's `Moon.Enemies` pool; Tick uses `Maggot.png` copied as `Tick.png` as a placeholder sprite.
 
 **Squad-pressure enemies**
 These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small machine.
@@ -414,15 +450,15 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 (weather + day cycle) and `Raid.Run`. `Main.GameOver` (death fade) sets `SceneMode.GameOver`; `Main.LeaveGame` (teardown, disconnect) sets `SceneMode.Menu`.
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
 The hub (`World.IsHub`) hides ambient `EnvParticle`s; `Scene.SwitchOut` activates `EnvParticles.Fall` when leaving the hub and ramps its emission 0→250 until the fade to black completes, then hides it.
-`Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in. `Environment.Cycle`'s inner countdown loops bail on `CyclePaused` (hub/creative/peaceful) so switching from the Abyss to the hub clears the leftover `NightCountdown` instead of carrying the raid countdown into the hub; `Raid.Visible` also excludes `World.IsHub`.
-`Environment.CalmDays` (day <= 3) suppresses NewMoon and storm/wind/rain/snow phenomena (`Weather.Roll` keeps only `Leaf`);
-raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (Thrall 0 … Vampire 22); the enemies within ±1 of `(day - 1) / DaysPerDifficulty` share `CurrentShare` (0.8) of the pool, and the remaining 20% goes to easier enemies with an `EasierFalloff` (0.45) per index — no enemy more than one index above the current day ever spawns; raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndRaid` spawns no bonus structures. Day-5 pool carries the wall-bypassing mobs: flyers `DemonEye`/`Harpy`/`Hornet`, burrowers `Mole`/`Risen`/`Undead`, and the `MaggotEgg` spawner (`Maggot` itself is excluded because it despawns on a timer); `BabySlime` (2) and `ScavengerScout` (5) also joined `Raid.Enemies`.
+`Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in. `Environment.Cycle` runs daytime prep (day → dusk → first night) once per landing then stays night forever; `Save.day` advances once per resolved landing (`CompleteDay`: `day++`, `DaysLeft--`, quota check), and `Environment.BeginDay` rolls `_dayType` + `DayTriggered` once when the next landing's prep starts. `Raid.Run` chains raids with a `BreakDuration` (12s) break between waves (`Raid.BreakRemaining`, `Raid.Active` only during the wave); `Dive.CanLeave` is blocked only while `Raid.Active` so players can extract during prep or a break, and `Raid.Visible`/`RaidHud.Text` show the break countdown. `CyclePaused` (hub/creative/peaceful) bails the night loop and clears `NightCountdown`; `Raid.Visible` excludes `World.IsHub`.
+`Weather` is fixed per landing: `Dive.Launch` picks one entry from the moon's `Weathers` array and `Weather.Set` applies it; the old time-evolving `Weather.Roll`/season snow logic was removed (console `weather` still overrides). `Environment.CalmDays` (day <= 3) suppresses NewMoon;
+raid mob pool comes from `MoonEnemyPool.For(moon)` over one shared tiered catalog (tier below moon ×0.55 each, above ×0.1 each, min 0.02); raid names still band by wave (`TierOf`). Daytime: `Raid.TrySpawnDayRaider` spawns a pack (`min(4, 1 + day / 3)`) every 45–120s from the same moon pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndRaid` spawns no bonus structures.
 
 **Daily encounters and friendly NPCs**
 `EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.
 
 **Resident NPC respawn**
-The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `DiveMeta`; the three-tier coin items and the money-changer NPC that traded them were removed (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` remain as unused enum slots).
+The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `Save`; the three-tier coin items and the money-changer NPC that traded them were removed (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` remain as unused enum slots).
 
 **Ally loot storing**
 `PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.CollectionBell`); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”

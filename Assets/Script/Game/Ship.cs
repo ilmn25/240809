@@ -12,7 +12,7 @@ public static class Ship
     private const int BellSize = 2;
     private const int SidePerLevel = 2;
 
-    public static int Side => BaseSide + SidePerLevel * (DiveMeta.Inst?.ShipLevel ?? 0);
+    public static int Side => BaseSide + SidePerLevel * (Save.Inst?.ShipLevel ?? 0);
 
     private readonly struct Layout
     {
@@ -79,8 +79,18 @@ public static class Ship
         if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
-        if (hub) GenBlocks.PlaceEntity(world, layout.CollectionBellCell, ID.CollectionBell);
         Restore(world, layout);
+    }
+
+    public static bool TryGetHubBellCell(out Vector3Int cell)
+    {
+        if (SavedLayout(World.Inst) is { } layout)
+        {
+            cell = layout.CollectionBellCell;
+            return true;
+        }
+        cell = default;
+        return false;
     }
 
     private static void Restore(World world, Layout layout)
@@ -114,21 +124,13 @@ public static class Ship
         }
     }
 
-    /// <summary>Host: replaces the hub world with a fresh empty world holding only the
-    /// platform and the structures restored from <see cref="Save.shipStructures"/>.</summary>
-    public static void ResetHub()
-    {
-        if (Helper.IsHost() && Save.Inst != null) Save.Inst.worlds[GenType.Ship] = new World(GenType.Ship);
-    }
-
     /// <summary>Host: rebuilds the hub so ship/bell upgrades show up immediately,
     /// keeping whatever was resting on the pad.</summary>
     public static void RebuildHub()
     {
         if (!Helper.IsHost() || Save.Inst == null || !World.IsHub || Scene.Busy) return;
         Capture();
-        ResetHub();
-        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true);
+        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true, resetDestination: true);
     }
 
     /// <summary>Host: snapshot everything kept on the pad, relative to the ship anchor.</summary>

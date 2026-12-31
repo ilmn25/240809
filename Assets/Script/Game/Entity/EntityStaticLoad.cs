@@ -8,7 +8,8 @@ public class EntityStaticLoad
 
     public static void ForgetEntity(EntityMachine entityMachine, Entity entity)
     {
-        ActiveEntities[World.GetChunkCoordinate(entityMachine.transform.position)].Item2.Remove(entityMachine);
+        if (ActiveEntities.TryGetValue(World.GetChunkCoordinate(entityMachine.transform.position), out var entry))
+            entry.Item2.Remove(entityMachine);
         NavMap.SetEntity(entity, entityMachine.transform.position, NavMap.Air);
     }
     public static void InviteEntity(EntityMachine entityMachine, Entity entity) {
@@ -21,13 +22,23 @@ public class EntityStaticLoad
       
     public static void UnloadEntitiesInChunk(Vector3Int key)
     {
+        if (!ActiveEntities.TryGetValue(key, out var entry)) return;
         _removeList.Clear();
-        foreach (EntityMachine entityMachine in ActiveEntities[key].Item2)
+        foreach (EntityMachine entityMachine in entry.Item2)
         { 
-            AddStatic(ActiveEntities[key].Item1, entityMachine.Info);
+            AddStatic(entry.Item1, entityMachine.Info);
             _removeList.Add(entityMachine);
         }
         foreach (var entityMachine in _removeList) entityMachine.Unload();
+    }
+
+    public static void UnloadWorld()
+    {
+        foreach (Vector3Int key in new List<Vector3Int>(ActiveEntities.Keys))
+        {
+            UnloadEntitiesInChunk(key);
+            ActiveEntities.Remove(key);
+        }
     }
 
     public static void LoadEntitiesInChunk(Vector3Int chunkCoordinate)
@@ -75,8 +86,8 @@ public class EntityStaticLoad
     }
 
     /// <summary>Write active static entities into their chunk.StaticEntity lists without
-    /// unloading them, so a save taken mid-game keeps worldgen entities that were moved
-    /// out of the chunk lists on load.</summary>
+    /// unloading them, so snapshot/capture scans see worldgen entities moved out of chunk
+    /// lists on load.</summary>
     public static void SnapshotActiveToChunks()
     {
         foreach (var kv in ActiveEntities)

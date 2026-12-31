@@ -3,29 +3,27 @@ using UnityEngine;
 
 public class GenTaskStone : IGenTask
 {
-    private static float _x, _z, _value;
-    private static int _height;
     private const float Scale = 0.05f;
-    private static readonly float Offset = Gen.GetDeterministicOffset("Stone");
     private static int _id;
     private static int Stone => _id == 0 ? Block.ConvertID(ID.StoneBlock) : _id;
     private const int VerticalScale  = World.ChunkSize;
     
-    public void RunChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    public void RunChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
+        float offset = Gen.GetDeterministicOffset("Stone");
+        int baseHeight = (world.Size.y - 3) * World.ChunkSize;
         for (int x = 0; x < World.ChunkSize; x++)
         {
-            _x = Mathf.Abs(currentCoordinate.x + x) * Scale + Offset;
+            float fx = Mathf.Abs(currentCoordinate.x + x) * Scale + offset;
 
             for (int z = 0; z < World.ChunkSize; z++)
             {
-                _z = Mathf.Abs(currentCoordinate.z + z) * Scale + Offset;
-                _value = Mathf.PerlinNoise(_x, _z);
-                _height = Mathf.FloorToInt(_value * VerticalScale + (World.Inst.Size.y - 3) * World.ChunkSize);
+                float fz = Mathf.Abs(currentCoordinate.z + z) * Scale + offset;
+                int height = Mathf.FloorToInt(Mathf.PerlinNoise(fx, fz) * VerticalScale + baseHeight);
                 
                 for (int y = 0; y < World.ChunkSize; y++)
                 {
-                    if (y + currentCoordinate.y <= _height - 5)
+                    if (y + currentCoordinate.y <= height - 5)
                     {
                         currentChunk[x, y, z] = Stone;
                     }

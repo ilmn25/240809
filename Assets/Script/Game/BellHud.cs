@@ -8,13 +8,13 @@ public static class BellHud
 
     public static string Text()
     {
-        if (Save.Inst == null || DiveMeta.Inst == null) return "";
+        if (Save.Inst == null) return "";
         if (!World.IsHub && !Dive.InDive) return "";
 
-        DiveMeta meta = DiveMeta.Inst;
+        Save save = Save.Inst;
         DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
         bool bellAlive = bell != null && !bell.Destroyed;
-        float bellMax = bellAlive ? bell.MaxHealth : DiveMeta.BellHealthFor(meta.BellArmor);
+        float bellMax = bellAlive ? bell.MaxHealth : Save.BellHealthFor(save.BellArmor);
         float bellHealth = bellAlive ? bell.Health : bellMax;
 
         string text = $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}";

@@ -2,7 +2,7 @@
 /// rock piles, loose items and the rare structures that ride the same roll.</summary>
 public enum WorldDensity { Normal = 0, Sparse = 1, Lush = 2 }
 
-/// <summary>Choices made on the New Game screen that tweak generation.</summary>
+/// <summary>Moon loot density applied to worldgen scatter rolls.</summary>
 public static class WorldSettings
 {
     public static float Scale(this WorldDensity density) => density switch
@@ -17,7 +17,7 @@ public static class WorldSettings
     /// keeping their relative weights and the order of the generation chains.</summary>
     public static double DensityRoll(System.Random rng)
     {
-        float scale = Save.Inst != null ? Save.Inst.density.Scale() : 1f;
+        float scale = Save.Inst != null ? Save.Inst.Density.Scale() : 1f;
         return rng.NextDouble() / scale;
     }
 

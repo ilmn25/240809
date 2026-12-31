@@ -6,12 +6,12 @@ using UnityEngine;
 [Serializable]
 public enum GenType
 {
-    Abyss, SuperFlat, Backrooms, Dungeon, Edit, Ship
+    Abyss, Backrooms, Dungeon, Edit, Ship
 }
 /// <summary>A single generation step. RunChunk for per-chunk block work; RunWorld for work once, after all chunks are generated.</summary>
 public interface IGenTask
 {
-    void RunChunk(Vector3Int coord, Chunk chunk) { }
+    void RunChunk(World world, Vector3Int coord, Chunk chunk) { }
     void RunWorld(World world) { }
 }
 
@@ -20,9 +20,9 @@ public abstract class Gen
     // Ordered pipeline of tasks. Bespoke worlds override GenChunk/GenPostWorld instead.
     protected virtual IGenTask[] Tasks => Array.Empty<IGenTask>();
 
-    protected virtual void GenChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    protected virtual void GenChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
-        foreach (IGenTask task in Tasks) task.RunChunk(currentCoordinate, currentChunk);
+        foreach (IGenTask task in Tasks) task.RunChunk(world, currentCoordinate, currentChunk);
     }
 
     protected virtual void GenPostWorld(World world)
@@ -40,24 +40,30 @@ public abstract class Gen
     public static readonly Dictionary<GenType, Gen> Dictionary = new ()
     {
         {GenType.Abyss, new GenAbyss()},
-        {GenType.SuperFlat, new GenSuperFlat()},
         {GenType.Backrooms, new GenBackrooms()},
         {GenType.Dungeon, new GenDungeon()},
         {GenType.Edit, new GenEdit()},
         {GenType.Ship, new GenShip()},
     };
 
+    private static readonly Dictionary<string, (int Seed, float Value)> OffsetCache = new();
+
     /// <summary>Deterministic Perlin-noise offset from world seed + salt; doesn't consume shared Random state.</summary>
     public static float GetDeterministicOffset(string salt)
     {
-        int hash = CombineHashes(Save.Inst.seed, DeterministicStringHash(salt));
-        return (float)(new System.Random(hash).NextDouble()) * 1000f;
+        int seed = World.Inst.Seed;
+        if (OffsetCache.TryGetValue(salt, out (int Seed, float Value) cached) && cached.Seed == seed)
+            return cached.Value;
+        int hash = CombineHashes(seed, DeterministicStringHash(salt));
+        float value = (float)(new System.Random(hash).NextDouble()) * 1000f;
+        OffsetCache[salt] = (seed, value);
+        return value;
     }
 
     /// <summary>System.Random seeded from world seed + salt + chunk coordinate (stable regardless of execution order).</summary>
     public static System.Random CreateChunkRandom(string salt, Vector3Int chunkCoord)
     {
-        int hash = CombineHashes(Save.Inst.seed, 
+        int hash = CombineHashes(World.Inst.Seed, 
                    CombineHashes(DeterministicStringHash(salt),
                    CombineHashes(chunkCoord.x, 
                    CombineHashes(chunkCoord.y, chunkCoord.z))));
@@ -67,7 +73,7 @@ public abstract class Gen
     /// <summary>Whole-world System.Random from world seed + salt (full entropy; avoid (int)GetDeterministicOffset seeds).</summary>
     public static System.Random CreateWorldRandom(string salt)
     {
-        int hash = CombineHashes(Save.Inst.seed, DeterministicStringHash(salt));
+        int hash = CombineHashes(World.Inst.Seed, DeterministicStringHash(salt));
         return new System.Random(hash);
     }
 
@@ -94,10 +100,9 @@ public abstract class Gen
         }
     }
 
-    /// <summary>Generates every chunk up-front (Terraria-style); skips already-generated worlds; caller handles NavMap.</summary>
+    /// <summary>Generates every chunk up-front; skips worlds already generated this session; caller handles NavMap.</summary>
     public static void GenerateAllFor(World world)
     {
-        // Skip if already generated (loaded from save)
         if (world[Vector3Int.zero] != null && world[Vector3Int.zero] != Chunk.Zero)
             return;
 
@@ -112,7 +117,7 @@ public abstract class Gen
                     Vector3Int coord = new Vector3Int(cx * chunkSize, cy * chunkSize, cz * chunkSize);
                     Chunk chunk = new Chunk();
                     world[coord] = chunk;
-                    gen.GenChunk(coord, chunk);
+                    gen.GenChunk(world, coord, chunk);
                 }
             }
         }

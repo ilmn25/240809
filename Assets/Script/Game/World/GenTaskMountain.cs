@@ -14,25 +14,31 @@ public class GenTaskMountain : IGenTask
     private const int DirtCap = 2;             // grassy top thickness in blocks
     private const float NoiseStrength = 4f;
     private const float NoiseScale = 0.02f;
-    private static readonly float Offset = Gen.GetDeterministicOffset("Mountain");
+    private Vector3Int[] _centers;
+    private float[] _heightScale;       // per-mountain peak height variation
+    private int _radius;
+    private float _offset;
+    private int _seed;
+    private Vector3Int _bounds;
 
-    private static Vector3Int[] _centers;
-    private static float[] _heightScale;       // per-mountain peak height variation
-    private static int _radius;
-
-    private static void EnsureCenters()
+    private void EnsureCenters(World world)
     {
-        if (_centers != null) return;
+        int seed = world.Seed;
+        Vector3Int bounds = world.Bounds;
+        if (_centers != null && _seed == seed && _bounds == bounds) return;
+        _seed = seed;
+        _bounds = bounds;
+        _offset = Gen.GetDeterministicOffset("Mountain");
         _radius = Mathf.FloorToInt(RadiusScale * World.ChunkSize);
         _centers = GenTopology.GetMountainCenters();
         _heightScale = new float[_centers.Length];
         for (int i = 0; i < _centers.Length; i++)
-            _heightScale[i] = 0.8f + 0.7f * Mathf.PerlinNoise(Offset + i * 13.7f, Offset + i * 7.9f);
+            _heightScale[i] = 0.8f + 0.7f * Mathf.PerlinNoise(_offset + i * 13.7f, _offset + i * 7.9f);
     }
 
-    public void RunChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    public void RunChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
-        EnsureCenters();
+        EnsureCenters(world);
         if (_centers == null || _centers.Length == 0) return;
         int chunkSize = World.ChunkSize;
         int stone = Block.ConvertID(ID.StoneBlock);
@@ -74,22 +80,22 @@ public class GenTaskMountain : IGenTask
     // drop between bands is a vertical cliff. The distance is blobbed so the
     // footprint isn't a clean circle, cliff height varies per column so the
     // terraces aren't uniform, and the summit is carved into a broken peak.
-    private static float MountainHeight(float dist, float peak, float cliffHeight, float bandWidth, int worldX, int worldZ)
+    private float MountainHeight(float dist, float peak, float cliffHeight, float bandWidth, int worldX, int worldZ)
     {
-        float shape = Mathf.PerlinNoise(worldX * NoiseScale + Offset, worldZ * NoiseScale) - 0.5f;
+        float shape = Mathf.PerlinNoise(worldX * NoiseScale + _offset, worldZ * NoiseScale) - 0.5f;
         float distorted = dist + shape * 2f * _radius * 0.3f;
 
-        float cliffScale = 0.7f + Mathf.PerlinNoise(worldX * NoiseScale * 2f + Offset, worldZ * NoiseScale * 2f);
+        float cliffScale = 0.7f + Mathf.PerlinNoise(worldX * NoiseScale * 2f + _offset, worldZ * NoiseScale * 2f);
 
         int band = Mathf.Clamp(Mathf.FloorToInt(distorted / bandWidth), 0, Steps);
         float height = peak - band * cliffHeight * cliffScale;
 
         // Break the flat plateau top into a jagged summit.
-        float summit = Mathf.PerlinNoise(worldX * NoiseScale * 3f + Offset, worldZ * NoiseScale * 3f);
+        float summit = Mathf.PerlinNoise(worldX * NoiseScale * 3f + _offset, worldZ * NoiseScale * 3f);
         if (band == 0)
             height -= summit * peak * 0.35f;
 
-        float edge = (Mathf.PerlinNoise(worldX * NoiseScale * 2f + Offset + band * 0.37f, worldZ * NoiseScale * 2f) - 0.5f) * NoiseStrength;
+        float edge = (Mathf.PerlinNoise(worldX * NoiseScale * 2f + _offset + band * 0.37f, worldZ * NoiseScale * 2f) - 0.5f) * NoiseStrength;
         return Mathf.Max(0f, height + edge);
     }
 }

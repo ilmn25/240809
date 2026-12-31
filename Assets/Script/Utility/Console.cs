@@ -496,11 +496,6 @@ public class Console : MonoBehaviour
                     Print("Usage: world <" + string.Join("|", GenNames) + ">");
                 }
                 break;
-            case "flat":
-                ScreenFade.FadeOut(0.3f);
-                Scene.SwitchSave(new Save(GenType.SuperFlat));  
-                GUIMain.GUIMenu.Show(false);
-                break;   
             case "fps": 
                 Application.targetFrameRate = int.Parse(_command[1]);
                 break;  
@@ -832,9 +827,8 @@ public class Console : MonoBehaviour
         }
         else if (_command[1] == "copy")
         {
-            World.UnloadWorld();
-            _chunk = SetPiece.Copy();   
-            World.LoadWorld();
+            EntityStaticLoad.SnapshotActiveToChunks();
+            _chunk = SetPiece.Copy();
             Print("copied"); 
         } 
         else if (_command[1] == "save")
@@ -988,7 +982,7 @@ public class Console : MonoBehaviour
             Save.Set(new Save(GenType.Edit));
 
         World editWorld = new World(GenType.Edit);
-        GenEdit.GenerateFlat(editWorld);
+        Gen.GenerateAllFor(editWorld);
 
         int size = setPiece.size;
         Vector3Int center = new Vector3Int(editWorld.Bounds.x / 2, 1, editWorld.Bounds.z / 2);
@@ -997,7 +991,7 @@ public class Console : MonoBehaviour
 
         Vector3Int spawn = new Vector3Int(center.x, size + 3, center.z);
         editWorld.SpawnPoint = spawn;
-        Save.Inst.worlds[GenType.Edit] = editWorld;
+        World.Adopt(editWorld);
 
         _editName = name;
         Main.CreativeMode = true;

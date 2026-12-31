@@ -134,13 +134,15 @@ public class MapLoad
         await _semaphoreSlim.WaitAsync(CancellationTokenSourceKillGame.Token);
         try
         { 
+            World world = World.Inst;
             if ((replace || !ActiveChunks.ContainsKey(chunkCoord)) && Scene.InPlayerChunkRange(chunkCoord, Scene.RenderDistance))
             {
                 _chunkCoordinate = chunkCoord;
-                _chunk = World.Inst[chunkCoord.x, chunkCoord.y, chunkCoord.z];
+                _chunk = world[chunkCoord.x, chunkCoord.y, chunkCoord.z];
                 if (_chunk != null && _chunk != Chunk.Zero)
                 {
-                    await Task.Run(() => LoadMeshMath()); 
+                    await Task.Run(() => LoadMeshMath(world)); 
+                    if (World.Inst != world) return;
                     LoadMeshObject(replace);
                 }
             }
@@ -198,8 +200,8 @@ public class MapLoad
         _builtNativeMeshData = null;
     }
  
-    private static void LoadMeshMath()
-    { 
+    private static void LoadMeshMath(World world)
+    {     
         try
         {    
             int chunkSize = World.ChunkSize;
@@ -221,7 +223,7 @@ public class MapLoad
                 TextureAtlasHeight = Block.TextureAtlasHeight, 
 
                 // input 
-                MeshLoadData = MeshLoadData.Create(_chunkCoordinate),
+                MeshLoadData = MeshLoadData.Create(world, _chunkCoordinate),
 
                 // output
                 Vertices = new NativeList<Vector3>(maxFaceVertices, Allocator.TempJob),

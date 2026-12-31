@@ -13,10 +13,14 @@ public static class RaidHud
 
         if (!Raid.Active)
         {
-            string lead = Raid.Wave == 0 ? "The raid arrives in" : $"Wave {Raid.Wave} cleared. Next raid in";
-            string countdown = AsciiBar.Of(Environment.NightCountdown / Environment.CycleLength, BarCells);
+            bool breaking = Raid.BreakRemaining > 0f;
+            float remaining = breaking ? Raid.BreakRemaining : Environment.NightCountdown;
+            float total = breaking ? Raid.BreakDuration : Environment.CycleLength;
+            string lead = breaking ? $"Wave {Raid.Wave} cleared. Next wave in"
+                : Raid.Wave == 0 ? "The raid arrives in" : $"Wave {Raid.Wave} cleared. Next wave in";
+            string countdown = AsciiBar.Of(remaining / total, BarCells);
             return $"<color={Red}>RAID</color>\n" +
-                   $"<color={Dim}>{lead} {Mathf.CeilToInt(Environment.NightCountdown)}s</color>\n" +
+                   $"<color={Dim}>{lead} {Mathf.CeilToInt(remaining)}s</color>\n" +
                    $"<color={Red}>{countdown}</color>";
         }
 
@@ -27,13 +31,13 @@ public static class RaidHud
 
     public static string Status()
     {
-        if (Save.Inst == null || DiveMeta.Inst == null) return "";
+        if (Save.Inst == null) return "";
         if (!World.IsHub && !Dive.InDive) return "";
 
-        DiveMeta meta = DiveMeta.Inst;
+        Save save = Save.Inst;
         int progress = Dive.QuotaProgress;
-        return $"<color={Dim}>CREDIT</color> {Trade.Format(meta.Credit)}\n" +
-               $"<color={QuotaColor}>QUOTA</color> <color={QuotaColor}>{AsciiBar.Of(Mathf.Min(progress, meta.Quota), meta.Quota, BarCells)} {progress}/{meta.Quota}</color>\n" +
-               $"<color={Dim}>LANDINGS</color> {meta.LandingsLeft} left";
+        return $"<color={Dim}>CREDIT</color> {Trade.Format(save.Credit)}\n" +
+               $"<color={QuotaColor}>QUOTA</color> <color={QuotaColor}>{AsciiBar.Of(Mathf.Min(progress, save.Quota), save.Quota, BarCells)} {progress}/{save.Quota}</color>\n" +
+               $"<color={Dim}>DAYS</color> {save.DaysLeft} left";
     }
 }

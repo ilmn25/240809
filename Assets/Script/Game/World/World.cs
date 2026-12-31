@@ -7,34 +7,47 @@ public class World
 {
     public delegate void Vector3IntEvent(Vector3Int position);
     public static event Vector3IntEvent MapUpdated;  
-    public const int ChunkSize = 15; 
-    public static World Inst => Save.Inst.worlds[Save.Inst.current];
+    public const int ChunkSize = 15;
+
+    private static readonly Dictionary<GenType, World> Cache = new();
+    public static World Inst => Save.Inst == null ? null : Get(Save.Inst.current);
     public static bool IsHub => Save.Inst != null && Save.Inst.current == GenType.Ship;
+
+    public static World Get(GenType type)
+    {
+        if (!Cache.TryGetValue(type, out World world) || world == null)
+        {
+            world = new World(type);
+            Cache[type] = world;
+        }
+        return world;
+    }
+
+    public static void Reset(GenType type) => Cache[type] = new World(type);
+
+    public static void Adopt(World world) => Cache[world.GenType] = world;
+
+    public static void Clear() => Cache.Clear();
  
     public GenType GenType;
+    public int Seed;
     public Vector3Int SpawnPoint;
     public Vector3Int ShipOrigin;
     public int ShipSide;
     private Chunk[] _chunks; 
     public readonly Vector3Int Size;
     public readonly Vector3Int Bounds;
-    /// <summary>Per-instance noise for worlds rebuilt on every visit (the dungeon), so each
-    /// visit draws a different layout. Zero for worlds generated once from the save seed,
-    /// which leaves their layout seed-derived and reproducible.</summary>
-    public int LayoutNonce;
     /// <summary>Per-world 2D map state (explored fog, markers, texture).</summary>
     public WorldMap Map;
 
 
-    public World() {}  // for cloning
     public World(GenType genType)
     {
         GenType = genType; 
+        Seed = UnityEngine.Random.Range(1, 1000000);
         Size = Gen.Dictionary[genType].GetSize();
         Bounds = new Vector3Int(Size.x * ChunkSize, Size.y * ChunkSize, Size.z * ChunkSize);
         SpawnPoint = Gen.Dictionary[genType].GetSpawnPoint();
-        if (Gen.Dictionary[genType].RegenerateOnVisit)
-            LayoutNonce = System.Guid.NewGuid().GetHashCode();
         _chunks = new Chunk[Size.x * Size.y * Size.z];
         Map = new WorldMap { Explored = new byte[Bounds.x * Bounds.z] };
     }
@@ -57,6 +70,7 @@ public class World
         Questmaster.Reset(); // drop the active quest so kill quests stop listening
         EntityDynamicLoad.UnloadWorld();
         EntityItemLoad.UnloadWorld();
+        EntityStaticLoad.UnloadWorld();
         MapLoad.UnloadMap(); 
     }
 
@@ -67,13 +81,6 @@ public class World
         MapLoad.OnChunkTraverse();
     }
 
-    /// <summary>Drop gore and other non-pickupable debris from chunk lists.</summary>
-    public void PurgeTransientItems()
-    {
-        foreach (Chunk chunk in _chunks)
-            chunk?.RemoveTransientItems();
-    }
- 
     private int GetIndex(int chunkX, int chunkY, int chunkZ)
     {
         return chunkX + Size.x * (chunkY + Size.y * chunkZ);

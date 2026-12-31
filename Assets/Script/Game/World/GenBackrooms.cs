@@ -34,6 +34,7 @@ public class GenBackrooms : GenSocketRooms
     {
         BuildLayout(world);
 
+
         // The return portal always stands on the spawn point — the centre of the anchor
         // room, which DungeonLayout places centred on the world.
         Vector3Int spawn = GetSpawnPoint();

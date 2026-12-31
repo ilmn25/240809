@@ -54,10 +54,10 @@ public static class GenTopology
     {
         if (World.Inst == null) return;
         Vector3Int bounds = World.Inst.Bounds;
-        if (_generated && _genSeed == Save.Inst.seed && _genBounds == bounds) return;
+        if (_generated && _genSeed == World.Inst.Seed && _genBounds == bounds) return;
 
         _generated = true;
-        _genSeed = Save.Inst.seed;
+        _genSeed = World.Inst.Seed;
         _genBounds = bounds;
         _scale = Mathf.Min(bounds.x, bounds.z) / ReferenceMinDim;
         _coastOffset = Gen.GetDeterministicOffset("TopologyCoast");

@@ -110,7 +110,7 @@ public static class Trade
         return total;
     }
 
-    public static void Give(int credits) => DiveMeta.Inst.AddCredit(credits);
+    public static void Give(int credits) => Save.Inst.AddCredit(credits);
 
     public static bool TryPay(int credits) => TryPay(ID.Null, 0, credits);
 
@@ -118,7 +118,7 @@ public static class Trade
     {
         if (item == ID.Null && credits <= 0) return true;
 
-        if (credits > 0 && DiveMeta.Inst.Credit < credits) return false;
+        if (credits > 0 && Save.Inst.Credit < credits) return false;
         if (item != ID.Null && ItemRecipe.AmountIn(ItemRecipe.Sources(), item) < amount) return false;
         return true;
     }
@@ -134,7 +134,7 @@ public static class Trade
 
     private static void Spend(int credits)
     {
-        DiveMeta.Inst.TryPay(credits);
+        Save.Inst.TryPay(credits);
         if (Main.PlayerInfo != null)
             FloatingText.ShowSpentText(Main.PlayerInfo.position + Vector3.up, "-" + PlainFormat(credits));
     }

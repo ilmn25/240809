@@ -19,9 +19,9 @@ public static class Dive
     public static int Cargo => CollectionBell.Cargo;
 
     /// <summary>Banked quota progress plus unbanked collection-bell cargo while the dive is unresolved.</summary>
-    public static int QuotaProgress => DiveMeta.Inst == null ? 0
-        : DiveMeta.Inst.QuotaProgress + (!Resolved ? Cargo : 0);
-    public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
+    public static int QuotaProgress => Save.Inst == null ? 0
+        : Save.Inst.QuotaProgress + (!Resolved ? Cargo : 0);
+    public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Raid.Active;
 
     public static float ExtractionFeeRate => InDive ? DiveExtractionFeeRate : HubExtractionFeeRate;
     public static int ExtractionFeePercent => Mathf.RoundToInt(ExtractionFeeRate * 100f);
@@ -49,10 +49,10 @@ public static class Dive
     /// <summary>Host: banks the collection bell's cargo minus the extraction fee and empties it.</summary>
     public static int BankExtracted()
     {
-        if (Cargo <= 0 || DiveMeta.Inst == null) return 0;
+        if (Cargo <= 0 || Save.Inst == null) return 0;
         int payout = ExtractValue;
         ClearCargo();
-        DiveMeta.Inst.Bank(payout);
+        Save.Inst.Bank(payout);
         return payout;
     }
 
@@ -98,18 +98,17 @@ public static class Dive
     /// <summary>Host: leaves the ship hub for the chosen moon on a freshly generated dive world.</summary>
     public static void Launch(Moon moon)
     {
-        if (Scene.Busy || !Helper.IsHost() || !World.IsHub || DiveMeta.Inst == null) return;
-        if (!DiveMeta.Inst.IsUnlocked(moon)) return;
-        if (!DiveMeta.Inst.CanAfford(moon.Cost)) return;
+        if (Scene.Busy || !Helper.IsHost() || !World.IsHub || Save.Inst == null) return;
+        if (!Save.Inst.IsUnlocked(moon)) return;
+        if (!Save.Inst.CanAfford(moon.Cost)) return;
 
-        DiveMeta.Inst.Spend(moon.Cost);
-        Ship.Capture();
+        Save.Inst.Spend(moon.Cost);
         Save save = Save.Inst;
-        save.seed = UnityEngine.Random.Range(1, 1000000);
         save.SetMoon(moon);
-        save.worlds[GenType.Abyss] = new World(GenType.Abyss);
+        Weather.Set(moon.Weathers[UnityEngine.Random.Range(0, moon.Weathers.Length)]);
+        Saves.SaveGameNow();
         if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
-        Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true);
+        Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }
 
     private static void Resolve(bool extracted)
@@ -121,11 +120,11 @@ public static class Dive
             extractBell.PullUp(fast: true);
         int payout = 0;
         bool quotaMissed = false;
-        if (Helper.IsHost() && DiveMeta.Inst != null)
+        if (Helper.IsHost() && Save.Inst != null)
         {
             Ship.Capture();
             if (extracted) payout = BankExtracted();
-            quotaMissed = DiveMeta.Inst.CompleteLanding();
+            quotaMissed = Save.Inst.CompleteDay();
         }
         if (quotaMissed)
         {
@@ -140,16 +139,15 @@ public static class Dive
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
         RefillParty();
-        Ship.ResetHub();
-        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true);
+        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true, onSwitched: () => Saves.SaveGameNow(), resetDestination: true);
     }
 
     private static void RefillParty()
     {
         Save save = Save.Inst;
         save.players.RemoveAll(p => p == null || p.Destroyed);
-        Vector3 spawn = save.worlds[GenType.Ship].SpawnPoint;
-        while (save.players.Count < DiveMeta.PartySize)
+        Vector3 spawn = World.Get(GenType.Ship).SpawnPoint;
+        while (save.players.Count < Save.PartySize)
             save.players.Add(Save.NewPlayer(save.players.Count, spawn));
     }
 

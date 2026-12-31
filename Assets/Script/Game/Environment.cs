@@ -92,6 +92,7 @@ public static class Environment
         if (_cycle != null && _cycle.Running) _cycle.Stop();
         Weather.Stop();
         _rainWeight = _snowWeight = _windWeight = _strongWindWeight = 0f;
+        _rolledDay = 0;
     }
 
     public static void Update()
@@ -144,7 +145,7 @@ public static class Environment
     };
 
     private static bool CyclePaused =>
-        Save.Inst == null || World.IsHub || Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful;
+        Save.Inst == null || World.IsHub || Main.CreativeMode || Save.Inst.Difficulty == MobDifficulty.Peaceful;
 
     private static IEnumerator Cycle(Save world)
     {
@@ -161,7 +162,7 @@ public static class Environment
                 continue;
             }
 
-            while (Raid.Active) yield return null;
+            BeginDay(Save.Inst);
             float startFraction = _cycleStartFraction;
             _cycleStartFraction = 0f;
             Save.Inst.weather = _dayType;
@@ -192,26 +193,17 @@ public static class Environment
             }
             else Save.Inst.weather = EnvironmentType.Night;
 
-            bool raided = Raid.Active;
-            while (!raided)
-            {
-                if (Save.Inst != world || !Helper.IsHost() || CyclePaused) break;
-                raided = Raid.Active;
+            while (Save.Inst == world && Helper.IsHost() && Main.SceneMode == SceneMode.Game && !CyclePaused)
                 yield return null;
-            }
-            while (Raid.Active && !CyclePaused) yield return null;
-
-            if (Save.Inst != world || !Helper.IsHost()) yield break;
-            if (CyclePaused) continue;
-            if (!raided) continue;
-
-            RollDay(Save.Inst);
         }
     }
 
-    private static void RollDay(Save save)
+    private static int _rolledDay;
+
+    private static void BeginDay(Save save)
     {
-        save.day++;
+        if (_rolledDay == save.day) return;
+        _rolledDay = save.day;
         if (save.day >= 10 && Random.value < 0.15f)
         {
             BarkModule.Alarm("The sky is red...");
@@ -231,7 +223,8 @@ public static class Environment
 
         int wholeDays = Mathf.FloorToInt(days);
         float fraction = days - wholeDays;
-        for (int i = 0; i < wholeDays; i++) RollDay(save);
+        save.day += wholeDays;
+        BeginDay(save);
 
         Forced = null;
         float duskStart = 1f - DuskLength / CycleLength;

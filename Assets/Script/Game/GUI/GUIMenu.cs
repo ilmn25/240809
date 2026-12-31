@@ -257,7 +257,7 @@ public partial class GUIMenu
                 }
                 else
                 {
-                    if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
+                    if (n == 1) { Audio.PlaySFX(SfxID.Text); _moonIndex = 0; BeginNewGame(); }
                     else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                     else if (n == 3) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
                     else if (n == 4) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
@@ -268,7 +268,7 @@ public partial class GUIMenu
                 if (n == 1) ConfirmLanding();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
-                else if (n == 4) ExtractBell();
+                else if (n == 4) HubBellAction();
                 break;
 
             case MenuScreen.Moon:
@@ -286,12 +286,16 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Upgrades:
-                if (n == 1) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost);
-                else if (n == 2) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
+                if (n == 1) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", Save.Inst.BellArmor, Save.MaxBellArmor, Save.Inst.BellArmorCost);
+                else if (n == 2) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", Save.Inst.ShipLevel, Ship.MaxLevel, Save.Inst.ShipCost);
                 break;
 
             case MenuScreen.Pause:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.Save; _returnScreen = MenuScreen.Pause; TransitionTo(MenuScreen.Confirm); }
+                if (n == 1)
+                {
+                    if (!World.IsHub) { ShowToast("Can't save during a dive."); break; }
+                    Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.Save; _returnScreen = MenuScreen.Pause; TransitionTo(MenuScreen.Confirm);
+                }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Pause; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Pause; ShowSettings(); }
                 else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
@@ -299,7 +303,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); ResetMoonSelection(); BeginNewGame(); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); _moonIndex = 0; BeginNewGame(); }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
                 break;
@@ -358,13 +362,7 @@ public partial class GUIMenu
         }
         else if (_confirmAction == ConfirmAction.Load)
         {
-            _ = new CoroutineTask(LoadingThen(() =>
-            {
-                ScreenFade.FadeOut(0.3f);
-                Saves.LoadSave(Saves.Inst.List[_confirmIndex]);
-                _ = new CoroutineTask(Server.StartHost());
-                ResetToNeutral();
-            }));
+            LoadGameAt(_confirmIndex);
         }
         else if (_confirmAction == ConfirmAction.Keybind)
         {
@@ -383,7 +381,7 @@ public partial class GUIMenu
         }
         else if (_confirmAction == ConfirmAction.NewGame)
         {
-            ResetMoonSelection();
+            _moonIndex = 0;
             BeginNewGame();
         }
         else if (_confirmAction == ConfirmAction.NoFunds || _confirmAction == ConfirmAction.Locked)
@@ -393,9 +391,13 @@ public partial class GUIMenu
         else if (_confirmAction == ConfirmAction.BellArmor || _confirmAction == ConfirmAction.Ship)
         {
             bool bought = _confirmAction == ConfirmAction.BellArmor
-                ? DiveMeta.Inst.TryBuyBellArmor()
-                : DiveMeta.Inst.TryBuyShip();
-            if (bought) Ship.RebuildHub();
+                ? Save.Inst.TryBuyBellArmor()
+                : Save.Inst.TryBuyShip();
+            if (bought)
+            {
+                Saves.SaveGameNow();
+                Ship.RebuildHub();
+            }
             _screen = _returnScreen;
             Render();
         }
@@ -568,15 +570,10 @@ public partial class GUIMenu
         return ipLine + "\n" + portLine + "\n\nTab > Switch\nEnter > Join\nArrows > Move cursor\nBackspace > Erase";
     }
 
-    private void ResetMoonSelection()
-    {
-        _moonIndex = 0;
-    }
-
     private void ConfirmUpgrade(ConfirmAction action, string label, int level, int max, int cost)
     {
         if (level >= max) return;
-        if (!DiveMeta.Inst.CanAfford(cost)) { ShowNoFunds(label, cost); return; }
+        if (!Save.Inst.CanAfford(cost)) { ShowNoFunds(label, cost); return; }
         Audio.PlaySFX(SfxID.Text);
         _confirmAction = action;
         _returnScreen = _screen;
@@ -587,9 +584,9 @@ public partial class GUIMenu
     {
         bool bell = _confirmAction == ConfirmAction.BellArmor;
         label = bell ? "Bell armor" : $"Ship {Ship.Side}x{Ship.Side}";
-        next = (bell ? DiveMeta.Inst.BellArmor : DiveMeta.Inst.ShipLevel) + 1;
-        max = bell ? DiveMeta.MaxBellArmor : Ship.MaxLevel;
-        cost = bell ? DiveMeta.Inst.BellArmorCost : DiveMeta.Inst.ShipCost;
+        next = (bell ? Save.Inst.BellArmor : Save.Inst.ShipLevel) + 1;
+        max = bell ? Save.MaxBellArmor : Ship.MaxLevel;
+        cost = bell ? Save.Inst.BellArmorCost : Save.Inst.ShipCost;
     }
 
     private void ShowNoFunds(string label, int cost)
@@ -612,15 +609,29 @@ public partial class GUIMenu
 
     private string RenderHub()
     {
-        string extract = Dive.Cargo > 0
-            ? $"4 > Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
-            : "4 > Extract (bell empty)\n";
+        string extract = !CollectionBell.HasBell
+            ? "4 > Call Deposit Bell\n"
+            : Dive.Cargo > 0
+                ? $"4 > Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
+                : "4 > Extract (bell empty)\n";
         Moon moon = Moons.All[_moonIndex];
-        string locked = DiveMeta.Inst.IsUnlocked(moon) ? "" : " (locked)";
+        string locked = Save.Inst.IsUnlocked(moon) ? "" : " (locked)";
         return "1 > Land\n" +
                "2 > Moon: " + moon.Name + locked + "\n" +
                "3 > Upgrades\n" +
                extract;
+    }
+
+    private void HubBellAction()
+    {
+        if (!CollectionBell.HasBell)
+        {
+            Audio.PlaySFX(SfxID.Text);
+            CollectionBell.CallExtract();
+            ShowToast("Deposit bell called.");
+            return;
+        }
+        ExtractBell();
     }
 
     private void ExtractBell()
@@ -632,12 +643,13 @@ public partial class GUIMenu
             return;
         }
         int payout = Dive.Extract();
+        Saves.SaveGameNow();
         ShowToast($"Extracted {Trade.Format(payout)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%).");
     }
 
     private string RenderUpgrades() =>
-        UpgradeRow(1, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +
-        UpgradeRow(2, $"Ship {Ship.Side}x{Ship.Side}", DiveMeta.Inst.ShipLevel, Ship.MaxLevel, DiveMeta.Inst.ShipCost);
+        UpgradeRow(1, "Bell armor", Save.Inst.BellArmor, Save.MaxBellArmor, Save.Inst.BellArmorCost) +
+        UpgradeRow(2, $"Ship {Ship.Side}x{Ship.Side}", Save.Inst.ShipLevel, Ship.MaxLevel, Save.Inst.ShipCost);
 
     private static string UpgradeRow(int number, string label, int level, int max, int cost) =>
         $"{number} > {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
@@ -649,8 +661,8 @@ public partial class GUIMenu
         {
             Moon moon = Moons.All[i];
             string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
-            string locked = DiveMeta.Inst.IsUnlocked(moon) ? "" : " · locked";
-            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}{locked}\n");
+            string locked = Save.Inst.IsUnlocked(moon) ? "" : " · locked";
+            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, Save.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}{locked}\n");
         }
         return sb.ToString();
     }
@@ -658,12 +670,25 @@ public partial class GUIMenu
     private string RenderMoonDetail()
     {
         Moon moon = Moons.All[_moonDetailIndex];
-        bool unlocked = DiveMeta.Inst.IsUnlocked(moon);
+        bool unlocked = Save.Inst.IsUnlocked(moon);
         var sb = new StringBuilder();
         sb.Append(moon.Flavor).Append("\n\n");
         sb.Append($"Difficulty: {moon.Difficulty}\n");
         sb.Append($"Loot: {moon.Loot.Label()}\n");
-        if (moon.EnemyTierOffset != 0) sb.Append($"Enemy tier: +{moon.EnemyTierOffset}\n");
+        var weather = new StringBuilder();
+        foreach (WeatherPhenomena w in moon.Weathers)
+        {
+            if (weather.Length > 0) weather.Append(" / ");
+            weather.Append(w == WeatherPhenomena.None ? "Clear" : w.ToString());
+        }
+        sb.Append($"Weather: {weather}\n");
+        var enemies = new StringBuilder();
+        foreach ((ID id, _) in MoonEnemyPool.For(moon))
+        {
+            if (enemies.Length > 0) enemies.Append(", ");
+            enemies.Append(Helper.ToDisplayName(id));
+        }
+        sb.Append($"Enemies: {enemies}\n");
         sb.Append($"Travel: {(moon.Cost == 0 ? "free" : Trade.Format(moon.Cost))}\n");
         if (!unlocked) sb.Append($"\nLocked — {MoonUnlocks.HintFor(moon.Unlock)}\n");
         sb.Append('\n');
@@ -675,12 +700,12 @@ public partial class GUIMenu
     private void PickMoon(int index)
     {
         Moon moon = Moons.All[index];
-        if (!DiveMeta.Inst.IsUnlocked(moon))
+        if (!Save.Inst.IsUnlocked(moon))
         {
             ShowLocked(moon);
             return;
         }
-        if (!DiveMeta.Inst.CanAfford(moon.Cost))
+        if (!Save.Inst.CanAfford(moon.Cost))
         {
             ShowNoFunds(moon.Name, moon.Cost);
             return;
@@ -702,17 +727,17 @@ public partial class GUIMenu
     }
 
     private static string UpgradeCost(bool maxed, int cost) =>
-        maxed ? "MAX" : Trade.Colored(Trade.Format(cost), DiveMeta.Inst.CanAfford(cost));
+        maxed ? "MAX" : Trade.Colored(Trade.Format(cost), Save.Inst.CanAfford(cost));
 
     private void ConfirmLanding()
     {
         Moon moon = Moons.All[_moonIndex];
-        if (!DiveMeta.Inst.IsUnlocked(moon))
+        if (!Save.Inst.IsUnlocked(moon))
         {
             ShowLocked(moon);
             return;
         }
-        if (!DiveMeta.Inst.CanAfford(moon.Cost))
+        if (!Save.Inst.CanAfford(moon.Cost))
         {
             ShowNoFunds(moon.Name, moon.Cost);
             return;
@@ -732,7 +757,7 @@ public partial class GUIMenu
 
     public void AutoStartNewGame()
     {
-        ResetMoonSelection();
+        _moonIndex = 0;
         ScreenFade.FadeOut(0.3f);
         BeginNewGame();
         ResetToNeutral();
@@ -741,19 +766,21 @@ public partial class GUIMenu
     private void BeginNewGame()
     {
         Show(false);
-        DiveMeta.ResetRun();
         Save.Set(new Save(GenType.Ship));
-        _ = new CoroutineTask(Server.StartHost());
+        _ = new CoroutineTask(Server.StartHost(newGame: true));
     }
 
     private static bool HasExistingRun => Saves.Inst != null && Saves.Inst.List.Count > 0;
 
-    private void ContinueLatestSave()
+    private void ContinueLatestSave() => LoadGameAt(Saves.Inst.List.Count - 1);
+
+    private void LoadGameAt(int index)
     {
         _ = new CoroutineTask(LoadingThen(() =>
         {
             ScreenFade.FadeOut(0.3f);
-            Saves.LoadSave(Saves.Inst.List[Saves.Inst.List.Count - 1]);
+            if (Main.SceneMode == SceneMode.Game) TearDownWorld();
+            Saves.LoadSave(Saves.Inst.List[index]);
             _ = new CoroutineTask(Server.StartHost());
             ResetToNeutral();
         }));
@@ -779,7 +806,7 @@ public partial class GUIMenu
             int index = start + i;
             if (index >= Saves.Inst.List.Count) break;
             Save save = Saves.Inst.List[index];
-            sb.Append($"{i + 1} > Day {save.day} ({save.PlayerCount} players) #{save.seed}\n");
+            sb.Append($"{i + 1} > Day {save.day} ({save.PlayerCount} players)\n");
         }
         return sb.ToString();
     }
@@ -830,7 +857,7 @@ public partial class GUIMenu
 
     private IEnumerator QuitToMenu()
     {
-        if (Settings.Inst.AutoSaveIndex == 1 && Save.Inst != null) Saves.SaveGameNow();
+        if (Settings.Inst.AutoSaveIndex == 1) Saves.SaveGameNow();
         ScreenFade.FadeOut(0.5f);
         yield return new WaitForSeconds(0.6f);
         TearDownWorld();

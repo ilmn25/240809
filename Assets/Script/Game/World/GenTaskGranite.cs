@@ -6,14 +6,13 @@ public class GenTaskGranite : IGenTask
     private const float Threshold = 0.5f;
     private const float MaxGraniteHeight = 180;
 
-    private static readonly float Offset = Gen.GetDeterministicOffset("Granite");
-
     private static int _idGranite;
     private static int ID => _idGranite == 0 ? Block.ConvertID(global::ID.GraniteBlock) : _idGranite;
 
-    public void RunChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    public void RunChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
         int chunkSize = World.ChunkSize;
+        float offset = Gen.GetDeterministicOffset("Granite");
 
         for (int x = 0; x < chunkSize; x++)
         {
@@ -31,9 +30,9 @@ public class GenTaskGranite : IGenTask
                     if (worldY > MaxGraniteHeight) continue;
 
                     // Get Perlin3D noise value
-                    float nx = worldX * Scale + Offset;
-                    float ny = worldY * Scale + Offset;
-                    float nz = worldZ * Scale + Offset;
+                    float nx = worldX * Scale + offset;
+                    float ny = worldY * Scale + offset;
+                    float nz = worldZ * Scale + offset;
 
                     float noise = Perlin3D(nx, ny, nz);
 

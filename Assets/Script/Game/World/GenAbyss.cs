@@ -6,12 +6,11 @@ public class GenAbyss : Gen
     public override Vector3Int GetSize() => new Vector3Int(16, 4, 16);
     public override Vector3Int GetSpawnPoint() => new Vector3Int(GetSize().x / 2, GetSize().y - 2, GetSize().z / 2) * World.ChunkSize;
 
-    protected override IGenTask[] Tasks => new IGenTask[]
+    private readonly IGenTask[] _tasks = new IGenTask[]
     {
-        // Chunk pass: base land > biome surfaces > mountains > caves.
+        // Chunk pass: base land > biome surfaces > mountains.
         new GenTaskStone(), new GenTaskGranite(), new GenTaskMarble(), new GenTaskDirt(),
         new GenTaskSand(), new GenTaskForest(), new GenTaskMountain(),
-        // new GenTaskCaves(),
         // World pass: flatten the spawn pad, entrances, spawn statue + garden, surface
         // scatter, entities last.
         new GenTaskSpawnFlat(),
@@ -21,4 +20,6 @@ public class GenAbyss : Gen
         new GenTaskBeehiveArea(), new GenTaskScavCamp(), new GenTaskPond(),
         new GenOutpost(), new GenTaskTower(), new GenTaskEntity(),
     };
+
+    protected override IGenTask[] Tasks => _tasks;
 }

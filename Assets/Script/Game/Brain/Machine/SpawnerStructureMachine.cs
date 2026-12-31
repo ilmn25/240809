@@ -92,7 +92,7 @@ public abstract class SpawnerStructureMachine : StructureMachine
         _units.RemoveAll(u => !IsAlive(u));
         if (Spent || _units.Count >= MaxUnits + MaxExtraUnits) return null;
         if (Info is StructureInfo structure && Save.Inst != null && Save.Inst.day < structure.UnitRespawnDay) return null;
-        if (SpawnsHostiles && Save.Inst?.difficulty == MobDifficulty.Peaceful) return null;
+        if (SpawnsHostiles && Save.Inst?.Difficulty == MobDifficulty.Peaceful) return null;
         Info unit = SpawnUnit(_units.Count);
         if (unit != null) _units.Add(unit);
         return unit;
@@ -107,7 +107,7 @@ public abstract class SpawnerStructureMachine : StructureMachine
         if (Spent) return;
         if (Info is StructureInfo structure && Save.Inst.day < structure.UnitRespawnDay) return;
         if (!SpawnsHostiles && Environment.IsNightTime) return;
-        if (SpawnsHostiles && Save.Inst?.difficulty == MobDifficulty.Peaceful) return;
+        if (SpawnsHostiles && Save.Inst?.Difficulty == MobDifficulty.Peaceful) return;
         for (int i = _units.Count; i < MaxUnits; i++)
         {
             Info unit = SpawnUnit(i);

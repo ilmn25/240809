@@ -216,7 +216,7 @@ public class MapCullComponent : MonoBehaviour
             chunkSize = World.ChunkSize, 
             yThreshold = MapCull.YThreshold - _selfChunkPosition.y,
 
-            meshLoadData = MeshLoadData.Create(_selfChunkPosition),
+            meshLoadData = MeshLoadData.Create(World.Inst, _selfChunkPosition),
             vertices = _nativeMeshData.Vertices,
             normals = _nativeMeshData.Normals,
             triangles = _nativeMeshData.Triangles,

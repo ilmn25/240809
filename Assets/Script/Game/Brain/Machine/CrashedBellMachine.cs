@@ -20,7 +20,7 @@ public class CrashedBellMachine : StructureMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (Dialogue.Showing) return;
-        bool fresh = DiveMeta.Inst != null && DiveMeta.Inst.Unlock(MoonUnlock.CrashedBell);
+        bool fresh = Save.Inst != null && Save.Inst.Unlock(MoonUnlock.CrashedBell);
         Dialogue.Target = new Dialogue
         {
             Text = fresh

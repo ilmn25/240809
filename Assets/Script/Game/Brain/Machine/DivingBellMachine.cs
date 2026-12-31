@@ -27,7 +27,7 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
 
     public static Info CreateInfo()
     {
-        int health = DiveMeta.BellHealthFor(DiveMeta.Inst?.BellArmor ?? 0);
+        int health = Save.BellHealthFor(Save.Inst?.BellArmor ?? 0);
         return new DivingBellInfo
         {
             Health = health,
@@ -61,7 +61,7 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
 
         if (Dive.Resolved || !Dive.CanLeave)
         {
-            BarkModule.Notify("Not while the dark is out. Surface by day.", BarkModule.WarnColor);
+            BarkModule.Notify("Not during a raid. Wait for the break.", BarkModule.WarnColor);
             return;
         }
 

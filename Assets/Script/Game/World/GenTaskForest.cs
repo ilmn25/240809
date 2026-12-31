@@ -7,7 +7,7 @@ public class GenTaskForest : IGenTask
     /// <summary>How many blocks deep the forest floor extends below the surface.</summary>
     private const int SurfaceDepth = 3;
 
-    public void RunChunk(Vector3Int currentCoordinate, Chunk currentChunk)
+    public void RunChunk(World world, Vector3Int currentCoordinate, Chunk currentChunk)
     {
         for (int x = 0; x < World.ChunkSize; x++)
         {

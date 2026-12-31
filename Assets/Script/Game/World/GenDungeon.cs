@@ -63,9 +63,10 @@ public class GenDungeon : GenSocketRooms
     protected override void GenPostWorld(World world)
     {
         // The rooms are authored set pieces; the layout decides where each one goes.
-        BuildLayout(world);
-        int width = LayoutWidth, depth = LayoutDepth;
-        ScatterFloor(world, Plan.grid, width, depth, LayoutSeed);
+        RoomLayout layout = BuildLayout(world);
+        DungeonPlan plan = layout.Plan;
+        int width = layout.Width, depth = layout.Depth;
+        ScatterFloor(world, plan.grid, width, depth, layout.Seed);
 
         // The player arrives on the spawn point — the doorway of the way back up.
         Vector3Int spawn = GetSpawnPoint();
@@ -81,13 +82,13 @@ public class GenDungeon : GenSocketRooms
             // The way down: the deepest tile that can hold the stairwell piece, far enough
             // from the spawn that every floor is a trek across it. Preferred tile is one the
             // door can be reached from; the fallbacks only matter on very small floors.
-            downXZ = FarthestFittingFloor(Plan.grid, width, depth, spawnXZ,
+            downXZ = FarthestFittingFloor(plan.grid, width, depth, spawnXZ,
                 Stairwell.size, StairwellDoor, MinStairwellGap, openDoorway: true);
             if (downXZ.x < 0)
-                downXZ = FarthestFittingFloor(Plan.grid, width, depth, spawnXZ,
+                downXZ = FarthestFittingFloor(plan.grid, width, depth, spawnXZ,
                     Stairwell.size, StairwellDoor, MinStairwellGap, openDoorway: false);
             if (downXZ.x < 0)
-                downXZ = FarthestFittingFloor(Plan.grid, width, depth, spawnXZ,
+                downXZ = FarthestFittingFloor(plan.grid, width, depth, spawnXZ,
                     Stairwell.size, StairwellDoor, 0, openDoorway: false);
             if (downXZ.x >= 0)
             {
@@ -98,7 +99,7 @@ public class GenDungeon : GenSocketRooms
 
         // Boss vault on the tile farthest from the descent — you pass it on the way down,
         // not on the way in — and clear of both stairwells.
-        Vector2Int bossCentre = FarthestFloor(Plan.grid, width, depth,
+        Vector2Int bossCentre = FarthestFloor(plan.grid, width, depth,
             downXZ.x >= 0 ? downXZ : spawnXZ, upRect, downRect);
         Vector2Int bossOrigin = PieceOrigin(bossCentre, Boss.size, width, depth);
         Paste(world, Boss, bossOrigin);
@@ -106,8 +107,8 @@ public class GenDungeon : GenSocketRooms
         // Loot vaults across all-Floor squares, kept off the boss, spawn and descend rooms.
         RectInt bossRect = new RectInt(bossOrigin.x, bossOrigin.y, Boss.size, Boss.size);
         int lootRooms = Mathf.Min(MaxLootRooms, BaseLootRooms + (Depth - 1) / 2);
-        List<Vector2Int> lootCentres = FindLootSpots(Plan.grid, bossRect, spawnXZ,
-            LootRoom.size, lootRooms, LootRoomClearance, LayoutSeed, upRect, downRect);
+        List<Vector2Int> lootCentres = FindLootSpots(plan.grid, bossRect, spawnXZ,
+            LootRoom.size, lootRooms, LootRoomClearance, layout.Seed, upRect, downRect);
         foreach (Vector2Int centre in lootCentres)
             Paste(world, LootRoom, PieceOrigin(centre, LootRoom.size, width, depth));
     }

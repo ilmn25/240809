@@ -18,6 +18,7 @@ public static class Raid
     private const float ImpatienceInterval = 14f;
     private const float DaySpawnMinInterval = 135f;
     private const float DaySpawnMaxInterval = 360f;
+    internal const float BreakDuration = 12f;
 
     private readonly struct WaveRules
     {
@@ -34,27 +35,6 @@ public static class Raid
             Mobs = mobs;
         }
     }
-
-    private static readonly (ID id, int difficulty)[] Enemies =
-    {
-        (ID.Thrall, 0), (ID.Undead, 0), (ID.Risen, 1), (ID.Slime, 2), (ID.BabySlime, 2), (ID.DemonEye, 3),
-        (ID.Mole, 3), (ID.Harpy, 3), (ID.Hornet, 3), (ID.MaggotEgg, 3),
-        (ID.Scavenger, 4), (ID.ScavengerArcher, 5), (ID.ScavengerScout, 5),
-        (ID.Latcher, 6), (ID.Tick, 6), (ID.Spider, 7), (ID.Witnessed, 8),
-        (ID.Bloater, 9),
-        (ID.Watchdog, 9), (ID.Bear, 11), (ID.Viper, 12),
-        (ID.Raider, 15), (ID.RaiderGuard, 16), (ID.Visitor, 17),
-        (ID.Congregant, 18), (ID.Acolyte, 19), (ID.Heretic, 20), (ID.Cultist, 21),
-        (ID.AllyLatcher, 6), (ID.Screamer, 8), (ID.Thief, 9),
-        (ID.HealerTotem, 12),
-        (ID.Vampire, 22),
-    };
-
-    private const float DaysPerDifficulty = 1.5f;
-    private const float CurrentShare = 0.8f;
-    private const float EasierFalloff = 0.45f;
-
-    private static readonly Pool Bosses = WeightedPool.Of((ID.Bael, 1f), (ID.Cyclops, 1f), (ID.GiantWorm, 1f));
 
     private static readonly ID[] Relics =
     {
@@ -79,18 +59,20 @@ public static class Raid
     private static int _bonusQuota;
     private static float _lastKillTime;
     private static float _nextDaySpawn;
+    private static float _breakRemaining;
 
     public static int Wave => Save.Inst != null ? Save.Inst.wave : 0;
     internal static bool Active => _active;
     internal static string Name => _name;
     internal static int Kills => _kills;
     internal static int Quota => _waveRules.Quota + _bonusQuota;
+    internal static float BreakRemaining => _breakRemaining;
     internal static bool Visible =>
-        Save.Inst != null && Save.Inst.difficulty != MobDifficulty.Peaceful && !World.IsHub &&
-        (_active || Environment.NightCountdown > 0f);
+        Save.Inst != null && Save.Inst.Difficulty != MobDifficulty.Peaceful && !World.IsHub &&
+        (_active || _breakRemaining > 0f || Environment.NightCountdown > 0f);
 
     private static bool RaidsDisabled =>
-        Main.CreativeMode || Save.Inst.difficulty == MobDifficulty.Peaceful || World.IsHub;
+        Main.CreativeMode || Save.Inst.Difficulty == MobDifficulty.Peaceful || World.IsHub;
 
     public static void Update()
     {
@@ -99,6 +81,7 @@ public static class Raid
         _kills = 0;
         _spawned = 0;
         _bonusQuota = 0;
+        _breakRemaining = 0f;
         _name = null;
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
 
@@ -118,6 +101,7 @@ public static class Raid
             if (RaidsDisabled || !Main.InGameplay)
             {
                 _active = false;
+                _breakRemaining = 0f;
                 EntityDynamicLoad.DespawnRaiders();
                 yield return null;
                 continue;
@@ -125,6 +109,7 @@ public static class Raid
 
             if (!Environment.IsNight(Save.Inst.weather))
             {
+                _breakRemaining = 0f;
                 TrySpawnDayRaider();
                 yield return null;
                 continue;
@@ -135,11 +120,15 @@ public static class Raid
             if (Save.Inst != world || !Helper.IsHost() || RaidsDisabled) continue;
 
             EndRaid();
-            while (Environment.IsNight(Save.Inst.weather))
+            _breakRemaining = BreakDuration;
+            while (_breakRemaining > 0f)
             {
-                if (Save.Inst != world || !Helper.IsHost()) yield break;
+                if (Save.Inst != world || !Helper.IsHost() || RaidsDisabled) break;
+                if (!Environment.IsNight(Save.Inst.weather)) break;
+                _breakRemaining -= Time.deltaTime;
                 yield return null;
             }
+            _breakRemaining = 0f;
         }
     }
 
@@ -193,7 +182,7 @@ public static class Raid
     {
         _active = false;
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
-        BarkModule.Notify($"Wave {Wave} down. We held.", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"Wave {Wave} down. A short break — surface now or hold for the next.", BarkModule.RaidWarnColor);
     }
 
     private static void TrySpawnDayRaider()
@@ -207,7 +196,7 @@ public static class Raid
         }
 
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
-        Pool pool = PoolForDay();
+        Pool pool = MoonEnemyPool.For(Save.Inst.Moon);
         int pack = Mathf.Min(4, 1 + Save.Inst.day / 3);
         for (int i = 0; i < pack; i++)
         {
@@ -278,36 +267,13 @@ public static class Raid
 
     private static WaveRules RulesForWave(int wave)
     {
-        float scale = Save.Inst.difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
+        float scale = Save.Inst.Difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
         float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
         int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.45f * Mathf.Sqrt(wave - 1)) * scale * party);
-        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, Bosses);
+        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, MoonEnemyPool.BossesFor(Save.Inst.Moon));
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
-        return new WaveRules(quota, interval, quota / 2, PoolForDay());
-    }
-
-    private static Pool PoolForDay()
-    {
-        float current = Mathf.Clamp((Save.Inst.day - 1) / DaysPerDifficulty + Save.Inst.enemyTierOffset, 0f, Enemies[^1].difficulty);
-        Pool others = WeightedPool.Of();
-        float tail = 0f;
-        foreach (var (id, difficulty) in Enemies)
-        {
-            float delta = difficulty - current;
-            if (delta > -1f) continue;
-            float weight = Mathf.Pow(EasierFalloff, -delta);
-            others.Add((id, weight));
-            tail += weight;
-        }
-
-        Pool pool = WeightedPool.Of();
-        foreach (var (id, difficulty) in Enemies)
-            if (Mathf.Abs(difficulty - current) < 1f) pool.Add((id, 1f));
-        if (tail <= 0f) return pool;
-        float rest = CurrentShare < 1f ? (1f - CurrentShare) / tail : 0f;
-        foreach (var (id, weight) in others) pool.Add((id, weight * rest));
-        return pool;
+        return new WaveRules(quota, interval, quota / 2, MoonEnemyPool.For(Save.Inst.Moon));
     }
 
     private static int TierOf(int wave)
