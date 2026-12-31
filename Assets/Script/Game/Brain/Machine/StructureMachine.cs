@@ -138,10 +138,12 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
         if (info?.Machine is StructureMachine structure) structure.InteractFeedback();
     }
 
-    private void Swing(float popFrom)
+    private void Swing(float popFrom) => Bounce(popFrom, HitSwayTime, HitSwayAngle, HitSwayTime, HitSwaySpeed);
+
+    public void Bounce(float popFrom, float popDuration, float amplitude, float duration, float speed)
     {
-        Sway(HitSwayAngle, HitSwayTime, HitSwaySpeed);
-        _pop.Restart(popFrom);
+        Sway(amplitude, duration, speed);
+        _pop.Restart(popFrom, popDuration);
     }
 
     public void Sway(float amplitude, float duration, float speed)

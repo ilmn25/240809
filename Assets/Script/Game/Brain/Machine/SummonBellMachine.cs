@@ -18,6 +18,16 @@ public abstract class SummonBellMachine : BellMachine
     private const float FastAscendShakeSpeed = 140f;
     private const float FastAscendShakeStrength = 0.65f;
     private const float FastAscendShakeDuration = 0.5f;
+    private const float SlamPop = 0.45f;
+    private const float SlamPopTime = 0.75f;
+    private const float SlamSwayAngle = 16f;
+    private const float SlamSwayTime = 0.65f;
+    private const float SlamSwaySpeed = 20f;
+    private const float BarkPop = 0.68f;
+    private const float BarkPopTime = 0.55f;
+    private const float BarkSwayAngle = 10f;
+    private const float BarkSwayTime = 0.5f;
+    private const float BarkSwaySpeed = 22f;
 
     private static readonly ExplosionProjectileInfo LandingBang = new ExplosionProjectileInfo
     {
@@ -136,7 +146,7 @@ public abstract class SummonBellMachine : BellMachine
         switch (phase)
         {
             case BellDropPhase.Landed:
-                SwingFromInteraction();
+                Bounce(SlamPop, SlamPopTime, SlamSwayAngle, SlamSwayTime, SlamSwaySpeed);
                 if (Helper.IsHost()) SpawnLandingBang();
                 else
                 {
@@ -163,7 +173,7 @@ public abstract class SummonBellMachine : BellMachine
     protected void Bark(string text, Color color)
     {
         FloatingText.Say(Info, text, color);
-        SwingFromInteraction();
+        Bounce(BarkPop, BarkPopTime, BarkSwayAngle, BarkSwayTime, BarkSwaySpeed);
     }
 
     private void SpawnLandingBang()
