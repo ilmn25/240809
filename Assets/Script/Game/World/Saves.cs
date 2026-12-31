@@ -80,23 +80,6 @@ public class Saves
     }
 
     public static void LoadSave(Save entry) => Activate(LoadFromDisk(entry));
-
-    /// <summary>Ensures a World exists for every GenType, and drops worlds whose type
-    /// no longer exists (e.g. the removed Maw) so old saves keep loading.</summary>
-    public static void EnsureWorlds()
-    {
-        if (Save.Inst == null) return;
-        // Saves written before pets existed have no list to spawn companions from.
-        Save.Inst.pets ??= new();
-        Save.Inst.shipStructures ??= new();
-        Save.Inst.shipBlocks ??= new();
-        foreach (GenType gen in new List<GenType>(Save.Inst.worlds.Keys))
-            if (!Gen.Dictionary.ContainsKey(gen))
-                Save.Inst.worlds.Remove(gen);
-        if (!Gen.Dictionary.ContainsKey(Save.Inst.current))
-            Save.Inst.current = GenType.Ship;
-        Save.FillMissingWorlds(Save.Inst.worlds);
-    }
 }
 
 [Serializable]
@@ -141,8 +124,6 @@ public class Save
     /// <summary>Which floor of the dungeon the current run is on (1 = first floor below
     /// the surface). Reset whenever a run starts from the surface.</summary>
     public int dungeonDepth = 1;
-    /// <summary>Clamped floor number: saves written before floors existed read back as 0.</summary>
-    public int DungeonDepth => dungeonDepth < 1 ? 1 : dungeonDepth;
 
     public Save(){}
 

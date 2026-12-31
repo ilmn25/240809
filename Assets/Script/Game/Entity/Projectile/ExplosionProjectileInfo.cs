@@ -9,6 +9,10 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public Particles SplashParticle = Particles.None;
     /// <summary>Set flammable entities in the blast radius on fire.</summary>
     public bool Ignites;
+    /// <summary>Only damage structures and blocks, never mobs or players.</summary>
+    public bool EnvironmentOnly;
+    /// <summary>Structure uid the blast must not damage (the blast's own source).</summary>
+    public string IgnoreUid;
     public bool BreaksBlocks;
     /// <summary>Flash the screen like a thunderclap.</summary>
     public bool Flash;
@@ -51,6 +55,8 @@ public class ExplosionProjectileInfo : ProjectileInfo
                 IActionPrimary target = buffer[i].GetComponent<IActionPrimary>();
                 if (target == null) continue;
                 Info info = ((Machine)target).GetModule<Info>();
+                if (IgnoreUid != null && info.uid == IgnoreUid) continue;
+                if (EnvironmentOnly && info is not StructureInfo) continue;
                 if (info is StructureInfo structure)
                 {
                     int damage = projectile.GetDamage(out bool crit);

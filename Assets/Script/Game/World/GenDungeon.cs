@@ -48,7 +48,7 @@ public class GenDungeon : GenSocketRooms
     private static int Stone => _stoneId == 0 ? Block.ConvertID(ID.StoneBlock) : _stoneId;
 
     /// <summary>Floor of the current run: 1 is the first floor below the surface.</summary>
-    private static int Depth => Save.Inst.DungeonDepth;
+    private static int Depth => Save.Inst.dungeonDepth;
 
     protected override int MatrixBlock => Stone;
     protected override string LayoutSalt => "DungeonLayout";

@@ -578,7 +578,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     }
 
     private static bool IsChest(Info info) =>
-        info is ContainerInfo { id: ID.Chest or ID.WoodenCrate or ID.Shelf or ID.DivingBell };
+        info is ContainerInfo { id: ID.Chest or ID.WoodenCrate or ID.Shelf or ID.CollectionBell };
 
     private Info FindDepositTarget(ID id, System.Func<Storage, bool> canDeposit, float range) =>
         FindDepositTarget(i => i.id == id, canDeposit, range);

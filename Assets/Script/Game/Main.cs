@@ -61,6 +61,7 @@ public class Main : MonoBehaviour
     public static TextMeshProUGUI GUIMenu;
     public static TextMeshProUGUI GUIRecipe;
     public static TextMeshProUGUI GUIRaid;
+    public static TextMeshProUGUI GUIBell;
     public static TextMeshProUGUI GUIConsole;
     public void Awake()
     { 
@@ -184,6 +185,10 @@ public class Main : MonoBehaviour
         GUIRaid.gameObject.SetActive(false);
         GUIRaid.enableWordWrapping = false;
         GUIRaid.overflowMode = TextOverflowModes.Overflow;
+        GUIBell = GUIObject.transform.Find("Bell").GetComponent<TextMeshProUGUI>();
+        GUIBell.gameObject.SetActive(false);
+        GUIBell.enableWordWrapping = false;
+        GUIBell.overflowMode = TextOverflowModes.Overflow;
         GUIConsole = GUIObject.transform.Find("Console").GetComponent<TextMeshProUGUI>();
         GUIInv = GUIObject.transform.Find("Inventory").gameObject;
         GUIHudText = GUIInv.transform.Find("HUD").GetComponent<TextMeshProUGUI>();

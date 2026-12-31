@@ -52,11 +52,13 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
     private float _swayAmplitude = HitSwayAngle;
     private float _swaySpeed = HitSwaySpeed;
     private bool _swayApplied;
+    private Vector3 _lastSpriteOffset;
     private ScalePop _pop = new(PlacePopFrom);
 
     protected virtual Color PointLightColor => new Color(0.64f, 0.63f, 0.57f);
     protected virtual float PointLightRange => 15.75f;
     protected virtual Color SpotLightColor => PointLightColor;
+    protected virtual Vector3 SpriteOffset => Vector3.zero;
 
     public bool Powered => _powered;
 
@@ -157,7 +159,9 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
         if (_swayTime < _swayDuration)
             _swayTime = Mathf.Min(_swayDuration, _swayTime + Time.deltaTime);
         _pop.Advance(Time.deltaTime);
-        if (_swayTime >= _swayDuration && !_pop.Active && !Sways && !_swayApplied) return;
+        Vector3 offset = SpriteOffset;
+        if (_swayTime >= _swayDuration && !_pop.Active && !Sways && !_swayApplied && offset == Vector3.zero && _lastSpriteOffset == Vector3.zero) return;
+        _lastSpriteOffset = offset;
         ApplySpriteTransform(_spritePosition);
     }
 
@@ -186,6 +190,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
         SpriteRenderer.transform.localScale = _spriteScale;
         SpriteRenderer.transform.rotation = ViewPort.CurrentRotation;
         _swayApplied = false;
+        _lastSpriteOffset = Vector3.zero;
     }
 
     protected void UpdateConvertVisuals(bool converting, bool glow)
@@ -203,6 +208,7 @@ public class StructureMachine : EntityMachine, IActionPrimaryResource, ISpawnSwi
 
     private void ApplySpriteTransform(Vector3 position)
     {
+        position += SpriteOffset;
         Transform sprite = SpriteRenderer.transform;
         Quaternion orbit = ViewPort.CurrentRotation;
         float angle = Sways ? Wind.SwayAt(transform.position) : 0f;

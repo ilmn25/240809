@@ -1,6 +1,5 @@
 public enum ID
 {
-    // put new IDs at the end of the list to avoid breaking save files
     Null,
     BrickBlock,
     MarbleBlock,
@@ -90,7 +89,6 @@ public enum ID
     CookedChicken,
     Mud,
     MulchBlock,
-    CopperChunksLegacy,
     Copper,
     Chick,
     SandPile,
@@ -160,7 +158,6 @@ public enum ID
     LightningRod,
     Nomad,
     WellFed,
-    Corpse, // unused: player deaths now leave a Skeleton entity with loot dropped nearby; kept so later IDs don't shift
     Scarecrow,
     Questmaster,
     BabySlime,
@@ -214,7 +211,6 @@ public enum ID
     Chair,
     Bookshelf,
     FlameArrow,
-    MawDoor, // unused: the Maw was removed; kept so later IDs don't shift
     MawPit,
     Delver,
     WoodSpikeTrap,
@@ -300,7 +296,6 @@ public enum ID
     SteelPickaxe,
     Carriage,
     Horse,
-    UpgradeCache, // unused: upgrade caches were removed; kept so later IDs don't shift
     WoodenCrate,
     CoalBoulder,
     Backpack,
@@ -334,9 +329,9 @@ public enum ID
     ScavengerScout,
     DivingBell,
     PlatformBlock,
-    Terminal,
     Everlung,
     Windstep,
     SecondWind,
-    Webbed
+    Webbed,
+    CollectionBell
 }

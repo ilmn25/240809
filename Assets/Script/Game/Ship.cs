@@ -29,19 +29,16 @@ public static class Ship
         public int TopY => Origin.y + 1;
         public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
-        public Vector3Int TerminalCell => BellCell + new Vector3Int(0, 0, -1);
+        public Vector3Int CollectionBellCell => new Vector3Int(Origin.x - BellSize, TopY + 1, Origin.z + (Side - BellSize) / 2);
 
         public bool ContainsColumn(int x, int z) =>
             x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
 
         public bool Contains(Vector3Int cell) => cell.y >= TopY && ContainsColumn(cell.x, cell.z);
 
-        public bool Reserved(Vector3Int cell)
-        {
-            if (cell == TerminalCell) return true;
-            return cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
-                   cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
-        }
+        public bool Reserved(Vector3Int cell) =>
+            cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
+            cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
 
         public bool AboveBell(Vector3Int cell) =>
             cell.y >= BellCell.y + BellSize &&
@@ -82,7 +79,7 @@ public static class Ship
         if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
-        GenBlocks.PlaceEntity(world, layout.TerminalCell, ID.Terminal);
+        if (hub) GenBlocks.PlaceEntity(world, layout.CollectionBellCell, ID.CollectionBell);
         Restore(world, layout);
     }
 
@@ -184,7 +181,7 @@ public static class Ship
     {
         ItemInfo item => item.Persists,
         BlockInfo => false,
-        StructureInfo => info.id != ID.DivingBell && info.id != ID.Terminal,
+        StructureInfo => info.id != ID.DivingBell && info.id != ID.CollectionBell,
         _ => false,
     };
 

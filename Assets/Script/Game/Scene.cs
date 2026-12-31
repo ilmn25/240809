@@ -155,8 +155,6 @@ public class Scene
     {
         Tutorial.Reset();
 
-        // Saves from before a new world type was added won't have it — create it.
-        Saves.EnsureWorlds();
         Dive.Reset();
 
         PlacePlayersAt(World.Inst.SpawnPoint);

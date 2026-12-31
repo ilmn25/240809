@@ -263,6 +263,7 @@ public partial class GUIMenu
                 if (n == 1) ConfirmLanding();
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
+                else if (n == 4) ExtractBell();
                 break;
 
             case MenuScreen.Moon:
@@ -593,10 +594,28 @@ public partial class GUIMenu
         return options + "\n\nIP: " + Server.HostEndpoint() + "\n" + copy;
     }
 
-    private string RenderHub() =>
-        "1 > Land\n" +
-        "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
-        "3 > Upgrades";
+    private string RenderHub()
+    {
+        string extract = Dive.Cargo > 0
+            ? $"4 > Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
+            : "4 > Extract (bell empty)\n";
+        return "1 > Land\n" +
+               "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
+               "3 > Upgrades\n" +
+               extract;
+    }
+
+    private void ExtractBell()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        if (Dive.Cargo <= 0)
+        {
+            ShowToast("The bell is empty.");
+            return;
+        }
+        int payout = Dive.Extract();
+        ShowToast($"Extracted {Trade.Format(payout)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%).");
+    }
 
     private string RenderUpgrades() =>
         UpgradeRow(1, "Bell armor", DiveMeta.Inst.BellArmor, DiveMeta.MaxBellArmor, DiveMeta.Inst.BellArmorCost) +

@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
-public class DivingBellInfo : ContainerInfo
+public class DivingBellInfo : StructureInfo
 {
     public override void Initialize()
     {
@@ -11,28 +12,18 @@ public class DivingBellInfo : ContainerInfo
         threshold = 99;
     }
 
-    public override void OnDestroy(MobInfo info)
-    {
-        Dive.Fail();
-        base.OnDestroy(info);
-    }
+    public override void OnDestroy(MobInfo info) => Dive.Fail();
 }
 
-public class DivingBellMachine : ChestMachine
+public class DivingBellMachine : BellMachine, IActionSecondaryInteract
 {
     private const float CheckInterval = 0.5f;
-    private const float ChainShuffleTime = 3.5f;
-    private const float ChainShuffleAmplitude = 0.3f;
-    private const float ChainShuffleSpeed = 22f;
-    private static readonly Vector3 ChainOffset = new Vector3(0f, 1.6f, 0f);
 
     protected override Color PointLightColor => new Color(0.66f, 0.58f, 0.5f);
     protected override Color SpotLightColor => Helper.GetColor(164, 164, 196);
 
     private DivingBellInfo BellInfo => (DivingBellInfo)Info;
     private float _checkTimer;
-    private float _chainShuffleTime;
-    private Vector3 _chainLocalPosition = ChainOffset;
 
     public static Info CreateInfo()
     {
@@ -44,7 +35,6 @@ public class DivingBellMachine : ChestMachine
             Loot = ID.Null,
             SfxHit = SfxID.HitMetal,
             SfxDestroy = SfxID.HitMetal,
-            Storage = new Storage(18),
             SpawnsRubble = false,
             GlowOn = true,
         };
@@ -54,32 +44,64 @@ public class DivingBellMachine : ChestMachine
     {
         base.OnStart();
         Dive.Bell = BellInfo;
-        SetAttachment(Cache.LoadSprite("Sprite/Chain"), true, ChainOffset);
-        _chainLocalPosition = ChainOffset;
-        _chainShuffleTime = 0f;
+        _checkTimer = 0f;
     }
 
-    public void StartChainShuffle() => _chainShuffleTime = ChainShuffleTime;
-
-    public override void LateUpdate()
+    public void OnActionSecondary(Info info)
     {
-        base.LateUpdate();
-        AlignChainToOrbit();
+        if (!Main.InGameplay) return;
+        FloatingText.Say(Info, "*click*");
+        SwingFromInteraction();
+
+        if (World.IsHub)
+        {
+            if (!GUIMain.GUIMenu.Showing) GUIMain.GUIMenu.OpenHub();
+            return;
+        }
+
+        if (Dive.Resolved || !Dive.CanLeave)
+        {
+            BarkModule.Notify("Not while the dark is out. Surface by day.", BarkModule.WarnColor);
+            return;
+        }
+
+        var next = new Dictionary<string, Dialogue>
+        {
+            { "Surface", new Dialogue { OnOpen = Surface } },
+        };
+        if (!CollectionBell.HasBell)
+            next["Call Extract"] = new Dialogue { OnOpen = CallExtract };
+        next["Back"] = new Dialogue { OnOpen = CloseDialogue };
+
+        Dialogue.Target = new Dialogue
+        {
+            Text = CollectionBell.HasBell
+                ? $"Extraction bell out. {Trade.Format(Dive.Cargo)} in its hold."
+                : "The dive terminal. Call an extraction bell to send cargo up.",
+            Next = next,
+        };
+        Dialogue.Source = null;
+        Dialogue.Show(true);
+        Audio.PlaySFX(SfxID.Text, transform.position);
     }
 
-    private void AlignChainToOrbit()
+    private static void CallExtract()
     {
-        if (AttachmentRenderer == null || !AttachmentRenderer.gameObject.activeSelf) return;
-        Transform sprite = SpriteRenderer.transform;
-        Quaternion orbit = ViewPort.CurrentRotation;
-        Vector3 anchor = sprite.parent.TransformPoint(_spritePosition) + orbit * Vector3.Scale(sprite.localScale, _chainLocalPosition);
-        AttachmentRenderer.transform.SetPositionAndRotation(anchor, orbit);
+        Dialogue.Show(false);
+        CollectionBell.CallExtract();
     }
+
+    private static void Surface()
+    {
+        Dialogue.Show(false);
+        Dive.Leave();
+    }
+
+    private static void CloseDialogue() => Dialogue.Show(false);
 
     public override void OnUpdate()
     {
-        UpdateChainShuffle();
-
+        base.OnUpdate();
         if (!Helper.IsHost() || Dive.Resolved) return;
 
         _checkTimer += Time.deltaTime;
@@ -89,19 +111,5 @@ public class DivingBellMachine : ChestMachine
         bool partyDown = Save.Inst == null || !Save.Inst.players.Exists(p => !p.IsDelver && !p.Destroyed && p.Health > 0);
         bool bellDead = BellInfo.Health <= 0f;
         if (partyDown || bellDead) Dive.Fail();
-    }
-
-    private void UpdateChainShuffle()
-    {
-        if (_chainShuffleTime <= 0f) return;
-        _chainShuffleTime -= Time.deltaTime;
-        if (_chainShuffleTime <= 0f)
-        {
-            _chainLocalPosition = ChainOffset;
-            return;
-        }
-        float decay = _chainShuffleTime / ChainShuffleTime;
-        float y = ChainOffset.y - Mathf.Abs(Mathf.Sin(_chainShuffleTime * ChainShuffleSpeed)) * ChainShuffleAmplitude * decay;
-        _chainLocalPosition = new Vector3(ChainOffset.x, y, ChainOffset.z);
     }
 }

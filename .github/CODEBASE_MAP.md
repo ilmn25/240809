@@ -164,6 +164,7 @@ ShrineHermit) keep the dialogue menu; ScrapTinker buys 3 IronChunks for 30 credi
 request buyers. `FloatingText.DrawLandmarks` draws off-screen edge arrows + distance labels for
 `ID.OwlStatue` and `ID.DivingBell` (landmarks found in `Info.Dictionary`, which only holds loaded chunks);
 the bell landmark is also sourced from `Dive.Bell`, so it stays visible at any distance after its chunk unloads.
+`CollectionBellInfo` is a landmark only while `Landed`/`Ascending`.
 
 **Enemy barks**
 `MobBarkModule` (added in `EntityMachine.Initialize` for `EnemyInfo` ids present in its per-ID line table)
@@ -188,7 +189,8 @@ Guide instead takes 2 `Meat` for an escort.
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before
 `GenTaskSpawnStatue`: a `Ship.Side`-square (6 + 2 * `DiveMeta.ShipLevel`, max 14; always even so the 2x2 bell centres in it) unbreakable `ID.PlatformBlock`
 block pad (`breakCost`/`breakThreshold` 1e6) at the flat surface. A 2x2 `DivingBellMachine` sits dead
-centre and a `TerminalMachine` sits directly in front (-Z) of the bell (`Ship.Layout.TerminalCell`, reserved and re-placed on every `Ship.Build`, excluded from ship capture); the bell's 4 footprint columns above it are unbuildable (`Ship.AboveBell`, checked by `Terraform.IsPlaceableCell`); `GenTaskSpawnStatue` places the `OwlStatueMachine`
+centre; in the hub a 2x2 `CollectionBellMachine` hangs beside the pad (`Ship.Layout.CollectionBellCell`,
+just off the platform edge, lowered when the hub loads; excluded from ship capture); the bell's 4 footprint columns above it are unbuildable (`Ship.AboveBell`, checked by `Terraform.IsPlaceableCell`); `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /
 `GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Both the
 bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). Multi-cell structures: `Entity.FootprintOffset`
@@ -202,18 +204,33 @@ structure (the 2x2 bell sits exactly on a chunk boundary: cell 119 → centre 12
 chunks, so the bell's `InviteEntity` can open the centre chunk's `ActiveEntities` entry early with a
 throwaway list. `EntityStaticLoad.LoadEntitiesInChunk` therefore rebinds every existing entry's `Item1`
 to the chunk's real `StaticEntity` list and merges orphans; without that, unloading the bell's chunk
-dumped the info into the throwaway list and the bell/terminal vanished on return.
-The bell is a `ChestMachine`/`ContainerInfo` (`DivingBellInfo`, `PlayerBuilt` so enemies
-can hit it, `operationType None`, right-click opens its storage); `MobMachine.FindNearestAggroTarget` also
-targets the bell. `TerminalMachine` (`IActionSecondaryInteract`, unbreakable `Natural` info,
-`IsWorkJob` false) confirms surfacing during daytime (`Dive.CanLeave` = not `Environment.IsNightTime`):
-`Dive.Leave` > host extracts, clients send `IntentKind.LeaveDive` > `Dive.ServerLeave`. `Dive`
-(`Game/Dive.cs`) values bell contents with `Trade.Worth(Storage)` (`Cargo`). Its private `Resolve(bool)`
-ends the landing: `Dive.Fail` (party wipe via `PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy`
-/ `DivingBellMachine.OnUpdate` host) loses the unbanked cargo, `Dive.Leave` banks it into
+dumped the info into the throwaway list and the bell vanished on return.
+The bell is a `BellMachine` (chain-rigged base, shared with the collection bell) and `DivingBellInfo` is a
+plain `StructureInfo` (`PlayerBuilt`, `operationType None`, unbreakable-ish threshold 99). There is no
+separate terminal structure: `DivingBellMachine.OnActionSecondary` barks `*click*` (`FloatingText.Say`)
+and is the ship terminal. `MobMachine.FindNearestAggroTarget` also targets the bell. In the hub it opens
+`GUIMenu.OpenHub`; in a dive (daytime, `Dive.CanLeave` = not `Environment.IsNightTime`) it offers Surface
+and Call Extract. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
+ContainerInfo`, right-click opens a chest storage like the old bell) is the loot container: in the hub
+`Ship.Build` hangs one beside the platform (`Layout.CollectionBellCell`, lowered from above); in a dive
+Call Extract (`IntentKind.CallExtract` > `CollectionBell.ServerCallExtract`) drops one at a random 2x2
+ground cell near spawn. Phase (`Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
+on the info and host broadcasts them via `CollectionBellSync`; the machine drives the drop/rise visual
+(`StructureMachine.SpriteOffset`), landing bang (`ExplosionProjectileInfo` with `EnvironmentOnly`,
+`BreaksBlocks`, no `Ignites`), screen shake + thunder and a `FloatingText` landmark while
+`Landed`/`Ascending`. `Dive.Cargo` is `CollectionBell.Cargo` and `Dive.QuotaProgress` adds it live while
+unresolved, so depositing bumps the quota (`GUIMain.UpdateQuotaBounce` punches `GUIRaid`/`GUIBell`).
+`CollectionBell.CountdownSeconds` (60s) -> host `FinishAscent` banks cargo minus the `Extraction fee`
+(`Dive.ExtractionFeeRate`: 25% in a dive, 10% in the hub); `Dive.Leave` > host `Resolve` pulls the bell up
+fast (`PullUp(true)`) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
+`Dive.ServerLeave`); hub `Terminal` screen `4 > Extract` (`GUIMenu.ExtractBell` > `Dive.Extract`) banks
+the hanging hub bell at the lower rate. `Dive` (`Game/Dive.cs`) values collection-bell contents with
+`Trade.Worth(Storage)` (`Cargo`). `Resolve(bool)` ends the landing: `Dive.Fail` (party wipe via
+`PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy` / `DivingBellMachine.OnUpdate` host)
+loses the unbanked cargo, extraction banks `ExtractionFee`-deducted payout into
 `DiveMeta.Credit`/`QuotaProgress`. Surviving a night raid drops a random relic at the last enemy's death
 (`Raid.OnEnemyKilled` > `DropRelic`), which can be carried back and banked. `Ship` (`Game/Ship.cs`)
-computes one `Layout` (origin/side, bell cell, terminal cell) reused by `Build`, `Restore`, `Capture` and
+computes one `Layout` (origin/side, bell cell, hanging collection-bell cell) reused by `Build`, `Restore`, `Capture` and
 `ColumnInside`: `Capture` (host, on `Saves.SaveGameNow` and in `Dive.Resolve`) snapshots every static
 structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
@@ -226,12 +243,13 @@ immediately instead of on the next landing. `DiveMeta` (`Game/DiveMeta.cs`, file
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/raids; `Weather`, `Environment.Cycle`, `Raid`, `Wildlife` all gate on
-`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue only shows when `Save.Inst.id == null` (brand-new run).
-`TerminalMachine` (`ID.Terminal`) in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
-Moon / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
-to `Hub` on ESC); bank/quota/bell HP/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
+`Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `DiveMeta.ResetRun()` + `new Save(GenType.Ship)`), so New Game wipes platform upgrades. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission intro dialogue (`Intermission.NewGameIntro`, a multi-page system briefing) only shows when `Save.Inst.id == null` (brand-new run).
+`DivingBellMachine` in the hub opens `GUIMenu.OpenHub` (the `Terminal` screen: Land /
+Moon / Upgrades / Extract, with Bell armor and Ship rows in the `Upgrades` submenu; `Moon` and `Upgrades` return
+to `Hub` on ESC); bank/quota/landings live in the bottom-right `GUIRaid` HUD (`RaidHud.Text` +
 `RaidHud.Status`; the QUOTA line reads `Dive.QuotaProgress` (banked + unbanked `Dive.Cargo` while the
-dive is unresolved) so progress updates live), which stays visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
+dive is unresolved) so progress updates live), bell HP and the extraction countdown live in the sibling
+`GUIBell` HUD (`BellHud.Text`, wired as `Main.GUIBell`); both stay visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
 terminal menu; `Land` calls
 `Dive.Launch(moon)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
@@ -402,7 +420,7 @@ raid mob pool comes from `Raid.PoolForDay`: every enemy has a difficulty index (
 The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `DiveMeta`; the three-tier coin items and the money-changer NPC that traded them were removed (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` remain as unused enum slots).
 
 **Ally loot storing**
-`PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.DivingBell`); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
+`PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.CollectionBell`); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

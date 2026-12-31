@@ -1,0 +1,75 @@
+using UnityEngine;
+
+public static class CollectionBell
+{
+    public const float CountdownSeconds = 60f;
+
+    private const int LandingAttempts = 32;
+    private const float MinLandingDistance = 4f;
+    private const float MaxLandingDistance = 10f;
+
+    public static CollectionBellInfo Current;
+
+    public static bool HasBell => Current != null && !Current.Destroyed;
+    public static int Cargo => HasBell ? Trade.Worth(Current.Storage) : 0;
+    public static float Countdown => HasBell && Current.Phase == CollectionBellPhase.Landed ? Current.Remaining : 0f;
+
+    public static void Register(CollectionBellInfo info) => Current = info;
+
+    public static void Unregister(CollectionBellInfo info)
+    {
+        if (Current == info) Current = null;
+    }
+
+    public static void Reset() => Current = null;
+
+    public static void CallExtract()
+    {
+        if (Helper.IsHost()) HostCallExtract();
+        else Intents.Send(IntentKind.CallExtract, 0);
+    }
+
+    public static void ServerCallExtract() => HostCallExtract();
+
+    private static void HostCallExtract()
+    {
+        if (World.IsHub || !Dive.InDive || Dive.Resolved || HasBell) return;
+        if (!TryFindLandingCell(World.Inst, out Vector3Int cell)) return;
+        Entity.Spawn(ID.CollectionBell, cell);
+    }
+
+    private static bool TryFindLandingCell(World world, out Vector3Int cell)
+    {
+        Vector3Int spawn = world.SpawnPoint;
+        for (int attempt = 0; attempt < LandingAttempts; attempt++)
+        {
+            float angle = UnityEngine.Random.value * Mathf.PI * 2f;
+            float distance = UnityEngine.Random.Range(MinLandingDistance, MaxLandingDistance);
+            int x = spawn.x + Mathf.RoundToInt(Mathf.Cos(angle) * distance);
+            int z = spawn.z + Mathf.RoundToInt(Mathf.Sin(angle) * distance);
+            if (!World.IsInWorldBounds(x, 0, z) || FootprintTouchesShip(world, x, z)) continue;
+            int y = GenBlocks.FindSurfaceY(world, x, z);
+            if (y < 0 || !FootprintOnGround(world, x, y, z)) continue;
+            cell = new Vector3Int(x, y, z);
+            return true;
+        }
+        cell = default;
+        return false;
+    }
+
+    private static bool FootprintTouchesShip(World world, int x, int z)
+    {
+        for (int dx = 0; dx < 2; dx++)
+        for (int dz = 0; dz < 2; dz++)
+            if (Ship.ColumnInside(world, x + dx, z + dz)) return true;
+        return false;
+    }
+
+    private static bool FootprintOnGround(World world, int x, int y, int z)
+    {
+        for (int dx = 0; dx < 2; dx++)
+        for (int dz = 0; dz < 2; dz++)
+            if (GenBlocks.FindSurfaceY(world, x + dx, z + dz) != y) return false;
+        return true;
+    }
+}

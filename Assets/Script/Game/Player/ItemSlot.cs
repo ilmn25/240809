@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.Serialization;
 using UnityEngine;
 
 [System.Serializable]
@@ -12,15 +11,6 @@ public class ItemSlot
     public string Modifier;
     public bool Locked;
 
-    [OnDeserialized]
-    private void MigrateLegacyIds(StreamingContext context)
-    {
-        if (ID == ID.CopperChunksLegacy) ID = ID.LeadChunks;
-        // Slots saved before wear travelled with a stack carry no durability, which would
-        // break a wear-limited tool on its first use. Give them the item's authored wear.
-        if (Stack > 0 && Durability <= 0 && Info is { Durability: > 0 })
-            Durability = Info.Durability;
-    }
     [NonSerialized] private Item _item;
     public Item Info
     {

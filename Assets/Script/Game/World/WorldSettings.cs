@@ -2,9 +2,7 @@
 /// rock piles, loose items and the rare structures that ride the same roll.</summary>
 public enum WorldDensity { Normal = 0, Sparse = 1, Lush = 2 }
 
-/// <summary>Choices made on the New Game screen that tweak generation. The enum keeps
-/// <c>Normal</c> as the zero value so saves written before the setting existed keep
-/// generating exactly as they used to.</summary>
+/// <summary>Choices made on the New Game screen that tweak generation.</summary>
 public static class WorldSettings
 {
     public static float Scale(this WorldDensity density) => density switch

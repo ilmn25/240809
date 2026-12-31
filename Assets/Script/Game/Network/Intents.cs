@@ -1,7 +1,7 @@
 using Mirror;
 using UnityEngine;
 
-public enum IntentKind : byte { PlaceStructure, DropItem, SetBlock, LeaveDive, LaunchDive }
+public enum IntentKind : byte { PlaceStructure, DropItem, SetBlock, LeaveDive, LaunchDive, ExtractCargo, CallExtract }
 
 public struct ClientIntentMessage : NetworkMessage
 {
@@ -52,6 +52,12 @@ public static class Intents
             case IntentKind.LaunchDive:
                 if (msg.id < 0 || msg.id >= Moons.All.Length) return;
                 Dive.Launch(Moons.All[msg.id]);
+                break;
+            case IntentKind.ExtractCargo:
+                Dive.ServerExtract();
+                break;
+            case IntentKind.CallExtract:
+                CollectionBell.ServerCallExtract();
                 break;
         }
     }

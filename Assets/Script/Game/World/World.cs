@@ -67,7 +67,7 @@ public class World
         MapLoad.OnChunkTraverse();
     }
 
-    /// <summary>Drop gore and other non-pickupable debris left in chunk lists by older saves.</summary>
+    /// <summary>Drop gore and other non-pickupable debris from chunk lists.</summary>
     public void PurgeTransientItems()
     {
         foreach (Chunk chunk in _chunks)

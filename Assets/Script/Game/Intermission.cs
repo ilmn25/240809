@@ -19,7 +19,15 @@ public static class Intermission
 
     private static readonly string[] NewGameIntro =
     {
-        "They are coming...",
+        "Ship terminal online. Winch, chain, bell: nominal.",
+        "Welcome aboard, Delver. The company has a quota, and the deep will not meet it for you.",
+        "The diving bell is your terminal. Pick a moon at it and land; the bell comes down with you.",
+        "At the diving bell, call an extraction bell. It drops nearby — fill it with what the deep is worth.",
+        "It hauls back up after a minute, or surface at the diving bell to pull it up fast. The deep takes an extraction fee.",
+        "Between dives the collection bell hangs beside the platform. Load it and extract from the terminal before you land.",
+        "Night belongs to them. Fall in the dark and the unbanked cargo is lost.",
+        "Meet the quota before your landings run out. Miss it, and the company finds someone else.",
+        "Try not to die. It's expensive.",
     };
 
     public static void Start(bool playIntro = false, System.Action onLanded = null)

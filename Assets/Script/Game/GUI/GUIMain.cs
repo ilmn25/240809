@@ -151,6 +151,7 @@ public static class GUIMain
         ContainerWindow.Close();
         ConstructionPalette.Reset();
         Main.GUIRaid.gameObject.SetActive(false);
+        Main.GUIBell.gameObject.SetActive(false);
         Show(false);
     }
 
@@ -183,6 +184,7 @@ public static class GUIMain
         ConstructionPalette.Update();
         PlayerList.Update();
         GUIBar.Tick();
+        UpdateQuotaBounce();
         UpdateHudText();
         CheckAllDowned();
 
@@ -253,6 +255,16 @@ public static class GUIMain
         }
 
         UpdateRaidText();
+
+        static void UpdateBellText()
+        {
+            bool show = !GUIMenu.Showing || GUIMenu.TerminalShowing;
+            string bell = show ? BellHud.Text() : "";
+            Main.GUIBell.gameObject.SetActive(bell.Length > 0);
+            Main.GUIBell.text = bell;
+        }
+
+        UpdateBellText();
 
         string BuildTimeHudText()
         {
@@ -372,6 +384,21 @@ public static class GUIMain
             (effects.Length > 0 ? "\n" + Tint("Effects: " + effects, Purple) : "") +
             (construction.Length > 0 ? "\n" + construction : "") +
             "\n" + Tint(BuildShortcutsText(), Dim);
+    }
+
+    private static int _lastCargo;
+
+    private static void UpdateQuotaBounce()
+    {
+        int cargo = Dive.Cargo;
+        if (cargo > _lastCargo)
+        {
+            if (Main.GUIRaid != null && Main.GUIRaid.gameObject.activeInHierarchy)
+                GUIEffect.Punch(Main.GUIRaid.rectTransform, 0.12f, 0.2f);
+            if (Main.GUIBell != null && Main.GUIBell.gameObject.activeInHierarchy)
+                GUIEffect.Punch(Main.GUIBell.rectTransform, 0.12f, 0.2f);
+        }
+        _lastCargo = cargo;
     }
 
     private static void UpdateHoveredTooltip()

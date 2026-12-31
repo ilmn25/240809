@@ -45,7 +45,7 @@ public class DungeonDoorMachine : StructureMachine, IActionSecondaryInteract
         }
 
         bool up = IsAtSpawn(info.position);
-        if (up && Save.Inst.DungeonDepth <= 1)
+        if (up && Save.Inst.dungeonDepth <= 1)
         {
             Save.Inst.dungeonDepth = 1; // leaving the dungeon ends the run
             Scene.SwitchWorld(GenType.Abyss);
@@ -54,7 +54,7 @@ public class DungeonDoorMachine : StructureMachine, IActionSecondaryInteract
 
         // Every floor is generated on arrival, so climbing as well as descending leads
         // into a floor nobody has seen before.
-        Save.Inst.dungeonDepth = Mathf.Max(1, Save.Inst.DungeonDepth + (up ? -1 : 1));
+        Save.Inst.dungeonDepth = Mathf.Max(1, Save.Inst.dungeonDepth + (up ? -1 : 1));
         Scene.SwitchWorld(GenType.Dungeon);
     }
 

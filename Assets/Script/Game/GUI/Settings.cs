@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.Serialization;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -20,18 +19,7 @@ public class Settings
     public int AutoSaveIndex = 1; // 0 = off, 1 = on quit (default), 2 = every day
     public bool SkipTitleScreen = false;
     public int HotbarScrollIndex = 0;
-    public bool HotbarScrollInitialized = true;
     public int RenderScaleIndex = 1;
-
-    [OnDeserialized]
-    private void Migrate(StreamingContext context)
-    {
-        if (!HotbarScrollInitialized)
-        {
-            HotbarScrollIndex = 0;
-            HotbarScrollInitialized = true;
-        }
-    }
     public string LastJoinAddress = "";
 
     public static readonly string[] AutoSaveLabels = { "Off", "On Quit", "Every Day" };

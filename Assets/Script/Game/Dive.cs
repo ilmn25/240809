@@ -4,6 +4,9 @@ using UnityEngine;
 public static class Dive
 {
     public const int BaseQuota = 1000;
+    public const float DiveExtractionFeeRate = 0.25f;
+    public const float HubExtractionFeeRate = 0.10f;
+    public const string ExtractionFeeName = "Extraction fee";
 
     public static DivingBellInfo Bell;
     public static bool Resolved;
@@ -13,16 +16,58 @@ public static class Dive
 
     public static bool InDive => Save.Inst != null && Save.Inst.current == GenType.Abyss;
 
-    public static int Cargo => Trade.Worth(Bell?.Storage);
+    public static int Cargo => CollectionBell.Cargo;
 
-    /// <summary>Banked quota progress plus cargo still in the bell while the dive is unresolved.</summary>
+    /// <summary>Banked quota progress plus unbanked collection-bell cargo while the dive is unresolved.</summary>
     public static int QuotaProgress => DiveMeta.Inst == null ? 0
-        : DiveMeta.Inst.QuotaProgress + (InDive && !Resolved ? Cargo : 0);
+        : DiveMeta.Inst.QuotaProgress + (!Resolved ? Cargo : 0);
     public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Environment.IsNightTime;
+
+    public static float ExtractionFeeRate => InDive ? DiveExtractionFeeRate : HubExtractionFeeRate;
+    public static int ExtractionFeePercent => Mathf.RoundToInt(ExtractionFeeRate * 100f);
+    public static int ExtractionFee => Mathf.RoundToInt(Cargo * ExtractionFeeRate);
+    public static int ExtractValue => Cargo - ExtractionFee;
+
+    /// <summary>Banks the collection bell's cargo at the terminal, skimming the extraction fee.</summary>
+    public static int Extract()
+    {
+        if (Cargo <= 0) return 0;
+        int payout = ExtractValue;
+        if (CollectionBell.Current?.Machine is CollectionBellMachine bell) bell.Shake();
+        if (Helper.IsHost()) BankExtracted();
+        else Intents.Send(IntentKind.ExtractCargo, 0);
+        return payout;
+    }
+
+    /// <summary>Host side of <see cref="Extract"/>, relayed from a client intent.</summary>
+    public static void ServerExtract()
+    {
+        if (CollectionBell.Current?.Machine is CollectionBellMachine bell) bell.Shake();
+        BankExtracted();
+    }
+
+    /// <summary>Host: banks the collection bell's cargo minus the extraction fee and empties it.</summary>
+    public static int BankExtracted()
+    {
+        if (Cargo <= 0 || DiveMeta.Inst == null) return 0;
+        int payout = ExtractValue;
+        ClearCargo();
+        DiveMeta.Inst.Bank(payout);
+        return payout;
+    }
+
+    private static void ClearCargo()
+    {
+        Storage storage = CollectionBell.HasBell ? CollectionBell.Current.Storage : null;
+        if (storage?.List == null) return;
+        foreach (ItemSlot slot in storage.List) slot.clear();
+        storage.NotifyChanged();
+    }
 
     public static void Reset()
     {
         Bell = null;
+        CollectionBell.Reset();
         Resolved = false;
         LastExtracted = false;
         LastCargo = 0;
@@ -71,12 +116,14 @@ public static class Dive
         if (Resolved) return;
 
         if (Helper.IsHost() && Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
-        int cargo = Cargo;
+        if (extracted && Helper.IsHost() && CollectionBell.Current?.Machine is CollectionBellMachine extractBell)
+            extractBell.PullUp(fast: true);
+        int payout = 0;
         bool quotaMissed = false;
         if (Helper.IsHost() && DiveMeta.Inst != null)
         {
             Ship.Capture();
-            if (extracted) DiveMeta.Inst.Bank(cargo);
+            if (extracted) payout = BankExtracted();
             quotaMissed = DiveMeta.Inst.CompleteLanding();
         }
         if (quotaMissed)
@@ -84,8 +131,8 @@ public static class Dive
             Saves.DeleteSave(Save.Inst.id);
             Save.Inst.id = null;
         }
-        BroadcastResult(extracted, cargo, quotaMissed);
-        ShowResult(extracted, cargo, quotaMissed);
+        BroadcastResult(extracted, payout, quotaMissed);
+        ShowResult(extracted, payout, quotaMissed);
     }
 
     private static void ReturnToHub()
