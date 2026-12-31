@@ -202,7 +202,7 @@ Game/Brain/Machine/StonecutterMachine.cs:1 StonecutterMachine | CreateInfo:3
 Game/Brain/Machine/StructureMachine.cs:6 StructureMachine | SetPowered:65, OnPoweredChanged:72, CreateProjectileSource:76, OnSetup:79, OnStart:95, LateUpdate:116, ShakeOnHit:124, SwingIntoPlace:126, SwingFromInteraction:128, InteractFeedback:130, InteractFeedback:136, Swing:141, Sway:147, UpdateSway:157, SetPointLight:168, PulsePointLight:174, ResetPointLight:180, ResetSpritePosition:186, UpdateConvertVisuals:196, WorkOffset:207, ApplySpriteTransform:209, WorkJitter:238, SetAttachment:244, StartEmitConvertParticles:252, EmitConvertParticle:266
 Game/Brain/Machine/SuicideBomberMachine.cs:3 SuicideBomberMachine | OnStart:17, OnUpdate:28, Arm:54, Halt:62, Detonate:69
 Game/Brain/Machine/SummonBellMachine.cs:3 BellDropPhase
-Game/Brain/Machine/SummonBellMachine.cs:5 SummonBellMachine | OnStart:53, OnUpdate:62, LateUpdate:86, PullUp:100, SetPhase:108, BroadcastState:114, OnPhaseEntered:136, OnLandedHost:159, UpdateLandedHost:160, OnFinishingAscent:162, SpawnLandingBang:164, FinishAscent:172
+Game/Brain/Machine/SummonBellMachine.cs:5 SummonBellMachine | OnStart:54, OnUpdate:62, LateUpdate:86, PullUp:98, SetPhase:106, BroadcastState:112, OnPhaseEntered:134, OnLandedHost:157, UpdateLandedHost:158, OnFinishingAscent:160, SpawnLandingBang:162, FinishAscent:170
 Game/Brain/Machine/ThresholdPortalMachine.cs:6 ThresholdPortalMachine | CreateInfo:10, OnActionSecondary:25
 Game/Brain/Machine/TickMachine.cs:3 TickMachine | CreateInfo:13, OnUpdate:29, OnReleased:39, Drain:41
 Game/Brain/Machine/ToolRackMachine.cs:1 ToolRackMachine | CreateInfo:5

@@ -233,7 +233,7 @@ ground cell about 7 blocks from the ship edge (`CollectionBell.MinShipDistance`/
 (`BellDropPhase`: `Idle`/`Dropping`/`Landed`/`Ascending`), `Remaining` and `FastAscent` live
 on the info and host broadcasts them via `BellSync` (one handler for both bells); `SummonBellMachine`
 (shared drop/land/ascend base of `CollectionBellMachine` and `BroadcastBellMachine`) drives the drop/rise visual
-(`StructureMachine.SpriteOffset`; `DropDelay` holds the bell at `DropHeight`, `DropDuration` is the fall —
+(`StructureMachine.SpriteOffset`; `DropDelay` parks the sprite at `HoverHeight` 120 (off screen) and `DropDuration` is the fall from `DropHeight` —
 the collection bell hovers for a random 7–13 s `DropDelay` hashed from its `Info.uid` so host and clients agree, then slams down in 0.4 s), the shared landing bang every summon bell slams with (`ExplosionProjectileInfo` spawned by the host in the base, clients play thunder + shake; with
 `EnvironmentOnly`, `AffectsStructures = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
 `Ignites`: damages nearby non-bell structures without cratering terrain or killing the ship bell),

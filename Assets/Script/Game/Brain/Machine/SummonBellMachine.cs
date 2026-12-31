@@ -5,6 +5,7 @@ public enum BellDropPhase : byte { Idle, Dropping, Landed, Ascending }
 public abstract class SummonBellMachine : BellMachine
 {
     private const float DropHeight = 14f;
+    private const float HoverHeight = 120f;
     private const float AscendDuration = 1.3f;
     private const float FastAscendDuration = 0.45f;
     private const float AscendHeight = 22f;
@@ -56,7 +57,6 @@ public abstract class SummonBellMachine : BellMachine
         if (Phase == BellDropPhase.Idle) Phase = BellDropPhase.Dropping;
         _seenPhase = Phase;
         _phaseTime = 0f;
-        if (SpriteRenderer != null) SpriteRenderer.enabled = true;
     }
 
     public override void OnUpdate()
@@ -92,8 +92,6 @@ public abstract class SummonBellMachine : BellMachine
             OnPhaseEntered(Phase);
         }
         _phaseTime += Time.deltaTime;
-        if (SpriteRenderer != null)
-            SpriteRenderer.enabled = Phase != BellDropPhase.Dropping || _phaseTime >= DropDelay;
         base.LateUpdate();
     }
 
@@ -121,7 +119,7 @@ public abstract class SummonBellMachine : BellMachine
             {
                 case BellDropPhase.Dropping:
                     float fall = _phaseTime - DropDelay;
-                    if (fall <= 0f) return new Vector3(0f, DropHeight, 0f);
+                    if (fall <= 0f) return new Vector3(0f, HoverHeight, 0f);
                     float drop = Mathf.Clamp01(fall / DropDuration);
                     return new Vector3(0f, DropHeight * (1f - drop * drop), 0f);
                 case BellDropPhase.Ascending:
