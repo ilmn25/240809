@@ -65,6 +65,7 @@ public abstract class SummonBellMachine : BellMachine
     public override void OnUpdate()
     {
         base.OnUpdate();
+        SyncPhase();
         if (!Helper.IsHost() || !AllowsHostAdvance) return;
 
         switch (Phase)
@@ -72,6 +73,7 @@ public abstract class SummonBellMachine : BellMachine
             case BellDropPhase.Dropping:
                 if (_phaseTime < DropDelay + DropDuration) return;
                 Phase = BellDropPhase.Landed;
+                SyncPhase();
                 OnLandedHost();
                 break;
 
@@ -88,12 +90,7 @@ public abstract class SummonBellMachine : BellMachine
 
     public override void LateUpdate()
     {
-        if (_seenPhase != Phase)
-        {
-            _seenPhase = Phase;
-            _phaseTime = 0f;
-            OnPhaseEntered(Phase);
-        }
+        SyncPhase();
         _phaseTime += Time.deltaTime;
         base.LateUpdate();
     }
@@ -102,13 +99,23 @@ public abstract class SummonBellMachine : BellMachine
     {
         if (Phase == BellDropPhase.Ascending) return;
         Phase = BellDropPhase.Ascending;
+        SyncPhase();
         BroadcastState();
     }
 
     protected void SetPhase(BellDropPhase phase)
     {
         Phase = phase;
+        SyncPhase();
         BroadcastState();
+    }
+
+    private void SyncPhase()
+    {
+        if (_seenPhase == Phase) return;
+        _seenPhase = Phase;
+        _phaseTime = 0f;
+        OnPhaseEntered(Phase);
     }
 
     protected void BroadcastState() => BellSync.Broadcast(Info, Phase, RemainingSeconds);
@@ -159,9 +166,11 @@ public abstract class SummonBellMachine : BellMachine
 
     protected virtual void OnFinishingAscent() { }
 
+    protected void Say(string text, Color color) => FloatingText.Say(Info, text, color);
+
     protected void Bark(string text, Color color)
     {
-        FloatingText.Say(Info, text, color);
+        Say(text, color);
         Bounce(BarkPop, BarkPopTime, BarkSwayAngle, BarkSwayTime, BarkSwaySpeed);
     }
 
