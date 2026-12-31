@@ -17,7 +17,7 @@ public class GenAbyss : Gen
         new GenTaskSpawnFlat(),
         new GenDungeonEntrance(), new GenTaskShip(), new GenTaskSpawnStatue(),
         new GenTaskSpawnGarden(),
-        new GenTaskGraveyard(),
+        new GenTaskGraveyard(), new GenTaskCrashedBell(),
         new GenTaskBeehiveArea(), new GenTaskScavCamp(), new GenTaskPond(),
         new GenOutpost(), new GenTaskTower(), new GenTaskEntity(),
     };

@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>A placeable old radio — one of the key items a travelling merchant looks for.
-/// Furniture: placed directly, can't be broken, mallet picks it back up. Interacting
-/// with it just makes the radio drowse.</summary>
 public class OldRadioMachine : FurnitureMachine, IActionSecondaryInteract
 {
     public static Info CreateInfo()
@@ -13,9 +10,15 @@ public class OldRadioMachine : FurnitureMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (Dialogue.Showing) return;
-        Dialogue.Target = new Dialogue { Text = "zzzZzZ..." };
+        bool fresh = DiveMeta.Inst != null && DiveMeta.Inst.Unlock(MoonUnlock.Radio);
+        Dialogue.Target = new Dialogue
+        {
+            Text = fresh
+                ? "The dial catches a frequency that shouldn't exist. Through the static a voice counts down, then gives a bearing into the Trench."
+                : "The radio hums the same old numbers. The Trench is still charted.",
+        };
         Dialogue.Show(true);
-        Audio.PlaySFX(SfxID.Notification, transform.position);
+        Audio.PlaySFX(fresh ? SfxID.Notification : SfxID.Text, transform.position);
         SwingFromInteraction();
     }
 }

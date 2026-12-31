@@ -4,8 +4,8 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private enum MenuScreen { Main, Host, Join, Hub, Moon, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
-    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, BellArmor, Ship, NoFunds, NewGame }
+    private enum MenuScreen { Main, Host, Join, Hub, Moon, MoonDetail, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
+    private enum ConfirmAction { None, Save, Load, Keybind, Moon, Land, BellArmor, Ship, NoFunds, Locked, NewGame }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
     private bool _transitioning;
@@ -30,10 +30,12 @@ public partial class GUIMenu
     private bool IsTerminalScreen =>
         _screen == MenuScreen.Hub ||
         _screen == MenuScreen.Moon ||
+        _screen == MenuScreen.MoonDetail ||
         _screen == MenuScreen.Upgrades ||
-        (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Moon || _returnScreen == MenuScreen.Upgrades));
+        (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Moon || _returnScreen == MenuScreen.MoonDetail || _returnScreen == MenuScreen.Upgrades));
 
     private int _moonIndex;
+    private int _moonDetailIndex;
 
     public void Show(bool isShow)
     {
@@ -203,6 +205,9 @@ public partial class GUIMenu
             case MenuScreen.Upgrades:
                 TransitionTo(MenuScreen.Hub);
                 break;
+            case MenuScreen.MoonDetail:
+                TransitionTo(MenuScreen.Moon);
+                break;
             case MenuScreen.Load:
                 TransitionTo(_loadReturn);
                 break;
@@ -267,7 +272,17 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Moon:
-                if (n >= 1 && n <= Moons.All.Length) PickMoon(n - 1);
+                if (n >= 1 && n <= Moons.All.Length)
+                {
+                    Audio.PlaySFX(SfxID.Text);
+                    _moonDetailIndex = n - 1;
+                    TransitionTo(MenuScreen.MoonDetail);
+                }
+                break;
+
+            case MenuScreen.MoonDetail:
+                if (n == 1) PickMoon(_moonDetailIndex);
+                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
                 break;
 
             case MenuScreen.Upgrades:
@@ -371,7 +386,7 @@ public partial class GUIMenu
             ResetMoonSelection();
             BeginNewGame();
         }
-        else if (_confirmAction == ConfirmAction.NoFunds)
+        else if (_confirmAction == ConfirmAction.NoFunds || _confirmAction == ConfirmAction.Locked)
         {
             TransitionTo(_returnScreen);
         }
@@ -434,6 +449,7 @@ public partial class GUIMenu
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.Hub => Header("Terminal") + RenderHub(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
+            MenuScreen.MoonDetail => Header(Moons.All[_moonDetailIndex].Name) + RenderMoonDetail(),
             MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
             MenuScreen.Death => Header(Dive.Resolved && Dive.LastExtracted ? "Dive Complete" : "Game Over") + RenderDeath(),
@@ -599,8 +615,10 @@ public partial class GUIMenu
         string extract = Dive.Cargo > 0
             ? $"4 > Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
             : "4 > Extract (bell empty)\n";
+        Moon moon = Moons.All[_moonIndex];
+        string locked = DiveMeta.Inst.IsUnlocked(moon) ? "" : " (locked)";
         return "1 > Land\n" +
-               "2 > Moon: " + Moons.All[_moonIndex].Name + "\n" +
+               "2 > Moon: " + moon.Name + locked + "\n" +
                "3 > Upgrades\n" +
                extract;
     }
@@ -631,14 +649,37 @@ public partial class GUIMenu
         {
             Moon moon = Moons.All[i];
             string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
-            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}\n");
+            string locked = DiveMeta.Inst.IsUnlocked(moon) ? "" : " · locked";
+            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, DiveMeta.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}{locked}\n");
         }
+        return sb.ToString();
+    }
+
+    private string RenderMoonDetail()
+    {
+        Moon moon = Moons.All[_moonDetailIndex];
+        bool unlocked = DiveMeta.Inst.IsUnlocked(moon);
+        var sb = new StringBuilder();
+        sb.Append(moon.Flavor).Append("\n\n");
+        sb.Append($"Difficulty: {moon.Difficulty}\n");
+        sb.Append($"Loot: {moon.Loot.Label()}\n");
+        if (moon.EnemyTierOffset != 0) sb.Append($"Enemy tier: +{moon.EnemyTierOffset}\n");
+        sb.Append($"Travel: {(moon.Cost == 0 ? "free" : Trade.Format(moon.Cost))}\n");
+        if (!unlocked) sb.Append($"\nLocked — {MoonUnlocks.HintFor(moon.Unlock)}\n");
+        sb.Append('\n');
+        if (unlocked) sb.Append("1 > Travel\n");
+        sb.Append("2 > Back");
         return sb.ToString();
     }
 
     private void PickMoon(int index)
     {
         Moon moon = Moons.All[index];
+        if (!DiveMeta.Inst.IsUnlocked(moon))
+        {
+            ShowLocked(moon);
+            return;
+        }
         if (!DiveMeta.Inst.CanAfford(moon.Cost))
         {
             ShowNoFunds(moon.Name, moon.Cost);
@@ -647,7 +688,16 @@ public partial class GUIMenu
         Audio.PlaySFX(SfxID.Text);
         _confirmAction = ConfirmAction.Moon;
         _confirmIndex = index;
-        _returnScreen = MenuScreen.Moon;
+        _returnScreen = MenuScreen.MoonDetail;
+        TransitionTo(MenuScreen.Confirm);
+    }
+
+    private void ShowLocked(Moon moon)
+    {
+        Audio.PlaySFX(SfxID.Text);
+        _confirmAction = ConfirmAction.Locked;
+        _confirmMessage = $"{moon.Name} is out of reach — {MoonUnlocks.HintFor(moon.Unlock)}";
+        _returnScreen = _screen;
         TransitionTo(MenuScreen.Confirm);
     }
 
@@ -657,6 +707,11 @@ public partial class GUIMenu
     private void ConfirmLanding()
     {
         Moon moon = Moons.All[_moonIndex];
+        if (!DiveMeta.Inst.IsUnlocked(moon))
+        {
+            ShowLocked(moon);
+            return;
+        }
         if (!DiveMeta.Inst.CanAfford(moon.Cost))
         {
             ShowNoFunds(moon.Name, moon.Cost);
@@ -761,7 +816,7 @@ public partial class GUIMenu
             UpgradeDetails(out string label, out int next, out int max, out int cost);
             return $"Buy {label} ({next}/{max}) for {Trade.Format(cost)}?\n1 > Yes\n2 > No";
         }
-        if (_confirmAction == ConfirmAction.NoFunds)
+        if (_confirmAction == ConfirmAction.NoFunds || _confirmAction == ConfirmAction.Locked)
             return _confirmMessage + "\n1 > Back";
         return "";
     }

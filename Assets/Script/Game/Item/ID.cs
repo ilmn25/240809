@@ -333,5 +333,7 @@ public enum ID
     Windstep,
     SecondWind,
     Webbed,
-    CollectionBell
+    CollectionBell,
+    CrashedBell,
+    Stargazer
 }

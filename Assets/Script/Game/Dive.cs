@@ -99,6 +99,7 @@ public static class Dive
     public static void Launch(Moon moon)
     {
         if (Scene.Busy || !Helper.IsHost() || !World.IsHub || DiveMeta.Inst == null) return;
+        if (!DiveMeta.Inst.IsUnlocked(moon)) return;
         if (!DiveMeta.Inst.CanAfford(moon.Cost)) return;
 
         DiveMeta.Inst.Spend(moon.Cost);

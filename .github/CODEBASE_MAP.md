@@ -263,7 +263,12 @@ calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/
 Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
 Loadout (`MenuScreen.NewGame`): Moon picker (`Moons.All`, `Game/Moon.cs`, travel `Cost` paid from
 `DiveMeta.Credit` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`)/`EnemyTierOffset` filling
-`Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Party size
+`Save`), Bell armor (`BellHealthFor`) and Ship size (`ShipCost`, +1 block per side per level). Moon data
+(`MoonUnlock` flags on `DiveMeta.Unlocked`, cleared by `DiveMeta.Reset`): `Trench`←tune `OldRadio`
+interact; `Bone Fen`←search `Bookshelf`; `Abyssal Deep`←inspect world-gen `CrashedBell`
+(`GenTaskCrashedBell`); `Lantern Reef`←ask `Stargazer` NPC (`EncounterDirector` petitioner). `GUIMenu`
+Moon list → `MoonDetail` shows `Moon.Flavor` and `MoonUnlocks.HintFor`; locked moons blocked in
+`PickMoon`/`ConfirmLanding`/`Dive.Launch`. Party size
 is fixed (`DiveMeta.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
 the Maw (`MawQuota`, pit, door, world, entrance, facility). `Save.Set` calls `Dive.Reset`; the Death
 screen offers Next Dive/Load/Main Menu and reports the result. Each run holds one save: `SaveGameNow`

@@ -21,6 +21,7 @@ public class DiveMeta
     public int QuotaIndex;
     public int QuotaProgress;
     public int LandingsLeft;
+    public MoonUnlock Unlocked;
 
     public static void Initialize()
     {
@@ -38,6 +39,17 @@ public class DiveMeta
     public static int BellHealthFor(int armor) => BellBaseHealth + armor * BellHealthPerArmor;
 
     public bool CanAfford(int cost) => Credit >= cost;
+
+    public bool Has(MoonUnlock unlock) => (Unlocked & unlock) == unlock;
+    public bool IsUnlocked(Moon moon) => moon.Unlock == MoonUnlock.None || Has(moon.Unlock);
+
+    public bool Unlock(MoonUnlock source)
+    {
+        if (source == MoonUnlock.None || Has(source)) return false;
+        Unlocked |= source;
+        Save();
+        return true;
+    }
 
     public void AddCredit(int amount)
     {
@@ -114,6 +126,7 @@ public class DiveMeta
         QuotaIndex = 0;
         QuotaProgress = 0;
         LandingsLeft = LandingsPerQuota;
+        Unlocked = MoonUnlock.None;
         Save();
     }
 }

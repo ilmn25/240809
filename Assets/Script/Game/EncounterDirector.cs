@@ -74,7 +74,7 @@ public static class EncounterDirector
     /// <summary>Daytime travellers who ask for goods and pay for them.</summary>
     private static readonly ID[] Petitioners =
     {
-        ID.FamishedBeggar, ID.ScrapTinker, ID.ShrineHermit, ID.Hunter,
+        ID.FamishedBeggar, ID.ScrapTinker, ID.ShrineHermit, ID.Hunter, ID.Stargazer,
     };
 
     private static readonly Encounter Petitioner = new(
