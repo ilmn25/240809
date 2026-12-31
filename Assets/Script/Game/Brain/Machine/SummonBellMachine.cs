@@ -65,7 +65,6 @@ public abstract class SummonBellMachine : BellMachine
     public override void OnUpdate()
     {
         base.OnUpdate();
-        SyncPhase();
         if (!Helper.IsHost() || !AllowsHostAdvance) return;
 
         switch (Phase)
@@ -166,11 +165,9 @@ public abstract class SummonBellMachine : BellMachine
 
     protected virtual void OnFinishingAscent() { }
 
-    protected void Say(string text, Color color) => FloatingText.Say(Info, text, color);
-
     protected void Bark(string text, Color color)
     {
-        Say(text, color);
+        FloatingText.Say(Info, text, color);
         Bounce(BarkPop, BarkPopTime, BarkSwayAngle, BarkSwayTime, BarkSwaySpeed);
     }
 

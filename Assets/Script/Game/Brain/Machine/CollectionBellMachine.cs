@@ -95,7 +95,7 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
     {
         base.OnPhaseEntered(phase);
         if (phase != BellDropPhase.Landed) return;
-        Say("Extraction bell active. Thirty seconds. Load cargo.", AnnouncementColor);
+        FloatingText.Say(Info, "Extraction bell active. Thirty seconds. Load cargo.", AnnouncementColor);
     }
 
     private float DropDelayFromUid()
