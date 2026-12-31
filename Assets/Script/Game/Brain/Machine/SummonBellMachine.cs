@@ -18,6 +18,25 @@ public abstract class SummonBellMachine : BellMachine
     private const float FastAscendShakeStrength = 0.65f;
     private const float FastAscendShakeDuration = 0.5f;
 
+    private static readonly ExplosionProjectileInfo LandingBang = new ExplosionProjectileInfo
+    {
+        Damage = 90,
+        Radius = 5f,
+        Sprite = ID.BulletProjectile,
+        Class = ProjectileClass.Magic,
+        SpawnFireParticles = false,
+        SplashParticle = Particles.HitDust,
+        EnvironmentOnly = true,
+        AffectsStructures = true,
+        AffectsBells = false,
+        BreaksBlocks = false,
+        ShakeSpeed = LandShakeSpeed,
+        ShakeStrength = LandShakeStrength,
+        ShakeDuration = LandShakeDuration,
+    };
+
+    private readonly MobInfo _bangSource = CreateProjectileSource(HitboxType.All);
+
     private float _phaseTime;
     private BellDropPhase _seenPhase;
 
@@ -116,8 +135,12 @@ public abstract class SummonBellMachine : BellMachine
         switch (phase)
         {
             case BellDropPhase.Landed:
-                Audio.PlaySFX(SfxID.Thunder, transform.position);
-                ScreenShake.Shake(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
+                if (Helper.IsHost()) SpawnLandingBang();
+                else
+                {
+                    Audio.PlaySFX(SfxID.Thunder, transform.position);
+                    ScreenShake.Shake(LandShakeSpeed, LandShakeStrength, LandShakeDuration);
+                }
                 break;
 
             case BellDropPhase.Ascending:
@@ -134,6 +157,14 @@ public abstract class SummonBellMachine : BellMachine
     protected abstract void UpdateLandedHost();
 
     protected virtual void OnFinishingAscent() { }
+
+    private void SpawnLandingBang()
+    {
+        LandingBang.IgnoreUid = Info.uid;
+        Projectile.Spawn(transform.position + Vector3.up * 0.4f, transform.position + Vector3.forward,
+            LandingBang, HitboxType.All, _bangSource);
+        LandingBang.IgnoreUid = null;
+    }
 
     private void FinishAscent()
     {

@@ -24,25 +24,6 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
 
     private static readonly Color AnnouncementColor = new Color(1f, 0.86f, 0.45f);
 
-    private static readonly ExplosionProjectileInfo LandingBang = new ExplosionProjectileInfo
-    {
-        Damage = 90,
-        Radius = 5f,
-        Sprite = ID.BulletProjectile,
-        Class = ProjectileClass.Magic,
-        SpawnFireParticles = false,
-        SplashParticle = Particles.HitDust,
-        EnvironmentOnly = true,
-        AffectsStructures = true,
-        AffectsBells = false,
-        BreaksBlocks = false,
-        ShakeSpeed = LandShakeSpeed,
-        ShakeStrength = LandShakeStrength,
-        ShakeDuration = LandShakeDuration,
-    };
-
-    private readonly MobInfo _bangSource = CreateProjectileSource(HitboxType.All);
-
     private float _syncTimer;
     private float _dropDelay;
 
@@ -115,13 +96,8 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
 
     protected override void OnPhaseEntered(BellDropPhase phase)
     {
-        if (phase != BellDropPhase.Landed)
-        {
-            base.OnPhaseEntered(phase);
-            return;
-        }
-        if (Helper.IsHost()) SpawnLandingBang();
-        else base.OnPhaseEntered(phase);
+        base.OnPhaseEntered(phase);
+        if (phase != BellDropPhase.Landed) return;
         FloatingText.Say(Info, "Extraction bell active. Thirty seconds. Load cargo.", AnnouncementColor);
     }
 
@@ -135,13 +111,5 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
             hash *= 16777619;
         }
         return Mathf.Lerp(MinDropSeconds, MaxDropSeconds, (hash & 0xFFFF) / 65535f);
-    }
-
-    private void SpawnLandingBang()
-    {
-        LandingBang.IgnoreUid = Info.uid;
-        Projectile.Spawn(transform.position + Vector3.up * 0.4f, transform.position + Vector3.forward,
-            LandingBang, HitboxType.All, _bangSource);
-        LandingBang.IgnoreUid = null;
     }
 }
