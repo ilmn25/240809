@@ -243,7 +243,7 @@ cargo.`) and a `FloatingText` landmark while `Landed`/`Ascending`. `Dive.Cargo` 
 unresolved, so depositing bumps the quota (`GUIMain.UpdateQuotaBounce` punches `GUIRaid`/`GUIBell`).
 `CollectionBell.CountdownSeconds` (30s, both hub and dive) -> host `FinishAscent` banks cargo minus the `Extraction fee`
 (`Dive.ExtractionFeeRate`: 25% in a dive, 10% in the hub); `Dive.Leave` > host `Resolve` pulls the bell up
-fast (`Dive.PullUpBells` pulls both bells up, so a leaving/launching player never leaves one hanging) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
+(`Dive.PullUpBells(false)` — normal 1.3 s ascent so the bell is seen rising — on both `Launch` and `Resolve`, so a leaving/launching player never leaves one hanging) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
 `Dive.ServerLeave`); hub `Terminal` screen `4 > Extract` (`GUIMenu.ExtractBell` > `Dive.Extract`) banks
 the hanging hub bell at the lower rate. `Dive` (`Game/Dive.cs`) values collection-bell contents with
 `Trade.Worth(Storage)` (`Cargo`). `Resolve(bool)` ends the landing: `Dive.Fail` (party wipe via
