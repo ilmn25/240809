@@ -70,7 +70,7 @@ public static class StatusEffects
     };
 
     public static readonly StatusEffect Webbed = new StatusEffect(
-        ID.Webbed, EffectType.Slow, duration: 1f, tickInterval: 1f, speedAmount: 0.5f, name: "Webbed");
+        ID.Webbed, EffectType.Slow, duration: 6f, tickInterval: 1f, speedAmount: 0.5f, name: "Webbed");
 }
 
 /// <summary>On-hit status effects carried by weapons. Shared instances: re-applying the same
