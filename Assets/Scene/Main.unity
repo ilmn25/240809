@@ -697,7 +697,7 @@ GameObject:
   - component: {fileID: 1237736311}
   - component: {fileID: 1237736310}
   m_Layer: 5
-  m_Name: Raid
+  m_Name: Siege
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1381,7 +1381,7 @@ GameObject:
   - component: {fileID: 1984113402}
   - component: {fileID: 1984113403}
   m_Layer: 5
-  m_Name: Raid
+  m_Name: Siege
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

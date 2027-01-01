@@ -4,7 +4,7 @@ public class BarkModule : DynamicModule
 {
     public static readonly Color WarnColor = Color.white;
     public static readonly Color NpcWarnColor = new Color(0.55f, 0.9f, 1f);
-    public static readonly Color RaidWarnColor = new Color(1f, 0.35f, 0.3f);
+    public static readonly Color SiegeWarnColor = new Color(1f, 0.35f, 0.3f);
 
     private const float HungryFraction = 0.35f;
     private const float HurtCooldown = 8f;
@@ -307,5 +307,5 @@ public class BarkModule : DynamicModule
 
     public static void Warn(string line) => Notify(line, WarnColor);
 
-    public static void Alarm(string line) => Notify(line, RaidWarnColor);
+    public static void Alarm(string line) => Notify(line, SiegeWarnColor);
 }

@@ -1,9 +1,9 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public enum RaidArchetype { Fighter, Flyer, Burrower, Worm, Kamikaze, Structure }
+public enum SiegeArchetype { Fighter, Flyer, Burrower, Worm, Kamikaze, Structure }
 
-public static class RaidArchetypes
+public static class SiegeArchetypes
 {
     private const float BurrowDistanceMin = 4f;
     private const float BurrowDistanceMax = 9f;
@@ -19,14 +19,14 @@ public static class RaidArchetypes
         _ => 1,
     };
 
-    private static RaidArchetype Of(ID id) => id switch
+    private static SiegeArchetype Of(ID id) => id switch
     {
-        ID.DemonEye or ID.Harpy or ID.Hornet => RaidArchetype.Flyer,
-        ID.Risen or ID.Undead or ID.Mole => RaidArchetype.Burrower,
-        ID.GiantWorm => RaidArchetype.Worm,
-        ID.Witnessed or ID.Bloater => RaidArchetype.Kamikaze,
-        ID.HealerTotem => RaidArchetype.Structure,
-        _ => RaidArchetype.Fighter,
+        ID.DemonEye or ID.Harpy or ID.Hornet => SiegeArchetype.Flyer,
+        ID.Risen or ID.Undead or ID.Mole => SiegeArchetype.Burrower,
+        ID.GiantWorm => SiegeArchetype.Worm,
+        ID.Witnessed or ID.Bloater => SiegeArchetype.Kamikaze,
+        ID.HealerTotem => SiegeArchetype.Structure,
+        _ => SiegeArchetype.Fighter,
     };
 
     public static int Spawn(ID id, PlayerInfo player, float angle)
@@ -41,12 +41,12 @@ public static class RaidArchetypes
         return groupSize;
     }
 
-    private static Vector3Int Placement(RaidArchetype archetype, Vector3 origin, float angle)
+    private static Vector3Int Placement(SiegeArchetype archetype, Vector3 origin, float angle)
     {
-        if (archetype is RaidArchetype.Burrower or RaidArchetype.Worm)
+        if (archetype is SiegeArchetype.Burrower or SiegeArchetype.Worm)
             return BurrowPoint(origin, angle);
         // Structures are placed near the player rather than off-screen.
-        if (archetype is RaidArchetype.Structure)
+        if (archetype is SiegeArchetype.Structure)
             return BurrowPoint(origin, angle);
         return SpawnPlacement.OffScreen(origin, angle);
     }

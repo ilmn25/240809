@@ -24,13 +24,13 @@ public class DelverMachine : PlayerMachine
         if (persist) Save.Inst.players.Add(delver);
 
         DelverMachine machine = (DelverMachine)Entity.SpawnFromInfo(delver, false);
-        machine.ExpireWave = contractWaves > 0 ? Raid.Wave + contractWaves : 0;
+        machine.ExpireWave = contractWaves > 0 ? Siege.Wave + contractWaves : 0;
         return machine;
     }
 
     public override void OnUpdate()
     {
-        if (IsContract && Raid.Wave >= ExpireWave)
+        if (IsContract && Siege.Wave >= ExpireWave)
         {
             if (Save.Inst != null) Save.Inst.RemovePlayer(Info);
             Info.Destroy();

@@ -11,7 +11,7 @@ public class EnemyInfo : MobInfo
     /// <summary>Raised when an enemy dies, with the killed enemy's id.</summary>
     public static event System.Action<EnemyInfo> Killed;
 
-    /// <summary>Hunts the world's party across any distance (raid waves). Such an enemy
+    /// <summary>Hunts the world's party across any distance (siege waves). Such an enemy
     /// never drops its assigned target and re-scans far beyond its own alert range.</summary>
     [NonSerialized] private bool _relentless;
     public bool Relentless

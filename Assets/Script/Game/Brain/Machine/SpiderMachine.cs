@@ -102,7 +102,7 @@ public class SpiderMachine : GroundMobMachine
 
         // Spiders only hunt when alerted — stepping on/breaking a web calls
         // Investigate(), or being hit sets a target (EnemyInfo.OnHit). They do
-        // NOT aggro on sight, so they stay docile until provoked. Raid spiders are
+        // NOT aggro on sight, so they stay docile until provoked. Siege spiders are
         // relentless and hunt the party down.
         if (!IsCurrentState<DefaultState>()) return;
         if (Info is EnemyInfo { Relentless: true }) UpdateAggro();

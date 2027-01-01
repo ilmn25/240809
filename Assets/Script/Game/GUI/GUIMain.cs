@@ -150,7 +150,7 @@ public static class GUIMain
     {
         ContainerWindow.Close();
         ConstructionPalette.Reset();
-        Main.GUIRaid.gameObject.SetActive(false);
+        Main.GUISiege.gameObject.SetActive(false);
         Main.GUIBell.gameObject.SetActive(false);
         Show(false);
     }
@@ -243,19 +243,19 @@ public static class GUIMain
 
         static string Tint(string text, string hex) => $"<color={hex}>{text}</color>";
 
-        static void UpdateRaidText()
+        static void UpdateSiegeText()
         {
             bool show = !GUIMenu.Showing || GUIMenu.TerminalShowing;
-            string raid = show ? RaidHud.Text() : "";
-            string status = show ? RaidHud.Status() : "";
-            string text = raid.Length > 0 && status.Length > 0 ? raid + "\n\n" + status
-                        : raid.Length > 0 ? raid
+            string siege = show ? SiegeHud.Text() : "";
+            string status = show ? SiegeHud.Status() : "";
+            string text = siege.Length > 0 && status.Length > 0 ? siege + "\n\n" + status
+                        : siege.Length > 0 ? siege
                         : status;
-            Main.GUIRaid.gameObject.SetActive(text.Length > 0);
-            Main.GUIRaid.text = text;
+            Main.GUISiege.gameObject.SetActive(text.Length > 0);
+            Main.GUISiege.text = text;
         }
 
-        UpdateRaidText();
+        UpdateSiegeText();
 
         static void UpdateBellText()
         {
@@ -394,8 +394,8 @@ public static class GUIMain
         int cargo = Dive.Cargo;
         if (cargo > _lastCargo)
         {
-            if (Main.GUIRaid != null && Main.GUIRaid.gameObject.activeInHierarchy)
-                GUIEffect.Punch(Main.GUIRaid.rectTransform, 0.12f, 0.2f);
+            if (Main.GUISiege != null && Main.GUISiege.gameObject.activeInHierarchy)
+                GUIEffect.Punch(Main.GUISiege.rectTransform, 0.12f, 0.2f);
             if (Main.GUIBell != null && Main.GUIBell.gameObject.activeInHierarchy)
                 GUIEffect.Punch(Main.GUIBell.rectTransform, 0.12f, 0.2f);
         }

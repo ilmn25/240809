@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public static class RaidHud
+public static class SiegeHud
 {
     private const int BarCells = 12;
     private const string Red = "#EF5350";
@@ -9,24 +9,24 @@ public static class RaidHud
 
     public static string Text()
     {
-        if (!Raid.Visible) return "";
+        if (!Siege.Visible) return "";
 
-        if (!Raid.Active)
+        if (!Siege.Active)
         {
-            bool breaking = Raid.BreakRemaining > 0f;
-            float remaining = breaking ? Raid.BreakRemaining : Environment.NightCountdown;
-            float total = breaking ? Raid.BreakDuration : Environment.CycleLength;
-            string lead = breaking ? $"Wave {Raid.Wave} cleared. Next wave in"
-                : Raid.Wave == 0 ? "The raid arrives in" : $"Wave {Raid.Wave} cleared. Next wave in";
+            bool breaking = Siege.BreakRemaining > 0f;
+            float remaining = breaking ? Siege.BreakRemaining : Environment.NightCountdown;
+            float total = breaking ? Siege.BreakDuration : Environment.CycleLength;
+            string lead = breaking ? $"Wave {Siege.Wave} cleared. Next wave in"
+                : Siege.Wave == 0 ? "The siege arrives in" : $"Wave {Siege.Wave} cleared. Next wave in";
             string countdown = AsciiBar.Of(remaining / total, BarCells);
-            return $"<color={Red}>RAID</color>\n" +
+            return $"<color={Red}>SIEGE</color>\n" +
                    $"<color={Dim}>{lead} {Mathf.CeilToInt(remaining)}s</color>\n" +
                    $"<color={Red}>{countdown}</color>";
         }
 
-        string bar = AsciiBar.Of(Raid.Kills, Raid.Quota, BarCells);
-        return $"<color={Red}>RAID: {Raid.Name}</color>  Wave {Raid.Wave}\n" +
-               $"<color={Red}>{bar}</color> <color={Dim}>{Raid.Quota - Raid.Kills} left</color>";
+        string bar = AsciiBar.Of(Siege.Kills, Siege.Quota, BarCells);
+        return $"<color={Red}>SIEGE: {Siege.Name}</color>  Wave {Siege.Wave}\n" +
+               $"<color={Red}>{bar}</color> <color={Dim}>{Siege.Quota - Siege.Kills} left</color>";
     }
 
     public static string Status()

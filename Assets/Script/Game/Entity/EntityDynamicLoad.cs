@@ -4,7 +4,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>
-/// Manages active mob entities. Mobs are never persisted to chunks — Raid handles
+/// Manages active mob entities. Mobs are never persisted to chunks — Siege handles
 /// spawning/respawning. Entities out of player logic range are simply discarded.
 /// </summary>
 public class EntityDynamicLoad 
@@ -88,7 +88,7 @@ public class EntityDynamicLoad
         farthest?.Despawn();
     }
 
-    /// <summary>Discard mobs far from all players (Raid will respawn them).</summary>
+    /// <summary>Discard mobs far from all players (Siege will respawn them).</summary>
     private static void ScanAndUnload()
     {
         List<EntityMachine> removeList = _removeList;
@@ -108,7 +108,7 @@ public class EntityDynamicLoad
             entityMachine.Despawn();
     }
 
-    /// <summary>Unload all mobs — no persistence (Raid handles respawns).</summary>
+    /// <summary>Unload all mobs — no persistence (Siege handles respawns).</summary>
     public static void UnloadWorld()
     {
         if (!Helper.IsHost()) return;

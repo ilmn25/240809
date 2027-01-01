@@ -72,7 +72,7 @@ public class CultistMachine : GroundMobMachine
                 return;
             }
 
-            // Player out of range — hold position (don't chase). Raid cultists advance.
+            // Player out of range — hold position (don't chase). Siege cultists advance.
             if (Info is EnemyInfo { Relentless: true })
             {
                 EngageTarget();

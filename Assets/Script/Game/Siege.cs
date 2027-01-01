@@ -7,18 +7,19 @@ using Pool = System.Collections.Generic.List<(ID id, float weight)>;
 
 public enum MobDifficulty { Normal = 0, Peaceful = 1, Overwhelming = 2 }
 
-public static class Raid
+public static class Siege
 {
-    static Raid() => EnemyInfo.Killed += OnEnemyKilled;
+    static Siege() => EnemyInfo.Killed += OnEnemyKilled;
 
     private const float BaseSpawnInterval = 1.6f;
     private const int BaseQuota = 6;
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
-    private const float ImpatienceInterval = 14f;
+    private const float WaveTimeout = 30f;
+    private const float BossWaveTimeout = 120f;
     private const float DaySpawnMinInterval = 135f;
     private const float DaySpawnMaxInterval = 360f;
-    internal const float BreakDuration = 12f;
+    internal const float BreakDuration = 24f;
 
     private readonly struct WaveRules
     {
@@ -26,13 +27,15 @@ public static class Raid
         public readonly float Interval;
         public readonly int AliveCap;
         public readonly Pool Mobs;
+        public readonly float Timeout;
 
-        public WaveRules(int quota, float interval, int aliveCap, Pool mobs)
+        public WaveRules(int quota, float interval, int aliveCap, Pool mobs, float timeout)
         {
             Quota = quota;
             Interval = interval;
             AliveCap = aliveCap;
             Mobs = mobs;
+            Timeout = timeout;
         }
     }
 
@@ -41,7 +44,7 @@ public static class Raid
         ID.PetrifiedDelver, ID.ThousandMenWedge, ID.StarCompass, ID.UnheardBell, ID.SunSphere, ID.BlazeReap,
     };
 
-    private static readonly string[][] RaidNames =
+    private static readonly string[][] SiegeNames =
     {
         new[] { "Thrall Tide", "Shambling Tide" },
         new[] { "Scavenger Pack", "Ragged Hunt" },
@@ -56,8 +59,7 @@ public static class Raid
     private static bool _active;
     private static int _kills;
     private static int _spawned;
-    private static int _bonusQuota;
-    private static float _lastKillTime;
+    private static float _lastSpawnTime;
     private static float _nextDaySpawn;
     private static float _breakRemaining;
 
@@ -65,13 +67,13 @@ public static class Raid
     internal static bool Active => _active;
     internal static string Name => _name;
     internal static int Kills => _kills;
-    internal static int Quota => _waveRules.Quota + _bonusQuota;
+    internal static int Quota => _waveRules.Quota;
     internal static float BreakRemaining => _breakRemaining;
     internal static bool Visible =>
         Save.Inst != null && Save.Inst.Difficulty != MobDifficulty.Peaceful && !World.IsHub &&
         (_active || _breakRemaining > 0f || Environment.NightCountdown > 0f);
 
-    private static bool RaidsDisabled =>
+    private static bool SiegesDisabled =>
         Main.CreativeMode || Save.Inst.Difficulty == MobDifficulty.Peaceful || World.IsHub;
 
     public static void Update()
@@ -80,14 +82,13 @@ public static class Raid
         _active = false;
         _kills = 0;
         _spawned = 0;
-        _bonusQuota = 0;
         _breakRemaining = 0f;
         _name = null;
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
 
-        if (!RaidsDisabled)
+        if (!SiegesDisabled)
         {
-            BarkModule.Notify("They'll be back tonight. I'd best be ready.", BarkModule.RaidWarnColor);
+            BarkModule.Notify("They'll be back tonight. I'd best be ready.", BarkModule.SiegeWarnColor);
             Audio.PlaySFX(SfxID.Notification);
         }
 
@@ -98,7 +99,7 @@ public static class Raid
     {
         while (Save.Inst == world && Helper.IsHost())
         {
-            if (RaidsDisabled || !Main.InGameplay)
+            if (SiegesDisabled || !Main.InGameplay)
             {
                 _active = false;
                 _breakRemaining = 0f;
@@ -115,15 +116,15 @@ public static class Raid
                 continue;
             }
 
-            BeginRaid();
+            BeginSiege();
             yield return WaveLoop(world);
-            if (Save.Inst != world || !Helper.IsHost() || RaidsDisabled) continue;
+            if (Save.Inst != world || !Helper.IsHost() || SiegesDisabled) continue;
 
-            EndRaid();
+            EndSiege();
             _breakRemaining = BreakDuration;
             while (_breakRemaining > 0f)
             {
-                if (Save.Inst != world || !Helper.IsHost() || RaidsDisabled) break;
+                if (Save.Inst != world || !Helper.IsHost() || SiegesDisabled) break;
                 if (!Environment.IsNight(Save.Inst.weather)) break;
                 _breakRemaining -= Time.deltaTime;
                 yield return null;
@@ -136,53 +137,47 @@ public static class Raid
     {
         float elapsed = 0f;
         float nextSpawn = SpawnIntervalAt(_waveRules, 0f);
+        _lastSpawnTime = Time.time;
         while (_kills < Quota)
         {
-            if (!Helper.IsHost() || Save.Inst != world || RaidsDisabled) yield break;
+            if (!Helper.IsHost() || Save.Inst != world || SiegesDisabled) yield break;
 
             elapsed += Time.deltaTime;
             if (elapsed >= nextSpawn && TrySpawnPack(elapsed))
                 nextSpawn = elapsed + SpawnIntervalAt(_waveRules, elapsed);
-            if (_spawned >= Quota && Time.time - _lastKillTime >= ImpatienceInterval)
-            {
-                _lastKillTime = Time.time;
-                _bonusQuota++;
-                BarkModule.Notify("The gods are growing impatient.", BarkModule.RaidWarnColor);
-            }
+            if (Time.time - _lastSpawnTime >= _waveRules.Timeout) break;
             yield return null;
         }
 
         EntityDynamicLoad.DespawnRaiders();
     }
 
-    private static void BeginRaid()
+    private static void BeginSiege()
     {
         _active = true;
         Save.Inst.wave++;
         _kills = 0;
         _spawned = 0;
-        _bonusQuota = 0;
-        _lastKillTime = Time.time;
         _waveRules = RulesForWave(Wave);
 
         int tier = TierOf(Wave);
         if (Wave == 1 || tier != TierOf(Wave - 1))
         {
-            _name = RaidNames[tier][Random.Range(0, RaidNames[tier].Length)];
-            BarkModule.Notify($"It's the {_name}!", BarkModule.RaidWarnColor);
+            _name = SiegeNames[tier][Random.Range(0, SiegeNames[tier].Length)];
+            BarkModule.Notify($"It's the {_name}!", BarkModule.SiegeWarnColor);
         }
 
-        BarkModule.Notify($"They're coming!", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"They're coming!", BarkModule.SiegeWarnColor);
         if (IsBossWave(Wave))
-            BarkModule.Notify("Something big is leading them...", BarkModule.RaidWarnColor);
+            BarkModule.Notify("Something big is leading them...", BarkModule.SiegeWarnColor);
         Audio.PlaySFX(SfxID.Notification);
     }
 
-    private static void EndRaid()
+    private static void EndSiege()
     {
         _active = false;
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
-        BarkModule.Notify($"Wave {Wave} down. A short break — extract now or hold for the next.", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"Wave {Wave} down. A short break — extract now or hold for the next.", BarkModule.SiegeWarnColor);
     }
 
     private static void TrySpawnDayRaider()
@@ -201,7 +196,7 @@ public static class Raid
         for (int i = 0; i < pack; i++)
         {
             ID id = WeightedPool.Pick(pool);
-            RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
+            SiegeArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
         }
     }
 
@@ -229,6 +224,7 @@ public static class Raid
 
         int pack = Mathf.Min(4, 1 + Wave / 4);
         SpawnPack(player, Mathf.Min(pack, room));
+        _lastSpawnTime = Time.time;
         return true;
     }
 
@@ -244,7 +240,6 @@ public static class Raid
     {
         if (!_active || !enemy.Relentless || _kills >= Quota) return;
         _kills++;
-        _lastKillTime = Time.time;
         if (_kills >= Quota) DropRelic(enemy);
     }
 
@@ -253,7 +248,7 @@ public static class Raid
         if (!Helper.IsHost()) return;
         Vector3 position = enemy.Machine != null ? enemy.Machine.transform.position : enemy.position;
         Entity.SpawnItem(Relics[Random.Range(0, Relics.Length)], position);
-        BarkModule.Notify("The last of the raid falls — a relic is left behind.", BarkModule.RaidWarnColor);
+        BarkModule.Notify("The last of the siege falls — a relic is left behind.", BarkModule.SiegeWarnColor);
     }
 
     private static void SpawnPack(PlayerInfo player, int count)
@@ -261,7 +256,7 @@ public static class Raid
         for (int i = 0; i < count; i++)
         {
             ID id = WeightedPool.Pick(_waveRules.Mobs);
-            _spawned += RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
+            _spawned += SiegeArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
         }
     }
 
@@ -270,10 +265,10 @@ public static class Raid
         float scale = Save.Inst.Difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
         float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
         int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.45f * Mathf.Sqrt(wave - 1)) * scale * party);
-        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, MoonEnemyPool.BossesFor(Save.Inst.Moon));
+        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, MoonEnemyPool.BossesFor(Save.Inst.Moon), BossWaveTimeout);
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
-        return new WaveRules(quota, interval, quota / 2, MoonEnemyPool.For(Save.Inst.Moon));
+        return new WaveRules(quota, interval, quota / 2, MoonEnemyPool.For(Save.Inst.Moon), WaveTimeout);
     }
 
     private static int TierOf(int wave)

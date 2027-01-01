@@ -69,7 +69,7 @@ public class HarpyMachine : GroundMobMachine
         float dist = Vector3.Distance(Info.Target.position, transform.position);
 
         // Latch onto the attack once enough harpies group up, so a few of them
-        // spreading out mid-dive doesn't make the group re-stalk. Raid harpies
+        // spreading out mid-dive doesn't make the group re-stalk. Siege harpies
         // hunt alone, so they commit immediately.
         if (!_committed && (Info is EnemyInfo { Relentless: true } || GroupedHarpies() >= GroupAttackCount))
             _committed = true;

@@ -60,7 +60,7 @@ public class Main : MonoBehaviour
  
     public static TextMeshProUGUI GUIMenu;
     public static TextMeshProUGUI GUIRecipe;
-    public static TextMeshProUGUI GUIRaid;
+    public static TextMeshProUGUI GUISiege;
     public static TextMeshProUGUI GUIBell;
     public static TextMeshProUGUI GUIConsole;
     public void Awake()
@@ -124,7 +124,7 @@ public class Main : MonoBehaviour
         PlayerLight.Update();
         ViewPort.Update();  
         Wildlife.Update();
-        Raid.Update();
+        Siege.Update();
         EntityDynamicLoad.Update();
         Lightning.Update();
         Wind.Update();
@@ -175,10 +175,10 @@ public class Main : MonoBehaviour
         GUIRecipe = GUIObject.transform.Find("Recipe").GetComponent<TextMeshProUGUI>();
         // Only shown while hovering a slot, so never let the authored scene text show.
         GUIRecipe.gameObject.SetActive(false);
-        GUIRaid = GUIObject.transform.Find("Raid").GetComponent<TextMeshProUGUI>();
-        GUIRaid.gameObject.SetActive(false);
-        GUIRaid.enableWordWrapping = false;
-        GUIRaid.overflowMode = TextOverflowModes.Overflow;
+        GUISiege = GUIObject.transform.Find("Siege").GetComponent<TextMeshProUGUI>();
+        GUISiege.gameObject.SetActive(false);
+        GUISiege.enableWordWrapping = false;
+        GUISiege.overflowMode = TextOverflowModes.Overflow;
         GUIBell = GUIObject.transform.Find("Bell").GetComponent<TextMeshProUGUI>();
         GUIBell.gameObject.SetActive(false);
         GUIBell.enableWordWrapping = false;

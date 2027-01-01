@@ -97,7 +97,7 @@ public static class Wildlife
     {
         if (!IsWorldEnemy(id)) return true;
         if (!MoonEnemyPool.Allows(Save.Inst.Moon, id)) return false;
-        if (Save.Inst.Difficulty == MobDifficulty.Peaceful || Raid.Active) return false;
+        if (Save.Inst.Difficulty == MobDifficulty.Peaceful || Siege.Active) return false;
         return id is ID.MaggotEgg or ID.Mole or ID.Undead or ID.TreeMimic or ID.FlowerMimic || Environment.IsNight(Save.Inst.weather);
     }
 
@@ -107,7 +107,7 @@ public static class Wildlife
         ID.Crow => Random.Range(3, 6),
         ID.Rat => Random.Range(2, 4),
         ID.FlowerMimic => Random.Range(2, 5),
-        _ => RaidArchetypes.GroupSize(id),
+        _ => SiegeArchetypes.GroupSize(id),
     };
 
     private static bool IsWildlife(ID id) =>

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>A raid support shrine: it never fights, it just mends nearby enemies. The party's
+/// <summary>A siege support shrine: it never fights, it just mends nearby enemies. The party's
 /// AI will not target a structure, so only the player can chop it down. It crumbles at dawn.</summary>
 public class HealerTotemMachine : StructureMachine
 {

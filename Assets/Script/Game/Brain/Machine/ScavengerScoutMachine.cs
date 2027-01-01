@@ -2,7 +2,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>Barks when it spots the party, then runs. Once it is off screen it waits a beat,
-/// calls a raid pack around the party and comes back in to fight with them. Killing it before
+/// calls a siege pack around the party and comes back in to fight with them. Killing it before
 /// the call goes off stops the summon.</summary>
 public class ScavengerScoutMachine : GroundMobMachine
 {
@@ -169,7 +169,7 @@ public class ScavengerScoutMachine : GroundMobMachine
     {
         _spotted = player;
         _phase = Phase.Fleeing;
-        FloatingText.Say(Info, "Intruders! Call the pack!", BarkModule.RaidWarnColor);
+        FloatingText.Say(Info, "Intruders! Call the pack!", BarkModule.SiegeWarnColor);
         StartFleeing();
     }
 
@@ -191,11 +191,11 @@ public class ScavengerScoutMachine : GroundMobMachine
             return;
         }
 
-        int count = Mathf.Clamp(MinPack + Raid.Wave / WavesPerExtra, MinPack, MaxPack);
+        int count = Mathf.Clamp(MinPack + Siege.Wave / WavesPerExtra, MinPack, MaxPack);
         for (int i = 0; i < count; i++)
         {
             ID id = PackMobs[Random.Range(0, PackMobs.Length)];
-            RaidArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
+            SiegeArchetypes.Spawn(id, player, Random.Range(0f, Mathf.PI * 2f));
         }
 
         if (Info is EnemyInfo enemy) enemy.Hunt(player);
