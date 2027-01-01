@@ -209,7 +209,7 @@ public class Control
     private static void HandleAttack()
     {
         if (!Inst.ActionPrimary.KeyDown() || GUIMain.IsHover || GUIMain.PointerOverInteractiveUI() || GUIMain.CursorActive) return;
-        if (ConstructionPalette.Placing || Terraform.ClickConsumed) return;
+        if (ConstructionPalette.Placing || Terraform.ClickConsumed || GUIPlayerList.ClickConsumed) return;
         if (Main.PlayerInfo?.CanAttack != true) return;
         if (Main.PlayerInfo.Machine is not EntityMachine em) return;
         if (!Helper.IsHost() && !PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid)) return;

@@ -111,7 +111,10 @@ skips `PlayPlaceSwing`, and `Terraform.RemoveHeldItem` sets `PlayerMachine.Suppr
 `EquipSelectState` (neither animation plays on the hotbar tool).
 `Terraform.ClickConsumed` latches from a placement or marker cancel until the primary button is released;
 `Control.HandleAttack` and `PlayerMachine.OnUpdate` must honor it, otherwise the same click swings the
-tool that just defaulted back to the hotbar slot.
+tool that just defaulted back to the hotbar slot. `GUIPlayerList.ClickConsumed` is the same latch for the
+player-list status icon: cancelling a task hides the icon under the pointer, so the slot's hover guard
+drops while the button is still held, and `Control.HandleAttack`/`PlayerMachine.OnUpdate` must honor it
+too (the icon sits outside the slot's Panel rect, so nothing interactive remains under that pointer).
 Player-placed structures (`Terraform.SpawnStructure` / `Intents.PlaceStructure`) set
 `StructureInfo.PlayerBuilt`; `PlayerMachine.IsResourceJob` rejects `PlayerBuilt` so allies never
 take player-built structures as mining/chopping work orders (worldgen and mining markers stay jobs).
@@ -235,7 +238,7 @@ submenu fetches Destination / Upgrades) log `200 OK · Data package received.`, 
 Land, Extraction and Call Collection Bell pass `CollectionBell.SettleDelay`, a random 7–13 s); or fails after the extra `TimeoutDelay` 1.2 s wait with
 `504 Gateway Timeout · The response timed out.` and does nothing, so the player must ping again; more than `PingLimit` pings in `PingWindow` return `429 Too Many Requests ·
 too many pings, retry/throttled N ms` and throttle for `RateCooldown` at 1 bar. Bars drift every few seconds and
-a second ping while one is open returns `409 Conflict`; closing the terminal cancels an open ping
+a second ping while one is open returns `409 Conflict`; `GUIMenu.Ping` sets `BellSignal.Menu = !IsTerminalScreen`, which pins the bars at 4 (0.89 success) and stops bar drift while a non-terminal screen (Main, Host, Join, Pause, Death, Load, Settings/Display/Audio/Gameplay/Keybinds, Confirm off a terminal) is pinging, so menu pings succeed ~90% of the time; `BellSignal.Reset(menu: true)` from `ShowMain` starts it at 4 bars and `GUIMenu.Show(false)` / `Dive.Reset` clear it. Closing the terminal cancels an open ping
 (`499 Client Closed Request`, `BellSignal.Cancel`). Every `BellSignal.Send` logs its `GET`/`POST` request line first, then the outcome. When `reject` is
 non-null that outcome is `400 Invalid Request · <sentence>` instead of a ping — every
 `!Save.Inst.CanAfford` check (Land, DestinationDetail's `1 > Travel`, upgrade purchase) passes a full

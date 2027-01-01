@@ -14,10 +14,13 @@ public class GUIPlayerList : GUI
     private readonly List<GUIPlayerSlot> _slots = new List<GUIPlayerSlot>();
     private readonly List<PlayerInfo> _party = new List<PlayerInfo>();
     private GUIPlayerSlot _hoveredSlot;
+    private static bool _clickConsumed;
 
     /// <summary>The player whose slot the cursor is over, or null — drives the info tooltip
     /// the same way <see cref="GUIStorage.Hovered"/> drives item tooltips.</summary>
     public static PlayerInfo Hovered { get; private set; }
+
+    public static bool ClickConsumed => _clickConsumed;
 
     public new void Initialize()
     {
@@ -49,6 +52,8 @@ public class GUIPlayerList : GUI
 
     public void Update()
     {
+        if (!Control.Inst.ActionPrimary.Key()) _clickConsumed = false;
+
         // Hiding the list (or losing the save) can't be relied on to fire pointer exits, so
         // drop the hover here — otherwise reopening the inventory pops a stale tooltip.
         if (!GUIMain.Showing || !Showing || Save.Inst == null)
@@ -104,6 +109,7 @@ public class GUIPlayerList : GUI
         if (player == null || !player.CancelTask()) return;
         PlayerSync.SendCancelTask(player.uid);
         Audio.PlaySFX(SfxID.Text);
+        _clickConsumed = true;
     }
 
     /// <summary>Track which player's slot the cursor is over (null when it leaves) so the
