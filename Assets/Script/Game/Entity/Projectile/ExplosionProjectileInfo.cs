@@ -5,6 +5,10 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public bool SkipSource;
     /// <summary>Draw the fire burst. Smoke and dust always show.</summary>
     public bool SpawnFireParticles = true;
+    /// <summary>Number of fire patches drawn at the blast.</summary>
+    public int FireCount = 1;
+    /// <summary>Radius the fire patches scatter across; 0 stacks them at the blast center.</summary>
+    public float FireScatter;
     /// <summary>Particle splashed across the blast radius instead of fire.</summary>
     public Particles SplashParticle = Particles.None;
     /// <summary>Set flammable entities in the blast radius on fire.</summary>
@@ -32,7 +36,11 @@ public class ExplosionProjectileInfo : ProjectileInfo
         Audio.PlaySFX(SfxID.Thunder, position);
         if (Helper.IsHost())
         {
-            if (SpawnFireParticles) Particle.Create(position, Particles.Fire, false);
+            if (SpawnFireParticles)
+            {
+                for (int i = 0; i < FireCount; i++)
+                    Particle.Create(position + Scatter(FireScatter, 1.5f), Particles.Fire, false);
+            }
             if (SplashParticle != Particles.None)
             {
                 Particle.Create(position, SplashParticle, false);
@@ -85,6 +93,13 @@ public class ExplosionProjectileInfo : ProjectileInfo
         }
 
         projectile.Delete();
+    }
+
+    private static Vector3 Scatter(float radius, float height)
+    {
+        if (radius <= 0f) return Vector3.zero;
+        Vector2 offset = Random.insideUnitCircle * radius;
+        return new Vector3(offset.x, Random.Range(0f, height), offset.y);
     }
 
     private void DamageBlocks(Vector3 position, int damage)

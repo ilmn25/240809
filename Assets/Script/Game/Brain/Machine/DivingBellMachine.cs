@@ -54,6 +54,8 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
         AffectsBells = false,
         BreaksBlocks = false,
         Ignites = true,
+        FireCount = BurstFireCount,
+        FireScatter = BurstRadius * 0.5f,
         ShakeSpeed = BurstShakeSpeed,
         ShakeStrength = BurstShakeStrength,
         ShakeDuration = BurstShakeDuration,
@@ -110,11 +112,6 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
     {
         Vector3 origin = transform.position + Vector3.up * 0.4f;
         Projectile.Spawn(origin, origin + Vector3.forward, BurstBang, HitboxType.All, _burstSource);
-        for (int i = 0; i < BurstFireCount; i++)
-        {
-            Vector2 offset = Random.insideUnitCircle * BurstRadius * 0.5f;
-            Particle.Create(origin + new Vector3(offset.x, Random.Range(0f, 1.5f), offset.y), Particles.Fire, false);
-        }
     }
 
     public override void OnUpdate()
