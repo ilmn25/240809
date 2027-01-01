@@ -1,11 +1,11 @@
 using UnityEngine;
 
 /// <summary>A wooden wall shelf that works like a chest: opening it shows a
-/// 4-slot storage, and breaking it drops the shelf plus everything stored inside.</summary>
+/// 5-slot storage, and breaking it drops the shelf plus everything stored inside.</summary>
 public class ShelfMachine : ChestMachine
 {
-    private const int HalfFullSlots = 2;
-    private const int FullSlots = 4;
+    private const int HalfFullSlots = 3;
+    private const int FullSlots = 5;
 
     public static Info CreateInfo()
     {
@@ -15,7 +15,7 @@ public class ShelfMachine : ChestMachine
             Loot = ID.Shelf,
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
-            Storage = new Storage(4),
+            Storage = new Storage(5),
         };
     }
 
@@ -25,8 +25,8 @@ public class ShelfMachine : ChestMachine
         UpdateShelfSprite();
     }
 
-    /// <summary>Swap the shelf art to match how full it is: half at 4-6 occupied
-    /// slots and full at 7-9. Runs for everyone so clients see the change too.</summary>
+    /// <summary>Swap the shelf art to match how full it is: half at 3-4 occupied
+    /// slots and full at 5. Runs for everyone so clients see the change too.</summary>
     private void UpdateShelfSprite()
     {
         if (SpriteRenderer == null || Info is not ContainerInfo container) return;

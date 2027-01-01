@@ -15,7 +15,7 @@ public class GUIChest : GUIStorage
     {
         if (ReferenceEquals(this, GUIMain.StorageInv)) return;
 
-        string panel = VisibleSlotCount(Storage) <= 4 ? "GUI/ContainerFour" : "GUI/ContainerNine";
+        string panel = VisibleSlotCount(Storage) <= 5 ? "GUI/ContainerFive" : "GUI/ContainerNine";
         GameObject.transform.Find("Panel").GetComponent<Image>().sprite = Cache.LoadSprite(panel);
     }
 
