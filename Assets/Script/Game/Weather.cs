@@ -13,13 +13,15 @@ public enum WeatherPhenomena
     Lightning = 1 << 3,
     Wind = 1 << 4,
     StrongWind = 1 << 5,
+    Miasma = 1 << 6,
+    Umbra = 1 << 7,
     Storm = Rain | Lightning | Wind,
 }
 
 /// <summary>
 /// Drives ambient weather. Environment decides the base lighting; weather adds
-/// rain, snow, leaves, lightning or a windy on top and tints the lighting cold or
-/// pale while it lasts. Any lighting can share any weather and the weather can
+/// rain, snow, leaves, lightning, wind or an umbra's darkened sky on top and tints
+/// the lighting cold or pale while it lasts. Any lighting can share any weather and the weather can
 /// shift from day to day. The host evolves it each day and stores it in the save,
 /// which EnvironmentSync mirrors to clients.
 /// </summary>
@@ -39,6 +41,9 @@ public static class Weather
     public static bool Lightning => Has(WeatherPhenomena.Lightning);
     public static bool Wind => Has(WeatherPhenomena.Wind);
     public static bool StrongWind => Has(WeatherPhenomena.StrongWind);
+    public static bool Miasma => Has(WeatherPhenomena.Miasma);
+    public static bool Umbra => Has(WeatherPhenomena.Umbra);
+    public static bool DaySwarm => Miasma || Umbra;
 
     private static bool Has(WeatherPhenomena phenomenon) => (Current & phenomenon) != 0;
 

@@ -68,7 +68,7 @@ public static class Wildlife
     }
 
     private static int DayCap(int cap) =>
-        Environment.IsNight(Save.Inst.weather) ? cap : Mathf.Max(1, cap / DayCapDivisor);
+        Environment.IsNight(Save.Inst.weather) || Weather.DaySwarm ? cap : Mathf.Max(1, cap / DayCapDivisor);
 
     private static int Spawn(Vector3 origin)
     {
@@ -98,7 +98,8 @@ public static class Wildlife
         if (!IsWorldEnemy(id)) return true;
         if (!DestinationEnemyPool.Allows(Save.Inst.Destination, id)) return false;
         if (Save.Inst.Difficulty == MobDifficulty.Peaceful || Siege.Active) return false;
-        return id is ID.MaggotEgg or ID.Mole or ID.Undead or ID.TreeMimic or ID.FlowerMimic || Environment.IsNight(Save.Inst.weather);
+        return id is ID.MaggotEgg or ID.Mole or ID.Undead or ID.TreeMimic or ID.FlowerMimic ||
+            Environment.IsNight(Save.Inst.weather) || Weather.DaySwarm;
     }
 
     private static int GroupSize(ID id) => id switch

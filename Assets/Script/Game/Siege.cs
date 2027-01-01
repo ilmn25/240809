@@ -19,6 +19,8 @@ public static class Siege
     private const float BossWaveTimeout = 120f;
     private const float DaySpawnMinInterval = 135f;
     private const float DaySpawnMaxInterval = 360f;
+    private const int MaxDayPack = 4;
+    private const float MiasmaSpawnIntervalScale = 0.5f;
     internal const float BreakDuration = 24f;
 
     private readonly struct WaveRules
@@ -84,7 +86,7 @@ public static class Siege
         _spawned = 0;
         _breakRemaining = 0f;
         _name = null;
-        _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
+        _nextDaySpawn = Time.time + NextDaySpawnDelay();
 
         if (!SiegesDisabled)
         {
@@ -176,9 +178,12 @@ public static class Siege
     private static void EndSiege()
     {
         _active = false;
-        _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
+        _nextDaySpawn = Time.time + NextDaySpawnDelay();
         BarkModule.Notify($"Wave {Wave} down. A short break — extract now or hold for the next.", BarkModule.SiegeWarnColor);
     }
+
+    private static float NextDaySpawnDelay() => Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval) *
+        (Weather.DaySwarm ? MiasmaSpawnIntervalScale : 1f);
 
     private static void TrySpawnDayRaider()
     {
@@ -186,13 +191,13 @@ public static class Siege
         if (EntityDynamicLoad.RandomReadyPlayer() is not PlayerInfo player) return;
         if (HasRelentlessEnemy())
         {
-            _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
+            _nextDaySpawn = Time.time + NextDaySpawnDelay();
             return;
         }
 
-        _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
+        _nextDaySpawn = Time.time + NextDaySpawnDelay();
         Pool pool = DestinationEnemyPool.For(Save.Inst.Destination);
-        int pack = Mathf.Min(4, 1 + Save.Inst.day / 3);
+        int pack = Mathf.Min(MaxDayPack, (Weather.DaySwarm ? 2 : 1) + Save.Inst.day / 3);
         for (int i = 0; i < pack; i++)
         {
             ID id = WeightedPool.Pick(pool);

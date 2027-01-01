@@ -32,6 +32,7 @@ public static class Environment
     private const int CalmDays = 3;
     private const float BaseCycle = 245f;
     private const float DuskLength = 30f;
+    private const float UmbraBlend = 0.85f;
 
     private static readonly Mood RainMood = new(
         Helper.GetColor(150, 158, 172), Helper.GetColor(58, 62, 72),
@@ -45,6 +46,9 @@ public static class Environment
     private static readonly Mood HeatMood = new(
         Helper.GetColor(255, 205, 165), Helper.GetColor(92, 58, 38),
         Helper.GetColor(255, 200, 150), Helper.GetColor(240, 150, 90));
+    private static readonly Mood UmbraMood = new(
+        Helper.GetColor(58, 52, 84), Helper.GetColor(16, 14, 28),
+        Helper.GetColor(96, 92, 140), Helper.GetColor(74, 66, 130));
 
     public static event Action<int> DayTriggered;
 
@@ -66,6 +70,7 @@ public static class Environment
     private static float _snowWeight;
     private static float _windWeight;
     private static float _strongWindWeight;
+    private static float _umbraWeight;
 
     public static void Force(EnvironmentType type) => Forced = type;
 
@@ -91,7 +96,7 @@ public static class Environment
     {
         if (_cycle != null && _cycle.Running) _cycle.Stop();
         Weather.Stop();
-        _rainWeight = _snowWeight = _windWeight = _strongWindWeight = 0f;
+        _rainWeight = _snowWeight = _windWeight = _strongWindWeight = _umbraWeight = 0f;
         _rolledDay = 0;
     }
 
@@ -103,6 +108,7 @@ public static class Environment
         _snowWeight = Mathf.MoveTowards(_snowWeight, Weather.Snow ? 1f : 0f, weatherStep);
         _windWeight = Mathf.MoveTowards(_windWeight, Weather.Wind ? 1f : 0f, weatherStep);
         _strongWindWeight = Mathf.MoveTowards(_strongWindWeight, Weather.StrongWind ? 1f : 0f, weatherStep);
+        _umbraWeight = Mathf.MoveTowards(_umbraWeight, Weather.Umbra ? 1f : 0f, weatherStep);
         EnvironmentType target = Forced ?? (Save.Inst.current == GenType.Backrooms
             ? EnvironmentType.Backrooms
             : World.IsHub ? EnvironmentType.DayOvercast : Save.Inst.weather);
@@ -284,6 +290,8 @@ public static class Environment
         float temperature = Seasons.Temperature;
         if (temperature < 0f) mood = Blend(mood, SnowMood, 0.5f * -temperature * daylight);
         else if (temperature > 0f) mood = Blend(mood, HeatMood, 0.45f * temperature * daylight);
+
+        if (_umbraWeight > 0f) mood = Blend(mood, UmbraMood, UmbraBlend * _umbraWeight);
 
         if (_snowWeight > 0f) return Blend(mood, SnowMood, 0.55f * _snowWeight * daylight);
         if (_rainWeight > 0f)
