@@ -13,7 +13,6 @@ public class EntityDynamicLoad
 
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
     private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
-    private static float _nextStragglerCheck;
     public static List<EntityMachine> ActiveEntities => _activeEntities;
 
     public static PlayerInfo RandomReadyPlayer()
@@ -62,30 +61,6 @@ public class EntityDynamicLoad
     {
         if (!Helper.IsHost()) return;
         ScanAndUnload();
-    }
-
-    public static void Update()
-    {
-        if (!Helper.IsHost() || Time.time < _nextStragglerCheck) return;
-        _nextStragglerCheck = Time.time + 3f;
-
-        float farthestSqr = Scene.LogicDistance * Scene.LogicDistance;
-        EntityMachine farthest = null;
-        foreach (EntityMachine entityMachine in _activeEntities)
-        {
-            if (entityMachine.Info is not EnemyInfo { Relentless: true }) continue;
-            float sqr = float.MaxValue;
-            foreach (PlayerInfo player in Save.Inst.players)
-            {
-                if (!IsReady(player)) continue;
-                float playerSqr = (player.Machine.transform.position - entityMachine.transform.position).sqrMagnitude;
-                if (playerSqr < sqr) sqr = playerSqr;
-            }
-            if (sqr <= farthestSqr) continue;
-            farthestSqr = sqr;
-            farthest = entityMachine;
-        }
-        farthest?.Despawn();
     }
 
     /// <summary>Discard mobs far from all players (Siege will respawn them).</summary>

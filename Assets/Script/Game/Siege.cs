@@ -15,29 +15,23 @@ public static class Siege
     private const int BaseQuota = 6;
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
-    private const float WaveTimeout = 30f;
-    private const float BossWaveTimeout = 120f;
     private const float DaySpawnMinInterval = 135f;
     private const float DaySpawnMaxInterval = 360f;
     private const int MaxDayPack = 4;
     private const float MiasmaSpawnIntervalScale = 0.5f;
-    internal const float BreakDuration = 24f;
+    internal const float BreakDuration = 54f;
 
     private readonly struct WaveRules
     {
         public readonly int Quota;
         public readonly float Interval;
-        public readonly int AliveCap;
         public readonly Pool Mobs;
-        public readonly float Timeout;
 
-        public WaveRules(int quota, float interval, int aliveCap, Pool mobs, float timeout)
+        public WaveRules(int quota, float interval, Pool mobs)
         {
             Quota = quota;
             Interval = interval;
-            AliveCap = aliveCap;
             Mobs = mobs;
-            Timeout = timeout;
         }
     }
 
@@ -59,16 +53,15 @@ public static class Siege
     private static WaveRules _waveRules;
     private static string _name;
     private static bool _active;
-    private static int _kills;
     private static int _spawned;
-    private static float _lastSpawnTime;
+    private static EnemyInfo _relicBearer;
     private static float _nextDaySpawn;
     private static float _breakRemaining;
 
     public static int Wave => Save.Inst != null ? Save.Inst.wave : 0;
     internal static bool Active => _active;
     internal static string Name => _name;
-    internal static int Kills => _kills;
+    internal static int Spawned => _spawned;
     internal static int Quota => _waveRules.Quota;
     internal static float BreakRemaining => _breakRemaining;
     internal static bool Visible =>
@@ -82,8 +75,8 @@ public static class Siege
     {
         if (!Helper.IsHost() || Save.Inst == null || (_run != null && _run.Running)) return;
         _active = false;
-        _kills = 0;
         _spawned = 0;
+        _relicBearer = null;
         _breakRemaining = 0f;
         _name = null;
         _nextDaySpawn = Time.time + NextDaySpawnDelay();
@@ -139,26 +132,23 @@ public static class Siege
     {
         float elapsed = 0f;
         float nextSpawn = SpawnIntervalAt(_waveRules, 0f);
-        _lastSpawnTime = Time.time;
-        while (_kills < Quota)
+        while (_spawned < Quota)
         {
             if (!Helper.IsHost() || Save.Inst != world || SiegesDisabled) yield break;
 
             elapsed += Time.deltaTime;
-            if (elapsed >= nextSpawn && TrySpawnPack(elapsed))
+            if (elapsed >= nextSpawn && TrySpawnPack())
                 nextSpawn = elapsed + SpawnIntervalAt(_waveRules, elapsed);
-            if (Time.time - _lastSpawnTime >= _waveRules.Timeout) break;
             yield return null;
         }
 
-        EntityDynamicLoad.DespawnRaiders();
+        _relicBearer = PickRelicBearer();
     }
 
     private static void BeginSiege()
     {
         _active = true;
         Save.Inst.wave++;
-        _kills = 0;
         _spawned = 0;
         _waveRules = RulesForWave(Wave);
 
@@ -212,25 +202,25 @@ public static class Siege
         return false;
     }
 
-    private static bool TrySpawnPack(float elapsed)
+    private static bool TrySpawnPack()
     {
         PlayerInfo player = EntityDynamicLoad.RandomReadyPlayer();
         if (player == null) return false;
 
-        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
-        int alive = 0;
-        for (int i = 0; i < active.Count; i++)
-            if (active[i].Info is EnemyInfo { Relentless: true })
-                alive++;
-
-        int cap = Mathf.RoundToInt(Mathf.Lerp(1f, _waveRules.AliveCap, RampProgress(elapsed)));
-        int room = Mathf.Min(cap, Quota - _kills) - alive;
-        if (room <= 0) return false;
-
         int pack = Mathf.Min(4, 1 + Wave / 4);
-        SpawnPack(player, Mathf.Min(pack, room));
-        _lastSpawnTime = Time.time;
+        SpawnPack(player, Mathf.Min(pack, Quota - _spawned));
         return true;
+    }
+
+    private static EnemyInfo PickRelicBearer()
+    {
+        List<EntityMachine> active = EntityDynamicLoad.ActiveEntities;
+        EnemyInfo pick = null;
+        int seen = 0;
+        for (int i = 0; i < active.Count; i++)
+            if (active[i].Info is EnemyInfo { Relentless: true } enemy && Random.Range(0, ++seen) == 0)
+                pick = enemy;
+        return pick;
     }
 
     private static float RampProgress(float elapsed) =>
@@ -243,9 +233,9 @@ public static class Siege
 
     private static void OnEnemyKilled(EnemyInfo enemy)
     {
-        if (!_active || !enemy.Relentless || _kills >= Quota) return;
-        _kills++;
-        if (_kills >= Quota) DropRelic(enemy);
+        if (enemy != _relicBearer) return;
+        _relicBearer = null;
+        DropRelic(enemy);
     }
 
     private static void DropRelic(EnemyInfo enemy)
@@ -270,10 +260,10 @@ public static class Siege
         float scale = Save.Inst.Difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
         float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
         int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.45f * Mathf.Sqrt(wave - 1)) * scale * party);
-        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, DestinationEnemyPool.BossesFor(Save.Inst.Destination), BossWaveTimeout);
+        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, DestinationEnemyPool.BossesFor(Save.Inst.Destination));
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
-        return new WaveRules(quota, interval, quota / 2, DestinationEnemyPool.For(Save.Inst.Destination), WaveTimeout);
+        return new WaveRules(quota, interval, DestinationEnemyPool.For(Save.Inst.Destination));
     }
 
     private static int TierOf(int wave)

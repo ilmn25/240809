@@ -125,7 +125,6 @@ public class Main : MonoBehaviour
         ViewPort.Update();  
         Wildlife.Update();
         Siege.Update();
-        EntityDynamicLoad.Update();
         Lightning.Update();
         Wind.Update();
     } 

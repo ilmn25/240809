@@ -24,9 +24,9 @@ public static class SiegeHud
                    $"<color={Red}>{countdown}</color>";
         }
 
-        string bar = AsciiBar.Of(Siege.Kills, Siege.Quota, BarCells);
+        string bar = AsciiBar.Of(Siege.Spawned, Siege.Quota, BarCells);
         return $"<color={Red}>SIEGE: {Siege.Name}</color>  Wave {Siege.Wave}\n" +
-               $"<color={Red}>{bar}</color> <color={Dim}>{Siege.Quota - Siege.Kills} left</color>";
+               $"<color={Red}>{bar}</color> <color={Dim}>{Siege.Quota - Siege.Spawned} left</color>";
     }
 
     public static string Status()
