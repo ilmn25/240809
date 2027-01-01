@@ -296,8 +296,10 @@ terrain/scatter/mobs/weather/sieges; `Weather`, `Environment.Cycle`, `Siege`, `W
 `DivingBellMachine` opens `GUIMenu.OpenTerminal`; in the hub that is the `Terminal` screen (Land /
 Destination / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Destination` and `Upgrades` return
 to `Hub` on ESC). All menu screens render through `GUIMenu.RenderLive` in one order: `BuildText()` content,
-then `ESC > Back` (`HasBack`), then the signal block on screens where `ShowsSignal` is true (`Hub`/`Destination`
-full, `DestinationDetail` one log line), then any toast. Choosing a destination row opens `DestinationDetail`, `1 > Travel`
+then `ESC > Back` (`HasBack`), then the signal block on screens where `ShowsSignal` is true (`Main`/`Hub`/`Destination`
+full, `DestinationDetail` one log line), then any toast. The main menu (`MORIMORI`) is the same ping console: `1 > Ping · Begin`
+(POST `begin`), `2 > Ping · Settings` (GET `settings`), `3 > Ping · Quit Game` (POST `quit game`); `ShowMain` resets `BellSignal` so a
+return to the menu starts with a clean log. Host/Pause/Load/Confirm screens stay plain (no ping, no signal block). Choosing a destination row opens `DestinationDetail`, `1 > Travel`
 pings (`travel · <destination>`, 429 when unaffordable) then selects it, and upgrades (`1 > Bell armor` / `2 > Ship`)
 are bought immediately — neither has a confirmation screen (`ConfirmAction` only covers Save / Load /
 Keybind / NewGame / Locked); `Upgrades` also shows the signal block because buying is a ping; bank/quota/days live in the bottom-right `GUISiege` HUD (`SiegeHud.Text` +

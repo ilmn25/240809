@@ -73,6 +73,7 @@ public partial class GUIMenu
     {
         Showing = true;
         _transitioning = true;
+        BellSignal.Reset();
         _scrollTask?.Stop();
         if (Main.GUIMenu != null)
             Main.GUIMenu.gameObject.SetActive(true);
@@ -270,9 +271,9 @@ public partial class GUIMenu
         switch (_screen)
         {
             case MenuScreen.Main:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Host); }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Main; ShowSettings(); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(Quit()); }
+                if (n == 1) PingBegin();
+                else if (n == 2) PingSettings();
+                else if (n == 3) PingQuit();
                 break;
 
             case MenuScreen.Host:
@@ -434,7 +435,7 @@ public partial class GUIMenu
         Main.GUIMenu.text = sb.ToString();
     }
 
-    private bool ShowsSignal => _screen is MenuScreen.Hub or MenuScreen.Destination or MenuScreen.DestinationDetail or MenuScreen.Upgrades;
+    private bool ShowsSignal => _screen is MenuScreen.Main or MenuScreen.Hub or MenuScreen.Destination or MenuScreen.DestinationDetail or MenuScreen.Upgrades;
 
     private string SignalText() =>
         !ShowsSignal ? "" : _screen == MenuScreen.DestinationDetail ? BellSignal.Text(1) : BellSignal.Text();
@@ -459,7 +460,7 @@ public partial class GUIMenu
     {
         return _screen switch
         {
-            MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Settings\n3 > Quit Game",
+            MenuScreen.Main => Header("MORIMORI") + RenderMain(),
             MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
             MenuScreen.Hub => Header("Terminal") + RenderTerminal(),
@@ -612,6 +613,29 @@ public partial class GUIMenu
     }
 
     private string RenderTerminal() => World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
+
+    private static string RenderMain() =>
+        "1 > Ping · Begin\n" +
+        "2 > Ping · Settings\n" +
+        "3 > Ping · Quit Game";
+
+    private void PingBegin()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("begin", () => TransitionTo(MenuScreen.Host), post: true);
+    }
+
+    private void PingSettings()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("settings", () => { _settingsReturn = MenuScreen.Main; ShowSettings(); });
+    }
+
+    private void PingQuit()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("quit game", () => _ = new CoroutineTask(Quit()), post: true);
+    }
 
     private static string RenderHubTerminal() =>
         "1 > Ping · Land\n" +
