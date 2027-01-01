@@ -40,7 +40,7 @@ public class Scene
         if (Save.Inst != null)
             foreach (PlayerInfo player in Save.Inst.players)
                 player?.GrantWorldSwitchProtection();
-        _ = new CoroutineTask(SwitchOut(() => {
+        _ = new CoroutineTask(SwitchOut(genType, () => {
             Save.Inst.current = genType;
             if (resetDestination || Gen.Dictionary[genType].RegenerateOnVisit)
                 World.Reset(genType);
@@ -63,7 +63,7 @@ public class Scene
         if (Busy || Save.Inst == null) return;
         Busy = true;
         PlayerSync.ResetClientScene();
-        _ = new CoroutineTask(SwitchOut(() =>
+        _ = new CoroutineTask(SwitchOut(genType, () =>
         {
             Save.Inst.current = genType;
             Start(false);
@@ -82,19 +82,21 @@ public class Scene
 
     /// <summary>Ramps the screen shake up to a violent peak, keeps it escalating through the
     /// fade to black, then tears the old world down before running <paramref name="done"/>.</summary>
-    private static IEnumerator SwitchOut(Action done)
+    private static IEnumerator SwitchOut(GenType genType, Action done)
     {
         bool leavingHub = World.IsHub;
+        bool diveTransition = genType == GenType.Abyss || Save.Inst?.current == GenType.Abyss;
+        if (diveTransition)
+        {
+            ScreenShake.Shake(DivePreShakeSpeed, DivePreShakeStrength, DivePreShakeDuration);
+            yield return new WaitForSeconds(DivePreShakeDelay);
+        }
         if (leavingHub)
         {
             EnvParticle.SetRate(EnvParticles.Fall, 0f);
             EnvParticle.SetActive(EnvParticles.Fall, true);
         }
-        if (leavingHub)
-        {
-            yield return new WaitForSeconds(DivePreShakeDelay);
-            ScreenShake.Shake(DivePreShakeSpeed, DivePreShakeStrength, DivePreShakeDuration);
-        }
+        if (diveTransition) Dive.DepartBells();
         yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength, ShakeBangDuration);
         float elapsed = 0f;
         while (elapsed < ShakeDuration)

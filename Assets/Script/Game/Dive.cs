@@ -97,8 +97,6 @@ public static class Dive
         save.SetDestination(destination);
         Weather.Set(destination.CurrentWeather);
         Saves.SaveGameNow();
-        if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
-        PullUpBells();
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }
 
@@ -106,8 +104,6 @@ public static class Dive
     {
         if (Resolved) return;
 
-        if (Helper.IsHost() && Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
-        if (Helper.IsHost()) PullUpBells();
         int payout = 0;
         bool quotaMissed = false;
         if (Helper.IsHost() && Save.Inst != null)
@@ -123,6 +119,13 @@ public static class Dive
         }
         BroadcastResult(extracted, payout, quotaMissed);
         ShowResult(extracted, payout, quotaMissed);
+    }
+
+    public static void DepartBells()
+    {
+        if (!Helper.IsHost()) return;
+        if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
+        PullUpBells();
     }
 
     private static void PullUpBells()
