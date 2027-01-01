@@ -247,7 +247,9 @@ Land, Extraction and Call Collection Bell pass `CollectionBell.SettleDelay`, a r
 `504 Gateway Timeout · The response timed out.` and does nothing, so the player must ping again (the 504 line is deferred by `TimeoutDelay`, so a new `Send` drops any unlogged pending line alongside `Log.Clear` — otherwise a retry shows a stale 504 under the fresh request); more than `PingLimit` pings in `PingWindow` return `429 Too Many Requests ·
 too many pings, retry/throttled N ms` and throttle for `RateCooldown` at 1 bar. Bars drift every few seconds and
 a second ping while one is open returns `409 Conflict`; `GUIMenu.Ping` sets `BellSignal.Menu = !IsTerminalScreen`, which pins the bars at 4 (0.89 success) and stops bar drift while a non-terminal screen (Main, Host, Join, Pause, Death, Load, Settings/Display/Audio/Gameplay/Keybinds, Confirm off a terminal) is pinging, so menu pings succeed ~90% of the time; `BellSignal.Reset(menu: true)` from `ShowMain` starts it at 4 bars and `GUIMenu.Show(false)` / `Dive.Reset` clear it. Closing the terminal cancels an open ping
-(`499 Client Closed Request`, `BellSignal.Cancel`). Every `BellSignal.Send` logs its `GET`/`POST` request line first, then the outcome. When `reject` is
+(`499 Client Closed Request`, `BellSignal.Cancel`) only while it is still awaiting its response: a ping that already
+logged `200 OK` keeps its queued action and still runs when its `settleDelay` elapses, so leaving the terminal
+mid-settle does not drop a Land / Call Collection Bell / Extraction that was already accepted. Every `BellSignal.Send` logs its `GET`/`POST` request line first, then the outcome. When `reject` is
 non-null that outcome is `400 Invalid Request · <sentence>` instead of a ping — every
 `!Save.Inst.CanAfford` check (Land, DestinationDetail's `1 > Travel`, upgrade purchase) passes a full
 sentence ("You do not have enough credit ...") so unaffordable actions log an error instead of opening a screen. `BellSignal.Text(logLines)`
@@ -530,7 +532,8 @@ siege mob pool comes from `DestinationEnemyPool.For(destination)` over one share
 The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `Save` (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` are unused enum slots, never reuse them).
 
 **Ally loot storing**
-`PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.CollectionBell`); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
+`PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf` — never the collection bell,
+which stays player-loaded); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

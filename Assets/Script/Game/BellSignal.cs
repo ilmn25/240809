@@ -114,9 +114,8 @@ public static class BellSignal
     {
         _pendingAt = 0f;
         _pendingLine = null;
-        if (!_inFlight && !_acked) return;
+        if (!_inFlight || _acked) return;
         _inFlight = false;
-        _acked = false;
         _label = null;
         _onAck = null;
         AddLog($"<color={Dim}>499 Client Closed Request · The request was cancelled.</color>");
