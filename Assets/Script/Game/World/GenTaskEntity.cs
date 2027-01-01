@@ -72,9 +72,10 @@ public class GenTaskEntity : IGenTask
         float pathOffset = Gen.GetDeterministicOffset("ForestPath");
 
         // Structures placed by earlier world tasks (raider tent, headstone, outpost,
-        // ...) live in chunk.StaticEntity but NOT in the terrain Map, so the surface
-        // scan below can't see them. Record how many already exist so we skip those
-        // cells and never spawn surface filler on top of them.
+        // ...) live in chunk.StaticEntity and their loose items (corpse loot, ground
+        // items) in chunk.DynamicEntity, neither of which is in the terrain Map, so the
+        // surface scan below can't see them. Record how many static entities already
+        // exist so we skip those cells and never spawn surface filler on top of them.
         int preexistingStatic = currentChunk.StaticEntity.Count;
         Chunk aboveChunk = world[currentCoordinate + new Vector3Int(0, World.ChunkSize, 0)];
         bool hasAbove = aboveChunk != null && aboveChunk != Chunk.Zero;
@@ -103,7 +104,7 @@ public class GenTaskEntity : IGenTask
                             continue;
 
                         int preexistingOwner = owner == currentChunk ? preexistingStatic : preexistingAbove;
-                        if (HasStaticEntity(owner, preexistingOwner, position))
+                        if (HasEntity(owner, preexistingOwner, position))
                             continue;
 
                         // The spawn clearing (map centre) stays free of structures — no
@@ -336,14 +337,19 @@ public class GenTaskEntity : IGenTask
         return ID.Null;
     }
 
-    /// <summary>True if any of the first <paramref name="count"/> static entities in
-    /// the chunk occupies <paramref name="position"/> (i.e. was placed by an earlier
-    /// gen task and already fills that cell).</summary>
-    private static bool HasStaticEntity(Chunk chunk, int count, Vector3Int position)
+    /// <summary>True if <paramref name="position"/> is already taken — by one of the first
+    /// <paramref name="staticCount"/> static entities in the chunk (placed by an earlier gen
+    /// task) or by any loose item in it (corpse loot, an earlier ground-item pass).</summary>
+    private static bool HasEntity(Chunk chunk, int staticCount, Vector3Int position)
     {
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < staticCount; i++)
             if (Vector3Int.FloorToInt(chunk.StaticEntity[i].position) == position)
                 return true;
+
+        foreach (Info entity in chunk.DynamicEntity)
+            if (Vector3Int.FloorToInt(entity.position) == position)
+                return true;
+
         return false;
     }
 }

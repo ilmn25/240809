@@ -1,48 +1,55 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 public static class GenCorpse
 {
     private const int LootCount = 2;
-    private const int LootAttempts = 8;
+    private const int LootSpread = 1;
+    private const int LootMaxHeightDelta = 2;
 
     private static readonly ID[] SkeletonLoot =
     {
         ID.CrudeHatchet, ID.CrudePickaxe, ID.Spear, ID.WoodenShield
     };
 
-    public static void SpawnSkeleton(World world, Vector3Int cell, System.Random rng,
-        System.Func<Vector3Int, bool> isFree = null)
+    public static void SpawnSkeleton(World world, Vector3Int cell, System.Random rng)
     {
         GenBlocks.PlaceEntity(world, cell, ID.Skeleton);
 
-        Vector3Int[] taken = new Vector3Int[LootCount];
-        int takenCount = 0;
-
-        for (int i = 0; i < LootCount; i++)
+        List<Vector3Int> lootCells = LootCells(world, cell);
+        for (int i = 0; i < LootCount && lootCells.Count > 0; i++)
         {
-            if (!TryPickLootCell(world, cell, rng, isFree, taken, takenCount, out Vector3Int lootCell)) continue;
-            GenBlocks.PlaceEntity(world, lootCell, SkeletonLoot[rng.Next(SkeletonLoot.Length)]);
-            taken[takenCount++] = lootCell;
+            int index = rng.Next(lootCells.Count);
+            GenBlocks.PlaceEntity(world, lootCells[index], SkeletonLoot[rng.Next(SkeletonLoot.Length)]);
+            lootCells.RemoveAt(index);
         }
     }
 
-    private static bool TryPickLootCell(World world, Vector3Int cell, System.Random rng,
-        System.Func<Vector3Int, bool> isFree, Vector3Int[] taken, int takenCount, out Vector3Int lootCell)
+    /// <summary>The free surface cells of the eight neighbouring columns a tool can lie on:
+    /// each column's own surface air cell (never the corpse's height, which can be inside the
+    /// ground or floating), near the corpse's level, off the ship pad and not already taken.</summary>
+    private static List<Vector3Int> LootCells(World world, Vector3Int cell)
     {
-        for (int attempt = 0; attempt < LootAttempts; attempt++)
+        List<Vector3Int> cells = new List<Vector3Int>();
+        for (int dx = -LootSpread; dx <= LootSpread; dx++)
         {
-            int x = cell.x + rng.Next(-1, 2);
-            int z = cell.z + rng.Next(-1, 2);
-            if (x < 1 || z < 1 || x >= world.Bounds.x - 1 || z >= world.Bounds.z - 1) continue;
+            for (int dz = -LootSpread; dz <= LootSpread; dz++)
+            {
+                if (dx == 0 && dz == 0) continue;
 
-            lootCell = new Vector3Int(x, cell.y, z);
-            if (lootCell == cell) continue;
-            if (isFree != null && !isFree(lootCell)) continue;
-            if (System.Array.IndexOf(taken, lootCell, 0, takenCount) >= 0) continue;
-            return true;
+                int x = cell.x + dx;
+                int z = cell.z + dz;
+                if (x < 1 || z < 1 || x >= world.Bounds.x - 1 || z >= world.Bounds.z - 1) continue;
+                if (Ship.ColumnInside(world, x, z)) continue;
+
+                int y = GenBlocks.FindSurfaceY(world, x, z);
+                if (y < 0 || Mathf.Abs(y - cell.y) > LootMaxHeightDelta) continue;
+
+                Vector3Int lootCell = new Vector3Int(x, y, z);
+                if (GenBlocks.IsOccupied(world, lootCell)) continue;
+                cells.Add(lootCell);
+            }
         }
-
-        lootCell = default;
-        return false;
+        return cells;
     }
 }

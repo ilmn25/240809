@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Low-level block/entity writes shared by the world generators and set
@@ -66,5 +67,28 @@ public static class GenBlocks
     {
         if (id == ID.Null || cell.y < 0) return; // nothing to place / no valid surface
         ChunkAt(world, cell)?.PlaceEntity(id, cell);
+    }
+
+    /// <summary>True when a static entity or a loose item already fills <paramref name="cell"/>,
+    /// taking each entity's footprint bounds into account, so new scatter never stacks on it.</summary>
+    public static bool IsOccupied(World world, Vector3Int cell)
+    {
+        Chunk chunk = ChunkAt(world, cell);
+        if (chunk == null) return true;
+        return Contains(chunk.StaticEntity, cell) || Contains(chunk.DynamicEntity, cell);
+    }
+
+    private static bool Contains(List<Info> entities, Vector3Int cell)
+    {
+        foreach (Info entity in entities)
+        {
+            Entity definition = Entity.Dictionary[entity.id];
+            Vector3Int bounds = Vector3Int.Max(Vector3Int.FloorToInt(definition.Bounds), Vector3Int.one);
+            Vector3Int min = Entity.MinCell(definition, entity.position);
+            if (cell.x >= min.x && cell.x < min.x + bounds.x &&
+                cell.y >= min.y && cell.y < min.y + bounds.y &&
+                cell.z >= min.z && cell.z < min.z + bounds.z) return true;
+        }
+        return false;
     }
 }

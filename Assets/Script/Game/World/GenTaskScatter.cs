@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class GenTaskScatter : IGenTask
@@ -42,26 +41,7 @@ public abstract class GenTaskScatter : IGenTask
     /// <summary>True when a static entity or a loose item already fills
     /// <paramref name="cell"/> — placed by an earlier gen task, or by an earlier pass of the
     /// same task — so new scatter must not stack on top of it.</summary>
-    protected static bool IsOccupied(World world, Vector3Int cell)
-    {
-        Chunk chunk = GenBlocks.ChunkAt(world, cell);
-        if (chunk == null) return true;
-        return Contains(chunk.StaticEntity, cell) || Contains(chunk.DynamicEntity, cell);
-    }
-
-    private static bool Contains(List<Info> entities, Vector3Int cell)
-    {
-        foreach (Info entity in entities)
-        {
-            Entity definition = Entity.Dictionary[entity.id];
-            Vector3Int bounds = Vector3Int.Max(Vector3Int.FloorToInt(definition.Bounds), Vector3Int.one);
-            Vector3Int min = Entity.MinCell(definition, entity.position);
-            if (cell.x >= min.x && cell.x < min.x + bounds.x &&
-                cell.y >= min.y && cell.y < min.y + bounds.y &&
-                cell.z >= min.z && cell.z < min.z + bounds.z) return true;
-        }
-        return false;
-    }
+    protected static bool IsOccupied(World world, Vector3Int cell) => GenBlocks.IsOccupied(world, cell);
 
     /// <summary>Calls <paramref name="action"/> for every column inside the disc of
     /// <paramref name="radius"/> around <paramref name="center"/>.</summary>

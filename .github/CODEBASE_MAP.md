@@ -197,12 +197,17 @@ centre; in the hub a 2x2 `CollectionBellMachine` hangs beside the pad (`Ship.Lay
 just off the platform edge, spawned/lowered only when called from the hub terminal's `Call Deposit Bell`
 option — see below; excluded from ship capture); the bell's 4 footprint columns above it are unbuildable (`Ship.AboveBell`, checked by `Terraform.IsPlaceableCell`); `GenTaskSpawnStatue` places the `OwlStatueMachine`
 just outside the pad (the Guide is leashed to the statue via `GuardModule`) and `GenTaskSpawnGarden` /
-`GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Both the
+`GenTaskEntity` (`Ship.ColumnInside`) skip the pad columns so no scatter or boulders land on it. Corpse loot
+(`GenCorpse.SpawnSkeleton`, used by `GenTaskSpawnGarden` and surface skeletons) picks from the free neighbour
+columns' own surface air cells (`GenBlocks.FindSurfaceY`, never the corpse's Y), off the pad and not
+occupied per `GenBlocks.IsOccupied` (the one static+dynamic, bounds-aware occupancy check that
+`GenTaskScatter.IsOccupied` delegates to; `GenTaskEntity.HasEntity` checks the same lists so trees don't
+stack on loot). Both the
 bell and the terminal are `Main.IndexSemiCollide` (`NavMap.Semi`). Multi-cell structures: `Entity.FootprintOffset`
 (`bounds * 0.5` in X/Z) is the structure `SpawnOffset`, so a structure registered with bounds NxN placed at
 its min cell gets a transform centred on the footprint (sprite, `BoxCollider`, `PlacementPreview` all centre
 on the transform); `Entity.MinCell` is the shared inverse used by `NavMap.SetEntity` and
-`GenTaskScatter.Contains`, so 2x2/3x3+ structures behave like 1x1 ones.
+`GenBlocks.Contains`, so 2x2/3x3+ structures behave like 1x1 ones.
 Static-entity pitfall: `GenBlocks.PlaceEntity` files the info in the min-cell chunk, but
 `EntityStaticLoad` indexes machines by `GetChunkCoordinate(transform.position)`. For an even-footprint
 structure (the 2x2 bell sits exactly on a chunk boundary: cell 119 → centre 120) those are different
