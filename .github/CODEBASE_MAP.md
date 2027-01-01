@@ -53,8 +53,7 @@ Symbol + line index: `.github/CODEBASE_INDEX.txt` (grep it; regenerate with `pyt
 **Set pieces**
 `SetPiece.LoadSetPieceFile` (`Resources/Set/*.json`) > `SetPiece.Paste` > `GenBlocks.SetBlock`.
 Block values: `0` clears cells to air, `-1` (`ID.OverlayBlock`) leaves terrain, positive places that block.
-Exported air outside a structure's footprint must be `-1`, not `0`: a `0` column carved a pit around
-`Tower.json` once `GenTaskTower` buried it below the surface (fixed in data; keep exterior columns `-1`).
+Exported air outside a structure's footprint must be `-1`, not `0`.
 
 **Block placement**
 `Terraform.Update` > `Aim.Cell` > `PlacementPreview.Show` > `Terraform.Place`
@@ -68,7 +67,7 @@ on with right-click (`GlowOn` + `LampSync`) and opens `ConstructionPalette` in `
 palette is open only closes the palette menu back to the player pool (`GUICraft.CloseMenu`, shared with
 `InCraftState`/`TradeState` exits, keeping the inventory open), clears the selection and consumes that click
 (`ConstructionPalette.Leave` / `ClickConsumed`), while the station stays active for its zone.
-Mining designation is placed only from the palette like a block (pickaxes no longer place mining boxes):
+Mining designation is placed only from the palette like a block:
 `Terraform` calls `Aim.Cell(Target == ID.MiningBox)` so the mining aim offset works without holding a pickaxe.
 `ConstructionPalette` (`TradeMode.Pick`) is a static
 catalog of the mining entry plus craftable blocks (`IsPaletteItem`: craftable `Block` items, or `MiningBox`; `BackroomBlock`/`SandBlock` excluded, blocks ordered by `BlockTierOrder`: Mulch, Brick, Marble, then any remaining);
@@ -248,7 +247,7 @@ renders the bars plus the last `logLines` entries (default `LogLines` 4); `Desti
 passing 1. `BellSignal.Changed` drives `GUIMenu.RenderLive` so the
 terminal text (signal block + last log lines) refreshes without restarting the scroll, and the bars are
 mirrored in `BellHud`. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
-ContainerInfo`, right-click opens a chest storage like the old bell) is the loot container: in the hub
+ContainerInfo`, right-click opens a chest storage) is the loot container: in the hub
 the terminal shows `4 > Ping · Call Collection Bell` until one is called (`CollectionBell.Call` >
 `Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it descends from above; in a
 dive Call Collection Bell (`IntentKind.CallCollectionBell` > `CollectionBell.ServerCall`) drops one at a random 2x2
@@ -279,14 +278,13 @@ computes one `Layout` (origin/side, bell cell, hanging collection-bell cell, bro
 structure and persistent loose item on the pad into `Save.shipStructures` (per run, not global) relative to the ship anchor;
 `Ship.Build` restores clones on the next landing, so the ship persists across landings (anything off the
 pad is lost). Buying the Ship or Bell armor upgrade from the terminal calls `Ship.RebuildHub` (`Capture` >
-`Scene.SwitchWorld(GenType.Ship, resetDestination: true)`) so the wider pad and the re-armed bell appear in the hub
-immediately instead of on the next landing. `Scene.SwitchWorld` resets the destination world inside the
+`Scene.SwitchWorld(GenType.Ship, resetDestination: true)`) so the wider pad and the re-armed bell appear immediately. `Scene.SwitchWorld` resets the destination world inside the
 post-unload callback (`resetDestination` or `RegenerateOnVisit`), never before `SwitchOut`, so
 `World.UnloadWorld` always writes active entities into the outgoing world's chunks. `Save` also runs the quota: every
 `DaysPerQuota` (3) ended landings (extract or wipe) `CompleteDay` advances `day` and checks
 `QuotaProgress >= QuotaFor(index)` (starts at `3 * Dive.BaseQuota`, ×1.5 per cycle); meeting it keeps
-the company, missing it deletes the company (`Saves.DeleteSave`, `Dive.QuotaMissed`) and the old `Save`
-is abandoned (no field reset; Next Dive creates a new `Save`). `Quota` and `DaysLeft` are derived from
+the company, missing it deletes the company (`Saves.DeleteSave`, `Dive.QuotaMissed`) and the `Save`
+is abandoned (Next Dive creates a new `Save`). `Quota` and `DaysLeft` are derived from
 `day` (`(day-1)/DaysPerQuota`), `Difficulty`/`Density` from `Destination`; no stored `QuotaIndex`/`DaysLeft`/
 `difficulty`/`density` fields. Credit is a single abstract number on `Save.Credit` (no currency items, no enemy drops); `Trade.CanAfford`/`TryPay` and `Trade.Give` read/write it, and `Save.CanAfford`/`Spend`/`TryBuy*` operate on it directly. `SiegeHud`'s CREDIT line shows `Save.Credit` directly. `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
@@ -337,8 +335,7 @@ and the signal log below) →
 loot/enemy/weather-list rows); `RenderLive` trims trailing newlines so list pages don't gap before
 `ESC > Back`; locked moons blocked in
 `PickDestination`/`Dive.Launch`. Party size
-is fixed (`Save.PartySize`); removed: seed input, Delvers count, DayLength, Larger-party upgrade, and
-the Maw (`MawQuota`, pit, door, world, entrance, facility). `Scene.Start` calls `Dive.Reset`; the Death
+is fixed (`Save.PartySize`). `Scene.Start` calls `Dive.Reset`; the Death
 screen offers Next Dive/Load/Main Menu and reports the result. Company saves (`Saves`): binary
 `Companies/<id>/Save` file per company; `Saves.List` holds the loaded `Save`s found by scanning
 `Companies/` (no index file, no separate slot summary); company meta (credit/quota/upgrades/unlocks)
@@ -449,16 +446,15 @@ adopts them when a segment dies and splits the tail into a new worm. Both `Mole`
 `SuicideBomberMachine` (abstract `GroundMobMachine`) chases its target and, inside `TriggerDistance`,
 calls `Halt` (`PathingStatus.Reached` + zero direction, back to `DefaultState`) and counts down
 `FuseDuration` before spawning its `Blast` with `HitboxType.All` (friendly fire hits other enemies)
-and setting its own health to 0. `WitnessedMachine` (`ID.Witnessed`, the renamed former `Bloater`,
-siege difficulty 8) is the plain blast; `BloaterMachine` (`ID.Bloater`, difficulty 9) is the acid
+and setting its own health to 0. `WitnessedMachine` (`ID.Witnessed`, siege difficulty 8) is the plain blast; `BloaterMachine` (`ID.Bloater`, difficulty 9) is the acid
 variant: no fire particles, `SplashParticle = Particles.Acid`, and `HitEffect = StatusEffects.Acid`
 (damage-over-time `ID.Acid`, visual `Particles.Acid`). `ParticleAcid` animator state/clip and
 `ParticleAcid.png` sheet live under `Resources/Texture`; `Sprite/Witnessed.png` and the green
 `Sprite/Bloater.png` are separate sprites.
 
 **Latching**
-`ILatcher` is the enemy-side contract (`LatchingMachine` base owns the shared pounce/latch AI, `LatcherMachine` = `ID.Latcher`
-formerly `BugMachine`/`SnareFlea`, `TickMachine` = `ID.Tick`); `RestrainsVictim` marks whether a latch takes control. `PlayerInfo`
+`ILatcher` is the enemy-side contract (`LatchingMachine` base owns the shared pounce/latch AI, `LatcherMachine` = `ID.Latcher`,
+`TickMachine` = `ID.Tick`); `RestrainsVictim` marks whether a latch takes control. `PlayerInfo`
 owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched`/`Restrained` flags
 (`PlayerSyncMessage.latched`/`restrained`), and the removal rules: swinging a weapon (`PlayerMachine.Attack` >
 `PlayerInfo.SwingOffLatches`; remote clients send `PlayerLatchSwingMessage`) or taking external damage (override of
@@ -505,21 +501,21 @@ These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small
 Both call `Environment.Stop`; `Intermission.Start` also calls `Weather.Stop` to deactivate rain/snow/leaf.
 The hub (`World.IsHub`) hides ambient `EnvParticle`s; `Scene.SwitchOut` activates `EnvParticles.Fall` when leaving the hub and ramps its emission 0→250 until the fade to black completes, then hides it.
 `Environment.Update` only blends lighting. Skip-title intermission waits 2s before fade-in. `Environment.Cycle` runs daytime prep (day → dusk → first night) once per landing then stays night forever; `Save.day` advances once per resolved landing (`CompleteDay`: `day++`, `DaysLeft--`, quota check), and `Environment.BeginDay` rolls `_dayType` + `DayTriggered` once when the next landing's prep starts. `Siege.Run` chains sieges with a `BreakDuration` (24s) break between waves (`Siege.BreakRemaining`, `Siege.Active` only during the wave); `Dive.CanLeave` has no siege gate, so players can extract anytime including mid-siege; `Siege.Visible`/`SiegeHud.Text` show the break countdown. `Siege.WaveLoop` ends a wave on `WaveRules.Timeout` (30s after its last spawn, 120s on boss waves) and despawns the leftovers without a relic. A bell that hits 0 health never breaks: `StructureInfo.Damage`'s lethal branch asks `AbsorbLethalDamage` first, and `DivingBellInfo` answers true once — firing `DivingBellMachine.Burst` (host `ExplosionProjectileInfo`, `EnvironmentOnly`, `Damage` 200, `AffectsStructures`, `AffectsBells = false`, `BreaksBlocks = false`: thunder, fire particles, screen shake, wrecks structures on the pad) and then `Dive.CriticalFailure` (`Resolve(extracted: true)` with `CriticalPenaltyRate` 0.5 docked from the banked payout, so the bell leaves like a normal extraction); health clamps at 0 and `DivingBellInfo.OnHit` alarms on every hit taken below 20% health. `CyclePaused` (hub/creative/peaceful) bails the night loop and clears `NightCountdown`; `Siege.Visible` excludes `World.IsHub`.
-`Weather` is fixed per landing: `Dive.Launch` picks one entry from the destination's `Weathers` array (`CurrentWeather`, `hash % Weathers.Length`, so list length changes the pick) and `Weather.Set` applies it; the old time-evolving `Weather.Roll`/season snow logic was removed (console `weather` still overrides). `WeatherPhenomena.Miasma` (Bone Fen, Lantern Reef) and `WeatherPhenomena.Umbra` (Trench, Abyssal Deep: a darkened daytime sky blended in `Environment.Atmosphere` via `UmbraMood`) remove the daytime enemy lull (`Weather.DaySwarm`): `Wildlife.DayCap` drops the day half-cap and `CanSpawn` allows hostile wildlife in daylight, while `Siege.TrySpawnDayRaider` halves its delay (`NextDaySpawnDelay`) and packs start one larger. `Environment.CalmDays` (day <= 3) suppresses NewMoon;
+`Weather` is fixed per landing: `Dive.Launch` picks one entry from the destination's `Weathers` array (`CurrentWeather`, `hash % Weathers.Length`, so list length changes the pick) and `Weather.Set` applies it (console `weather` overrides). `WeatherPhenomena.Miasma` (Bone Fen, Lantern Reef) and `WeatherPhenomena.Umbra` (Trench, Abyssal Deep: a darkened daytime sky blended in `Environment.Atmosphere` via `UmbraMood`) remove the daytime enemy lull (`Weather.DaySwarm`): `Wildlife.DayCap` drops the day half-cap and `CanSpawn` allows hostile wildlife in daylight, while `Siege.TrySpawnDayRaider` halves its delay (`NextDaySpawnDelay`) and packs start one larger. `Environment.CalmDays` (day <= 3) suppresses NewMoon;
 siege mob pool comes from `DestinationEnemyPool.For(destination)` over one shared tiered catalog (tier below destination ×0.55 each, above ×0.1 each, min 0.02); siege names still band by wave (`TierOf`). Daytime: `Siege.TrySpawnDayRaider` spawns a pack (`min(MaxDayPack, 1 + day / 3)`, +1 under Miasma) every 45–120s from the same destination pool (no kill quota), but only when no `EnemyInfo.Relentless` enemy is alive (`HasRelentlessEnemy`); while one is alive the timer resets so packs never stack and the player keeps a breather after clearing them; `EndSiege` spawns no bonus structures.
 
 **Daily encounters and friendly NPCs**
-`EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` no longer leaves just because the player walked away — travellers stay until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.
+`EncounterDirector.OnDay` rolls one of Survivor/Petitioner/Caravan per day and spawns it off-screen via `Entity.Spawn`; every entry is an `AddMob` (dynamic, not saved). `EntityDynamicLoad.ScanAndUnload` never distance-culls `DynamicInfo.IsNPC` entities or `CowMachine` with `Caravan` (same exemption as `CarriageMachine`), and `TravellerNPCMachine.ShouldLeave` keeps travellers until dusk or `Depart()` (served/recruited/refused), then `EncounterDirector.MarkLeft` frees the slot. Merchants/Questmasters (bed/bulletin board homes) are NPCs too, so they persist off-screen rather than respawning.
 
 **Resident NPC respawn**
-The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `Save`; the three-tier coin items and the money-changer NPC that traded them were removed (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` remain as unused enum slots).
+The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlStatue override) with the pending day in `StructureInfo.UnitRespawnDay`. Currency is abstract credit on `Save` (`ID.Copper`/`ID.Silver`/`ID.Gold`/`ID.Exchanger` are unused enum slots, never reuse them).
 
 **Ally loot storing**
 `PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf`, `ID.CollectionBell`); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.
-Mob animation clips go through `MobAnim` (`Play`, `Idle`, `IsDone`, `Wait`, clip-name consts) — play/telegraph/swing/cooldown/hit/shoot/reload/consume states all use it instead of inline `Animator.Play` + `normalizedTime` loops.
+Mob animation clips go through `MobAnim` (`Play`, `Idle`, `IsDone`, `Wait`, clip-name consts); play/telegraph/swing/cooldown/hit/shoot/reload/consume states all use it.
 
 **Net mutation**
 Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`; replication goes through the owning sync system. Host also applies locally.
@@ -532,4 +528,4 @@ Client calls `Intents.Send`; host validates/applies in `Intents.OnServerIntent`;
 - **swing**: damped rotation wobble + scale pop-in (see `PlacementEffect` and `StructureMachine.SwingIntoPlace`).
 - **machine**: behavior component on an entity; **info**: replicated entity data.
 - **ally brain**: `PlayerMachine.UpdateAllyBrain`; unmatched actions fall through to `FollowLeader`. Never gate `TryAcquireLootTarget` on `Info.IsTired` — chopping drains stamina to 0, so a tired gate makes allies walk back to the leader before looting.
-- **latcher**: enemy that attaches to a player (`ILatcher`); the `ID`/sprite/class previously named `SnareFlea`/`BugMachine`.
+- **latcher**: enemy that attaches to a player (`ILatcher`).
