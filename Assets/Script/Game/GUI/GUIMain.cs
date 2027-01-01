@@ -142,6 +142,7 @@ public static class GUIMain
         // Menu screens own this corner of the HUD, and the tooltip update does not run
         // outside game mode, so the recipe label must be cleared here.
         if (GUIMenu.Showing) Main.GUIRecipe.gameObject.SetActive(false);
+        BellSignal.Update();
         GUIMenu.Update();
     }
 
@@ -183,7 +184,6 @@ public static class GUIMain
         }
         ConstructionPalette.Update();
         PlayerList.Update();
-        BellSignal.Update();
         GUIBar.Tick();
         UpdateQuotaBounce();
         UpdateHudText();
