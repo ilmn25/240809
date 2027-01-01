@@ -290,12 +290,6 @@ public class PlayerInfo : MobInfo
         PathingStatus = PathingStatus.Pending;
     }
 
-    /// <summary>True if the player is alive, active, and holding an item a thief
-    /// can steal (gnome/rat check this before engaging).</summary>
-    public bool CanBeRobbed =>
-        !Destroyed && Health > 0 && PlayerStatus != PlayerStatus.Incapacitated &&
-        Equipment != null && !Equipment.isEmpty();
-
     public bool IsLowHealth => Health * 4 <= HealthMax;
 
     /// <summary>Only a player with human input takes a target from landing a hit (that is

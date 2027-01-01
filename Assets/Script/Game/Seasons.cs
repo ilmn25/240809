@@ -12,8 +12,6 @@ public static class Seasons
 
     public static Season Current => (Season)(((Save.Inst.day - 1) / DaysPerSeason) % 4);
 
-    public static bool IsWinter => Current == Season.Winter;
-
     // +1 at midsummer, -1 at midwinter, crossing zero between seasons.
     public static float Temperature
     {

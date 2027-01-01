@@ -56,7 +56,6 @@ public static class Environment
 
     internal static float NightCountdown { get; private set; }
     internal static float CycleLength => BaseCycle;
-    internal static bool IsCalmDay => Save.Inst != null && Save.Inst.day <= CalmDays;
 
     private static CoroutineTask _cycle;
     private static float _cycleStartFraction;
