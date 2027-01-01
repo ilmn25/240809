@@ -79,15 +79,20 @@ public static class Wildlife
         ID id = WeightedPool.Pick(pool);
         if (!CanSpawn(id)) return 0;
 
-        Vector3Int position = EntityDynamicLoad.DropPoint(origin);
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        Vector3Int position = SpawnPlacement.OffScreen(origin, angle);
 
         int group = GroupSize(id);
         for (int i = 0; i < group; i++)
         {
-            Vector3Int spot = position + (i == 0
-                ? Vector3Int.zero
-                : new Vector3Int(Random.Range(-GroupScatter, GroupScatter + 1), 0, Random.Range(-GroupScatter, GroupScatter + 1)));
-            if (i > 0) NavMap.TryFindSurface(ref spot);
+            Vector3Int spot = position;
+            if (i > 0)
+            {
+                float along = Random.Range(-GroupScatter, GroupScatter + 1);
+                Vector3 sideways = new Vector3(-Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * along;
+                spot += Vector3Int.RoundToInt(sideways);
+                NavMap.TryFindSurface(ref spot);
+            }
             Entity.Spawn(id, spot);
         }
         return group;

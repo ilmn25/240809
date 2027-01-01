@@ -134,7 +134,7 @@ public abstract class NPCMachine : GroundMobMachine
     protected bool UpdateThreat()
     {
         if (Info.Target is EnemyInfo enemy &&
-            (enemy.Destroyed ||
+            (enemy.Destroyed || enemy.Burrowing ||
              Helper.SquaredDistance(enemy.position, transform.position) >
              Info.DistDisengage * Info.DistDisengage))
             Info.CancelTarget();
@@ -145,7 +145,7 @@ public abstract class NPCMachine : GroundMobMachine
         if (Info.Target == null || Info.Target == Caravan?.Info)
         {
             Info.Target = EntityScan.FindNearest(transform.position, Info.DistAlert,
-                info => info is EnemyInfo threat && !threat.Destroyed);
+                info => info is EnemyInfo threat && !threat.Destroyed && !threat.Burrowing);
             if (Info.Target != null)
                 Info.PathingStatus = PathingStatus.Pending;
         }

@@ -11,7 +11,7 @@ public static class Siege
 {
     static Siege() => EnemyInfo.Killed += OnEnemyKilled;
 
-    private const float BaseSpawnInterval = 4f;
+    private const float BaseSpawnInterval = 2.8f;
     private const int BaseQuota = 6;
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
@@ -19,7 +19,7 @@ public static class Siege
     private const float DaySpawnMaxInterval = 360f;
     private const int MaxDayPack = 4;
     private const float MiasmaSpawnIntervalScale = 0.5f;
-    internal const float BreakDuration = 54f;
+    internal const float BreakDuration = 37.8f;
 
     private readonly struct WaveRules
     {

@@ -9,8 +9,6 @@ using Random = UnityEngine.Random;
 /// </summary>
 public class EntityDynamicLoad 
 {
-    private const float DropDistanceMin = 12f;
-
     private static readonly List<EntityMachine> _activeEntities = new List<EntityMachine>();
     private static readonly List<EntityMachine> _removeList = new List<EntityMachine>();
     public static List<EntityMachine> ActiveEntities => _activeEntities;
@@ -26,16 +24,6 @@ public class EntityDynamicLoad
 
     public static bool IsReady(PlayerInfo player) =>
         !player.Destroyed && player.Machine != null && player.controllerId != -1;
-
-    public static Vector3Int DropPoint(Vector3 origin)
-    {
-        float angle = Random.Range(0f, Mathf.PI * 2f);
-        Vector3Int cell = Vector3Int.FloorToInt(origin + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) *
-            Random.Range(DropDistanceMin, Scene.RenderDistance));
-        if (!NavMap.TryFindSurface(ref cell))
-            cell.y = Mathf.FloorToInt(origin.y);
-        return cell;
-    }
 
     public static void DespawnRaiders()
     {

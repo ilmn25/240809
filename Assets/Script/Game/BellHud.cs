@@ -5,6 +5,7 @@ public static class BellHud
     private const int BarCells = 12;
     private const string Dim = "#9AA0A6";
     private const string CollectionColor = "#FFB74D";
+    private const string QuotaColor = "#FFEE58";
 
     public static string Text()
     {
@@ -12,15 +13,14 @@ public static class BellHud
         if (!World.IsHub && !Dive.InDive) return "";
 
         Save save = Save.Inst;
-        DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
-        float bellMax = bell != null ? bell.MaxHealth : Save.BellHealthFor(save.BellArmor);
-        float bellHealth = bell == null ? bellMax : bell.Destroyed ? 0f : bell.Health;
-
-        string text = $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}";
+        int progress = Dive.QuotaProgress;
+        string text = $"<color={Dim}>CREDIT</color> {Trade.Format(save.Credit)}\n" +
+                      $"<color={QuotaColor}>QUOTA</color> <color={QuotaColor}>{AsciiBar.Of(Mathf.Min(progress, save.Quota), save.Quota, BarCells)} {progress}/{save.Quota}</color>\n" +
+                      $"<color={Dim}>DAYS</color> {save.DaysLeft} left";
 
         float countdown = CollectionBell.Countdown;
         if (countdown > 0f)
             text += $"\n<color={CollectionColor}>COLLECT</color> {Mathf.CeilToInt(countdown)}s";
-        return text + "\n" + BellSignal.Hud();
+        return text;
     }
 }

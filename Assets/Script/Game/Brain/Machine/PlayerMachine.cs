@@ -402,7 +402,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         get
         {
             MobInfo enemy = Info.Target as MobInfo;
-            return enemy != null && !enemy.Destroyed && IsThreat(enemy) ? enemy : null;
+            if (enemy == null || enemy.Destroyed) return null;
+            if (enemy.Burrowing)
+            {
+                Info.CancelTarget();
+                return null;
+            }
+            return IsThreat(enemy) ? enemy : null;
         }
     }
 
@@ -488,7 +494,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private bool IsThreat(MobInfo mob)
     {
-        if (mob == null || mob.Destroyed) return false;
+        if (mob == null || mob.Destroyed || mob.Burrowing) return false;
         return mob.HitboxType == HitboxType.Enemy || mob.HostileToPlayers;
     }
 

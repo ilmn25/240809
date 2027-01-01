@@ -5,7 +5,6 @@ public static class SiegeHud
     private const int BarCells = 12;
     private const string Red = "#EF5350";
     private const string Dim = "#9AA0A6";
-    private const string QuotaColor = "#FFEE58";
 
     public static string Text()
     {
@@ -16,11 +15,8 @@ public static class SiegeHud
             bool breaking = Siege.BreakRemaining > 0f;
             float remaining = breaking ? Siege.BreakRemaining : Environment.NightCountdown;
             float total = breaking ? Siege.BreakDuration : Environment.CycleLength;
-            string lead = breaking ? $"Wave {Siege.Wave} cleared. Next wave in"
-                : Siege.Wave == 0 ? "The siege arrives in" : $"Wave {Siege.Wave} cleared. Next wave in";
             string countdown = AsciiBar.Of(remaining / total, BarCells);
-            return $"<color={Red}>SIEGE</color>\n" +
-                   $"<color={Dim}>{lead} {Mathf.CeilToInt(remaining)}s</color>\n" +
+            return $"<color={Dim}>Night arrives in {Mathf.CeilToInt(remaining)}s</color>\n" +
                    $"<color={Red}>{countdown}</color>";
         }
 
@@ -35,9 +31,9 @@ public static class SiegeHud
         if (!World.IsHub && !Dive.InDive) return "";
 
         Save save = Save.Inst;
-        int progress = Dive.QuotaProgress;
-        return $"<color={Dim}>CREDIT</color> {Trade.Format(save.Credit)}\n" +
-               $"<color={QuotaColor}>QUOTA</color> <color={QuotaColor}>{AsciiBar.Of(Mathf.Min(progress, save.Quota), save.Quota, BarCells)} {progress}/{save.Quota}</color>\n" +
-               $"<color={Dim}>DAYS</color> {save.DaysLeft} left";
+        DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
+        float bellMax = bell != null ? bell.MaxHealth : Save.BellHealthFor(save.BellArmor);
+        float bellHealth = bell == null ? bellMax : bell.Destroyed ? 0f : bell.Health;
+        return $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}";
     }
 }

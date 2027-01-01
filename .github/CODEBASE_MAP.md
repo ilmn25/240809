@@ -293,7 +293,7 @@ post-unload callback (`resetDestination` or `RegenerateOnVisit`), never before `
 the company, missing it deletes the company (`Saves.DeleteSave`, `Dive.QuotaMissed`) and the `Save`
 is abandoned (Next Dive creates a new `Save`). `Quota` and `DaysLeft` are derived from
 `day` (`(day-1)/DaysPerQuota`), `Difficulty`/`Density` from `Destination`; no stored `QuotaIndex`/`DaysLeft`/
-`difficulty`/`density` fields. Credit is a single abstract number on `Save.Credit` (no currency items, no enemy drops); `Trade.CanAfford`/`TryPay` and `Trade.Give` read/write it, and `Save.CanAfford`/`Spend`/`TryBuy*` operate on it directly. `SiegeHud`'s CREDIT line shows `Save.Credit` directly. `Resolve` broadcasts
+`difficulty`/`density` fields. Credit is a single abstract number on `Save.Credit` (no currency items, no enemy drops); `Trade.CanAfford`/`TryPay` and `Trade.Give` read/write it, and `Save.CanAfford`/`Spend`/`TryBuy*` operate on it directly. `BellHud`'s CREDIT line shows `Save.Credit` directly. `Resolve` broadcasts
 `DiveResultMessage` to clients and both sides call `ShowResult` to show the death/results screen.
 Ship hub (`GenType.Ship`, `GenShip`): between-dive world holding only the `Ship.Build` platform (no
 terrain/scatter/mobs/weather/sieges; `Weather`, `Environment.Cycle`, `Siege`, `Wildlife` all gate on
@@ -312,10 +312,10 @@ toast; `BellSignal.Update` is ticked from `GUIMain.UpdateMenu` so it also resolv
 `BellSignal` for a clean log. Choosing a destination row opens `DestinationDetail`, `1 > Travel`
 pings (`travel · <destination>`, 429 when unaffordable) then selects it, and upgrades (`1 > Bell armor` / `2 > Ship`)
 are bought immediately — neither has a confirmation screen (`ConfirmAction` only covers Save / Load /
-Keybind / NewGame / Locked); `Upgrades` also shows the signal block because buying is a ping; bank/quota/days live in the bottom-right `GUISiege` HUD (`SiegeHud.Text` +
-`SiegeHud.Status`; the QUOTA line reads `Dive.QuotaProgress` (banked + unbanked `Dive.Cargo` while the
-dive is unresolved) so progress updates live), bell HP and the extraction countdown live in the sibling
-`GUIBell` HUD (`BellHud.Text`, wired as `Main.GUIBell`); both stay visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
+Keybind / NewGame / Locked); `Upgrades` also shows the signal block because buying is a ping; bank/quota/days live in the bottom-right `GUIBell` HUD (`BellHud.Text`, wired as `Main.GUIBell`; the QUOTA line reads `Dive.QuotaProgress` (banked + unbanked `Dive.Cargo` while the
+dive is unresolved) so progress updates live) along with the collection countdown — no `BellSignal` line there
+(signal lives only in the terminal menu), bell HP and the night/siege countdown + spawn bar live in the sibling
+`GUISiege` HUD (`SiegeHud.Text` + `SiegeHud.Status`, the break countdown reads "Night arrives in Ns"); both stay visible on the terminal screens (`GUIMenu.TerminalShowing`), not in the
 terminal menu; `Land` calls
 `Dive.Launch(destination)` (spends travel `Cost`, reseeds, replaces `worlds[Abyss]` with a new `World`,
 captures the hub pad via `Ship.Capture`, `Scene.SwitchWorld(Abyss, fullSaveToClients: true)`).
@@ -443,7 +443,11 @@ packs and siege packs), mapped to `SiegeArchetype.Burrower`. `MobRise` leaves th
 `Info.Burrowing`, so `MobInfo.Retaliate` only retargets while burrowing — a hit mid-rise must not switch
 state (that drops the mob underground with gravity + knockback restored, so it slides off across the map);
 `MobRise.OnExitState` also snaps back to surface Y if exited before surfacing. `SiegeArchetypes.Spawn` gives
-each group member its own angle around the player, and `Wildlife` scatters each group spot. `BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
+each group member its own angle around the player, and `Wildlife` scatters each group spot sideways along the
+spawn arc (`SpawnPlacement.OffScreen`, one chunk out, so packs never pop in on screen). Burrowing mobs
+(`Info.Burrowing`, set by `MobRise`/`MobBurrow`) are never valid targets for AI players (`PlayerMachine.IsThreat`)
+or friendly NPCs (`NPCMachine.UpdateThreat`) — they drop a target that digs in instead of swinging at the spot.
+`BurrowSpot.Pick` chooses the emerge cell: `NavMap.TryFindSurface` around the target (4–8, ±6 height)
 rejecting spots too close to where it dug in, so burrowers never resurface at the same spot; the
 `GiantWormMachine` boss uses the same pick for its tunnel-then-leap and tramples along its leap arc. Its body is a chain of
 `GiantWormSegmentMachine` entities (`ID.GiantWormSegment`, own HP equal to the head's `BodyPartHealth`, shake/flash/gore on hit) driven by `WormBodyModule`, which spawns them on the host and
