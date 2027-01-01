@@ -103,7 +103,7 @@ private static readonly Storage PlayerPool = CreateNoRefreshPool(ID.CrudePickaxe
         if (_counter == recipe.Time)
         {
             ItemSlot crafted = ItemRecipe.CreateCraftedSlot(Pending[0]);
-            Vector3 output = Machine.transform.position + OutputOffset();
+            Vector3 output = OutputPosition();
             FloatingText.ShowItem(output + Vector3.up, crafted, false);
             Entity.SpawnItem(crafted, output, stackOnSpawn: false);
             if (Smelted.Contains(Pending[0]) && Random.value < SlagDropChance)

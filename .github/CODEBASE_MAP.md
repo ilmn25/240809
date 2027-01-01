@@ -120,6 +120,9 @@ the whole hold; `Control.HandleAttack` and `PlayerMachine.OnUpdate` must honor i
 Player-placed structures (`Terraform.SpawnStructure` / `Intents.PlaceStructure`) set
 `StructureInfo.PlayerBuilt`; `PlayerMachine.IsResourceJob` rejects `PlayerBuilt` so allies never
 take player-built structures as mining/chopping work orders (worldgen and mining markers stay jobs).
+Machine outputs (crafting/converter/planter/shop drops) go through `StructureInfo.DropPosition(origin)`:
+the random diagonal offset is used only when that cell is air over a floor at the machine's base level,
+otherwise the drop lands straight on the machine, so items can't fall off the map edge or a cliff.
 
 **Inventory stack**
 `GUIMain` stacks windows in 82px steps: resting inventory `(0,-225)`, backpack `(0,-307)`. Opening storage slides inventory to `(0,-143)` and, when the player carries a backpack, slides the backpack to `(0,-225)` and the storage window down to `(0,-307)`; without a backpack storage stays `(0,-225)`. `SyncBackpack` owns all three positions; `SyncInventoryLift` owns the inventory rise.

@@ -47,7 +47,7 @@ public class StructureInfo : Info
         if (source != null) Audio.PlaySFX(SfxHit, position);
     }
 
-    public static Vector3 DropOffset()
+    private static Vector3 DropOffset()
     {
         return new Vector3(
             UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f,
@@ -55,7 +55,23 @@ public class StructureInfo : Info
             UnityEngine.Random.value > 0.5f ? 0.65f : -0.65f);
     }
 
-    protected Vector3 OutputOffset() => DropOffset();
+    public static Vector3 DropPosition(Vector3 origin)
+    {
+        Vector3 offset = DropOffset();
+        Vector3 drop = origin + offset;
+        return LandsOnFloor(Vector3Int.FloorToInt(drop), Vector3Int.FloorToInt(origin).y - 1)
+            ? drop
+            : origin + Vector3.up * offset.y;
+    }
+
+    private static bool LandsOnFloor(Vector3Int cell, int minFloorY)
+    {
+        if (!World.IsInWorldBounds(cell) || !NavMap.IsAir(cell)) return false;
+        Vector3Int floor = NavMap.DropToGround(cell) + Vector3Int.down;
+        return floor.y >= minFloorY && World.IsInWorldBounds(floor) && NavMap.Get(floor) != NavMap.Air;
+    }
+
+    protected Vector3 OutputPosition() => DropPosition(Machine.transform.position);
 
     private bool CanBreak(MobInfo attacker)
     {
@@ -230,7 +246,7 @@ public class StructureInfo : Info
             if (Loot != ID.Null && Health < 25 && UnityEngine.Random.Range(0, 14) == 0)
             {
                 if (global::Loot.TryGet(Loot, out global::Loot table))
-                    table.SpawnOneRandom(position + DropOffset());
+                    table.SpawnOneRandom(DropPosition(position));
             }
             
             OnHit(info); 

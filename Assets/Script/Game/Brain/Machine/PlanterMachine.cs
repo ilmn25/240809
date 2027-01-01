@@ -128,7 +128,7 @@ public abstract class PlanterMachine : StructureMachine, IActionSecondaryInterac
     public virtual void Harvest()
     {
         int amount = Random.Range(Info.HarvestMin, Info.HarvestMax + 1);
-        Entity.SpawnItem(Info.HarvestID, transform.position + StructureInfo.DropOffset(), amount: amount, stackOnSpawn: false);
+        Entity.SpawnItem(Info.HarvestID, StructureInfo.DropPosition(transform.position), amount: amount, stackOnSpawn: false);
         Audio.PlaySFX(SfxID.Item, transform.position);
         Particle.Create(transform.position + Vector3.up * 0.5f, Particles.HitDust, false);
 

@@ -58,7 +58,7 @@ public abstract class ConverterInfo : ContainerInfo
     }
 
     protected void SpawnOutput(ID id, int amount = 1) =>
-        Entity.SpawnItem(id, Machine.transform.position + OutputOffset(), amount, stackOnSpawn: false);
+        Entity.SpawnItem(id, OutputPosition(), amount, stackOnSpawn: false);
 
     public override void Update()
     {
@@ -69,7 +69,7 @@ public abstract class ConverterInfo : ContainerInfo
         {
             if (slot.isEmpty()) continue;
             if (Accepts(slot.ID)) continue;
-            Entity.SpawnItem(slot, Machine.transform.position + OutputOffset());
+            Entity.SpawnItem(slot, OutputPosition());
             slot.clear();
             changed = true;
         }
