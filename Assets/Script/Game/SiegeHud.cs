@@ -5,6 +5,10 @@ public static class SiegeHud
     private const int BarCells = 12;
     private const string Red = "#EF5350";
     private const string Dim = "#9AA0A6";
+    private const string Good = "#A5D6A7";
+    private const string Warn = "#FFB74D";
+    private const float WarnFraction = 0.3f;
+    private const float GoodFraction = 0.6f;
 
     public static string Text()
     {
@@ -34,6 +38,8 @@ public static class SiegeHud
         DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
         float bellMax = bell != null ? bell.MaxHealth : Save.BellHealthFor(save.BellArmor);
         float bellHealth = bell == null ? bellMax : bell.Destroyed ? 0f : bell.Health;
-        return $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}";
+        float fraction = bellMax > 0f ? bellHealth / bellMax : 0f;
+        string color = fraction > GoodFraction ? Good : fraction > WarnFraction ? Warn : Red;
+        return $"<color={Dim}>BELL</color> <color={color}>{AsciiBar.Of(fraction, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}</color>";
     }
 }
