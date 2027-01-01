@@ -30,8 +30,8 @@ public static class Environment
     private const float TransitionDuration = 2f;
     private const float NewMoonChance = 0.1f;
     private const int CalmDays = 3;
-    private const float BaseCycle = 245f;
-    private const float DuskLength = 30f;
+    private const float BaseCycle = 330f;
+    private const float DuskLength = 60f;
     private const float UmbraBlend = 0.85f;
 
     private static readonly Mood RainMood = new(
