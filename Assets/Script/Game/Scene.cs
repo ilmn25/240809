@@ -15,6 +15,10 @@ public class Scene
     private const float ShakeBangSpeed = 140f;
     private const float ShakeBangStrength = 0.6f;
     private const float ShakeBangDuration = 0.35f;
+    private const float DivePreShakeDelay = 1.5f;
+    private const float DivePreShakeSpeed = 90f;
+    private const float DivePreShakeStrength = 0.5f;
+    private const float DivePreShakeDuration = 0.35f;
     private const float FadeShakeSpeedScale = 1.4f;
     private const float FadeShakeStrengthScale = 1.5f;
     private const float DiveFallRate = 600;
@@ -85,6 +89,11 @@ public class Scene
         {
             EnvParticle.SetRate(EnvParticles.Fall, 0f);
             EnvParticle.SetActive(EnvParticles.Fall, true);
+        }
+        if (leavingHub)
+        {
+            yield return new WaitForSeconds(DivePreShakeDelay);
+            ScreenShake.Shake(DivePreShakeSpeed, DivePreShakeStrength, DivePreShakeDuration);
         }
         yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength, ShakeBangDuration);
         float elapsed = 0f;
