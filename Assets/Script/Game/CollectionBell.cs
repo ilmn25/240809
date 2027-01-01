@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class CollectionBell
 {
     public const float CountdownSeconds = 30f;
+    public const float QuotaDeadlineSeconds = 60f;
     public const float DropDuration = 0.4f;
     private const float MinSettleSeconds = 7f;
     private const float MaxSettleSeconds = 13f;
@@ -13,20 +15,72 @@ public static class CollectionBell
     private const float MinShipDistance = 6f;
     private const float MaxShipDistance = 8f;
 
-    public static CollectionBellInfo Current;
+    public static readonly List<CollectionBellInfo> Bells = new List<CollectionBellInfo>();
+    public static bool PendingQuotaDeadline;
 
-    public static bool HasBell => Current != null && !Current.Destroyed;
-    public static int Cargo => HasBell ? Trade.Worth(Current.Storage) : 0;
-    public static float Countdown => HasBell && Current.Phase == BellDropPhase.Landed ? Current.Remaining : 0f;
-
-    public static void Register(CollectionBellInfo info) => Current = info;
-
-    public static void Unregister(CollectionBellInfo info)
+    public static bool HasBell
     {
-        if (Current == info) Current = null;
+        get
+        {
+            TrimDestroyed();
+            return Bells.Count > 0;
+        }
+    }
+    public static int Cargo
+    {
+        get
+        {
+            TrimDestroyed();
+            int total = 0;
+            foreach (CollectionBellInfo bell in Bells) total += Trade.Worth(bell.Storage);
+            return total;
+        }
+    }
+    public static float Countdown
+    {
+        get
+        {
+            TrimDestroyed();
+            float remaining = 0f;
+            foreach (CollectionBellInfo bell in Bells)
+                if (bell.Phase == BellDropPhase.Landed) remaining = Mathf.Max(remaining, bell.Remaining);
+            return remaining;
+        }
+    }
+    public static bool HasQuotaDeadlineBell
+    {
+        get
+        {
+            TrimDestroyed();
+            foreach (CollectionBellInfo bell in Bells)
+                if (bell.QuotaDeadline) return true;
+            return false;
+        }
     }
 
-    public static void Reset() => Current = null;
+    private static void TrimDestroyed()
+    {
+        for (int i = Bells.Count - 1; i >= 0; i--)
+            if (Bells[i].Destroyed) Bells.RemoveAt(i);
+    }
+
+    public static void Register(CollectionBellInfo info)
+    {
+        if (!Bells.Contains(info)) Bells.Add(info);
+    }
+
+    public static void Unregister(CollectionBellInfo info) => Bells.Remove(info);
+
+    public static void Reset() => Bells.Clear();
+
+    public static void HostSpawnQuotaBell(int index)
+    {
+        if (!Helper.IsHost() || !World.IsHub) return;
+        if (!Ship.TryGetHubBellCell(index, out Vector3Int cell)) return;
+        PendingQuotaDeadline = true;
+        Entity.Spawn(ID.CollectionBell, cell);
+        PendingQuotaDeadline = false;
+    }
 
     public static void Call()
     {
@@ -41,7 +95,7 @@ public static class CollectionBell
         if (HasBell) return;
         if (World.IsHub)
         {
-            if (Ship.TryGetHubBellCell(out Vector3Int hubCell)) Entity.Spawn(ID.CollectionBell, hubCell);
+            if (Ship.TryGetHubBellCell(Ship.HubBellCenterIndex, out Vector3Int hubCell)) Entity.Spawn(ID.CollectionBell, hubCell);
             return;
         }
         if (!Dive.InDive || Dive.Resolved) return;

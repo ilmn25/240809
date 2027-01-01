@@ -15,15 +15,29 @@ public class Scene
     private const float ShakeBangSpeed = 140f;
     private const float ShakeBangStrength = 0.6f;
     private const float ShakeBangDuration = 0.35f;
-    private const float DivePreShakeDelay = 1.5f;
-    private const float DivePreShakeSpeed = 90f;
-    private const float DivePreShakeStrength = 0.5f;
-    private const float DivePreShakeDuration = 0.35f;
     private const float FadeShakeSpeedScale = 1.4f;
     private const float FadeShakeStrengthScale = 1.5f;
     private const float DiveFallRate = 600;
+    private const float DeathFadeOutDuration = 3f;
+    private const float DeathShakeScale = 1.5f;
+    private const float DeathFloatGravity = 0.35f;
+
+    private readonly struct FloatingPlayer
+    {
+        public readonly PlayerInfo Player;
+        public readonly float Gravity;
+
+        public FloatingPlayer(PlayerInfo player)
+        {
+            Player = player;
+            Gravity = player.Gravity;
+        }
+    }
 
     public static Vector3Int PlayerChunkPosition;
+    private static string[] _deathReport;
+    private static bool _deathFallActive;
+    private static readonly List<FloatingPlayer> _floatingPlayers = new List<FloatingPlayer>();
     private static Vector3Int _playerChunkPositionPrevious;
     private static readonly List<Vector3Int> PlayerChunks = new List<Vector3Int>();
 
@@ -87,16 +101,96 @@ public class Scene
         bool leavingHub = World.IsHub;
         bool diveTransition = genType == GenType.Abyss || Save.Inst?.current == GenType.Abyss;
         if (diveTransition)
-        {
-            ScreenShake.Shake(DivePreShakeSpeed, DivePreShakeStrength, DivePreShakeDuration);
-            yield return new WaitForSeconds(DivePreShakeDelay);
-        }
-        if (leavingHub)
-        {
-            EnvParticle.SetRate(EnvParticles.Fall, 0f);
-            EnvParticle.SetActive(EnvParticles.Fall, true);
-        }
+            yield return ScreenShake.PreShakeSequence();
+        if (leavingHub) StartFall();
         if (diveTransition) Dive.DepartBells();
+        yield return ShakeAndFadeOut(leavingHub);
+        yield return new WaitForSeconds(0.4f);
+        World.UnloadWorld();
+        GUIMain.OnGameEnd();
+        Main.SceneMode = SceneMode.Menu;
+        done();
+    }
+
+    /// <summary>Hub stays in the world, dives with the platform (no chain telegraph), then reveals the death screen.</summary>
+    public static void DiveOutDeath(string[] report)
+    {
+        if (Busy) return;
+        Busy = true;
+        _deathReport = report;
+        if (Save.Inst != null)
+            foreach (PlayerInfo player in Save.Inst.players)
+                player?.GrantWorldSwitchProtection();
+        _ = new CoroutineTask(DiveOutDeathSequence());
+    }
+
+    private static IEnumerator DiveOutDeathSequence()
+    {
+        yield return ScreenShake.PreShakeSequence();
+        StartFall();
+        if (Helper.IsHost()) BroadcastBell.PullUp(false);
+        if (Dive.Bell?.Machine is DivingBellMachine divingBell) divingBell.StartChainShootUp();
+        ReverseGravity();
+        Environment.Force(EnvironmentType.Dim);
+        _ = new CoroutineTask(DeathFallRumble());
+        if (Settings.Inst.SkipTitleScreen)
+        {
+            ScreenFade.FadeOut(DeathFadeOutDuration);
+            yield return new WaitForSeconds(DeathFadeOutDuration);
+            StopDeathFall();
+            Busy = false;
+            GUIMain.GUIMenu?.ShowDeath(faded: true);
+            yield break;
+        }
+        Busy = false;
+        Intermission.ShowRunReport(_deathReport, DeathFadeOutDuration, () =>
+        {
+            StopDeathFall();
+            GUIMain.GUIMenu?.ShowDeath(faded: true);
+        });
+    }
+
+    private static IEnumerator DeathFallRumble()
+    {
+        _deathFallActive = true;
+        yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength * DeathShakeScale, ShakeBangDuration);
+        float elapsed = 0f;
+        while (_deathFallActive)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / ShakeDuration);
+            ScreenShake.Shake(
+                Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t) * DeathShakeScale,
+                Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t) * DeathShakeScale,
+                0.12f);
+            SetFallEmission(elapsed, DeathFadeOutDuration);
+            yield return null;
+        }
+    }
+
+    private static void ReverseGravity()
+    {
+        _floatingPlayers.Clear();
+        if (Save.Inst == null) return;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            _floatingPlayers.Add(new FloatingPlayer(player));
+            player.Gravity = DeathFloatGravity;
+            player.IsGrounded = false;
+        }
+    }
+
+    private static void StopDeathFall()
+    {
+        _deathFallActive = false;
+        StopFall();
+        foreach (FloatingPlayer floating in _floatingPlayers)
+            if (floating.Player != null) floating.Player.Gravity = floating.Gravity;
+        _floatingPlayers.Clear();
+    }
+
+    private static IEnumerator ShakeAndFadeOut(bool falling)
+    {
         yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength, ShakeBangDuration);
         float elapsed = 0f;
         while (elapsed < ShakeDuration)
@@ -107,7 +201,7 @@ public class Scene
                 Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t),
                 Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t),
                 0.12f);
-            if (leavingHub) SetFallEmission(elapsed);
+            if (falling) SetFallEmission(elapsed);
             yield return null;
         }
         ScreenFade.FadeOut(FadeOutDuration);
@@ -120,24 +214,27 @@ public class Scene
                 Mathf.Lerp(ShakeEndSpeed, ShakeEndSpeed * FadeShakeSpeedScale, t),
                 Mathf.Lerp(ShakeEndStrength, ShakeEndStrength * FadeShakeStrengthScale, t),
                 0.12f);
-            if (leavingHub) SetFallEmission(ShakeDuration + elapsed);
+            if (falling) SetFallEmission(ShakeDuration + elapsed);
             yield return null;
         }
-        if (leavingHub)
-        {
-            EnvParticle.SetRate(EnvParticles.Fall, 0f);
-            EnvParticle.SetActive(EnvParticles.Fall, false);
-        }
-        yield return new WaitForSeconds(0.4f);
-        World.UnloadWorld();
-        GUIMain.OnGameEnd();
-        Main.SceneMode = SceneMode.Menu;
-        done();
+        if (falling) StopFall();
     }
 
-    private static void SetFallEmission(float elapsed)
+    private static void StartFall()
     {
-        float progress = Mathf.Clamp01(elapsed / (ShakeDuration + FadeOutDuration));
+        EnvParticle.SetRate(EnvParticles.Fall, 0f);
+        EnvParticle.SetActive(EnvParticles.Fall, true);
+    }
+
+    private static void StopFall()
+    {
+        EnvParticle.SetRate(EnvParticles.Fall, 0f);
+        EnvParticle.SetActive(EnvParticles.Fall, false);
+    }
+
+    private static void SetFallEmission(float elapsed, float fadeDuration = FadeOutDuration)
+    {
+        float progress = Mathf.Clamp01(elapsed / (ShakeDuration + fadeDuration));
         EnvParticle.SetRate(EnvParticles.Fall, DiveFallRate * Mathf.Pow(progress, 1.5f));
     }
 
@@ -155,6 +252,7 @@ public class Scene
     {  
         if (Busy) return;
         Busy = true;
+        BroadcastBell.ResetPending();
         Start(true, newGame);
     }
     

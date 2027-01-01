@@ -5,6 +5,7 @@ public struct BellStateMessage : NetworkMessage
     public string uid;
     public byte phase;
     public float remaining;
+    public byte verdict;
 }
 
 public static class BellSync
@@ -33,6 +34,7 @@ public static class BellSync
             uid = info.uid,
             phase = (byte)phase,
             remaining = remaining,
+            verdict = info is BroadcastBellInfo broadcast ? (byte)broadcast.Verdict : (byte)0,
         });
     }
 
@@ -49,6 +51,7 @@ public static class BellSync
 
             case BroadcastBellInfo broadcast:
                 broadcast.Phase = (BellDropPhase)msg.phase;
+                broadcast.Verdict = (BroadcastBellVerdict)msg.verdict;
                 break;
         }
     }

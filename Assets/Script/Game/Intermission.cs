@@ -24,6 +24,26 @@ public static class Intermission
         new CoroutineTask(Play(playIntro, onLanded, newGame));
     }
 
+    public static void ShowRunReport(string[] report, float fadeOutDuration, System.Action onDone)
+    {
+        Busy = true;
+        new CoroutineTask(PlayRunReport(report, fadeOutDuration, onDone));
+    }
+
+    private static IEnumerator PlayRunReport(string[] report, float fadeOutDuration, System.Action onDone)
+    {
+        Active = true;
+        Environment.Force(EnvironmentType.Dim);
+        ScreenFade.FadeIn(1f, 0.3f);
+        Dialogue.ShowEventChain(report);
+        while (Dialogue.Showing) yield return null;
+        ScreenFade.FadeOut(fadeOutDuration);
+        yield return new WaitForSeconds(fadeOutDuration);
+        Active = false;
+        Busy = false;
+        onDone?.Invoke();
+    }
+
     private static IEnumerator Play(bool playIntro, System.Action onLanded, bool newGame)
     {
         bool skip = Settings.Inst.SkipTitleScreen;
@@ -85,10 +105,11 @@ public static class Intermission
         Busy = false;
         onLanded?.Invoke();
         yield return new WaitForSeconds(LandFadeDelay);
-        if (newGame && World.IsHub)
+        if (World.IsHub)
         {
             yield return new WaitForSeconds(LandFadeDuration * 0.5f);
-            BroadcastBell.ShowInstructions();
+            if (newGame) BroadcastBell.ShowInstructions();
+            else BroadcastBell.ShowDestroyed();
         }
         if (Save.Inst.current == GenType.Abyss)
         {

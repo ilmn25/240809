@@ -94,8 +94,20 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (!Main.InGameplay) return;
+        if (Scene.Busy || BroadcastBell.QuotaDeadlineActive)
+        {
+            FloatingText.Say(Info, "Terminal locked for the quota audit.");
+            SwingFromInteraction();
+            return;
+        }
         FloatingText.Say(Info, "*click*");
         SwingFromInteraction();
+        if (World.IsHub && Save.Inst != null && Save.Inst.QuotaDeadlineUnmet)
+        {
+            if (BroadcastBell.ShowQuotaDeadline())
+                BarkModule.Warn("Quota's short. The company's calling.");
+            return;
+        }
 
         if (GUIMain.GUIMenu.TerminalShowing)
         {

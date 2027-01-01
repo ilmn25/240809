@@ -53,4 +53,12 @@ public static class DiveRecord
             remark,
         };
     }
+
+    public static string[] GenerateRun(int days, int progress, int quota, int credit) => new[]
+    {
+        $"ARCHIVED DIVE RECORD // {Random.Range(1000, 10000)}",
+        $"Days survived: {days}\nQuota: {progress}/{quota}\nCredit: {Trade.Format(credit)}",
+        "Outcome: Quota unmet. The company is done with you.",
+        "The quota was not met. The record has been archived.",
+    };
 }

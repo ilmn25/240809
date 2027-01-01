@@ -58,7 +58,8 @@ public abstract class MovementModule : DynamicModule
     { 
         if (Main.CreativeMode && Info != Main.PlayerInfo) NewPosition = Machine.transform.position;
         
-        if (Info.Velocity.y > Info.Gravity) //terminal velocity
+        if ((Info.Gravity < 0f && Info.Velocity.y > Info.Gravity) ||
+            (Info.Gravity > 0f && Info.Velocity.y < Info.Gravity)) //terminal velocity
         {
             Info.Velocity.y += Info.Gravity * DeltaTime;
         } 

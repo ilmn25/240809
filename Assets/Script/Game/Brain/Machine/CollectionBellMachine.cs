@@ -5,6 +5,7 @@ public class CollectionBellInfo : ContainerInfo
 {
     public BellDropPhase Phase;
     public float Remaining;
+    public bool QuotaDeadline;
 
     public override void Initialize()
     {
@@ -42,6 +43,7 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
         Storage = new Storage(18),
         SpawnsRubble = false,
         GlowOn = true,
+        QuotaDeadline = CollectionBell.PendingQuotaDeadline,
     };
 
     public override void OnStart()
@@ -67,7 +69,7 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
 
     protected override void OnLandedHost()
     {
-        Bell.Remaining = CollectionBell.CountdownSeconds;
+        Bell.Remaining = Bell.QuotaDeadline ? CollectionBell.QuotaDeadlineSeconds : CollectionBell.CountdownSeconds;
         _syncTimer = 0f;
         BroadcastState();
     }
@@ -84,7 +86,7 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
         if (Bell.Remaining <= 0f)
         {
             _syncTimer = 0f;
-            SetPhase(BellDropPhase.Ascending);
+            PullUp();
         }
         else if (_syncTimer >= SyncInterval)
         {
@@ -99,13 +101,14 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
         if (phase != BellDropPhase.Landed) return;
         _firstWarning = false;
         _secondWarning = false;
+        if (Bell.QuotaDeadline) return;
         FloatingText.Say(Info, "Collection bell active. Thirty seconds. Load cargo.", AnnouncementColor);
     }
 
     public override void LateUpdate()
     {
         base.LateUpdate();
-        if (Bell.Phase != BellDropPhase.Landed) return;
+        if (Bell.Phase != BellDropPhase.Landed || Bell.QuotaDeadline) return;
         float remaining = Bell.Remaining;
         if (remaining <= 0f) return;
         if (!_firstWarning && remaining <= FirstWarningSeconds)

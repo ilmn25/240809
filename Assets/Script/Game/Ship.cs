@@ -11,6 +11,8 @@ public static class Ship
 
     private const int BellSize = 2;
     private const int SidePerLevel = 2;
+    public const int HubBellCount = 3;
+    public const int HubBellCenterIndex = HubBellCount / 2;
 
     public static int Side => BaseSide + SidePerLevel * (Save.Inst?.ShipLevel ?? 0);
 
@@ -29,8 +31,8 @@ public static class Ship
         public int TopY => Origin.y + 1;
         public Vector3 Anchor => new Vector3(Origin.x + Side / 2f, FloorY, Origin.z + Side / 2f);
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
-        public Vector3Int CollectionBellCell => new Vector3Int(Origin.x - BellSize, TopY + 1, Origin.z + (Side - BellSize) / 2);
         public Vector3Int BroadcastBellCell => new Vector3Int(Origin.x + Side, TopY + 1, Origin.z + (Side - BellSize) / 2);
+        public Vector3Int HubCollectionBellCell(int index) => new Vector3Int(Origin.x - BellSize, TopY + 1, Origin.z + (Side - BellSize * HubBellCount) / 2 + index * BellSize);
 
         public bool ContainsColumn(int x, int z) =>
             x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
@@ -83,11 +85,11 @@ public static class Ship
         Restore(world, layout);
     }
 
-    public static bool TryGetHubBellCell(out Vector3Int cell)
+    public static bool TryGetHubBellCell(int index, out Vector3Int cell)
     {
         if (SavedLayout(World.Inst) is { } layout)
         {
-            cell = layout.CollectionBellCell;
+            cell = layout.HubCollectionBellCell(index);
             return true;
         }
         cell = default;

@@ -14,6 +14,11 @@ public static class Dive
     public static int LastCargo;
     public static bool QuotaMissed;
 
+    private static int _reportDay;
+    private static int _reportProgress;
+    private static int _reportQuota;
+    private static int _reportCredit;
+
     public static bool InDive => Save.Inst != null && Save.Inst.current == GenType.Abyss;
 
     public static int Cargo => CollectionBell.Cargo;
@@ -39,10 +44,13 @@ public static class Dive
 
     private static void ClearCargo()
     {
-        Storage storage = CollectionBell.HasBell ? CollectionBell.Current.Storage : null;
-        if (storage?.List == null) return;
-        foreach (ItemSlot slot in storage.List) slot.clear();
-        storage.NotifyChanged();
+        foreach (CollectionBellInfo bell in CollectionBell.Bells)
+        {
+            Storage storage = bell.Storage;
+            if (storage?.List == null) continue;
+            foreach (ItemSlot slot in storage.List) slot.clear();
+            storage.NotifyChanged();
+        }
     }
 
     public static void Reset()
@@ -82,7 +90,9 @@ public static class Dive
     public static void CriticalFailure()
     {
         if (!InDive) return;
-        if (Helper.IsHost()) Resolve(true, CriticalPenaltyRate);
+        if (!Helper.IsHost()) return;
+        BroadcastBell.PendingDestroyed = true;
+        Resolve(true, CriticalPenaltyRate);
     }
 
     /// <summary>Host: leaves the ship hub for the chosen destination on a freshly generated dive world.</summary>
@@ -112,13 +122,28 @@ public static class Dive
             if (extracted) payout = BankCargo(penaltyRate);
             quotaMissed = Save.Inst.CompleteDay();
         }
-        if (quotaMissed)
-        {
-            Saves.DeleteSave(Save.Inst.id);
-            Save.Inst.id = null;
-        }
+        if (quotaMissed) DeleteMissedSave();
         BroadcastResult(extracted, payout, quotaMissed);
         ShowResult(extracted, payout, quotaMissed);
+    }
+
+    public static void QuotaDeadlineFailed()
+    {
+        if (!Helper.IsHost() || Save.Inst == null || Resolved || !World.IsHub || Scene.Busy) return;
+        _reportDay = Save.Inst.day;
+        _reportProgress = Save.Inst.QuotaProgress;
+        _reportQuota = Save.Inst.Quota;
+        _reportCredit = Save.Inst.Credit;
+        if (!Save.Inst.CompleteDay()) return;
+        DeleteMissedSave();
+        BroadcastResult(false, 0, true);
+        ShowResult(false, 0, true);
+    }
+
+    private static void DeleteMissedSave()
+    {
+        Saves.DeleteSave(Save.Inst.id);
+        Save.Inst.id = null;
     }
 
     public static void DepartBells()
@@ -130,7 +155,7 @@ public static class Dive
 
     private static void PullUpBells()
     {
-        BroadcastBell.PullUp();
+        BroadcastBell.PullUp(false);
     }
 
     private static void ReturnToHub()
@@ -160,12 +185,21 @@ public static class Dive
             extracted = extracted,
             cargo = cargo,
             quotaMissed = quotaMissed,
+            day = _reportDay,
+            quotaProgress = _reportProgress,
+            quota = _reportQuota,
+            credit = _reportCredit,
         });
     }
 
     private static void OnClientResult(DiveResultMessage msg)
     {
-        if (!Resolved) ShowResult(msg.extracted, msg.cargo, msg.quotaMissed);
+        if (Resolved) return;
+        _reportDay = msg.day;
+        _reportProgress = msg.quotaProgress;
+        _reportQuota = msg.quota;
+        _reportCredit = msg.credit;
+        ShowResult(msg.extracted, msg.cargo, msg.quotaMissed);
     }
 
     private static void ShowResult(bool extracted, int cargo, bool quotaMissed)
@@ -176,7 +210,10 @@ public static class Dive
         QuotaMissed = quotaMissed;
         if (quotaMissed)
         {
-            GUIMain.GUIMenu?.ShowDeath();
+            if (World.IsHub)
+                Scene.DiveOutDeath(DiveRecord.GenerateRun(_reportDay, _reportProgress, _reportQuota, _reportCredit));
+            else
+                GUIMain.GUIMenu?.ShowDeath();
             return;
         }
         BarkModule.Notify(extracted
@@ -192,4 +229,8 @@ public struct DiveResultMessage : NetworkMessage
     public bool extracted;
     public int cargo;
     public bool quotaMissed;
+    public int day;
+    public int quotaProgress;
+    public int quota;
+    public int credit;
 }

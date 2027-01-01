@@ -122,7 +122,9 @@ public class Save
 
     private int QuotaDay => day - 1;
     public int Quota => QuotaFor(QuotaDay / DaysPerQuota);
-    public int DaysLeft => DaysPerQuota - QuotaDay % DaysPerQuota;
+    public int DaysLeft => DaysPerQuota - 1 - QuotaDay % DaysPerQuota;
+    private bool QuotaDeadline => DaysLeft <= 0;
+    public bool QuotaDeadlineUnmet => QuotaDeadline && QuotaProgress < Quota;
     public static int QuotaFor(int index) =>
         Mathf.RoundToInt(Dive.BaseQuota * Mathf.Pow(QuotaGrowth, index));
 
@@ -182,7 +184,7 @@ public class Save
 
     public bool CompleteDay()
     {
-        bool deadline = QuotaDay % DaysPerQuota == DaysPerQuota - 1;
+        bool deadline = QuotaDeadline;
         int quotaIndex = QuotaDay / DaysPerQuota;
         day++;
         if (!deadline) return false;

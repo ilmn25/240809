@@ -27,12 +27,24 @@ public static class ScreenShake
     private const float CritStrength = 0.1f;
     private const float CritDuration = 0.12f;
     private const float NormalHitScale = 0.6f;
+    private const float PreShakeSpeed = 90f;
+    private const float PreShakeStrength = 0.5f;
+    private const float PreShakeDuration = 0.35f;
+    public const float PreShakeDelay = 1.5f;
 
     public static void Crit() => Shake(CritSpeed, CritStrength, CritDuration);
 
     public static void Kill() => Shake(80f, 0.15f, 0.15f);
 
     public static void Hit() => Shake(CritSpeed, CritStrength * NormalHitScale, CritDuration);
+
+    public static void PreShake() => Shake(PreShakeSpeed, PreShakeStrength, PreShakeDuration);
+
+    public static IEnumerator PreShakeSequence()
+    {
+        PreShake();
+        yield return new WaitForSeconds(PreShakeDelay);
+    }
 
     public static void Shake(float speed, float strength, float duration)
     {

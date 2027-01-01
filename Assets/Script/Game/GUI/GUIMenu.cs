@@ -99,20 +99,23 @@ public partial class GUIMenu
         Show(true);
     }
 
-    public void ShowDeath()
+    public void ShowDeath(bool faded = false)
     {
         if (_dying) return;
         _dying = true;
         Main.GameOver();
-        _ = new CoroutineTask(DeathSequence());
+        _ = new CoroutineTask(DeathSequence(faded));
     }
 
     /// <summary>Fades to black, tears the world down, then reveals the Game Over screen
     /// over the empty scene so the death never pops up over the live world.</summary>
-    private IEnumerator DeathSequence()
+    private IEnumerator DeathSequence(bool faded)
     {
-        ScreenFade.FadeOut(0.6f);
-        yield return new WaitForSeconds(0.8f);
+        if (!faded)
+        {
+            ScreenFade.FadeOut(0.6f);
+            yield return new WaitForSeconds(0.8f);
+        }
 
         TearDownWorld();
         _dying = false;
@@ -320,7 +323,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) Ping("next dive", StartNewGame);
+                if (n == 1) Ping("restart", StartNewGame);
                 else if (n == 2) Ping("load", () => OpenLoad(MenuScreen.Death), post: false);
                 else if (n == 3) Ping("main menu", () => _ = new CoroutineTask(QuitToMenu()));
                 break;
@@ -482,7 +485,7 @@ public partial class GUIMenu
         else
             result = "The dive party is lost.\n" +
                      (Dive.LastCargo > 0 ? $"Lost {Trade.Format(Dive.LastCargo)} in cargo.\n\n" : "\n");
-        return result + Rows("Next Dive", "Load", "Main Menu");
+        return result + Rows("Restart", "Load", "Main Menu");
     }
 
     private string BuildText()

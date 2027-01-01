@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum BellDropPhase : byte { Idle, Dropping, Landed, Ascending, Dip }
+public enum BellDropPhase : byte { Idle, Dropping, Landed, Ascending, Dip, Returning }
 
 public abstract class SummonBellMachine : BellMachine
 {
@@ -52,6 +52,7 @@ public abstract class SummonBellMachine : BellMachine
     private float _ascendFrom;
     private Collider _hitbox;
     private BellDropPhase _seenPhase;
+    private bool _returnPreShake;
 
     protected abstract BellDropPhase Phase { get; set; }
     protected virtual float DropDelay => 0f;
@@ -88,9 +89,12 @@ public abstract class SummonBellMachine : BellMachine
 
             case BellDropPhase.Dip:
                 if (_phaseTime < DipTime) return;
-                Phase = BellDropPhase.Ascending;
-                SyncPhase();
-                BroadcastState();
+                SetPhase(NextReturnPhase());
+                break;
+
+            case BellDropPhase.Returning:
+                if (_phaseTime < ScreenShake.PreShakeDelay) return;
+                SetPhase(BellDropPhase.Ascending);
                 break;
 
             case BellDropPhase.Ascending:
@@ -108,13 +112,14 @@ public abstract class SummonBellMachine : BellMachine
         base.LateUpdate();
     }
 
-    public virtual void PullUp()
+    public virtual void PullUp(bool preShake = true)
     {
-        if (Phase is BellDropPhase.Ascending or BellDropPhase.Dip) return;
-        Phase = Phase == BellDropPhase.Dropping ? BellDropPhase.Dip : BellDropPhase.Ascending;
-        SyncPhase();
-        BroadcastState();
+        if (Phase is BellDropPhase.Ascending or BellDropPhase.Dip or BellDropPhase.Returning) return;
+        _returnPreShake = preShake;
+        SetPhase(Phase == BellDropPhase.Dropping ? BellDropPhase.Dip : NextReturnPhase());
     }
+
+    private BellDropPhase NextReturnPhase() => _returnPreShake ? BellDropPhase.Returning : BellDropPhase.Ascending;
 
     protected void SetPhase(BellDropPhase phase)
     {
@@ -128,10 +133,10 @@ public abstract class SummonBellMachine : BellMachine
         if (_seenPhase == Phase) return;
         BellDropPhase previous = _seenPhase;
         if (Phase == BellDropPhase.Dip && previous == BellDropPhase.Dropping) _pullFrom = DroppingHeight;
+        if (Phase == BellDropPhase.Returning && previous != BellDropPhase.Dip) _ascendFrom = 0f;
+        if (Phase == BellDropPhase.Dip) _ascendFrom = DipDepth;
         _seenPhase = Phase;
         _phaseTime = 0f;
-        if (Phase == BellDropPhase.Ascending)
-            _ascendFrom = previous == BellDropPhase.Dip ? DipDepth : 0f;
         OnPhaseEntered(Phase);
     }
 
@@ -148,6 +153,8 @@ public abstract class SummonBellMachine : BellMachine
                 case BellDropPhase.Dip:
                     float dip = Mathf.Clamp01(_phaseTime / DipTime);
                     return new Vector3(0f, Mathf.Lerp(_pullFrom, DipDepth, dip * dip), 0f);
+                case BellDropPhase.Returning:
+                    return new Vector3(0f, _ascendFrom, 0f);
                 case BellDropPhase.Ascending:
                     float rise = Mathf.Clamp01(_phaseTime / AscendDuration);
                     return new Vector3(0f, Mathf.Lerp(_ascendFrom, AscendHeight, rise * rise), 0f);
@@ -185,6 +192,10 @@ public abstract class SummonBellMachine : BellMachine
             case BellDropPhase.Ascending:
                 Audio.PlaySFX(SfxID.Thunder, transform.position);
                 ScreenShake.Shake(AscendShakeSpeed, AscendShakeStrength, AscendShakeDuration);
+                break;
+
+            case BellDropPhase.Returning:
+                ScreenShake.PreShake();
                 break;
         }
     }
