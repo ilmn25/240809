@@ -237,7 +237,7 @@ submenu fetches Destination / Upgrades) log `200 OK · Data package received.`, 
 (`post: true`, Land / Call Collection Bell / Extraction / Travel / upgrades) log
 `200 OK · ID <random 7-digit>, estimated queue <the settleDelay in ms>.`, then runs the action after `settleDelay` (default `AckResolveDelay` 0.4 s;
 Land, Extraction and Call Collection Bell pass `CollectionBell.SettleDelay`, a random 7–13 s); or fails after the extra `TimeoutDelay` 1.2 s wait with
-`504 Gateway Timeout · The response timed out.` and does nothing, so the player must ping again; more than `PingLimit` pings in `PingWindow` return `429 Too Many Requests ·
+`504 Gateway Timeout · The response timed out.` and does nothing, so the player must ping again (the 504 line is deferred by `TimeoutDelay`, so a new `Send` drops any unlogged pending line alongside `Log.Clear` — otherwise a retry shows a stale 504 under the fresh request); more than `PingLimit` pings in `PingWindow` return `429 Too Many Requests ·
 too many pings, retry/throttled N ms` and throttle for `RateCooldown` at 1 bar. Bars drift every few seconds and
 a second ping while one is open returns `409 Conflict`; `GUIMenu.Ping` sets `BellSignal.Menu = !IsTerminalScreen`, which pins the bars at 4 (0.89 success) and stops bar drift while a non-terminal screen (Main, Host, Join, Pause, Death, Load, Settings/Display/Audio/Gameplay/Keybinds, Confirm off a terminal) is pinging, so menu pings succeed ~90% of the time; `BellSignal.Reset(menu: true)` from `ShowMain` starts it at 4 bars and `GUIMenu.Show(false)` / `Dive.Reset` clear it. Closing the terminal cancels an open ping
 (`499 Client Closed Request`, `BellSignal.Cancel`). Every `BellSignal.Send` logs its `GET`/`POST` request line first, then the outcome. When `reject` is

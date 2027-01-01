@@ -125,6 +125,8 @@ public static class BellSignal
     public static void Send(string label, Action onAck, string reject = null, bool post = false, float settleDelay = AckResolveDelay)
     {
         float now = Time.time;
+        _pendingAt = 0f;
+        _pendingLine = null;
         Log.Clear();
         SentAt.RemoveAll(t => now - t > PingWindow);
         float ackAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
