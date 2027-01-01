@@ -21,8 +21,8 @@ public class Console : MonoBehaviour
     private static readonly List<string> _history = new ();
     private static int _historyIndex = -1;
 
-    private const int SuggestionColumns = 4;
-    private const int SuggestionPageSize = 16;
+    private const int SuggestionColumns = 5;
+    private const int SuggestionPageSize = 20;
     private const int SuggestionColumnGap = 2;
     private const float DefaultMonoAdvanceEm = 0.75f;
     private static readonly string[] CommandNames =

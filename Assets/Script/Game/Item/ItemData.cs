@@ -126,11 +126,11 @@ public partial class Item
         AddMaterialDefinition(ID.Charcoal, "Burned wood fuel for smelting.", materials: new Dictionary<ID, int> { { ID.Wood, 1 } }, time:1000);
         AddMaterialDefinition(ID.Steel, "Strong forged metal for high-tier items.", materials: new Dictionary<ID, int> { { ID.IronChunks, 3 }, {ID.Charcoal, 1} }, time:2000);
         AddMaterialDefinition(ID.Slag, "Crusty residue left behind when ore is smelted. Pressed into brick blocks.", worth: 3);
-        AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Wood, 2 } }, burnResult: ID.Charcoal, time:1000);
+        AddMaterialDefinition(ID.Stake, "Wooden stake for defense and traps.", materials: new Dictionary<ID, int> { { ID.Sticks, 2 } }, burnResult: ID.Charcoal, time:1000);
         AddMaterialDefinition(ID.Brick, "A rough brick of smelted residue, used in construction and crafting.", materials: new Dictionary<ID, int> { { ID.Gravel, 2 }, {ID.Charcoal, 1} }, time:1500);
         AddMaterialDefinition(ID.Wood, "A solid tree log, base for many constructions.", burnResult: ID.Charcoal, worth: 2);
         AddMaterialDefinition(ID.MourningWood, "Eerie wood harvested from a tree mimic.", burnResult: ID.Charcoal, worth: 4);
-        AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Wood, 3 } }, time:1000, burnResult: ID.Charcoal);
+        AddMaterialDefinition(ID.Plank, "Wooden plank crafted from logs.", materials: new Dictionary<ID, int> { { ID.Wood, 2 } }, time:1000, burnResult: ID.Charcoal);
         AddConsumableDefinition(ID.Deathcap, 2, "A rare poisonous mushroom. Eating it raw hurts.", damageValue: 4, worth: 2);
         AddConsumableDefinition(ID.OysterShrooms, 3, "A cluster of oyster mushrooms, tender and savoury.", worth: 2);
         AddConsumableDefinition(ID.Toadstool, 2, "A spotted toadstool. Eating it raw hurts.", damageValue: 4, worth: 2);

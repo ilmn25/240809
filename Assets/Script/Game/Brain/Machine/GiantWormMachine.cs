@@ -5,7 +5,7 @@ using UnityEngine;
 /// under and bursts back out with it. Too massive to be knocked back.</summary>
 public class GiantWormMachine : GroundMobMachine
 {
-    public const int BodyPartHealth = 16;
+    public const int BodyPartHealth = 9;
     private const int BodySegments = 16;
     private const int TrampleInterval = 4;
     private const float ParticleInterval = 0.15f;
@@ -21,14 +21,14 @@ public class GiantWormMachine : GroundMobMachine
 
     private static readonly ProjectileInfo EmergeBlast = new ContactDamageProjectileInfo
     {
-        Damage = 1,
+        Damage = 2,
         Knockback = 6,
         Radius = 2f,
     };
 
     private static readonly ProjectileInfo LeapTrample = new ContactDamageProjectileInfo
     {
-        Damage = 1,
+        Damage = 2,
         Knockback = 6,
         Radius = 0.7f,
     };
