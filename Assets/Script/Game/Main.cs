@@ -113,7 +113,14 @@ public class Main : MonoBehaviour
         PlacementEffect.Update();
         Environment.Update();
         if (Intermission.Active) Dialogue.Update();
-        if (!InGameplay || !Player) return;
+        if (!Player || SceneMode != SceneMode.Game) return;
+        // A landing/extraction sequence only blacks the screen out: the player keeps control
+        // the whole way through, so the camera has to keep following them.
+        if (Intermission.Blocking)
+        {
+            ViewPort.Update();
+            return;
+        }
         Environment.UpdateAmbient();
         Audio.Update();
         Terraform.Update();

@@ -34,7 +34,7 @@ public class GroundAnimationModule : MobModule
  
     public override void Update()
     {
-        if (Info is PlayerInfo && ((PlayerInfo)Info).PlayerStatus != PlayerStatus.Active) return;
+        if (Info is PlayerInfo pi && pi.PlayerStatus == PlayerStatus.Incapacitated) return;
         _pop.Advance(Time.deltaTime);
         if (Info.IsInRenderRange)
         {

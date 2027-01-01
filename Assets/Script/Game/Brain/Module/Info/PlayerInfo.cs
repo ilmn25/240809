@@ -135,10 +135,10 @@ public class PlayerInfo : MobInfo
     public bool IsRestrained => Restrained;
     public bool IsPanicked => Time.time < PanicUntil;
 
-    /// <summary>Puts the player into spawn protection (invulnerable, no control)
-    /// for a generous number of frames. Used during world switches so a player
-    /// whose transform is still at stale coordinates can't fall to their death
-    /// while the old world's ground is torn down and the new one loads.</summary>
+    /// <summary>Puts the player into spawn protection for a generous number of frames. Used
+    /// during world switches so a player whose transform is still at stale coordinates can't
+    /// be hurt while the old world's ground is torn down and the new one loads. The player
+    /// keeps control, so a landing or extraction sequence never interrupts movement.</summary>
     public void GrantWorldSwitchProtection(int frames = 600)
     {
         PlayerStatus = PlayerStatus.Respawn;
@@ -356,12 +356,15 @@ public class PlayerInfo : MobInfo
         UpdateMovementHunger();
         switch (PlayerStatus)
         {
-            case PlayerStatus.Respawn: // spawn protection until Iframes run out
-                if (IframesCurrent > 1) return;
+            case PlayerStatus.Respawn: // invulnerable until Iframes run out, still in control
+                if (IframesCurrent > 1) break;
                 Revive();
                 break;
 
             case PlayerStatus.Incapacitated: // downed: no control, no movement
+                Direction = Vector3.zero;
+                SpeedTarget = 0f;
+                SpeedCurrent = 0f;
                 return;
 
             case PlayerStatus.Active:
