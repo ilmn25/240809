@@ -15,6 +15,7 @@ public class BarrelMachine : StructureMachine, IActionSecondaryInteract
         Radius = ExplosionRadius,
         Sprite = ID.BulletProjectile,
         Class = ProjectileClass.Magic,
+        Ignites = true,
     };
 
     private readonly MobInfo _source = CreateProjectileSource(HitboxType.All);
