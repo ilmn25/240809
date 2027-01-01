@@ -3,6 +3,11 @@ using UnityEngine;
 public static class CollectionBell
 {
     public const float CountdownSeconds = 30f;
+    public const float DropDuration = 0.4f;
+    private const float MinSettleSeconds = 7f;
+    private const float MaxSettleSeconds = 13f;
+
+    public static float SettleDelay => UnityEngine.Random.Range(MinSettleSeconds, MaxSettleSeconds);
 
     private const int LandingAttempts = 32;
     private const float MinShipDistance = 6f;

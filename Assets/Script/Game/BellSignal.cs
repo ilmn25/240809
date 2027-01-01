@@ -7,7 +7,6 @@ public static class BellSignal
 {
     private const int MaxBars = 4;
 
-    private const int FirstQueue = 200;
     private const int LogLines = 4;
     private const int PingLimit = 3;
     private const float PingWindow = 5f;
@@ -30,7 +29,6 @@ public static class BellSignal
     private static readonly List<string> Log = new List<string>();
     private static readonly List<float> SentAt = new List<float>();
 
-    private static int _queue = FirstQueue;
     private static int _bars = 3;
     private static float _nextDriftAt;
     private static float _rateLimitedUntil;
@@ -43,7 +41,8 @@ public static class BellSignal
     private static bool _inFlight;
     private static bool _acked;
     private static bool _post;
-    private static int _queueAhead;
+    private static int _requestId;
+    private static int _settleMs;
     private static float _settleDelay = AckResolveDelay;
 
     public static event Action Changed;
@@ -54,7 +53,6 @@ public static class BellSignal
     {
         Log.Clear();
         SentAt.Clear();
-        _queue = FirstQueue;
         _bars = 3;
         _nextDriftAt = 0f;
         _rateLimitedUntil = 0f;
@@ -67,7 +65,8 @@ public static class BellSignal
         _inFlight = false;
         _acked = false;
         _post = false;
-        _queueAhead = 0;
+        _requestId = 0;
+        _settleMs = 0;
         _settleDelay = AckResolveDelay;
         Changed?.Invoke();
     }
@@ -114,13 +113,15 @@ public static class BellSignal
     public static void Send(string label, Action onAck, string reject = null, bool post = false, float settleDelay = AckResolveDelay)
     {
         float now = Time.time;
-        int queue = _queue;
         Log.Clear();
         SentAt.RemoveAll(t => now - t > PingWindow);
+        float ackAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
+        int pingMs = Mathf.RoundToInt((ackAt - now) * 1000f);
+        AddLog($"<color={Warn}>{(post ? "POST" : "GET")} {label} ({pingMs}ms)</color>");
 
         if (now < _rateLimitedUntil)
         {
-            AddLog($"<color={Bad}>429 Too Many Requests · Queue {queue} is busy, retry in {Mathf.CeilToInt((_rateLimitedUntil - now) * 1000f)}ms.</color>");
+            AddLog($"<color={Bad}>429 Too Many Requests · Too many pings, retry in {Mathf.CeilToInt((_rateLimitedUntil - now) * 1000f)}ms.</color>");
             return;
         }
 
@@ -136,7 +137,7 @@ public static class BellSignal
 
         if (reject != null)
         {
-            _pendingAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
+            _pendingAt = ackAt;
             _pendingLine = $"<color={Bad}>400 Invalid Request · {reject}</color>";
             return;
         }
@@ -147,16 +148,15 @@ public static class BellSignal
             return;
         }
 
-        _queue++;
         _label = label;
         _onAck = onAck;
         _inFlight = true;
         _acked = false;
         _post = post;
-        _queueAhead = post ? UnityEngine.Random.Range(1, 4) : 0;
+        _requestId = post ? UnityEngine.Random.Range(1000000, 10000000) : 0;
+        _settleMs = post ? Mathf.RoundToInt(settleDelay * 1000f) : 0;
         _settleDelay = settleDelay;
-        _ackAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
-        AddLog($"<color={Warn}>{(post ? "POST" : "GET")} {label} ({Mathf.RoundToInt((_ackAt - now) * 1000f)}ms)</color>");
+        _ackAt = ackAt;
     }
 
     public static string Text(int logLines = LogLines)
@@ -199,16 +199,14 @@ public static class BellSignal
             _bars = Mathf.Max(1, _bars - 1);
             _nextDriftAt = now + MinDrift;
             _pendingAt = now + TimeoutDelay;
-            _pendingLine = UnityEngine.Random.value < 0.5f
-                ? $"<color={Bad}>504 Gateway Timeout · The response timed out.</color>"
-                : $"<color={Bad}>503 Service Unavailable · The server did not answer.</color>";
+            _pendingLine = $"<color={Bad}>504 Gateway Timeout · The response timed out.</color>";
             return;
         }
         _acked = true;
         _resolveAt = now + _settleDelay;
         _bars = Mathf.Min(MaxBars, _bars + 1);
         AddLog(_post
-            ? $"<color={Good}>200 OK · You are in queue {_queue - 1} with {_queueAhead} others ahead.</color>"
+            ? $"<color={Good}>200 OK · ID {_requestId}, estimated time: {_settleMs} ms.</color>"
             : $"<color={Good}>200 OK · Data package received.</color>");
     }
 

@@ -18,22 +18,18 @@ public class CollectionBellInfo : ContainerInfo
 public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
 {
     private const float SyncInterval = 0.25f;
-    private const float MinDropSeconds = 7f;
-    private const float MaxDropSeconds = 13f;
     private const float FirstWarningSeconds = 15f;
     private const float SecondWarningSeconds = 5f;
 
     private static readonly Color AnnouncementColor = new Color(1f, 0.86f, 0.45f);
 
     private float _syncTimer;
-    private float _dropDelay;
     private bool _firstWarning;
     private bool _secondWarning;
 
     private CollectionBellInfo Bell => (CollectionBellInfo)Info;
     protected override BellDropPhase Phase { get => Bell.Phase; set => Bell.Phase = value; }
-    protected override float DropDelay => _dropDelay > 0f ? _dropDelay : (_dropDelay = DropDelayFromUid());
-    protected override float DropDuration => 0.4f;
+    protected override float DropDuration => CollectionBell.DropDuration;
     protected override float RemainingSeconds => Bell.Remaining;
 
     public static Info CreateInfo() => new CollectionBellInfo
@@ -122,17 +118,5 @@ public class CollectionBellMachine : SummonBellMachine, IActionSecondaryInteract
             _secondWarning = true;
             Bark("Collection bell leaving in five seconds.", AnnouncementColor);
         }
-    }
-
-    private float DropDelayFromUid()
-    {
-        uint hash = 2166136261;
-        string uid = Info.uid;
-        for (int i = 0; i < uid.Length; i++)
-        {
-            hash ^= uid[i];
-            hash *= 16777619;
-        }
-        return Mathf.Lerp(MinDropSeconds, MaxDropSeconds, (hash & 0xFFFF) / 65535f);
     }
 }

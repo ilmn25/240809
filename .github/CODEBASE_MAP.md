@@ -225,22 +225,19 @@ options and the `ESC > Back` hint (`GUIMenu.RenderLive`) so acks/log lines never
 bell is the *collection bell*, leaving a dive is *extraction* (the term is reserved for the platform leaving
 the abyss; bell cargo is *banked*, `Dive.BankCargo`). `BellSignal` (`Game/BellSignal.cs`)
 is the ping console behind every terminal action (Land / Call Collection Bell / Extraction):
-every log line uses `<code> <Reason> · <detail>`; the `queue N` slot appears only in the overload
-`429 Too Many Requests` messages (queue starts at 200). A ping is logged yellow as
+every log line uses `<code> <Reason> · <detail>`. A ping is logged yellow as
 `GET label (2100ms)` / `POST label (2100ms)` (no status code, expected wait; nothing else prints right of
 the bars), counts as a response after a latency scaled by the 1..4 `SIGNAL` bars
 with a single green line (chance `BaseSuccess + SuccessPerBar * bars`): `GET` pings (`post: false`,
 submenu fetches Destination / Upgrades) log `200 OK · Data package received.`, `POST` pings
 (`post: true`, Land / Call Collection Bell / Extraction / Travel / upgrades) log
-`200 OK · You are in queue N with K others ahead.` with a random 1..3
-`K` other players ahead, then runs the action after `settleDelay` (default `AckResolveDelay` 0.4 s; the
-Extraction ping waits `ExtractionSettleDelay` 2 s); or fails after the extra `TimeoutDelay` 1.2 s wait with
-`504 Gateway Timeout · The response timed out.` / `503 Service Unavailable · The server did not answer.`
-and does nothing, so the player must ping again; more than `PingLimit` pings in `PingWindow` return `429 Too Many Requests ·
-queue N · wait/throttled Ns` and throttle for `RateCooldown` at 1 bar. Bars drift every few seconds and
+`200 OK · ID <random 7-digit>, estimated queue <the settleDelay in ms>.`, then runs the action after `settleDelay` (default `AckResolveDelay` 0.4 s;
+Land, Extraction and Call Collection Bell pass `CollectionBell.SettleDelay`, a random 7–13 s); or fails after the extra `TimeoutDelay` 1.2 s wait with
+`504 Gateway Timeout · The response timed out.` and does nothing, so the player must ping again; more than `PingLimit` pings in `PingWindow` return `429 Too Many Requests ·
+too many pings, retry/throttled N ms` and throttle for `RateCooldown` at 1 bar. Bars drift every few seconds and
 a second ping while one is open returns `409 Conflict`; closing the terminal cancels an open ping
-(`499 Client Closed Request`, `BellSignal.Cancel`). `BellSignal.Send(label, onAck, reject)` logs
-`400 Invalid Request · <sentence>` instead of pinging when `reject` is non-null — every
+(`499 Client Closed Request`, `BellSignal.Cancel`). Every `BellSignal.Send` logs its `GET`/`POST` request line first, then the outcome. When `reject` is
+non-null that outcome is `400 Invalid Request · <sentence>` instead of a ping — every
 `!Save.Inst.CanAfford` check (Land, DestinationDetail's `1 > Travel`, upgrade purchase) passes a full
 sentence ("You do not have enough credit ...") so unaffordable actions log an error instead of opening a screen. `BellSignal.Text(logLines)`
 renders the bars plus the last `logLines` entries (default `LogLines` 4); `DestinationDetail` fits the menu box by
@@ -256,7 +253,8 @@ ground cell about 7 blocks from the ship edge (`CollectionBell.MinShipDistance`/
 on the info and host broadcasts them via `BellSync` (one handler for both bells); `SummonBellMachine`
 (shared drop/land/ascend base of `CollectionBellMachine` and `BroadcastBellMachine`) drives the drop/rise visual
 (`StructureMachine.SpriteOffset`; `DropDelay` parks the sprite at `HoverHeight` 120 (off screen) and `DropDuration` is the fall from `DropHeight` —
-the collection bell hovers for a random 7–13 s `DropDelay` hashed from its `Info.uid` so host and clients agree, then slams down in 0.4 s). `SyncPhase` resets `_phaseTime` on every phase change (so a `PullUp` from outside `OnUpdate` still plays the 1.3 s ascent), a pull-up while still `Dropping` routes through the `Dip` telegraph phase (0.3 s fall from the current height to `DipDepth` -1) before `Ascending`, and the bell collider is enabled only in `Landed` so a mid-air bell can't be interacted with. The shared landing bang every summon bell slams with (`ExplosionProjectileInfo` spawned by the host in the base, clients play thunder + shake; with
+the collection bell has `DropDelay` 0 and slams down in `CollectionBell.DropDuration` 0.4 s; the 7–13 s wait is the terminal ping's
+`CollectionBell.SettleDelay`, not the entity's; the broadcast bell keeps its 3 s `DropDelaySeconds`). `SyncPhase` resets `_phaseTime` on every phase change (so a `PullUp` from outside `OnUpdate` still plays the 1.3 s ascent), a pull-up while still `Dropping` routes through the `Dip` telegraph phase (0.3 s fall from the current height to `DipDepth` -1) before `Ascending`, and the bell collider is enabled only in `Landed` so a mid-air bell can't be interacted with. The shared landing bang every summon bell slams with (`ExplosionProjectileInfo` spawned by the host in the base, clients play thunder + shake; with
 `EnvironmentOnly`, `Damage = 200`, `AffectsStructures = true`, `AffectsNatural = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
 `Ignites`: `AffectsNatural` bypasses the enemy-source immunity in `StructureInfo.ApplyEnvironmentalDamage` so the slam also wrecks worldgen trees/boulders, without cratering terrain or killing the ship bell),
 screen shake + thunder, a `FloatingText` landing bark (`Collection bell active. Thirty seconds. Load
@@ -297,7 +295,8 @@ to `Hub` on ESC). Every menu screen is the same ping console: rows render as `N 
 numbered option (Main, Host, Hub, Destination, DestinationDetail, Upgrades, Pause, Settings, Display/Audio/Gameplay,
 Keybinds, Load, Confirm, Death; plus Enter on Join and the key captured on the Keybind screen) dispatches through one helper
 `GUIMenu.Ping(label, onAck, reject, post, settleDelay)` = `Audio.PlaySFX(Text)` + `BellSignal.Send`; mutations are POST, pure
-screen fetches/navigation are GET, and `reject` sentences log `400 Invalid Request`. Only ESC (`Back`) and the Join text
+screen fetches/navigation (including opening the Confirm dialog — `1 > Ping · Confirm` is the POST) are GET,
+and `reject` sentences log `400 Invalid Request`. Only ESC (`Back`) and the Join text
 cursor stay immediate. All screens render through `GUIMenu.RenderLive` in one order: `BuildText()` content, then `ESC > Back`
 (`HasBack`, absent on Main/Death), then the signal block (`BellSignal.Text()`, one log line on `DestinationDetail`), then any
 toast; `BellSignal.Update` is ticked from `GUIMain.UpdateMenu` so it also resolves outside gameplay, and `ShowMain` resets

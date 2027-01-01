@@ -4,8 +4,6 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private const float ExtractionSettleDelay = 2f;
-
     private enum MenuScreen { Main, Host, Join, Hub, Destination, DestinationDetail, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
     private enum ConfirmAction { None, Save, Load, Keybind, Locked, NewGame }
     private MenuScreen _screen = MenuScreen.Main;
@@ -178,7 +176,7 @@ public partial class GUIMenu
                 _pendingKeybind = key;
                 string label = $"bind {KeybindList[_keybindIndex].Label}";
                 if (FindKeybindConflict(key) != null)
-                    Ping(label, () => Confirm(ConfirmAction.Keybind, MenuScreen.Keybind));
+                    Ping(label, () => Confirm(ConfirmAction.Keybind, MenuScreen.Keybind), post: false);
                 else
                     Ping(label, () => { ApplyKeybind(key); _rebinding = false; ShowKeybinds(); });
             }
@@ -262,7 +260,7 @@ public partial class GUIMenu
         switch (_screen)
         {
             case MenuScreen.Main:
-                if (n == 1) Ping("begin", () => TransitionTo(MenuScreen.Host));
+                if (n == 1) Ping("begin", () => TransitionTo(MenuScreen.Host), post: false);
                 else if (n == 2) Ping("settings", () => OpenSettings(MenuScreen.Main), post: false);
                 else if (n == 3) Ping("quit game", () => _ = new CoroutineTask(Quit()));
                 break;
@@ -271,7 +269,7 @@ public partial class GUIMenu
                 if (HasExistingRun)
                 {
                     if (n == 1) Ping("continue", ContinueLatestSave);
-                    else if (n == 2) Ping("new game", () => Confirm(ConfirmAction.NewGame, MenuScreen.Host));
+                    else if (n == 2) Ping("new game", () => Confirm(ConfirmAction.NewGame, MenuScreen.Host), post: false);
                     else if (n == 3) Ping("load", () => OpenLoad(MenuScreen.Host), post: false);
                     else if (n == 4) Ping("join", OpenJoin, post: false);
                     else if (n == 5) Ping("copy ip", CopyHostAddress);
@@ -313,7 +311,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Pause:
-                if (n == 1) Ping("save", () => Confirm(ConfirmAction.Save, MenuScreen.Pause), World.IsHub ? null : "You can't save during a dive.");
+                if (n == 1) Ping("save", () => Confirm(ConfirmAction.Save, MenuScreen.Pause), World.IsHub ? null : "You can't save during a dive.", post: false);
                 else if (n == 2) Ping("load", () => OpenLoad(MenuScreen.Pause), post: false);
                 else if (n == 3) Ping("settings", () => OpenSettings(MenuScreen.Pause), post: false);
                 else if (n == 4) Ping("quit to menu", () => _ = new CoroutineTask(QuitToMenu()));
@@ -666,7 +664,7 @@ public partial class GUIMenu
     private void SelectDiveTerminal(int n)
     {
         if (n == 1) PingCollectionBell();
-        else if (n == 2) Ping("extraction", () => { Show(false); Dive.Leave(); }, settleDelay: ExtractionSettleDelay);
+        else if (n == 2) Ping("extraction", () => { Show(false); Dive.Leave(); }, settleDelay: CollectionBell.SettleDelay);
     }
 
     private void PingLanding()
@@ -675,7 +673,7 @@ public partial class GUIMenu
         if (!Save.Inst.IsUnlocked(destination)) { ShowLocked(destination); return; }
         string reject = Save.Inst.CanAfford(destination.Cost) ? null : $"You do not have enough credit to land on {destination.Name}.";
         int index = _destinationIndex;
-        Ping($"land {destination.Name}", () => Land(index), reject);
+        Ping($"land {destination.Name}", () => Land(index), reject, settleDelay: CollectionBell.SettleDelay);
     }
 
     private void PingCollectionBell() =>
@@ -683,7 +681,7 @@ public partial class GUIMenu
         {
             CollectionBell.Call();
             ShowToast("Collection bell called.");
-        }, CollectionBell.HasBell ? "A collection bell is already out." : null);
+        }, CollectionBell.HasBell ? "A collection bell is already out." : null, settleDelay: CollectionBell.SettleDelay);
 
     private string RenderUpgrades() =>
         UpgradeRow(1, "Bell armor", Save.Inst.BellArmor, Save.MaxBellArmor, Save.Inst.BellArmorCost) +
