@@ -220,8 +220,8 @@ bell than `ItemRecipe.Reach` (`GUIMenu.TerminalInReach`, checked each `GUIMenu.U
 are fixed: a dive (`Dive.CanLeave` = not `Raid.Active`) always offers `1 > Ping · Call Collection Bell` /
 `2 > Ping · Extraction` (the bell-out status/countdown prints below the options), the hub always
 `1 > Ping · Land` / `2 > Moon` / `3 > Upgrades` / `4 > Ping · Call Collection Bell` plus `5 > Ping ·
-Extract` while a bell is out; the `BellSignal` block renders below the options so acks/log lines never
-shift them. Words: the loot bell is the *collection bell*, leaving a dive is *extraction*. `BellSignal` (`Game/BellSignal.cs`)
+Extract` while a bell is out; the `BellSignal` block renders below the options and the `ESC > Back` hint
+(`GUIMenu.RenderLive`) so acks/log lines never shift them. Words: the loot bell is the *collection bell*, leaving a dive is *extraction*. `BellSignal` (`Game/BellSignal.cs`)
 is the ping console behind every terminal action (Land / Call Collection Bell / Extract / Extraction):
 each ping gets a queue number from 200 (`> ping 200 · label`), answers after a latency
 scaled by the 1..4 `SIGNAL` bars with `200 ack · queue 200 · link up` (chance `BaseSuccess +

@@ -435,7 +435,8 @@ public partial class GUIMenu
     private void RenderLive()
     {
         _signalVersion = BellSignal.Version;
-        Main.GUIMenu.text = BuildText() + (HasBack() ? "\n\nESC > Back" : "") + (_toast != null ? "\n\n" + _toast : "");
+        string back = HasBack() && _screen != MenuScreen.Hub ? "\n\nESC > Back" : "";
+        Main.GUIMenu.text = BuildText() + back + (_toast != null ? "\n\n" + _toast : "");
     }
 
     private bool HasBack()
@@ -469,7 +470,7 @@ public partial class GUIMenu
             MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Settings\n3 > Quit Game",
             MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.Hub => Header("Terminal") + RenderTerminal() + "\n\n" + BellSignal.Text(),
+            MenuScreen.Hub => Header("Terminal") + RenderTerminal() + "\n\nESC > Back\n\n" + BellSignal.Text(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
             MenuScreen.MoonDetail => Header(Moons.All[_moonDetailIndex].Name) + RenderMoonDetail(),
             MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
