@@ -1,45 +1,62 @@
+using System.Text;
 using UnityEngine;
 
 public partial class GUIMenu
 {
-    private string RenderSettings()
+    private static readonly MenuScreen[] SettingsScreens = { MenuScreen.Display, MenuScreen.Audio, MenuScreen.Gameplay, MenuScreen.Keybinds };
+    private static readonly string[] DisplayRows = { "Fullscreen", "Resolution", "Render Scale", "Max FPS" };
+    private static readonly string[] AudioRows = { "BGM Volume", "Ambience Volume", "SFX Volume" };
+    private static readonly string[] GameplayRows = { "Text Speed", "Tutorial", "Autosave", "Skip Title Screen", "Hotbar Scroll" };
+
+    private static string RenderSettings()
     {
-        return
-            "1 > Display\n" +
-            "2 > Audio\n" +
-            "3 > Gameplay\n" +
-            "4 > Keybinds";
+        var sb = new StringBuilder();
+        for (int i = 0; i < SettingsScreens.Length; i++)
+            sb.Append(i > 0 ? "\n" : "").Append(Row(i + 1, SettingsScreens[i].ToString()));
+        return sb.ToString();
+    }
+
+    private void PingSetting(int index)
+    {
+        MenuScreen screen = SettingsScreens[index];
+        Ping(screen.ToString().ToLowerInvariant(), () => TransitionTo(screen), post: false);
     }
 
     private string RenderDisplay()
     {
         Settings s = Settings.Inst;
         Vector2Int res = s.Fullscreen ? Settings.NativeResolution : Settings.Resolutions[s.ResolutionIndex];
-        return
-            "1 > Fullscreen: " + (s.Fullscreen ? "On" : "Off") + "\n" +
-            "2 > Resolution: " + res.x + "x" + res.y + "\n" +
-            "3 > Render Scale: " + Settings.RenderScaleLabels[s.RenderScaleIndex] + "\n" +
-            "4 > Max FPS: " + Settings.FpsLimits[s.FpsIndex];
+        return Rows(DisplayRows, new[]
+        {
+            s.Fullscreen ? "On" : "Off",
+            $"{res.x}x{res.y}",
+            Settings.RenderScaleLabels[s.RenderScaleIndex],
+            Settings.FpsLimits[s.FpsIndex].ToString(),
+        });
     }
 
     private string RenderAudio()
     {
         Settings s = Settings.Inst;
-        return
-            "1 > BGM Volume: " + Mathf.RoundToInt(s.BgmVolume * 100) + "\n" +
-            "2 > Ambience Volume: " + Mathf.RoundToInt(s.AmbienceVolume * 100) + "\n" +
-            "3 > SFX Volume: " + Mathf.RoundToInt(s.SfxVolume * 100);
+        return Rows(AudioRows, new[]
+        {
+            Mathf.RoundToInt(s.BgmVolume * 100).ToString(),
+            Mathf.RoundToInt(s.AmbienceVolume * 100).ToString(),
+            Mathf.RoundToInt(s.SfxVolume * 100).ToString(),
+        });
     }
 
     private string RenderGameplay()
     {
         Settings s = Settings.Inst;
-        return
-            "1 > Text Speed: " + (Settings.ScrollSpeeds[s.ScrollSpeedIndex] * 100) + "%\n" +
-            "2 > Tutorial: " + (s.TutorialEnabled ? "On" : "Off") + "\n" +
-            "3 > Autosave: " + Settings.AutoSaveLabels[s.AutoSaveIndex] + "\n" +
-            "4 > Skip Title Screen: " + (s.SkipTitleScreen ? "On" : "Off") + "\n" +
-            "5 > Hotbar Scroll: " + Settings.HotbarScrollLabels[s.HotbarScrollIndex];
+        return Rows(GameplayRows, new[]
+        {
+            (Settings.ScrollSpeeds[s.ScrollSpeedIndex] * 100) + "%",
+            s.TutorialEnabled ? "On" : "Off",
+            Settings.AutoSaveLabels[s.AutoSaveIndex],
+            s.SkipTitleScreen ? "On" : "Off",
+            Settings.HotbarScrollLabels[s.HotbarScrollIndex],
+        });
     }
 
     private void CycleDisplay(int index)

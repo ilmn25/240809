@@ -36,7 +36,7 @@ public partial class GUIMenu
 
     private void OnSignalChanged()
     {
-        if (Showing && !_transitioning && ShowsSignal) RenderLive();
+        if (Showing && !_transitioning) RenderLive();
     }
 
     private static bool TerminalInReach()
@@ -175,21 +175,12 @@ public partial class GUIMenu
             if (Input.GetKeyDown(KeyCode.Escape)) { Audio.PlaySFX(SfxID.Text); _rebinding = false; ShowKeybinds(); return; }
             if (TryGetPressedKey(out KeyCode key))
             {
-                Audio.PlaySFX(SfxID.Text);
                 _pendingKeybind = key;
-                string conflict = FindKeybindConflict(key);
-                if (conflict != null)
-                {
-                    _confirmAction = ConfirmAction.Keybind;
-                    _returnScreen = MenuScreen.Keybind;
-                    TransitionTo(MenuScreen.Confirm);
-                }
+                string label = $"bind {KeybindList[_keybindIndex].Label}";
+                if (FindKeybindConflict(key) != null)
+                    Ping(label, () => Confirm(ConfirmAction.Keybind, MenuScreen.Keybind));
                 else
-                {
-                    ApplyKeybind(key);
-                    _rebinding = false;
-                    ShowKeybinds();
-                }
+                    Ping(label, () => { ApplyKeybind(key); _rebinding = false; ShowKeybinds(); });
             }
             return;
         }
@@ -271,26 +262,26 @@ public partial class GUIMenu
         switch (_screen)
         {
             case MenuScreen.Main:
-                if (n == 1) PingBegin();
-                else if (n == 2) PingSettings();
-                else if (n == 3) PingQuit();
+                if (n == 1) Ping("begin", () => TransitionTo(MenuScreen.Host));
+                else if (n == 2) Ping("settings", () => OpenSettings(MenuScreen.Main), post: false);
+                else if (n == 3) Ping("quit game", () => _ = new CoroutineTask(Quit()));
                 break;
 
             case MenuScreen.Host:
                 if (HasExistingRun)
                 {
-                    if (n == 1) { Audio.PlaySFX(SfxID.Text); ContinueLatestSave(); }
-                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.NewGame; _returnScreen = MenuScreen.Host; TransitionTo(MenuScreen.Confirm); }
-                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
-                    else if (n == 5) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                    if (n == 1) Ping("continue", ContinueLatestSave);
+                    else if (n == 2) Ping("new game", () => Confirm(ConfirmAction.NewGame, MenuScreen.Host));
+                    else if (n == 3) Ping("load", () => OpenLoad(MenuScreen.Host), post: false);
+                    else if (n == 4) Ping("join", OpenJoin, post: false);
+                    else if (n == 5) Ping("copy ip", CopyHostAddress);
                 }
                 else
                 {
-                    if (n == 1) { Audio.PlaySFX(SfxID.Text); _destinationIndex = 0; BeginNewGame(); }
-                    else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                    else if (n == 3) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
-                    else if (n == 4) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                    if (n == 1) Ping("new game", StartNewGame);
+                    else if (n == 2) Ping("load", () => OpenLoad(MenuScreen.Host), post: false);
+                    else if (n == 3) Ping("join", OpenJoin, post: false);
+                    else if (n == 4) Ping("copy ip", CopyHostAddress);
                 }
                 break;
 
@@ -304,9 +295,11 @@ public partial class GUIMenu
                 {
                     int index = NthUnlockedDestination(n - 1);
                     if (index < 0) break;
-                    Audio.PlaySFX(SfxID.Text);
-                    _destinationDetailIndex = index;
-                    TransitionTo(MenuScreen.DestinationDetail);
+                    Ping($"destination {Destinations.All[index].Name}", () =>
+                    {
+                        _destinationDetailIndex = index;
+                        TransitionTo(MenuScreen.DestinationDetail);
+                    }, post: false);
                 }
                 break;
 
@@ -320,40 +313,33 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Pause:
-                if (n == 1)
-                {
-                    if (!World.IsHub) { ShowToast("Can't save during a dive."); break; }
-                    Audio.PlaySFX(SfxID.Text); _confirmAction = ConfirmAction.Save; _returnScreen = MenuScreen.Pause; TransitionTo(MenuScreen.Confirm);
-                }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Pause; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _settingsReturn = MenuScreen.Pause; ShowSettings(); }
-                else if (n == 4) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
-                else if (n == 5 && Mirror.NetworkServer.active) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
+                if (n == 1) Ping("save", () => Confirm(ConfirmAction.Save, MenuScreen.Pause), World.IsHub ? null : "You can't save during a dive.");
+                else if (n == 2) Ping("load", () => OpenLoad(MenuScreen.Pause), post: false);
+                else if (n == 3) Ping("settings", () => OpenSettings(MenuScreen.Pause), post: false);
+                else if (n == 4) Ping("quit to menu", () => _ = new CoroutineTask(QuitToMenu()));
+                else if (n == 5 && Mirror.NetworkServer.active) Ping("copy ip", CopyHostAddress);
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); _destinationIndex = 0; BeginNewGame(); }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
+                if (n == 1) Ping("next dive", StartNewGame);
+                else if (n == 2) Ping("load", () => OpenLoad(MenuScreen.Death), post: false);
+                else if (n == 3) Ping("main menu", () => _ = new CoroutineTask(QuitToMenu()));
                 break;
 
             case MenuScreen.Settings:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Display); }
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Audio); }
-                else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Gameplay); }
-                else if (n == 4) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Keybinds); }
+                if (n >= 1 && n <= SettingsScreens.Length) PingSetting(n - 1);
                 break;
 
             case MenuScreen.Display:
-                if (n >= 1 && n <= 5) { Audio.PlaySFX(SfxID.Text); CycleDisplay(n - 1); }
+                if (n >= 1 && n <= DisplayRows.Length) PingRow(DisplayRows[n - 1], () => CycleDisplay(n - 1));
                 break;
 
             case MenuScreen.Audio:
-                if (n >= 1 && n <= 3) { Audio.PlaySFX(SfxID.Text); CycleAudio(n - 1); }
+                if (n >= 1 && n <= AudioRows.Length) PingRow(AudioRows[n - 1], () => CycleAudio(n - 1));
                 break;
 
             case MenuScreen.Gameplay:
-                if (n >= 1 && n <= 5) { Audio.PlaySFX(SfxID.Text); CycleGameplay(n - 1); }
+                if (n >= 1 && n <= GameplayRows.Length) PingRow(GameplayRows[n - 1], () => CycleGameplay(n - 1));
                 break;
 
             case MenuScreen.Keybinds:
@@ -365,26 +351,19 @@ public partial class GUIMenu
                 {
                     int index = _loadPage * 8 + (n - 1);
                     if (index < Saves.Inst.List.Count)
-                    {
-                        Audio.PlaySFX(SfxID.Text);
-                        _confirmAction = ConfirmAction.Load;
-                        _confirmIndex = index;
-                        _returnScreen = MenuScreen.Load;
-                        TransitionTo(MenuScreen.Confirm);
-                    }
+                        Ping($"load day {Saves.Inst.List[index].day}", () => Confirm(ConfirmAction.Load, MenuScreen.Load, index), post: false);
                 }
                 break;
 
             case MenuScreen.Confirm:
-                if (n == 1) ConfirmExecute();
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(_returnScreen); }
+                if (n == 1) Ping("confirm", ConfirmExecute);
+                else if (n == 2) Ping("cancel", () => TransitionTo(_returnScreen), post: false);
                 break;
         }
     }
 
     private void ConfirmExecute()
     {
-        Audio.PlaySFX(SfxID.Text);
         if (_confirmAction == ConfirmAction.Save)
         {
             _ = new CoroutineTask(LoadingThen(() => { Saves.SaveGame(); _screen = MenuScreen.Pause; ShowToast("Game saved!"); }));
@@ -401,8 +380,7 @@ public partial class GUIMenu
         }
         else if (_confirmAction == ConfirmAction.NewGame)
         {
-            _destinationIndex = 0;
-            BeginNewGame();
+            StartNewGame();
         }
         else if (_confirmAction == ConfirmAction.Locked)
         {
@@ -435,10 +413,61 @@ public partial class GUIMenu
         Main.GUIMenu.text = sb.ToString();
     }
 
-    private bool ShowsSignal => _screen is MenuScreen.Main or MenuScreen.Hub or MenuScreen.Destination or MenuScreen.DestinationDetail or MenuScreen.Upgrades;
+    private void Ping(string label, System.Action onAck, string reject = null, bool post = true, float settleDelay = BellSignal.AckResolveDelay)
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send(label, onAck, reject, post, settleDelay);
+    }
+
+    private void PingRow(string label, System.Action onAck) => Ping(label.ToLowerInvariant(), onAck);
+
+    private static string Row(int number, string label) => $"{number} > Ping · {label}";
+
+    private static string Rows(params string[] labels)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < labels.Length; i++)
+            sb.Append(i > 0 ? "\n" : "").Append(Row(i + 1, labels[i]));
+        return sb.ToString();
+    }
+
+    private static string Rows(string[] labels, string[] values)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < labels.Length; i++)
+            sb.Append(i > 0 ? "\n" : "").Append(Row(i + 1, $"{labels[i]}: {values[i]}"));
+        return sb.ToString();
+    }
+
+    private void Confirm(ConfirmAction action, MenuScreen returnScreen, int index = -1)
+    {
+        _confirmAction = action;
+        _confirmIndex = index;
+        _returnScreen = returnScreen;
+        TransitionTo(MenuScreen.Confirm);
+    }
+
+    private void OpenLoad(MenuScreen returnScreen)
+    {
+        _loadReturn = returnScreen;
+        _loadPage = 0;
+        TransitionTo(MenuScreen.Load);
+    }
+
+    private void OpenSettings(MenuScreen returnScreen)
+    {
+        _settingsReturn = returnScreen;
+        ShowSettings();
+    }
+
+    private void StartNewGame()
+    {
+        _destinationIndex = 0;
+        BeginNewGame();
+    }
 
     private string SignalText() =>
-        !ShowsSignal ? "" : _screen == MenuScreen.DestinationDetail ? BellSignal.Text(1) : BellSignal.Text();
+        _screen == MenuScreen.DestinationDetail ? BellSignal.Text(1) : BellSignal.Text();
 
     private bool HasBack() => _screen is not (MenuScreen.Main or MenuScreen.Death);
 
@@ -453,7 +482,7 @@ public partial class GUIMenu
         else
             result = "The dive party is lost.\n" +
                      (Dive.LastCargo > 0 ? $"Lost {Trade.Format(Dive.LastCargo)} in cargo.\n\n" : "\n");
-        return result + "1 > Next Dive\n2 > Load\n3 > Main Menu";
+        return result + Rows("Next Dive", "Load", "Main Menu");
     }
 
     private string BuildText()
@@ -467,7 +496,7 @@ public partial class GUIMenu
             MenuScreen.Destination => Header("Destinations") + RenderDestinations(),
             MenuScreen.DestinationDetail => Header(Destinations.All[_destinationDetailIndex].Name) + RenderDestinationDetail(),
             MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
-            MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
+            MenuScreen.Pause => Header("Pause") + RenderPause(),
             MenuScreen.Death => Header(Dive.Resolved && Dive.LastExtracted ? "Dive Complete" : "Game Over") + RenderDeath(),
             MenuScreen.Settings => Header("Settings") + RenderSettings(),
             MenuScreen.Display => Header("Display") + RenderDisplay(),
@@ -555,16 +584,14 @@ public partial class GUIMenu
         if (result == InputResult.Submitted)
         {
             string address = _joinHostInput.Text + ":" + _joinPortInput.Text;
-            if (!Server.TryParseAddress(address, out _, out _))
+            bool valid = Server.TryParseAddress(address, out _, out _);
+            Ping($"join {address}", () =>
             {
-                ShowToast("Invalid address");
-                return;
-            }
-            Audio.PlaySFX(SfxID.Text);
-            Settings.Inst.LastJoinAddress = address;
-            Settings.Save();
-            _ = new CoroutineTask(Server.StartClient(address));
-            Show(false);
+                Settings.Inst.LastJoinAddress = address;
+                Settings.Save();
+                _ = new CoroutineTask(Server.StartClient(address));
+                Show(false);
+            }, valid ? null : "That address is not valid.");
             return;
         }
         if (result == InputResult.Changed) RenderNoScroll();
@@ -577,6 +604,12 @@ public partial class GUIMenu
         ShowToast($"Copied '{ip}' to your clipboard");
     }
 
+    private string RenderMain() => Rows("Begin", "Settings", "Quit Game");
+
+    private string RenderPause() =>
+        Rows("Save", "Load", "Settings", "Quit to Menu") +
+        (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n" + Row(5, "Copy IP Address") : "");
+
     private string RenderJoin()
     {
         string ipLine = (_joinFocus == 0 ? "> " : "  ") + "IP: " + _joinHostInput.Render(_joinFocus == 0 ? '|' : '\0');
@@ -587,11 +620,10 @@ public partial class GUIMenu
     private void BuyUpgrade(bool bell, int level, int max, int cost)
     {
         if (level >= max) return;
-        Audio.PlaySFX(SfxID.Text);
         string reject = Save.Inst.CanAfford(cost) ? null : bell
             ? "You do not have enough credit for the bell armor."
             : "You do not have enough credit for a bigger ship.";
-        BellSignal.Send(bell ? "bell armor" : "ship", () =>
+        Ping(bell ? "bell armor" : "ship", () =>
         {
             bool bought = bell ? Save.Inst.TryBuyBellArmor() : Save.Inst.TryBuyShip();
             if (bought)
@@ -600,127 +632,65 @@ public partial class GUIMenu
                 Ship.RebuildHub();
             }
             Render();
-        }, reject, post: true);
+        }, reject);
     }
 
-    private string RenderHost()
-    {
-        string options = HasExistingRun
-            ? "1 > Continue\n2 > New Game\n3 > Load\n4 > Join"
-            : "1 > New\n2 > Load\n3 > Join";
-        string copy = HasExistingRun ? "5 > Copy IP Address" : "4 > Copy IP Address";
-        return options + "\n\nIP: " + Server.HostEndpoint() + "\n" + copy;
-    }
+    private string RenderHost() =>
+        Rows(HasExistingRun ? new[] { "Continue", "New Game", "Load", "Join" } : new[] { "New Game", "Load", "Join" }) +
+        "\n\nIP: " + Server.HostEndpoint() + "\n" + Row(HasExistingRun ? 5 : 4, "Copy IP Address");
 
     private string RenderTerminal() => World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
 
-    private static string RenderMain() =>
-        "1 > Ping · Begin\n" +
-        "2 > Ping · Settings\n" +
-        "3 > Ping · Quit Game";
+    private static string RenderHubTerminal() => Rows("Land", "Destination", "Upgrades", "Call Collection Bell");
 
-    private void PingBegin()
+    private static readonly string DiveTerminalOptions = Rows("Call Collection Bell", "Extraction");
+
+    private static string RenderDiveTerminal()
     {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("begin", () => TransitionTo(MenuScreen.Host), post: true);
-    }
-
-    private void PingSettings()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("settings", () => { _settingsReturn = MenuScreen.Main; ShowSettings(); });
-    }
-
-    private void PingQuit()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("quit game", () => _ = new CoroutineTask(Quit()), post: true);
-    }
-
-    private static string RenderHubTerminal() =>
-        "1 > Ping · Land\n" +
-        "2 > Ping · Destination\n" +
-        "3 > Ping · Upgrades\n" +
-        "4 > Ping · Call Collection Bell";
-
-    private string RenderDiveTerminal()
-    {
-        const string options = "1 > Ping · Call Collection Bell\n2 > Ping · Extraction";
-        if (!CollectionBell.HasBell) return options;
+        if (!CollectionBell.HasBell) return DiveTerminalOptions;
 
         string hold = $"\n\nCollection bell out · {Trade.Format(Dive.Cargo)} in its hold";
         float countdown = CollectionBell.Countdown;
         if (countdown > 0f) hold += $" · {Mathf.CeilToInt(countdown)}s";
-        return options + hold;
+        return DiveTerminalOptions + hold;
     }
 
     private void SelectHubTerminal(int n)
     {
         if (n == 1) PingLanding();
-        else if (n == 2) PingDestination();
-        else if (n == 3) PingUpgrades();
+        else if (n == 2) Ping("destination", () => TransitionTo(MenuScreen.Destination), post: false);
+        else if (n == 3) Ping("upgrades", () => TransitionTo(MenuScreen.Upgrades), post: false);
         else if (n == 4) PingCollectionBell();
     }
 
     private void SelectDiveTerminal(int n)
     {
         if (n == 1) PingCollectionBell();
-        else if (n == 2) PingExtraction();
+        else if (n == 2) Ping("extraction", () => { Show(false); Dive.Leave(); }, settleDelay: ExtractionSettleDelay);
     }
 
     private void PingLanding()
     {
         Destination destination = Destinations.All[_destinationIndex];
         if (!Save.Inst.IsUnlocked(destination)) { ShowLocked(destination); return; }
-        Audio.PlaySFX(SfxID.Text);
         string reject = Save.Inst.CanAfford(destination.Cost) ? null : $"You do not have enough credit to land on {destination.Name}.";
         int index = _destinationIndex;
-        BellSignal.Send($"land {destination.Name}", () => Land(index), reject, post: true);
+        Ping($"land {destination.Name}", () => Land(index), reject);
     }
 
-    private void PingDestination()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("destination", () => TransitionTo(MenuScreen.Destination));
-    }
-
-    private void PingUpgrades()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("upgrades", () => TransitionTo(MenuScreen.Upgrades));
-    }
-
-    private void PingCollectionBell()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        if (CollectionBell.HasBell)
-        {
-            ShowToast("A collection bell is already out.");
-            return;
-        }
-        BellSignal.Send("call collection bell", () =>
+    private void PingCollectionBell() =>
+        Ping("call collection bell", () =>
         {
             CollectionBell.Call();
             ShowToast("Collection bell called.");
-        }, post: true);
-    }
-
-    private void PingExtraction()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("extraction", () =>
-        {
-            Show(false);
-            Dive.Leave();
-        }, post: true, settleDelay: ExtractionSettleDelay);
-    }
+        }, CollectionBell.HasBell ? "A collection bell is already out." : null);
 
     private string RenderUpgrades() =>
         UpgradeRow(1, "Bell armor", Save.Inst.BellArmor, Save.MaxBellArmor, Save.Inst.BellArmorCost) +
         UpgradeRow(2, $"Ship {Ship.Side}x{Ship.Side}", Save.Inst.ShipLevel, Ship.MaxLevel, Save.Inst.ShipCost);
 
     private static string UpgradeRow(int number, string label, int level, int max, int cost) =>
-        $"{number} > {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
+        Row(number, $"{label} ({level}/{max}): {UpgradeCost(level >= max, cost)}") + "\n";
 
     private static int NthUnlockedDestination(int ordinal)
     {
@@ -741,7 +711,7 @@ public partial class GUIMenu
         {
             Destination destination = Destinations.All[i];
             if (!Save.Inst.IsUnlocked(destination)) continue;
-            sb.Append($"{number++} > {(i == _destinationIndex ? "* " : "")}{destination.Name} · {destination.CurrentWeather}\n");
+            sb.Append(Row(number++, $"{(i == _destinationIndex ? "* " : "")}{destination.Name} · {destination.CurrentWeather}")).Append('\n');
         }
         return sb.ToString();
     }
@@ -751,7 +721,7 @@ public partial class GUIMenu
         Destination destination = Destinations.All[_destinationDetailIndex];
         return $"{destination.Difficulty} · {destination.CurrentWeather} · {Trade.Format(destination.Cost)}\n" +
                destination.Flavor + "\n\n" +
-               "1 > Travel";
+               Row(1, "Travel");
     }
 
     private void PickDestination(int index)
@@ -762,24 +732,21 @@ public partial class GUIMenu
             ShowLocked(destination);
             return;
         }
-        Audio.PlaySFX(SfxID.Text);
         string reject = index == _destinationIndex ? $"You are already at {destination.Name}."
             : !Save.Inst.CanAfford(destination.Cost) ? $"You do not have enough credit to travel to {destination.Name}."
             : null;
-        BellSignal.Send($"travel {destination.Name}", () =>
+        Ping($"travel {destination.Name}", () =>
         {
             _destinationIndex = index;
             TransitionTo(MenuScreen.Destination);
-        }, reject, post: true);
+        }, reject);
     }
 
     private void ShowLocked(Destination destination)
     {
         Audio.PlaySFX(SfxID.Text);
-        _confirmAction = ConfirmAction.Locked;
         _confirmMessage = $"{destination.Name} is out of reach — {DestinationUnlocks.HintFor(destination.Unlock)}";
-        _returnScreen = _screen;
-        TransitionTo(MenuScreen.Confirm);
+        Confirm(ConfirmAction.Locked, _screen);
     }
 
     private static string UpgradeCost(bool maxed, int cost) =>
@@ -856,31 +823,23 @@ public partial class GUIMenu
             int index = start + i;
             if (index >= Saves.Inst.List.Count) break;
             Save save = Saves.Inst.List[index];
-            sb.Append($"{i + 1} > Day {save.day} ({save.PlayerCount} players)\n");
+            sb.Append(Row(i + 1, $"Day {save.day} ({save.PlayerCount} players)")).Append('\n');
         }
         return sb.ToString();
     }
 
     private string RenderConfirm()
     {
-        if (_confirmAction == ConfirmAction.NewGame)
-            return "Start a brand new game?\n1 > Yes\n2 > No";
-        if (_confirmAction == ConfirmAction.Save)
-            return "Save the game?\n1 > Yes\n2 > No";
-        if (_confirmAction == ConfirmAction.Load)
+        if (_confirmAction == ConfirmAction.Locked) return _confirmMessage;
+        string question = _confirmAction switch
         {
-            Save save = Saves.Inst.List[_confirmIndex];
-            return $"Load Day {save.day}?\n1 > Yes\n2 > No";
-        }
-        if (_confirmAction == ConfirmAction.Keybind)
-        {
-            var (label, _) = KeybindList[_keybindIndex];
-            string conflict = FindKeybindConflict(_pendingKeybind);
-            return $"\"{_pendingKeybind}\" is already bound to {conflict}.\nOverwrite {label}? \n1 > Yes\n2 > No";
-        }
-        if (_confirmAction == ConfirmAction.Locked)
-            return _confirmMessage;
-        return "";
+            ConfirmAction.NewGame => "Start a brand new game?",
+            ConfirmAction.Save => "Save the game?",
+            ConfirmAction.Load => $"Load Day {Saves.Inst.List[_confirmIndex].day}?",
+            ConfirmAction.Keybind => $"\"{_pendingKeybind}\" is already bound to {FindKeybindConflict(_pendingKeybind)}.\nOverwrite {KeybindList[_keybindIndex].Label}?",
+            _ => null
+        };
+        return question == null ? "" : question + "\n" + Rows("Yes", "No");
     }
 
     private static IEnumerator Quit()

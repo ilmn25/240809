@@ -38,12 +38,12 @@ public partial class GUIMenu
             int index = start + i;
             if (index >= KeybindList.Length) break;
             var (label, getKey) = KeybindList[index];
-            sb.Append($"{i + 1} > {label}: {getKey().Primary}\n");
+            sb.Append(Row(i + 1, $"{label}: {getKey().Primary}")).Append('\n');
         }
         if (start > 0)
-            sb.Append("\n9 > prev");
+            sb.Append('\n').Append(Row(9, "prev"));
         if (start + 8 < KeybindList.Length)
-            sb.Append("\n0 > next");
+            sb.Append('\n').Append(Row(0, "next"));
         return sb.ToString();
     }
 
@@ -55,30 +55,28 @@ public partial class GUIMenu
 
     private void HandleKeybindSelect(int n)
     {
-        if (n == 9 && _keybindPage > 0)
+        if (n == 9 && _keybindPage > 0) PingPage(-1);
+        else if (n == 0 && _keybindPage * 8 + 8 < KeybindList.Length) PingPage(1);
+        else if (n >= 1 && n <= 8)
         {
-            Audio.PlaySFX(SfxID.Text);
-            _keybindPage--;
-            RenderNoScroll();
-            return;
-        }
-        if (n == 0 && _keybindPage * 8 + 8 < KeybindList.Length)
-        {
-            Audio.PlaySFX(SfxID.Text);
-            _keybindPage++;
-            RenderNoScroll();
-            return;
-        }
-        int index = _keybindPage * 8 + (n - 1);
-        if (n >= 1 && n <= 8 && index < KeybindList.Length)
-        {
-            Audio.PlaySFX(SfxID.Text);
-            _keybindIndex = index;
-            _rebinding = true;
-            _screen = MenuScreen.Keybind;
-            RenderNoScroll();
+            int index = _keybindPage * 8 + (n - 1);
+            if (index < KeybindList.Length) PingRebind(index);
         }
     }
+
+    private void PingPage(int step) => Ping(step < 0 ? "previous page" : "next page", () =>
+    {
+        _keybindPage += step;
+        RenderNoScroll();
+    }, post: false);
+
+    private void PingRebind(int index) => Ping($"rebind {KeybindList[index].Label.ToLowerInvariant()}", () =>
+    {
+        _keybindIndex = index;
+        _rebinding = true;
+        _screen = MenuScreen.Keybind;
+        RenderNoScroll();
+    }, post: false);
 
     private void ApplyKeybind(KeyCode key)
     {

@@ -14,7 +14,7 @@ public static class BellSignal
     private const float RateCooldown = 4f;
     private const float MinLatency = 0.7f;
     private const float MaxLatency = 2.4f;
-    private const float AckResolveDelay = 0.4f;
+    public const float AckResolveDelay = 0.4f;
     private const float TimeoutDelay = 1.2f;
     private const float MinDrift = 2.5f;
     private const float MaxDrift = 5.5f;

@@ -295,11 +295,15 @@ terrain/scatter/mobs/weather/sieges; `Weather`, `Environment.Cycle`, `Siege`, `W
 `Save.Inst.current == GenType.Ship`). A run starts here (`BeginNewGame` > `new Save(GenType.Ship)`), so New Game starts a fresh company. Host menu shows `Continue` (loads the newest `Saves.Inst.List` entry) before New Game/Load when a save exists, and New Game then confirms (`ConfirmAction.NewGame`). Intermission on a new game shows a randomly generated archived past-dive report (`DiveRecord.Generate`) via `Dialogue.ShowEventChain`; it is requested explicitly: `BeginNewGame` → `Server.StartHost(newGame: true)` → `Scene.LoadWorld(newGame)` → `Scene.Start(playIntro, newGame)` → `Intermission.Start(..., newGame)`; load/continue pass false. `Server.StartHost` assigns `id` via `SaveGameNow` immediately, so it must not be inferred from `id == null`. After the first hub landing (`Intermission.Play`, `newGame && World.IsHub`) the host spawns a `BroadcastBell` (`Game/BroadcastBell.cs`; `BroadcastBellMachine` / `BroadcastBellInfo : StructureInfo`) at `Ship.Layout.BroadcastBellCell` (opposite side of the pad from the collection bell): it hovers for `DropDelay` 3 s before the 0.9 s drop, waits `SpeechStartDelay` 1.4 s after landing, barks its `Instructions` one per `LineStarts` (line read time + `LineGap` 1.2 s) via `FloatingText.Say` in corporate manual tone, then ascends and destroys itself. Phase lives on the info and is synced by `BellSync`; `Dive.Launch` calls `Dive.PullUpBells()` so a dive started mid-broadcast retracts it. It is excluded from ship capture.
 `DivingBellMachine` opens `GUIMenu.OpenTerminal`; in the hub that is the `Terminal` screen (Land /
 Destination / Upgrades, with Bell armor and Ship rows in the `Upgrades` submenu; `Destination` and `Upgrades` return
-to `Hub` on ESC). All menu screens render through `GUIMenu.RenderLive` in one order: `BuildText()` content,
-then `ESC > Back` (`HasBack`), then the signal block on screens where `ShowsSignal` is true (`Main`/`Hub`/`Destination`
-full, `DestinationDetail` one log line), then any toast. The main menu (`MORIMORI`) is the same ping console: `1 > Ping · Begin`
-(POST `begin`), `2 > Ping · Settings` (GET `settings`), `3 > Ping · Quit Game` (POST `quit game`); `ShowMain` resets `BellSignal` so a
-return to the menu starts with a clean log. Host/Pause/Load/Confirm screens stay plain (no ping, no signal block). Choosing a destination row opens `DestinationDetail`, `1 > Travel`
+to `Hub` on ESC). Every menu screen is the same ping console: rows render as `N > Ping · Label` through `GUIMenu.Row`/`Rows`, and every
+numbered option (Main, Host, Hub, Destination, DestinationDetail, Upgrades, Pause, Settings, Display/Audio/Gameplay,
+Keybinds, Load, Confirm, Death; plus Enter on Join and the key captured on the Keybind screen) dispatches through one helper
+`GUIMenu.Ping(label, onAck, reject, post, settleDelay)` = `Audio.PlaySFX(Text)` + `BellSignal.Send`; mutations are POST, pure
+screen fetches/navigation are GET, and `reject` sentences log `400 Invalid Request`. Only ESC (`Back`) and the Join text
+cursor stay immediate. All screens render through `GUIMenu.RenderLive` in one order: `BuildText()` content, then `ESC > Back`
+(`HasBack`, absent on Main/Death), then the signal block (`BellSignal.Text()`, one log line on `DestinationDetail`), then any
+toast; `BellSignal.Update` is ticked from `GUIMain.UpdateMenu` so it also resolves outside gameplay, and `ShowMain` resets
+`BellSignal` for a clean log. Choosing a destination row opens `DestinationDetail`, `1 > Travel`
 pings (`travel · <destination>`, 429 when unaffordable) then selects it, and upgrades (`1 > Bell armor` / `2 > Ship`)
 are bought immediately — neither has a confirmation screen (`ConfirmAction` only covers Save / Load /
 Keybind / NewGame / Locked); `Upgrades` also shows the signal block because buying is a ping; bank/quota/days live in the bottom-right `GUISiege` HUD (`SiegeHud.Text` +
