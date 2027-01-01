@@ -210,6 +210,7 @@ public static class Dive
         QuotaMissed = quotaMissed;
         if (quotaMissed)
         {
+            BarkModule.QuotaFailed();
             if (World.IsHub)
                 Scene.DiveOutDeath(DiveRecord.GenerateRun(_reportDay, _reportProgress, _reportQuota, _reportCredit));
             else

@@ -137,6 +137,7 @@ public class BroadcastBellMachine : SummonBellMachine
             Bell.Verdict = Save.Inst.QuotaProgress >= Save.Inst.Quota
                 ? BroadcastBellVerdict.Met
                 : BroadcastBellVerdict.Unmet;
+            if (Bell.Verdict == BroadcastBellVerdict.Met) Save.Inst.CompleteDay();
             BroadcastState();
             return;
         }
@@ -200,6 +201,7 @@ public class BroadcastBellMachine : SummonBellMachine
         string line = met ? QuotaMetLine : QuotaUnmetLine;
         _verdictEnd = PhaseTime + LineReadTime(line);
         Bark(line, met ? BarkColor : BarkModule.WarnColor);
+        if (met) BarkModule.QuotaMet();
     }
 
     private void UpdateSpeech()

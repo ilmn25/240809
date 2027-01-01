@@ -21,6 +21,27 @@ public class BarkModule : DynamicModule
         "My boots weren't made for this.", "Not a soul for miles.",
     };
 
+    private static readonly string[] HubChatter =
+    {
+        "All dressed up and nowhere to dig.",
+        "This platform gets smaller every day.",
+        "Waiting on a bell. Story of my life.",
+        "Somebody should sweep this deck.",
+        "Next dive can't come soon enough.",
+    };
+
+    private static readonly string[] QuotaMetLines =
+    {
+        "We did it! Quota's met!", "That's the quota. We keep our jobs.",
+        "Quota filled. Finally.", "Ha! Not fired today.",
+    };
+
+    private static readonly string[] QuotaFailedLines =
+    {
+        "No, no, no... that was the deadline.", "The quota... we didn't make it.",
+        "Ahhh! The company's going to fire us!", "That's it. We're done for.",
+    };
+
     private static readonly string[] PlayerHungry =
     {
         "I'm getting hungry.", "My stomach's growling.", "I could eat a whole boar.",
@@ -193,7 +214,7 @@ public class BarkModule : DynamicModule
         if (Time.time >= _chatterAt)
         {
             _chatterAt = Time.time + Random.Range(45f, 90f);
-            Say(_chatter);
+            Say(Info is PlayerInfo && World.IsHub ? HubChatter : _chatter);
         }
 
         if (Info.Health < _lastHealth) OnHurt();
@@ -207,7 +228,7 @@ public class BarkModule : DynamicModule
 
     private void UpdateWeather()
     {
-        if (Weather.Current == _weather) return;
+        if (World.IsHub || Weather.Current == _weather) return;
         _weather = Weather.Current;
         if (Time.time < _weatherAt) return;
         string[] pool = Weather.Lightning ? PlayerStorm
@@ -229,6 +250,12 @@ public class BarkModule : DynamicModule
 
     public static void OnLanding() =>
         Notify(LandingLines[Random.Range(0, LandingLines.Length)], WarnColor);
+
+    public static void QuotaMet() =>
+        Notify(QuotaMetLines[Random.Range(0, QuotaMetLines.Length)], WarnColor);
+
+    public static void QuotaFailed() =>
+        Notify(QuotaFailedLines[Random.Range(0, QuotaFailedLines.Length)], SiegeWarnColor);
 
     private void UpdateNeeds(PlayerInfo player)
     {
