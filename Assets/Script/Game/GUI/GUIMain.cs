@@ -243,11 +243,12 @@ public static class GUIMain
 
         static string Tint(string text, string hex) => $"<color={hex}>{text}</color>";
 
-        static void UpdateSiegeText()
+        bool panelsVisible = !Scene.Busy && (!GUIMenu.Showing || GUIMenu.TerminalShowing);
+
+        void UpdateSiegeText()
         {
-            bool show = !GUIMenu.Showing || GUIMenu.TerminalShowing;
-            string siege = show ? SiegeHud.Text() : "";
-            string status = show ? SiegeHud.Status() : "";
+            string siege = panelsVisible ? SiegeHud.Text() : "";
+            string status = panelsVisible ? SiegeHud.Status() : "";
             string text = siege.Length > 0 && status.Length > 0 ? siege + "\n\n" + status
                         : siege.Length > 0 ? siege
                         : status;
@@ -257,10 +258,9 @@ public static class GUIMain
 
         UpdateSiegeText();
 
-        static void UpdateBellText()
+        void UpdateBellText()
         {
-            bool show = !GUIMenu.Showing || GUIMenu.TerminalShowing;
-            string bell = show ? BellHud.Text() : "";
+            string bell = panelsVisible ? BellHud.Text() : "";
             Main.GUIBell.gameObject.SetActive(bell.Length > 0);
             Main.GUIBell.text = bell;
         }
@@ -548,14 +548,14 @@ public static class GUIMain
         }
     }
 
-    /// <summary>Keeps the HUD visible only while the controlled player is alive.
-    /// Central source of truth: covers death, revival, and swapping between
-    /// alive/dead characters from one place.</summary>
+    /// <summary>Keeps the HUD visible only while the controlled player is alive and
+    /// gameplay is running (not mid-transition). Central source of truth: covers death,
+    /// revival, and swapping between alive/dead characters from one place.</summary>
     public static void SyncHudVisibility()
     {
         bool alive = Main.PlayerInfo != null && !Main.PlayerInfo.Destroyed &&
                      Main.PlayerInfo.PlayerStatus != PlayerStatus.Incapacitated;
-        Show(alive && !HudHidden && !Dialogue.Showing);
+        Show(alive && !HudHidden && !Dialogue.Showing && Main.InGameplay && !Scene.Busy);
     }
     public static IEnumerator Scale(bool show, float duration, GameObject target, float scale, float easeSpeed = 0.5f)
     { 

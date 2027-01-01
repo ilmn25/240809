@@ -347,7 +347,7 @@ public static class FloatingText
 
     private static void DrawLandmarks(GUIStyle style)
     {
-        if (Main.SceneMode != SceneMode.Game || Intermission.Blocking || Scene.Busy || Main.PlayerInfo == null) return;
+        if (!LabelsEnabled || Main.PlayerInfo == null) return;
 
         foreach (Landmark landmark in LandmarkCache.Values)
         {

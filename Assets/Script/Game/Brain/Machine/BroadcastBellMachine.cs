@@ -29,7 +29,6 @@ public class BroadcastBellMachine : SummonBellMachine
     private const float SpeechStartDelay = 1.4f;
     private const float LineGap = 1.2f;
     private const float QuotaBellDropGap = 1.5f;
-    private const float QuotaWarningSeconds = 10f;
     private const float VerdictDelaySeconds = 4f;
 
     private static readonly Color BarkColor = new Color(1f, 0.86f, 0.45f);
@@ -60,11 +59,18 @@ public class BroadcastBellMachine : SummonBellMachine
 
     private const string QuotaMetLine = "Quota met. Your employment record survives. Proceed to the landing.";
     private const string QuotaUnmetLine = "Quota unmet. Your employment is terminated.";
-    private const string QuotaWarningLine = "Ten seconds. The collection bells are leaving.";
+
+    private static readonly (float Seconds, string Line)[] QuotaCountdown =
+    {
+        (45f, "Forty-five seconds."),
+        (30f, "Thirty seconds. Load the collection bells."),
+        (15f, "Fifteen seconds."),
+        (10f, "Ten seconds. The collection bells are leaving."),
+    };
 
     private int _lineIndex = -1;
     private int _quotaBellsDropped;
-    private bool _quotaWarningSpoken;
+    private int _quotaCountdownIndex;
     private bool _verdictSpoken;
     private float _verdictAt = -1f;
     private float _verdictEnd;
@@ -167,7 +173,7 @@ public class BroadcastBellMachine : SummonBellMachine
         base.LateUpdate();
         if (Phase != BellDropPhase.Landed) return;
         UpdateSpeech();
-        UpdateQuotaWarning();
+        UpdateQuotaCountdown();
         UpdateVerdictSpeech();
     }
 
@@ -177,20 +183,24 @@ public class BroadcastBellMachine : SummonBellMachine
         if (phase != BellDropPhase.Landed) return;
         _lineIndex = -1;
         _quotaBellsDropped = 0;
-        _quotaWarningSpoken = false;
+        _quotaCountdownIndex = 0;
         _verdictSpoken = false;
         _verdictAt = -1f;
         _verdictEnd = 0f;
     }
 
-    private void UpdateQuotaWarning()
+    private void UpdateQuotaCountdown()
     {
-        if (Bell.Script != BroadcastBellScript.QuotaDeadline || _quotaWarningSpoken) return;
+        if (Bell.Script != BroadcastBellScript.QuotaDeadline) return;
         if (!CollectionBell.HasQuotaDeadlineBell) return;
         float remaining = CollectionBell.Countdown;
-        if (remaining <= 0f || remaining > QuotaWarningSeconds) return;
-        _quotaWarningSpoken = true;
-        Bark(QuotaWarningLine, BarkColor);
+        if (remaining <= 0f) return;
+        while (_quotaCountdownIndex < QuotaCountdown.Length &&
+               remaining <= QuotaCountdown[_quotaCountdownIndex].Seconds)
+        {
+            Bark(QuotaCountdown[_quotaCountdownIndex].Line, BarkColor);
+            _quotaCountdownIndex++;
+        }
     }
 
     private void UpdateVerdictSpeech()
