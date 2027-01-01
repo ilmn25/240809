@@ -16,13 +16,13 @@ public class StargazerMachine : TravellerNPCMachine
     protected override void Interact(PlayerInfo payer)
     {
         Dictionary<string, Dialogue> options = new Dictionary<string, Dialogue>();
-        if (Save.Inst != null && Save.Inst.Has(MoonUnlock.Stargazer))
+        if (Save.Inst != null && Save.Inst.Has(DestinationUnlock.Stargazer))
         {
-            options["Ask about the far moons"] = Line("\"You already carry the light of Lantern Reef. Keep it dry.\"");
+            options["Ask about the far destinations"] = Line("\"You already carry the light of Lantern Reef. Keep it dry.\"");
         }
         else
         {
-            options["Ask about the far moons"] = new Dialogue
+            options["Ask about the far destinations"] = new Dialogue
             {
                 Text = "\"Longest night, lowest tide. A reef rises where no chart says it should — a lantern in the black.\"\n\nThe stargazer presses a folded chart into your hand.",
                 Sprite = Portrait,
@@ -37,7 +37,7 @@ public class StargazerMachine : TravellerNPCMachine
     private void Reveal()
     {
         if (Save.Inst == null) return;
-        Save.Inst.Unlock(MoonUnlock.Stargazer);
+        Save.Inst.Unlock(DestinationUnlock.Stargazer);
         Audio.PlaySFX(SfxID.Notification, transform.position);
     }
 }

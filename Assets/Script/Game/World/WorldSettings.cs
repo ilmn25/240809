@@ -1,8 +1,8 @@
 /// <summary>How much surface scatter the generator places: trees, plants, mushrooms,
 /// rock piles, loose items and the rare structures that ride the same roll.</summary>
-public enum WorldDensity { Normal = 0, Sparse = 1, Lush = 2 }
+public enum WorldDensity { Standard = 0, Sparse = 1, Lush = 2 }
 
-/// <summary>Moon loot density applied to worldgen scatter rolls.</summary>
+/// <summary>Destination loot density applied to worldgen scatter rolls.</summary>
 public static class WorldSettings
 {
     public static float Scale(this WorldDensity density) => density switch

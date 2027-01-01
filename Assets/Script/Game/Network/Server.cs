@@ -221,7 +221,7 @@ public static class Server
         Scene.Busy = false;
         World.UnloadWorld();
 
-        if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.None;
+        if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.Clear;
         Environment.Snap(EnvironmentType.DayOvercast);
         _disconnecting = false;
 

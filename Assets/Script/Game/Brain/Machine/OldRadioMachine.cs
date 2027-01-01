@@ -10,7 +10,7 @@ public class OldRadioMachine : FurnitureMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (Dialogue.Showing) return;
-        bool fresh = Save.Inst != null && Save.Inst.Unlock(MoonUnlock.Radio);
+        bool fresh = Save.Inst != null && Save.Inst.Unlock(DestinationUnlock.Radio);
         Dialogue.Target = new Dialogue
         {
             Text = fresh

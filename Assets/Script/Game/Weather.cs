@@ -6,14 +6,13 @@ using Random = UnityEngine.Random;
 [Flags]
 public enum WeatherPhenomena
 {
-    None = 0,
+    Clear = 0,
     Rain = 1 << 0,
     Snow = 1 << 1,
     Leaf = 1 << 2,
     Lightning = 1 << 3,
     Wind = 1 << 4,
     StrongWind = 1 << 5,
-    Clear = None,
     Storm = Rain | Lightning | Wind,
 }
 
@@ -33,7 +32,7 @@ public static class Weather
 
     private static WeatherPhenomena _applied = (WeatherPhenomena)(-1);
 
-    public static WeatherPhenomena Current => Save.Inst != null ? Save.Inst.phenomena : WeatherPhenomena.None;
+    public static WeatherPhenomena Current => Save.Inst != null ? Save.Inst.phenomena : WeatherPhenomena.Clear;
     public static bool Rain => Has(WeatherPhenomena.Rain);
     public static bool Snow => Has(WeatherPhenomena.Snow);
     public static bool Leaf => Has(WeatherPhenomena.Leaf);

@@ -22,6 +22,7 @@ public class SkeletonMachine : HarvestableMachine
     public static void SpawnRemains(Vector3 position, Storage inventory)
     {
         NavMap.TryFindOpenSpot(Vector3Int.FloorToInt(position), BodyFindRadius, out Vector3Int bodyCell);
+        bodyCell = NavMap.DropToGround(bodyCell);
         Entity.Spawn(ID.Skeleton, bodyCell);
 
         // The body cell is now semi-solid, so the nearest open spot is a neighbouring

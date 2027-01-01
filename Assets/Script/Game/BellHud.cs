@@ -13,9 +13,8 @@ public static class BellHud
 
         Save save = Save.Inst;
         DivingBellInfo bell = Dive.InDive ? Dive.Bell : null;
-        bool bellAlive = bell != null && !bell.Destroyed;
-        float bellMax = bellAlive ? bell.MaxHealth : Save.BellHealthFor(save.BellArmor);
-        float bellHealth = bellAlive ? bell.Health : bellMax;
+        float bellMax = bell != null ? bell.MaxHealth : Save.BellHealthFor(save.BellArmor);
+        float bellHealth = bell == null ? bellMax : bell.Destroyed ? 0f : bell.Health;
 
         string text = $"<color={Dim}>BELL</color> {AsciiBar.Of(bellMax > 0f ? bellHealth / bellMax : 0f, BarCells)} {Mathf.CeilToInt(bellHealth)}/{Mathf.CeilToInt(bellMax)}";
 

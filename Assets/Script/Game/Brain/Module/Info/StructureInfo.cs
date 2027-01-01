@@ -198,7 +198,13 @@ public class StructureInfo : Info
             }
         }
         if (Health <= 0)
-        { 
+        {
+            if (AbsorbLethalDamage(info))
+            {
+                Health = 0f;
+                EntitySync.BroadcastStructureHealth(this);
+                return;
+            }
             if (info == Main.PlayerInfo)
             {
                 ScreenShake.Kill();
@@ -241,6 +247,7 @@ public class StructureInfo : Info
 
     public virtual void OnHit(MobInfo info) { }
     public virtual void OnDestroy(MobInfo info) { }
+    public virtual bool AbsorbLethalDamage(MobInfo info) => false;
 
     public void ApplyEnvironmentalDamage(int damage, bool crit = false, MobInfo attacker = null, bool ignoreNatural = false)
     {

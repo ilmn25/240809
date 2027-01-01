@@ -186,7 +186,7 @@ public partial class Item
         AddStructureDefinition(ID.Generator, new Dictionary<ID, int> { { ID.Steel, 4 }, { ID.Lead, 3 }, { ID.Glass, 2 } }, 200, description: "Powers structures within a 9-block radius.");
         AddStructureDefinition(ID.OwlStatue, new Dictionary<ID, int> { { ID.Gravel, 6 } }, 100, description: "A stone owl statue that serves as the Guide's home — right-click to offer flowers for a permanent upgrade.");
         AddStructureDefinition(ID.DivingBell, null, 500, furniture: true, description: "The diving bell and ship terminal. Call a collection bell from it to send cargo up.");
-        AddStructureDefinition(ID.CollectionBell, null, 500, furniture: true, description: "The collection bell. Fill it with loot and it hauls back up to be extracted.");
+        AddStructureDefinition(ID.CollectionBell, null, 500, furniture: true, description: "The collection bell. Fill it with loot and it hauls back up to the ship.");
         AddStructureDefinition(ID.BroadcastBell, null, 500, furniture: true, description: "A company broadcast bell. It speaks only when addressed.");
         AddStructureDefinition(ID.CrashedBell, null, 500, description: "A crashed collection bell, half-buried where it fell. Something in its logging wheel still remembers the deep.");
         AddStructureDefinition(ID.ChickenNest, new Dictionary<ID, int> { { ID.Wood, 4 }, { ID.Sticks, 4 } }, 100, description: "A nest where chickens roost. Keeps a rooster, hens and a chick around it.");

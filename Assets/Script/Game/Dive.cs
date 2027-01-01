@@ -4,9 +4,9 @@ using UnityEngine;
 public static class Dive
 {
     public const int BaseQuota = 1000;
-    public const float DiveExtractionFeeRate = 0.25f;
-    public const float HubExtractionFeeRate = 0.10f;
-    public const string ExtractionFeeName = "Extraction fee";
+    public const float DiveBankFeeRate = 0.25f;
+    public const float CriticalPenaltyRate = 0.5f;
+    public const float HubBankFeeRate = 0.10f;
 
     public static DivingBellInfo Bell;
     public static bool Resolved;
@@ -21,36 +21,17 @@ public static class Dive
     /// <summary>Banked quota progress plus unbanked collection-bell cargo while the dive is unresolved.</summary>
     public static int QuotaProgress => Save.Inst == null ? 0
         : Save.Inst.QuotaProgress + (!Resolved ? Cargo : 0);
-    public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay && !Raid.Active;
+    public static bool CanLeave => InDive && Bell != null && !Resolved && Main.InGameplay;
 
-    public static float ExtractionFeeRate => InDive ? DiveExtractionFeeRate : HubExtractionFeeRate;
-    public static int ExtractionFeePercent => Mathf.RoundToInt(ExtractionFeeRate * 100f);
-    public static int ExtractionFee => Mathf.RoundToInt(Cargo * ExtractionFeeRate);
-    public static int ExtractValue => Cargo - ExtractionFee;
+    public static float BankFeeRate => InDive ? DiveBankFeeRate : HubBankFeeRate;
+    public static int BankFee => Mathf.RoundToInt(Cargo * BankFeeRate);
+    public static int BankValue => Cargo - BankFee;
 
-    /// <summary>Banks the collection bell's cargo at the terminal, skimming the extraction fee.</summary>
-    public static int Extract()
-    {
-        if (Cargo <= 0) return 0;
-        int payout = ExtractValue;
-        if (CollectionBell.Current?.Machine is CollectionBellMachine bell) bell.Shake();
-        if (Helper.IsHost()) BankExtracted();
-        else Intents.Send(IntentKind.ExtractCargo, 0);
-        return payout;
-    }
-
-    /// <summary>Host side of <see cref="Extract"/>, relayed from a client intent.</summary>
-    public static void ServerExtract()
-    {
-        if (CollectionBell.Current?.Machine is CollectionBellMachine bell) bell.Shake();
-        BankExtracted();
-    }
-
-    /// <summary>Host: banks the collection bell's cargo minus the extraction fee and empties it.</summary>
-    public static int BankExtracted()
+    /// <summary>Host: banks the collection bell's cargo minus the bank fee and empties it.</summary>
+    public static int BankCargo(float penaltyRate = 0f)
     {
         if (Cargo <= 0 || Save.Inst == null) return 0;
-        int payout = ExtractValue;
+        int payout = Mathf.RoundToInt(BankValue * (1f - Mathf.Clamp01(penaltyRate)));
         ClearCargo();
         Save.Inst.Bank(payout);
         return payout;
@@ -76,7 +57,7 @@ public static class Dive
         QuotaMissed = false;
     }
 
-    /// <summary>Extract: banks the cargo and ends the landing.</summary>
+    /// <summary>Extraction: banks the cargo and ends the landing.</summary>
     public static void Leave()
     {
         if (!CanLeave) return;
@@ -97,24 +78,31 @@ public static class Dive
         Resolve(false);
     }
 
-    /// <summary>Host: leaves the ship hub for the chosen moon on a freshly generated dive world.</summary>
-    public static void Launch(Moon moon)
+    /// <summary>Bell destroyed: leaves the dive as an extraction but docks a penalty from the payout.</summary>
+    public static void CriticalFailure()
+    {
+        if (!InDive) return;
+        if (Helper.IsHost()) Resolve(true, CriticalPenaltyRate);
+    }
+
+    /// <summary>Host: leaves the ship hub for the chosen destination on a freshly generated dive world.</summary>
+    public static void Launch(Destination destination)
     {
         if (Scene.Busy || !Helper.IsHost() || !World.IsHub || Save.Inst == null) return;
-        if (!Save.Inst.IsUnlocked(moon)) return;
-        if (!Save.Inst.CanAfford(moon.Cost)) return;
+        if (!Save.Inst.IsUnlocked(destination)) return;
+        if (!Save.Inst.CanAfford(destination.Cost)) return;
 
-        Save.Inst.Spend(moon.Cost);
+        Save.Inst.Spend(destination.Cost);
         Save save = Save.Inst;
-        save.SetMoon(moon);
-        Weather.Set(moon.Weathers[UnityEngine.Random.Range(0, moon.Weathers.Length)]);
+        save.SetDestination(destination);
+        Weather.Set(destination.CurrentWeather);
         Saves.SaveGameNow();
         if (Bell?.Machine is DivingBellMachine bellMachine) bellMachine.StartChainShuffle();
         PullUpBells();
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }
 
-    private static void Resolve(bool extracted)
+    private static void Resolve(bool extracted, float penaltyRate = 0f)
     {
         if (Resolved) return;
 
@@ -125,7 +113,7 @@ public static class Dive
         if (Helper.IsHost() && Save.Inst != null)
         {
             Ship.Capture();
-            if (extracted) payout = BankExtracted();
+            if (extracted) payout = BankCargo(penaltyRate);
             quotaMissed = Save.Inst.CompleteDay();
         }
         if (quotaMissed)
@@ -139,7 +127,6 @@ public static class Dive
 
     private static void PullUpBells()
     {
-        CollectionBell.PullUp();
         BroadcastBell.PullUp();
     }
 
@@ -192,7 +179,7 @@ public static class Dive
         BarkModule.Notify(extracted
             ? $"Extracted {Trade.Format(cargo)}. Banked."
             : "The party was lost. Cargo lost.", BarkModule.WarnColor);
-        if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.None;
+        if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.Clear;
         ReturnToHub();
     }
 }

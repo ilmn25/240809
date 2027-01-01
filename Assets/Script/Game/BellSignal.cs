@@ -15,6 +15,7 @@ public static class BellSignal
     private const float MinLatency = 0.7f;
     private const float MaxLatency = 2.4f;
     private const float AckResolveDelay = 0.4f;
+    private const float TimeoutDelay = 1.2f;
     private const float MinDrift = 2.5f;
     private const float MaxDrift = 5.5f;
     private const float BaseSuccess = 0.25f;
@@ -35,12 +36,18 @@ public static class BellSignal
     private static float _rateLimitedUntil;
     private static float _ackAt;
     private static float _resolveAt;
+    private static float _pendingAt;
+    private static string _pendingLine;
     private static string _label;
     private static Action _onAck;
     private static bool _inFlight;
     private static bool _acked;
+    private static bool _post;
+    private static int _queueAhead;
+    private static float _settleDelay = AckResolveDelay;
 
-    public static int Version { get; private set; }
+    public static event Action Changed;
+
     public static bool RateLimited => Time.time < _rateLimitedUntil;
 
     public static void Reset()
@@ -53,17 +60,29 @@ public static class BellSignal
         _rateLimitedUntil = 0f;
         _ackAt = 0f;
         _resolveAt = 0f;
+        _pendingAt = 0f;
+        _pendingLine = null;
         _label = null;
         _onAck = null;
         _inFlight = false;
         _acked = false;
-        Version++;
+        _post = false;
+        _queueAhead = 0;
+        _settleDelay = AckResolveDelay;
+        Changed?.Invoke();
     }
 
     public static void Update()
     {
         float now = Time.time;
         if (now >= _nextDriftAt) Drift(now);
+
+        if (_pendingAt > 0f && now >= _pendingAt)
+        {
+            _pendingAt = 0f;
+            AddLog(_pendingLine);
+            _pendingLine = null;
+        }
 
         if (_acked)
         {
@@ -72,7 +91,6 @@ public static class BellSignal
             _inFlight = false;
             Action onAck = _onAck;
             _onAck = null;
-            AddLog($"<color={Good}>{_label} · accepted</color>");
             onAck?.Invoke();
             return;
         }
@@ -83,23 +101,26 @@ public static class BellSignal
 
     public static void Cancel()
     {
+        _pendingAt = 0f;
+        _pendingLine = null;
         if (!_inFlight && !_acked) return;
         _inFlight = false;
         _acked = false;
         _label = null;
         _onAck = null;
-        AddLog($"<color={Dim}>cancelled · queue {_queue - 1}</color>");
+        AddLog($"<color={Dim}>499 Client Closed Request · The request was cancelled.</color>");
     }
 
-    public static void Send(string label, Action onAck)
+    public static void Send(string label, Action onAck, string reject = null, bool post = false, float settleDelay = AckResolveDelay)
     {
         float now = Time.time;
         int queue = _queue;
+        Log.Clear();
         SentAt.RemoveAll(t => now - t > PingWindow);
 
         if (now < _rateLimitedUntil)
         {
-            AddLog($"<color={Bad}>429 rate limited · queue {queue} · wait {Mathf.CeilToInt(_rateLimitedUntil - now)}s</color>");
+            AddLog($"<color={Bad}>429 Too Many Requests · Queue {queue} is busy, retry in {Mathf.CeilToInt((_rateLimitedUntil - now) * 1000f)}ms.</color>");
             return;
         }
 
@@ -109,13 +130,20 @@ public static class BellSignal
             _rateLimitedUntil = now + RateCooldown;
             _nextDriftAt = _rateLimitedUntil;
             _bars = 1;
-            AddLog($"<color={Bad}>429 rate limited · queue {queue} · throttled {Mathf.CeilToInt(RateCooldown)}s</color>");
+            AddLog($"<color={Bad}>429 Too Many Requests · Too many pings, throttled for {Mathf.CeilToInt(RateCooldown * 1000f)}ms.</color>");
+            return;
+        }
+
+        if (reject != null)
+        {
+            _pendingAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
+            _pendingLine = $"<color={Bad}>400 Invalid Request · {reject}</color>";
             return;
         }
 
         if (_inFlight || _acked)
         {
-            AddLog($"<color={Warn}>409 busy · queue {queue} · ping {queue - 1} still open</color>");
+            AddLog($"<color={Warn}>409 Conflict · A previous ping is still open.</color>");
             return;
         }
 
@@ -124,24 +152,23 @@ public static class BellSignal
         _onAck = onAck;
         _inFlight = true;
         _acked = false;
+        _post = post;
+        _queueAhead = post ? UnityEngine.Random.Range(1, 4) : 0;
+        _settleDelay = settleDelay;
         _ackAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
-        AddLog($"<color={Dim}>> ping {queue} · {label}</color>");
+        AddLog($"<color={Warn}>{(post ? "POST" : "GET")} {label} ({Mathf.RoundToInt((_ackAt - now) * 1000f)}ms)</color>");
     }
 
-    public static string Text()
+    public static string Text(int logLines = LogLines)
     {
-        var sb = new StringBuilder();
-        sb.Append($"<color={Dim}>SIGNAL</color> {Bar()}");
-        sb.Append($" <color={Dim}>{_bars}/{MaxBars}</color>");
-        if (RateLimited)
-            sb.Append($" <color={Bad}>RATE LIMITED {Mathf.CeilToInt(_rateLimitedUntil - Time.time)}s</color>");
-        else if (_inFlight || _acked)
-            sb.Append($" <color={Warn}>CALLING · QUEUE {_queue - 1}</color>");
-        foreach (string line in Log) sb.Append('\n').Append(line);
+        var sb = new StringBuilder(Header());
+        for (int i = Mathf.Max(0, Log.Count - logLines); i < Log.Count; i++) sb.Append('\n').Append(Log[i]);
         return sb.ToString();
     }
 
-    public static string Hud() => $"<color={Dim}>SIGNAL</color> {Bar()} <color={Dim}>{_bars}/{MaxBars}</color>";
+    public static string Hud() => Header();
+
+    private static string Header() => $"<color={Dim}>SIGNAL</color> {Bar()} <color={Dim}>{_bars}/{MaxBars}</color>";
 
     private static float LatencyScale => (MaxBars + 1 - _bars) / 3f;
 
@@ -159,12 +186,11 @@ public static class BellSignal
         next = Mathf.Clamp(next, 1, MaxBars);
         if (next == _bars) return;
         _bars = next;
-        Version++;
+        Changed?.Invoke();
     }
 
     private static void Resolve(float now)
     {
-        int queue = _queue - 1;
         if (UnityEngine.Random.value > BaseSuccess + SuccessPerBar * _bars)
         {
             _inFlight = false;
@@ -172,21 +198,24 @@ public static class BellSignal
             _onAck = null;
             _bars = Mathf.Max(1, _bars - 1);
             _nextDriftAt = now + MinDrift;
-            AddLog(UnityEngine.Random.value < 0.5f
-                ? $"<color={Bad}>timeout · queue {queue} · no answer</color>"
-                : $"<color={Bad}>503 · queue {queue} · no carrier</color>");
+            _pendingAt = now + TimeoutDelay;
+            _pendingLine = UnityEngine.Random.value < 0.5f
+                ? $"<color={Bad}>504 Gateway Timeout · The response timed out.</color>"
+                : $"<color={Bad}>503 Service Unavailable · The server did not answer.</color>";
             return;
         }
         _acked = true;
-        _resolveAt = now + AckResolveDelay;
+        _resolveAt = now + _settleDelay;
         _bars = Mathf.Min(MaxBars, _bars + 1);
-        AddLog($"<color={Good}>200 ack · queue {queue} · link up</color>");
+        AddLog(_post
+            ? $"<color={Good}>200 OK · You are in queue {_queue - 1} with {_queueAhead} others ahead.</color>"
+            : $"<color={Good}>200 OK · Data package received.</color>");
     }
 
     private static void AddLog(string line)
     {
         Log.Add(line);
         if (Log.Count > LogLines) Log.RemoveAt(0);
-        Version++;
+        Changed?.Invoke();
     }
 }

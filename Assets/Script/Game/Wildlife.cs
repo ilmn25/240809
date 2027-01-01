@@ -96,7 +96,7 @@ public static class Wildlife
     private static bool CanSpawn(ID id)
     {
         if (!IsWorldEnemy(id)) return true;
-        if (!MoonEnemyPool.Allows(Save.Inst.Moon, id)) return false;
+        if (!DestinationEnemyPool.Allows(Save.Inst.Destination, id)) return false;
         if (Save.Inst.Difficulty == MobDifficulty.Peaceful || Siege.Active) return false;
         return id is ID.MaggotEgg or ID.Mole or ID.Undead or ID.TreeMimic or ID.FlowerMimic || Environment.IsNight(Save.Inst.weather);
     }

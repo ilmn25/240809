@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using Mirror;
+using TMPro;
 
 public class Console : MonoBehaviour
 {
@@ -20,7 +21,10 @@ public class Console : MonoBehaviour
     private static readonly List<string> _history = new ();
     private static int _historyIndex = -1;
 
-    private const int MaxSuggestionLine = 16;
+    private const int SuggestionColumns = 4;
+    private const int SuggestionPageSize = 16;
+    private const int SuggestionColumnGap = 2;
+    private const float DefaultMonoAdvanceEm = 0.75f;
     private static readonly string[] CommandNames =
     {
         "air", "carriage", "day", "delver", "edit", "flat", "fly", "fps", "horse",
@@ -183,7 +187,7 @@ public class Console : MonoBehaviour
             HideConsoleText();
         }
 
-        if (Input.GetKeyDown(KeyCode.F1))
+        if (Input.GetKeyDown(KeyCode.Slash))
         {
             IsTyping = true;
             _input = "";
@@ -257,25 +261,93 @@ public class Console : MonoBehaviour
         }
         if (matches.Count == 0) return "";
 
-        int start = 0;
-        if (matches.Count > MaxSuggestionLine && selected >= 0)
-        {
-            start = selected - MaxSuggestionLine / 2;
-            if (start < 0) start = 0;
-            if (start + MaxSuggestionLine > matches.Count) start = matches.Count - MaxSuggestionLine;
-        }
-        int end = Mathf.Min(matches.Count, start + MaxSuggestionLine);
+        int page = selected < 0 ? 0 : selected / SuggestionPageSize;
+        int start = page * SuggestionPageSize;
+        int end = Mathf.Min(matches.Count, start + SuggestionPageSize);
 
-        StringBuilder line = new StringBuilder();
-        for (int i = start; i < end; i++)
+        float monoEm = MonoAdvanceEm(matches, start, end);
+        int columns = FitSuggestionColumns(matches, start, end, monoEm);
+        string grid = BuildSuggestionGrid(matches, start, end, selected, columns, monoEm);
+        if (end < matches.Count) grid += "\n...";
+        return grid + "\n";
+    }
+
+    private static string BuildSuggestionGrid(List<string> matches, int start, int end, int selected, int columns, float monoEm)
+    {
+        int count = end - start;
+        columns = Mathf.Min(columns, count);
+        int rows = (count + columns - 1) / columns;
+        int[] widths = SuggestionColumnWidths(matches, start, end, columns);
+
+        StringBuilder grid = new StringBuilder();
+        grid.Append("<mspace=").Append(monoEm.ToString("0.###", CultureInfo.InvariantCulture)).Append("em>");
+        for (int row = 0; row < rows; row++)
         {
-            if (i > start) line.Append('\n');
-            if (i == selected) line.Append('[').Append(matches[i]).Append(']');
-            else line.Append(matches[i]);
+            if (row > 0) grid.Append('\n');
+            for (int column = 0; column < columns; column++)
+            {
+                int i = row * columns + column;
+                if (i >= count) break;
+                if (column > 0) grid.Append(' ', SuggestionColumnGap);
+                AppendSuggestionCell(grid, matches[start + i], start + i == selected, widths[column] + 2);
+            }
         }
-        if (end < matches.Count) line.Append("\n...");
-        line.Append('\n');
-        return line.ToString();
+        grid.Append("</mspace>");
+        return grid.ToString();
+    }
+
+    private static int[] SuggestionColumnWidths(List<string> matches, int start, int end, int columns)
+    {
+        int count = end - start;
+        int[] widths = new int[columns];
+        for (int i = 0; i < count; i++)
+        {
+            int column = i % columns;
+            widths[column] = Mathf.Max(widths[column], matches[start + i].Length);
+        }
+        return widths;
+    }
+
+    private static void AppendSuggestionCell(StringBuilder grid, string name, bool selected, int width)
+    {
+        if (selected) grid.Append('[').Append(name).Append(']');
+        else grid.Append(' ').Append(name).Append(' ');
+        grid.Append(' ', width - name.Length - 2);
+    }
+
+    private static int FitSuggestionColumns(List<string> matches, int start, int end, float monoEm)
+    {
+        int count = end - start;
+        int maxColumns = Mathf.Min(SuggestionColumns, count);
+        float charWidth = monoEm * Main.GUIConsole.fontSize;
+        float available = Main.GUIConsole.rectTransform.rect.width;
+        if (charWidth <= 0f || available <= 0f) return maxColumns;
+
+        int maxChars = Mathf.FloorToInt(available / charWidth) - 1;
+        for (int columns = maxColumns; columns > 1; columns--)
+        {
+            int[] widths = SuggestionColumnWidths(matches, start, end, columns);
+            int chars = SuggestionColumnGap * (columns - 1);
+            foreach (int width in widths) chars += width + 2;
+            if (chars <= maxChars) return columns;
+        }
+        return 1;
+    }
+
+    private static float MonoAdvanceEm(List<string> matches, int start, int end)
+    {
+        TMP_FontAsset font = Main.GUIConsole.font;
+        Dictionary<uint, TMP_Character> lookup = font != null ? font.characterLookupTable : null;
+        if (lookup == null) return DefaultMonoAdvanceEm;
+
+        float maxAdvance = 0f;
+        for (int i = start; i < end; i++)
+            foreach (char c in matches[i])
+                if (lookup.TryGetValue(c, out TMP_Character character))
+                    maxAdvance = Mathf.Max(maxAdvance, character.glyph.metrics.horizontalAdvance);
+
+        if (maxAdvance <= 0f) return DefaultMonoAdvanceEm;
+        return Mathf.Clamp(maxAdvance / font.faceInfo.pointSize, 0.25f, 1.5f);
     }
 
     private static void GetToken(string input, int cursorPos, out int start, out int end, out string[] previous, out string prefix)
@@ -403,7 +475,7 @@ public class Console : MonoBehaviour
         List<string> names = new List<string>();
         foreach (string name in Enum.GetNames(typeof(WeatherPhenomena)))
         {
-            if (name == nameof(WeatherPhenomena.None)) continue;
+            if (name == nameof(WeatherPhenomena.Clear)) continue;
             string lower = name.ToLowerInvariant();
             if (!names.Contains(lower)) names.Add(lower);
         }
@@ -564,7 +636,7 @@ public class Console : MonoBehaviour
             return;
         }
 
-        WeatherPhenomena phenomena = WeatherPhenomena.None;
+        WeatherPhenomena phenomena = WeatherPhenomena.Clear;
         for (int i = 1; i < _command.Length; i++)
         {
             if (string.IsNullOrWhiteSpace(_command[i])) continue;

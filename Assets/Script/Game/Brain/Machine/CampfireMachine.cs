@@ -35,14 +35,7 @@ public class CampfireMachine: CraftingMachine
             for (int i = 0; i < count; i++)
             {
                 if (!HealBuffer[i].TryGetComponent(out EntityMachine em)) continue;
-                if (em.Info is StructureInfo structure && structure is not BlockInfo)
-                {
-                    structure.Repair(1);
-                    continue;
-                }
-                if (em.Info is not DynamicInfo dynamicInfo) continue;
-                if (dynamicInfo.HitboxType == HitboxType.Enemy) continue;
-
+                if (em.Info is not DynamicInfo dynamicInfo || !dynamicInfo.IsNonHostile) continue;
                 em.GetModule<StatusEffectModule>()?.Apply(Cozy);
             }
         }

@@ -3,6 +3,10 @@
 [System.Serializable]
 public class DivingBellInfo : StructureInfo
 {
+    private const float WarningHealthFraction = 0.2f;
+
+    [System.NonSerialized] private bool _exploded;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -11,15 +15,53 @@ public class DivingBellInfo : StructureInfo
         threshold = 99;
     }
 
-    public override void OnDestroy(MobInfo info) => Dive.Fail();
+    public override void OnHit(MobInfo info)
+    {
+        if (Health > MaxHealth * WarningHealthFraction) return;
+        BarkModule.Alarm("The bell is giving out!");
+    }
+
+    public override bool AbsorbLethalDamage(MobInfo info)
+    {
+        if (!_exploded)
+        {
+            _exploded = true;
+            if (Machine is DivingBellMachine machine) machine.Burst();
+            Dive.CriticalFailure();
+        }
+        return true;
+    }
 }
 
 public class DivingBellMachine : BellMachine, IActionSecondaryInteract
 {
     private const float CheckInterval = 0.5f;
+    private const int BurstDamage = 200;
+    private const float BurstRadius = 5f;
+    private const float BurstShakeSpeed = 90f;
+    private const float BurstShakeStrength = 0.9f;
+    private const float BurstShakeDuration = 0.9f;
+    private const int BurstFireCount = 6;
+
+    private static readonly ExplosionProjectileInfo BurstBang = new ExplosionProjectileInfo
+    {
+        Damage = BurstDamage,
+        Sprite = ID.BulletProjectile,
+        Class = ProjectileClass.Magic,
+        Radius = BurstRadius,
+        EnvironmentOnly = true,
+        AffectsStructures = true,
+        AffectsBells = false,
+        BreaksBlocks = false,
+        ShakeSpeed = BurstShakeSpeed,
+        ShakeStrength = BurstShakeStrength,
+        ShakeDuration = BurstShakeDuration,
+    };
 
     protected override Color PointLightColor => new Color(0.66f, 0.58f, 0.5f);
     protected override Color SpotLightColor => Helper.GetColor(164, 164, 196);
+
+    private readonly MobInfo _burstSource = CreateProjectileSource(HitboxType.All);
 
     private DivingBellInfo BellInfo => (DivingBellInfo)Info;
     private float _checkTimer;
@@ -52,14 +94,26 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
         FloatingText.Say(Info, "*click*");
         SwingFromInteraction();
 
-        if (!World.IsHub && (Dive.Resolved || !Dive.CanLeave))
+        if (GUIMain.GUIMenu.TerminalShowing)
         {
-            BarkModule.Notify("Not during a raid. Wait for the break.", BarkModule.WarnColor);
+            GUIMain.GUIMenu.Show(false);
             return;
         }
+        if (!World.IsHub && (Dive.Resolved || !Dive.CanLeave)) return;
         if (GUIMain.GUIMenu.Showing) return;
         Audio.PlaySFX(SfxID.Text, transform.position);
         GUIMain.GUIMenu.OpenTerminal();
+    }
+
+    public void Burst()
+    {
+        Vector3 origin = transform.position + Vector3.up * 0.4f;
+        Projectile.Spawn(origin, origin + Vector3.forward, BurstBang, HitboxType.All, _burstSource);
+        for (int i = 0; i < BurstFireCount; i++)
+        {
+            Vector2 offset = Random.insideUnitCircle * BurstRadius * 0.5f;
+            Particle.Create(origin + new Vector3(offset.x, Random.Range(0f, 1.5f), offset.y), Particles.Fire, false);
+        }
     }
 
     public override void OnUpdate()
@@ -72,7 +126,6 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
         _checkTimer = 0f;
 
         bool partyDown = Save.Inst == null || !Save.Inst.players.Exists(p => !p.IsDelver && !p.Destroyed && p.Health > 0);
-        bool bellDead = BellInfo.Health <= 0f;
-        if (partyDown || bellDead) Dive.Fail();
+        if (partyDown) Dive.Fail();
     }
 }

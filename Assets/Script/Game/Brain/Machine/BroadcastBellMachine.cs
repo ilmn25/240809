@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [System.Serializable]
 public class BroadcastBellInfo : StructureInfo
@@ -29,10 +29,10 @@ public class BroadcastBellMachine : SummonBellMachine
     private static readonly string[] Instructions =
     {
         "Employee onboarding broadcast. This message is mandatory.",
-        "The diving bell is your terminal. Pick a moon. The bell lands with you.",
+        "The diving bell is your terminal. Pick a destination. The bell lands with you.",
         "At the diving bell, call a collection bell. Fill it with salvage, not coworkers.",
-        "It hauls up after sixty seconds, or when you extract. Extraction fee applies.",
-        "Between dives, call the collection bell. Load it. Extract before landing.",
+        "It hauls up on its own and banks the cargo at a fee.",
+        "Between dives, call the collection bell. Load it before it leaves.",
         "Unbanked cargo is not company property. Night belongs to hostile fauna.",
         "Meet quota before your days expire. Failure terminates your employment record.",
         "Try not to die. Replacements are expensive. You are not.",

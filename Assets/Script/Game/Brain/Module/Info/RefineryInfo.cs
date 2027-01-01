@@ -3,9 +3,9 @@ using System;
 /// <summary>Smelts relics down into credit. Drop a relic into its storage and it melts it
 /// down, paying out the relic's worth after a short time.</summary>
 [Serializable]
-public class ExtractionInfo : ConverterInfo
+public class RefineryInfo : ConverterInfo
 {
-    /// <summary>Relics the extractor melts down, paid out at the relic's worth.</summary>
+    /// <summary>Relics the refinery melts down, paid out at the relic's worth.</summary>
     private static readonly ID[] Accepted =
     {
         ID.PetrifiedDelver, ID.ThousandMenWedge, ID.StarCompass, ID.UnheardBell,

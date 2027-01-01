@@ -158,6 +158,15 @@ public class NavMap
         return false;
     }
 
+    /// <summary>Lowest air cell at or below <paramref name="cell"/> in its column, resting on the
+    /// first non-air cell underneath.</summary>
+    public static Vector3Int DropToGround(Vector3Int cell)
+    {
+        while (cell.y > 0 && IsAir(cell + Vector3Int.down))
+            cell += Vector3Int.down;
+        return cell;
+    }
+
     public static void Set(Vector3Int worldPosition, byte value)
     {
         if (_map == null || !World.IsInWorldBounds(worldPosition)) return;

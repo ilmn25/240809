@@ -4,8 +4,10 @@ using UnityEngine;
 
 public partial class GUIMenu
 {
-    private enum MenuScreen { Main, Host, Join, Hub, Moon, MoonDetail, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
-    private enum ConfirmAction { None, Save, Load, Keybind, Moon, BellArmor, Ship, NoFunds, Locked, NewGame }
+    private const float ExtractionSettleDelay = 2f;
+
+    private enum MenuScreen { Main, Host, Join, Hub, Destination, DestinationDetail, Upgrades, Pause, Settings, Display, Audio, Gameplay, Keybinds, Keybind, Load, Confirm, Death }
+    private enum ConfirmAction { None, Save, Load, Keybind, Locked, NewGame }
     private MenuScreen _screen = MenuScreen.Main;
     private int _loadPage;
     private bool _transitioning;
@@ -25,7 +27,17 @@ public partial class GUIMenu
     private bool _dying;
     public bool Showing { get; private set; }
 
+    public GUIMenu()
+    {
+        BellSignal.Changed += OnSignalChanged;
+    }
+
     public bool TerminalShowing => Showing && IsTerminalScreen;
+
+    private void OnSignalChanged()
+    {
+        if (Showing && !_transitioning && ShowsSignal) RenderLive();
+    }
 
     private static bool TerminalInReach()
     {
@@ -36,14 +48,13 @@ public partial class GUIMenu
 
     private bool IsTerminalScreen =>
         _screen == MenuScreen.Hub ||
-        _screen == MenuScreen.Moon ||
-        _screen == MenuScreen.MoonDetail ||
+        _screen == MenuScreen.Destination ||
+        _screen == MenuScreen.DestinationDetail ||
         _screen == MenuScreen.Upgrades ||
-        (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Moon || _returnScreen == MenuScreen.MoonDetail || _returnScreen == MenuScreen.Upgrades));
+        (_screen == MenuScreen.Confirm && (_returnScreen == MenuScreen.Hub || _returnScreen == MenuScreen.Destination || _returnScreen == MenuScreen.DestinationDetail || _returnScreen == MenuScreen.Upgrades));
 
-    private int _moonIndex;
-    private int _signalVersion = -1;
-    private int _moonDetailIndex;
+    private int _destinationIndex;
+    private int _destinationDetailIndex;
 
     public void Show(bool isShow)
     {
@@ -152,8 +163,6 @@ public partial class GUIMenu
             return;
         }
 
-        if (_screen == MenuScreen.Hub && BellSignal.Version != _signalVersion) RenderLive();
-
         if (_screen == MenuScreen.Join)
         {
             HandleJoinInput();
@@ -221,12 +230,12 @@ public partial class GUIMenu
             case MenuScreen.Hub:
                 Show(false);
                 break;
-            case MenuScreen.Moon:
+            case MenuScreen.Destination:
             case MenuScreen.Upgrades:
                 TransitionTo(MenuScreen.Hub);
                 break;
-            case MenuScreen.MoonDetail:
-                TransitionTo(MenuScreen.Moon);
+            case MenuScreen.DestinationDetail:
+                TransitionTo(MenuScreen.Destination);
                 break;
             case MenuScreen.Load:
                 TransitionTo(_loadReturn);
@@ -277,7 +286,7 @@ public partial class GUIMenu
                 }
                 else
                 {
-                    if (n == 1) { Audio.PlaySFX(SfxID.Text); _moonIndex = 0; BeginNewGame(); }
+                    if (n == 1) { Audio.PlaySFX(SfxID.Text); _destinationIndex = 0; BeginNewGame(); }
                     else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Host; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                     else if (n == 3) { Audio.PlaySFX(SfxID.Text); OpenJoin(); }
                     else if (n == 4) { Audio.PlaySFX(SfxID.Text); CopyHostAddress(); }
@@ -289,23 +298,24 @@ public partial class GUIMenu
                 else SelectDiveTerminal(n);
                 break;
 
-            case MenuScreen.Moon:
-                if (n >= 1 && n <= Moons.All.Length)
+            case MenuScreen.Destination:
+                if (n >= 1)
                 {
+                    int index = NthUnlockedDestination(n - 1);
+                    if (index < 0) break;
                     Audio.PlaySFX(SfxID.Text);
-                    _moonDetailIndex = n - 1;
-                    TransitionTo(MenuScreen.MoonDetail);
+                    _destinationDetailIndex = index;
+                    TransitionTo(MenuScreen.DestinationDetail);
                 }
                 break;
 
-            case MenuScreen.MoonDetail:
-                if (n == 1) PickMoon(_moonDetailIndex);
-                else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
+            case MenuScreen.DestinationDetail:
+                if (n == 1) PickDestination(_destinationDetailIndex);
                 break;
 
             case MenuScreen.Upgrades:
-                if (n == 1) ConfirmUpgrade(ConfirmAction.BellArmor, "Bell armor", Save.Inst.BellArmor, Save.MaxBellArmor, Save.Inst.BellArmorCost);
-                else if (n == 2) ConfirmUpgrade(ConfirmAction.Ship, $"Ship {Ship.Side}x{Ship.Side}", Save.Inst.ShipLevel, Ship.MaxLevel, Save.Inst.ShipCost);
+                if (n == 1) BuyUpgrade(true, Save.Inst.BellArmor, Save.MaxBellArmor, Save.Inst.BellArmorCost);
+                else if (n == 2) BuyUpgrade(false, Save.Inst.ShipLevel, Ship.MaxLevel, Save.Inst.ShipCost);
                 break;
 
             case MenuScreen.Pause:
@@ -321,7 +331,7 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Death:
-                if (n == 1) { Audio.PlaySFX(SfxID.Text); _moonIndex = 0; BeginNewGame(); }
+                if (n == 1) { Audio.PlaySFX(SfxID.Text); _destinationIndex = 0; BeginNewGame(); }
                 else if (n == 2) { Audio.PlaySFX(SfxID.Text); _loadReturn = MenuScreen.Death; _loadPage = 0; TransitionTo(MenuScreen.Load); }
                 else if (n == 3) { Audio.PlaySFX(SfxID.Text); _ = new CoroutineTask(QuitToMenu()); }
                 break;
@@ -388,32 +398,14 @@ public partial class GUIMenu
             _rebinding = false;
             ShowKeybinds();
         }
-        else if (_confirmAction == ConfirmAction.Moon)
-        {
-            _moonIndex = _confirmIndex;
-            TransitionTo(MenuScreen.Hub);
-        }
         else if (_confirmAction == ConfirmAction.NewGame)
         {
-            _moonIndex = 0;
+            _destinationIndex = 0;
             BeginNewGame();
         }
-        else if (_confirmAction == ConfirmAction.NoFunds || _confirmAction == ConfirmAction.Locked)
+        else if (_confirmAction == ConfirmAction.Locked)
         {
             TransitionTo(_returnScreen);
-        }
-        else if (_confirmAction == ConfirmAction.BellArmor || _confirmAction == ConfirmAction.Ship)
-        {
-            bool bought = _confirmAction == ConfirmAction.BellArmor
-                ? Save.Inst.TryBuyBellArmor()
-                : Save.Inst.TryBuyShip();
-            if (bought)
-            {
-                Saves.SaveGameNow();
-                Ship.RebuildHub();
-            }
-            _screen = _returnScreen;
-            Render();
         }
     }
 
@@ -434,20 +426,20 @@ public partial class GUIMenu
 
     private void RenderLive()
     {
-        _signalVersion = BellSignal.Version;
-        string back = HasBack() && _screen != MenuScreen.Hub ? "\n\nESC > Back" : "";
-        Main.GUIMenu.text = BuildText() + back + (_toast != null ? "\n\n" + _toast : "");
+        var sb = new StringBuilder(BuildText().TrimEnd('\n'));
+        if (HasBack()) sb.Append("\n\nESC > Back");
+        string signal = SignalText();
+        if (signal.Length > 0) sb.Append("\n\n").Append(signal);
+        if (_toast != null) sb.Append("\n\n").Append(_toast);
+        Main.GUIMenu.text = sb.ToString();
     }
 
-    private bool HasBack()
-    {
-        return _screen switch
-        {
-            MenuScreen.Main => false,
-            MenuScreen.Death => false,
-            _ => true,
-        };
-    }
+    private bool ShowsSignal => _screen is MenuScreen.Hub or MenuScreen.Destination or MenuScreen.DestinationDetail or MenuScreen.Upgrades;
+
+    private string SignalText() =>
+        !ShowsSignal ? "" : _screen == MenuScreen.DestinationDetail ? BellSignal.Text(1) : BellSignal.Text();
+
+    private bool HasBack() => _screen is not (MenuScreen.Main or MenuScreen.Death);
 
     private string RenderDeath()
     {
@@ -470,9 +462,9 @@ public partial class GUIMenu
             MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Settings\n3 > Quit Game",
             MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.Hub => Header("Terminal") + RenderTerminal() + "\n\nESC > Back\n\n" + BellSignal.Text(),
-            MenuScreen.Moon => Header("Moons") + RenderMoons(),
-            MenuScreen.MoonDetail => Header(Moons.All[_moonDetailIndex].Name) + RenderMoonDetail(),
+            MenuScreen.Hub => Header("Terminal") + RenderTerminal(),
+            MenuScreen.Destination => Header("Destinations") + RenderDestinations(),
+            MenuScreen.DestinationDetail => Header(Destinations.All[_destinationDetailIndex].Name) + RenderDestinationDetail(),
             MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
             MenuScreen.Pause => Header("Pause") + "1 > Save\n2 > Load\n3 > Settings\n4 > Quit to Menu" + (Mirror.NetworkServer.active ? "\n\nIP: " + Server.HostEndpoint() + "\n5 > Copy IP Address" : ""),
             MenuScreen.Death => Header(Dive.Resolved && Dive.LastExtracted ? "Dive Complete" : "Game Over") + RenderDeath(),
@@ -591,32 +583,23 @@ public partial class GUIMenu
         return ipLine + "\n" + portLine + "\n\nTab > Switch\nEnter > Join\nArrows > Move cursor\nBackspace > Erase";
     }
 
-    private void ConfirmUpgrade(ConfirmAction action, string label, int level, int max, int cost)
+    private void BuyUpgrade(bool bell, int level, int max, int cost)
     {
         if (level >= max) return;
-        if (!Save.Inst.CanAfford(cost)) { ShowNoFunds(label, cost); return; }
         Audio.PlaySFX(SfxID.Text);
-        _confirmAction = action;
-        _returnScreen = _screen;
-        TransitionTo(MenuScreen.Confirm);
-    }
-
-    private void UpgradeDetails(out string label, out int next, out int max, out int cost)
-    {
-        bool bell = _confirmAction == ConfirmAction.BellArmor;
-        label = bell ? "Bell armor" : $"Ship {Ship.Side}x{Ship.Side}";
-        next = (bell ? Save.Inst.BellArmor : Save.Inst.ShipLevel) + 1;
-        max = bell ? Save.MaxBellArmor : Ship.MaxLevel;
-        cost = bell ? Save.Inst.BellArmorCost : Save.Inst.ShipCost;
-    }
-
-    private void ShowNoFunds(string label, int cost)
-    {
-        Audio.PlaySFX(SfxID.Text);
-        _confirmAction = ConfirmAction.NoFunds;
-        _confirmMessage = $"You do not have the funds for {label} ({Trade.Format(cost)}).";
-        _returnScreen = _screen;
-        TransitionTo(MenuScreen.Confirm);
+        string reject = Save.Inst.CanAfford(cost) ? null : bell
+            ? "You do not have enough credit for the bell armor."
+            : "You do not have enough credit for a bigger ship.";
+        BellSignal.Send(bell ? "bell armor" : "ship", () =>
+        {
+            bool bought = bell ? Save.Inst.TryBuyBellArmor() : Save.Inst.TryBuyShip();
+            if (bought)
+            {
+                Saves.SaveGameNow();
+                Ship.RebuildHub();
+            }
+            Render();
+        }, reject, post: true);
     }
 
     private string RenderHost()
@@ -630,21 +613,11 @@ public partial class GUIMenu
 
     private string RenderTerminal() => World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
 
-    private string RenderHubTerminal()
-    {
-        Moon moon = Moons.All[_moonIndex];
-        string locked = Save.Inst.IsUnlocked(moon) ? "" : " (locked)";
-        string extract = "";
-        if (CollectionBell.HasBell)
-            extract = Dive.Cargo > 0
-                ? $"\n5 > Ping · Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)"
-                : "\n5 > Ping · Extract (bell empty)";
-        return "1 > Ping · Land\n" +
-               "2 > Moon: " + moon.Name + locked + "\n" +
-               "3 > Upgrades\n" +
-               "4 > Ping · Call Collection Bell" +
-               extract;
-    }
+    private static string RenderHubTerminal() =>
+        "1 > Ping · Land\n" +
+        "2 > Ping · Destination\n" +
+        "3 > Ping · Upgrades\n" +
+        "4 > Ping · Call Collection Bell";
 
     private string RenderDiveTerminal()
     {
@@ -660,10 +633,9 @@ public partial class GUIMenu
     private void SelectHubTerminal(int n)
     {
         if (n == 1) PingLanding();
-        else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
-        else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
+        else if (n == 2) PingDestination();
+        else if (n == 3) PingUpgrades();
         else if (n == 4) PingCollectionBell();
-        else if (n == 5) PingExtract();
     }
 
     private void SelectDiveTerminal(int n)
@@ -674,12 +646,24 @@ public partial class GUIMenu
 
     private void PingLanding()
     {
-        Moon moon = Moons.All[_moonIndex];
-        if (!Save.Inst.IsUnlocked(moon)) { ShowLocked(moon); return; }
-        if (!Save.Inst.CanAfford(moon.Cost)) { ShowNoFunds(moon.Name, moon.Cost); return; }
+        Destination destination = Destinations.All[_destinationIndex];
+        if (!Save.Inst.IsUnlocked(destination)) { ShowLocked(destination); return; }
         Audio.PlaySFX(SfxID.Text);
-        int index = _moonIndex;
-        BellSignal.Send($"land · {moon.Name}", () => Land(index));
+        string reject = Save.Inst.CanAfford(destination.Cost) ? null : $"You do not have enough credit to land on {destination.Name}.";
+        int index = _destinationIndex;
+        BellSignal.Send($"land {destination.Name}", () => Land(index), reject, post: true);
+    }
+
+    private void PingDestination()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("destination", () => TransitionTo(MenuScreen.Destination));
+    }
+
+    private void PingUpgrades()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        BellSignal.Send("upgrades", () => TransitionTo(MenuScreen.Upgrades));
     }
 
     private void PingCollectionBell()
@@ -692,25 +676,9 @@ public partial class GUIMenu
         }
         BellSignal.Send("call collection bell", () =>
         {
-            CollectionBell.CallExtract();
+            CollectionBell.Call();
             ShowToast("Collection bell called.");
-        });
-    }
-
-    private void PingExtract()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        if (!CollectionBell.HasBell)
-        {
-            ShowToast("No collection bell out.");
-            return;
-        }
-        if (Dive.Cargo <= 0)
-        {
-            ShowToast("The bell is empty.");
-            return;
-        }
-        BellSignal.Send($"extract {Trade.Format(Dive.ExtractValue)}", ExtractBell);
+        }, post: true);
     }
 
     private void PingExtraction()
@@ -720,20 +688,7 @@ public partial class GUIMenu
         {
             Show(false);
             Dive.Leave();
-        });
-    }
-
-    private void ExtractBell()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        if (Dive.Cargo <= 0)
-        {
-            ShowToast("The bell is empty.");
-            return;
-        }
-        int payout = Dive.Extract();
-        Saves.SaveGameNow();
-        ShowToast($"Extracted {Trade.Format(payout)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%).");
+        }, post: true, settleDelay: ExtractionSettleDelay);
     }
 
     private string RenderUpgrades() =>
@@ -743,74 +698,62 @@ public partial class GUIMenu
     private static string UpgradeRow(int number, string label, int level, int max, int cost) =>
         $"{number} > {label} ({level}/{max}): {UpgradeCost(level >= max, cost)}\n";
 
-    private string RenderMoons()
+    private static int NthUnlockedDestination(int ordinal)
+    {
+        int seen = 0;
+        for (int i = 0; i < Destinations.All.Length; i++)
+        {
+            if (!Save.Inst.IsUnlocked(Destinations.All[i])) continue;
+            if (seen++ == ordinal) return i;
+        }
+        return -1;
+    }
+
+    private string RenderDestinations()
     {
         var sb = new StringBuilder();
-        for (int i = 0; i < Moons.All.Length; i++)
+        int number = 1;
+        for (int i = 0; i < Destinations.All.Length; i++)
         {
-            Moon moon = Moons.All[i];
-            string cost = moon.Cost == 0 ? "free" : Trade.Format(moon.Cost);
-            string locked = Save.Inst.IsUnlocked(moon) ? "" : " · locked";
-            sb.Append($"{i + 1} > {(i == _moonIndex ? "* " : "")}{moon.Name} · {Trade.Colored(cost, Save.Inst.CanAfford(moon.Cost))} · {moon.Difficulty} · loot {moon.Loot.Label()}{locked}\n");
+            Destination destination = Destinations.All[i];
+            if (!Save.Inst.IsUnlocked(destination)) continue;
+            sb.Append($"{number++} > {(i == _destinationIndex ? "* " : "")}{destination.Name} · {destination.CurrentWeather}\n");
         }
         return sb.ToString();
     }
 
-    private string RenderMoonDetail()
+    private string RenderDestinationDetail()
     {
-        Moon moon = Moons.All[_moonDetailIndex];
-        bool unlocked = Save.Inst.IsUnlocked(moon);
-        var sb = new StringBuilder();
-        sb.Append(moon.Flavor).Append("\n\n");
-        sb.Append($"Difficulty: {moon.Difficulty}\n");
-        sb.Append($"Loot: {moon.Loot.Label()}\n");
-        var weather = new StringBuilder();
-        foreach (WeatherPhenomena w in moon.Weathers)
-        {
-            if (weather.Length > 0) weather.Append(" / ");
-            weather.Append(w == WeatherPhenomena.None ? "Clear" : w.ToString());
-        }
-        sb.Append($"Weather: {weather}\n");
-        var enemies = new StringBuilder();
-        foreach ((ID id, _) in MoonEnemyPool.For(moon))
-        {
-            if (enemies.Length > 0) enemies.Append(", ");
-            enemies.Append(Helper.ToDisplayName(id));
-        }
-        sb.Append($"Enemies: {enemies}\n");
-        sb.Append($"Travel: {(moon.Cost == 0 ? "free" : Trade.Format(moon.Cost))}\n");
-        if (!unlocked) sb.Append($"\nLocked — {MoonUnlocks.HintFor(moon.Unlock)}\n");
-        sb.Append('\n');
-        if (unlocked) sb.Append("1 > Travel\n");
-        sb.Append("2 > Back");
-        return sb.ToString();
+        Destination destination = Destinations.All[_destinationDetailIndex];
+        return $"{destination.Difficulty} · {destination.CurrentWeather} · {Trade.Format(destination.Cost)}\n" +
+               destination.Flavor + "\n\n" +
+               "1 > Travel";
     }
 
-    private void PickMoon(int index)
+    private void PickDestination(int index)
     {
-        Moon moon = Moons.All[index];
-        if (!Save.Inst.IsUnlocked(moon))
+        Destination destination = Destinations.All[index];
+        if (!Save.Inst.IsUnlocked(destination))
         {
-            ShowLocked(moon);
-            return;
-        }
-        if (!Save.Inst.CanAfford(moon.Cost))
-        {
-            ShowNoFunds(moon.Name, moon.Cost);
+            ShowLocked(destination);
             return;
         }
         Audio.PlaySFX(SfxID.Text);
-        _confirmAction = ConfirmAction.Moon;
-        _confirmIndex = index;
-        _returnScreen = MenuScreen.MoonDetail;
-        TransitionTo(MenuScreen.Confirm);
+        string reject = index == _destinationIndex ? $"You are already at {destination.Name}."
+            : !Save.Inst.CanAfford(destination.Cost) ? $"You do not have enough credit to travel to {destination.Name}."
+            : null;
+        BellSignal.Send($"travel {destination.Name}", () =>
+        {
+            _destinationIndex = index;
+            TransitionTo(MenuScreen.Destination);
+        }, reject, post: true);
     }
 
-    private void ShowLocked(Moon moon)
+    private void ShowLocked(Destination destination)
     {
         Audio.PlaySFX(SfxID.Text);
         _confirmAction = ConfirmAction.Locked;
-        _confirmMessage = $"{moon.Name} is out of reach — {MoonUnlocks.HintFor(moon.Unlock)}";
+        _confirmMessage = $"{destination.Name} is out of reach — {DestinationUnlocks.HintFor(destination.Unlock)}";
         _returnScreen = _screen;
         TransitionTo(MenuScreen.Confirm);
     }
@@ -821,16 +764,11 @@ public partial class GUIMenu
     private void Land(int index)
     {
         if (!Showing || !World.IsHub) return;
-        Moon moon = Moons.All[index];
-        _moonIndex = index;
-        if (!Save.Inst.IsUnlocked(moon))
+        Destination destination = Destinations.All[index];
+        _destinationIndex = index;
+        if (!Save.Inst.IsUnlocked(destination))
         {
-            ShowLocked(moon);
-            return;
-        }
-        if (!Save.Inst.CanAfford(moon.Cost))
-        {
-            ShowNoFunds(moon.Name, moon.Cost);
+            ShowLocked(destination);
             return;
         }
         StartDive(index);
@@ -839,13 +777,13 @@ public partial class GUIMenu
     private void StartDive(int index)
     {
         Show(false);
-        if (Helper.IsHost()) Dive.Launch(Moons.All[index]);
+        if (Helper.IsHost()) Dive.Launch(Destinations.All[index]);
         else Intents.Send(IntentKind.LaunchDive, index);
     }
 
     public void AutoStartNewGame()
     {
-        _moonIndex = 0;
+        _destinationIndex = 0;
         ScreenFade.FadeOut(0.3f);
         BeginNewGame();
         ResetToNeutral();
@@ -916,18 +854,8 @@ public partial class GUIMenu
             string conflict = FindKeybindConflict(_pendingKeybind);
             return $"\"{_pendingKeybind}\" is already bound to {conflict}.\nOverwrite {label}? \n1 > Yes\n2 > No";
         }
-        if (_confirmAction == ConfirmAction.Moon)
-        {
-            Moon moon = Moons.All[_confirmIndex];
-            return $"Travel to {moon.Name} for {Trade.Format(moon.Cost)}?\n1 > Yes\n2 > No";
-        }
-        if (_confirmAction is ConfirmAction.BellArmor or ConfirmAction.Ship)
-        {
-            UpgradeDetails(out string label, out int next, out int max, out int cost);
-            return $"Buy {label} ({next}/{max}) for {Trade.Format(cost)}?\n1 > Yes\n2 > No";
-        }
-        if (_confirmAction == ConfirmAction.NoFunds || _confirmAction == ConfirmAction.Locked)
-            return _confirmMessage + "\n1 > Back";
+        if (_confirmAction == ConfirmAction.Locked)
+            return _confirmMessage;
         return "";
     }
 

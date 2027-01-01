@@ -8,7 +8,7 @@ public class BookshelfMachine : FurnitureMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (Dialogue.Showing) return;
-        bool fresh = Save.Inst != null && Save.Inst.Unlock(MoonUnlock.Bookshelf);
+        bool fresh = Save.Inst != null && Save.Inst.Unlock(DestinationUnlock.Bookshelf);
         Dialogue.Target = new Dialogue
         {
             Text = fresh

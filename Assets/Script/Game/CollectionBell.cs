@@ -23,20 +23,15 @@ public static class CollectionBell
 
     public static void Reset() => Current = null;
 
-    public static void CallExtract()
+    public static void Call()
     {
-        if (Helper.IsHost()) HostCallExtract();
-        else Intents.Send(IntentKind.CallExtract, 0);
+        if (Helper.IsHost()) HostCall();
+        else Intents.Send(IntentKind.CallCollectionBell, 0);
     }
 
-    public static void ServerCallExtract() => HostCallExtract();
+    public static void ServerCall() => HostCall();
 
-    public static void PullUp()
-    {
-        if (Current?.Machine is CollectionBellMachine machine) machine.PullUp();
-    }
-
-    private static void HostCallExtract()
+    private static void HostCall()
     {
         if (HasBell) return;
         if (World.IsHub)

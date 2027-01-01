@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -31,7 +31,7 @@ public static class Environment
     private const float NewMoonChance = 0.1f;
     private const int CalmDays = 3;
     private const float BaseCycle = 245f;
-    private const float DuskLength = 15f;
+    private const float DuskLength = 30f;
 
     private static readonly Mood RainMood = new(
         Helper.GetColor(150, 158, 172), Helper.GetColor(58, 62, 72),

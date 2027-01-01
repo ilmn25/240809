@@ -40,12 +40,7 @@ public static class DiveRecord
 
     public static string[] Generate()
     {
-        Moon moon = Moons.All[Random.Range(0, Moons.All.Length)];
-        int crew = Random.Range(2, 6);
-        int hours = Random.Range(1, 13);
-        int minutes = Random.Range(0, 60);
-        int depth = Random.Range(80, 900);
-        int value = Random.Range(4, 80) * Item.ValueUnit;
+        Destination destination = Destinations.All[Random.Range(0, Destinations.All.Length)];
         string fate = Fates[Random.Range(0, Fates.Length)];
         string cause = Causes[Random.Range(0, Causes.Length)];
         string remark = Remarks[Random.Range(0, Remarks.Length)];
@@ -53,8 +48,8 @@ public static class DiveRecord
         return new[]
         {
             $"ARCHIVED DIVE RECORD // {Random.Range(1000, 10000)}",
-            $"Moon: {moon.Name}\nCrew: {crew} employees\nDuration: {hours}h {minutes:00}m\nMax depth: {depth} m",
-            $"Outcome: {fate}\nSalvage recovered: {Trade.Format(value)}\nCause code: {cause}",
+            $"Destination: {destination.Name}\nCrew: [REDACTED]\nDuration: [REDACTED]\nMax depth: [REDACTED]",
+            $"Outcome: {fate}\nSalvage recovered: [REDACTED]\nCause code: {cause}",
             remark,
         };
     }

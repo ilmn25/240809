@@ -5,7 +5,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 using Pool = System.Collections.Generic.List<(ID id, float weight)>;
 
-public enum MobDifficulty { Normal = 0, Peaceful = 1, Overwhelming = 2 }
+public enum MobDifficulty { Moderate = 0, Peaceful = 1, Overwhelming = 2 }
 
 public static class Siege
 {
@@ -191,7 +191,7 @@ public static class Siege
         }
 
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
-        Pool pool = MoonEnemyPool.For(Save.Inst.Moon);
+        Pool pool = DestinationEnemyPool.For(Save.Inst.Destination);
         int pack = Mathf.Min(4, 1 + Save.Inst.day / 3);
         for (int i = 0; i < pack; i++)
         {
@@ -265,10 +265,10 @@ public static class Siege
         float scale = Save.Inst.Difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
         float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
         int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.45f * Mathf.Sqrt(wave - 1)) * scale * party);
-        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, MoonEnemyPool.BossesFor(Save.Inst.Moon), BossWaveTimeout);
+        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, 1, DestinationEnemyPool.BossesFor(Save.Inst.Destination), BossWaveTimeout);
 
         float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
-        return new WaveRules(quota, interval, quota / 2, MoonEnemyPool.For(Save.Inst.Moon), WaveTimeout);
+        return new WaveRules(quota, interval, quota / 2, DestinationEnemyPool.For(Save.Inst.Destination), WaveTimeout);
     }
 
     private static int TierOf(int wave)

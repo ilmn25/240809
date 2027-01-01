@@ -84,10 +84,10 @@ public class Save
     public WeatherPhenomena phenomena;
     public float windDirection;
     [NonSerialized] public GenType current;
-    public int moonIndex;
-    public Moon Moon => Moons.All[moonIndex];
-    public MobDifficulty Difficulty => Moon.Difficulty;
-    public WorldDensity Density => Moon.Loot;
+    public int destinationIndex;
+    public Destination Destination => Destinations.All[destinationIndex];
+    public MobDifficulty Difficulty => Destination.Difficulty;
+    public WorldDensity Density => Destination.Loot;
     public QuestState quest = new();
     public List<PlayerInfo> players = new();
     /// <summary>Animal companions that trail the party and haul the wagon train. Kept apart
@@ -118,7 +118,7 @@ public class Save
     public int BellArmor;
     public int ShipLevel;
     public int QuotaProgress;
-    public MoonUnlock Unlocked;
+    public DestinationUnlock Unlocked;
 
     private int QuotaDay => day - 1;
     public int Quota => QuotaFor(QuotaDay / DaysPerQuota);
@@ -132,12 +132,12 @@ public class Save
 
     public bool CanAfford(int cost) => Credit >= cost;
 
-    public bool Has(MoonUnlock unlock) => (Unlocked & unlock) == unlock;
-    public bool IsUnlocked(Moon moon) => moon.Unlock == MoonUnlock.None || Has(moon.Unlock);
+    public bool Has(DestinationUnlock unlock) => (Unlocked & unlock) == unlock;
+    public bool IsUnlocked(Destination destination) => destination.Unlock == DestinationUnlock.None || Has(destination.Unlock);
 
-    public bool Unlock(MoonUnlock source)
+    public bool Unlock(DestinationUnlock source)
     {
-        if (source == MoonUnlock.None || Has(source)) return false;
+        if (source == DestinationUnlock.None || Has(source)) return false;
         Unlocked |= source;
         return true;
     }
@@ -221,7 +221,7 @@ public class Save
         return player;
     }
 
-    public void SetMoon(Moon moon) => moonIndex = Array.IndexOf(Moons.All, moon);
+    public void SetDestination(Destination destination) => destinationIndex = Array.IndexOf(Destinations.All, destination);
 }
 
 [Serializable]
