@@ -111,10 +111,11 @@ skips `PlayPlaceSwing`, and `Terraform.RemoveHeldItem` sets `PlayerMachine.Suppr
 `EquipSelectState` (neither animation plays on the hotbar tool).
 `Terraform.ClickConsumed` latches from a placement or marker cancel until the primary button is released;
 `Control.HandleAttack` and `PlayerMachine.OnUpdate` must honor it, otherwise the same click swings the
-tool that just defaulted back to the hotbar slot. `GUIPlayerList.ClickConsumed` is the same latch for the
-player-list status icon: cancelling a task hides the icon under the pointer, so the slot's hover guard
-drops while the button is still held, and `Control.HandleAttack`/`PlayerMachine.OnUpdate` must honor it
-too (the icon sits outside the slot's Panel rect, so nothing interactive remains under that pointer).
+tool that just defaulted back to the hotbar slot. Hover alone can't gate the attack: a GUI click can remove
+the widget under the pointer (the player-list status icon vanishes when the task is cancelled, and it sits
+outside the slot's Panel rect), so the hover guard drops while the button is still held. `Control.PrimaryOnUi`
+latches the press itself (`ActionPrimary.KeyDown()` while `GUIMain.IsHover`/`PointerOverInteractiveUI()`) for
+the whole hold; `Control.HandleAttack` and `PlayerMachine.OnUpdate` must honor it.
 Player-placed structures (`Terraform.SpawnStructure` / `Intents.PlaceStructure`) set
 `StructureInfo.PlayerBuilt`; `PlayerMachine.IsResourceJob` rejects `PlayerBuilt` so allies never
 take player-built structures as mining/chopping work orders (worldgen and mining markers stay jobs).

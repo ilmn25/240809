@@ -17,9 +17,11 @@ public class Control
     public static Transform MouseTarget;
     public static int MouseLayer;
     public static bool HoverInteract;
+    public static bool PrimaryOnUi => _primaryOnUi;
     public static bool HoverEntity;
     private static Transform _dialogueSource;
     private static Transform _pendingInteract;
+    private static bool _primaryOnUi;
     
     public readonly ControlKey Inv = new (KeyCode.F3);
     public readonly ControlKey SwapChar = new (KeyCode.Tab);
@@ -149,6 +151,9 @@ public class Control
     
     public static void Update()
     {
+        if (Inst.ActionPrimary.KeyDown()) _primaryOnUi = GUIMain.IsHover || GUIMain.PointerOverInteractiveUI();
+        else if (!Inst.ActionPrimary.Key()) _primaryOnUi = false;
+
         HoverInteract = false;
         HoverEntity = false;
         FloatingText.SetHover(null);
@@ -209,7 +214,7 @@ public class Control
     private static void HandleAttack()
     {
         if (!Inst.ActionPrimary.KeyDown() || GUIMain.IsHover || GUIMain.PointerOverInteractiveUI() || GUIMain.CursorActive) return;
-        if (ConstructionPalette.Placing || Terraform.ClickConsumed || GUIPlayerList.ClickConsumed) return;
+        if (ConstructionPalette.Placing || Terraform.ClickConsumed || PrimaryOnUi) return;
         if (Main.PlayerInfo?.CanAttack != true) return;
         if (Main.PlayerInfo.Machine is not EntityMachine em) return;
         if (!Helper.IsHost() && !PlayerSync.CanLocalClientControl(Main.PlayerInfo.uid)) return;
