@@ -13,7 +13,7 @@ public class SheepMachine : AnimalMachine
             SpeedGround = 5,
             SpeedAir = 5,
             PathAir = 3,
-            DistAttack = 5,    // how close the player must be before the flock flees
+            DistAttack = 3,    // how close the player must be before the flock flees
             DistAlert = 14,    // how far a sheep will follow its flockmates
             DistFollow = 2.5f, // herd spacing: how tight the flock clusters together
             DistEscape = 40,
