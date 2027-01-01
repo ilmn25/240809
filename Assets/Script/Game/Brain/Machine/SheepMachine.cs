@@ -10,8 +10,8 @@ public class SheepMachine : AnimalMachine
         return new SheepInfo()
         {
             HealthMax = 32,
-            SpeedGround = 6,
-            SpeedAir = 6,
+            SpeedGround = 5,
+            SpeedAir = 5,
             PathAir = 3,
             DistAttack = 5,    // how close the player must be before the flock flees
             DistAlert = 14,    // how far a sheep will follow its flockmates

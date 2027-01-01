@@ -11,10 +11,10 @@ public static class BellSignal
     private const int PingLimit = 3;
     private const float PingWindow = 5f;
     private const float RateCooldown = 4f;
-    private const float MinLatency = 0.7f;
-    private const float MaxLatency = 2.4f;
-    public const float AckResolveDelay = 0.4f;
-    private const float TimeoutDelay = 1.2f;
+    private const float MinLatency = 0.3f;
+    private const float MaxLatency = 1.1f;
+    public const float AckResolveDelay = 0.2f;
+    private const float TimeoutDelay = 0.6f;
     private const float MinDrift = 2.5f;
     private const float MaxDrift = 5.5f;
     private const float BaseSuccess = 0.25f;
