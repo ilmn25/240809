@@ -11,7 +11,7 @@ public static class Siege
 {
     static Siege() => EnemyInfo.Killed += OnEnemyKilled;
 
-    private const float BaseSpawnInterval = 1.6f;
+    private const float BaseSpawnInterval = 4f;
     private const int BaseQuota = 6;
     private const int BossInterval = 5;
     private const float PartyQuotaPerPlayer = 0.4f;
