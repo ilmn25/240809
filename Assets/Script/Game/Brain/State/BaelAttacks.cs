@@ -10,7 +10,7 @@ class BaelHellfire : MobState
 
     private static readonly RangedProjectileInfo Bolt = new RangedProjectileInfo
     {
-        Damage = 6,
+        Damage = 4,
         Knockback = 6,
         CritChance = 10,
         Radius = 0.3f,
@@ -81,7 +81,7 @@ class BaelCharge : MobState
 
     private static readonly ProjectileInfo Trample = new ContactDamageProjectileInfo
     {
-        Damage = 10,
+        Damage = 6,
         Knockback = 12,
         CritChance = 10,
         Radius = 0.9f,
@@ -156,7 +156,7 @@ class BaelNova : MobState
 
     private static readonly ProjectileInfo Shockwave = new ContactDamageProjectileInfo
     {
-        Damage = 14,
+        Damage = 8,
         Knockback = 16,
         CritChance = 5,
         Radius = 3.2f,

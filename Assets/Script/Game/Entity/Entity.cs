@@ -639,7 +639,7 @@ public class Entity
                         () => new EnemyInfo
                         {
                                 Boss = true, KnockBackResistance = 0.2f,
-                                HealthMax = 360, DistAttack = 2, DistAlert = 30, DistDisengage = 30,
+                                HealthMax = 540, DistAttack = 2, DistAlert = 30, DistDisengage = 30,
                                 DistRoam = 5, SpeedGround = 0.8f, SpeedAir = 1.0f, SpeedLogic = 0.8f,
                                 PathJump = 1, PathAir = 3, Defense = 2,
                         },
@@ -647,7 +647,7 @@ public class Entity
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 12, Knockback = 12, CritChance = 10, Radius = 1.1f,
+                                        Damage = 6, Knockback = 12, CritChance = 10, Radius = 1.1f,
                                 },
                         });
                 loot = new (ID.Lich);
@@ -659,7 +659,7 @@ public class Entity
                         () => new EnemyInfo
                         {
                                 Boss = true, KnockBackResistance = 0.15f,
-                                HealthMax = 400, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
+                                HealthMax = 600, DistAttack = 2, DistAlert = 7, DistDisengage = 16,
                                 DistRoam = 4, SpeedGround = 2.5f, SpeedAir = 3f, SpeedLogic = 2.6f,
                                 PathJump = 1, PathAir = 3,
                         },
@@ -667,7 +667,7 @@ public class Entity
                         {
                                 Projectile = new ContactDamageProjectileInfo
                                 {
-                                        Damage = 10, Knockback = 14, CritChance = 10, Radius = 1.4f,
+                                        Damage = 6, Knockback = 14, CritChance = 10, Radius = 1.4f,
                                 },
                         });
                 loot = new (ID.Cyclops);
