@@ -35,12 +35,11 @@ public static class DiveRecord
         "The company thanks the crew for their service and silence.",
         "Remaining cargo was written off as a training expense.",
         "Inquiries should be directed to the department that no longer exists.",
-        "The quota was not met. The record has been archived.",
+        "The file was closed before the inquiry opened.",
     };
 
     public static string[] Generate()
     {
-        Destination destination = Destinations.All[Random.Range(0, Destinations.All.Length)];
         string fate = Fates[Random.Range(0, Fates.Length)];
         string cause = Causes[Random.Range(0, Causes.Length)];
         string remark = Remarks[Random.Range(0, Remarks.Length)];
@@ -48,8 +47,8 @@ public static class DiveRecord
         return new[]
         {
             $"ARCHIVED DIVE RECORD // {Random.Range(1000, 10000)}",
-            $"Destination: {destination.Name}\nCrew: [REDACTED]\nDuration: [REDACTED]\nMax depth: [REDACTED]",
-            $"Outcome: {fate}\nSalvage recovered: [REDACTED]\nCause code: {cause}",
+            $"Recovered from the previous crew of this vessel.\nCrew: [REDACTED]\nDestination: [REDACTED]\nDuration: [REDACTED]",
+            $"Their outcome: {fate}\nSalvage recovered: [REDACTED]\nCause code: {cause}",
             remark,
         };
     }

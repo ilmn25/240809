@@ -258,7 +258,8 @@ public static class FloatingText
 
     private static void UpdateNameTimers()
     {
-        bool hoverVisible = _hoverTarget != null && !_hoverTarget.Destroyed;
+        bool labelsEnabled = LabelsEnabled;
+        bool hoverVisible = labelsEnabled && _hoverTarget != null && !_hoverTarget.Destroyed;
         string hoverKey = hoverVisible ? _hoverTarget.uid + "|" + _hoverTarget.HoverTitle : null;
         if (hoverKey != _hoverLabelKey)
         {
@@ -267,7 +268,7 @@ public static class FloatingText
         }
         else if (hoverKey != null) _hoverLabelAge += Time.deltaTime;
 
-        string nameKey = !hoverVisible && _nameTarget != null ? _nameTarget.uid : null;
+        string nameKey = labelsEnabled && !hoverVisible && _nameTarget != null ? _nameTarget.uid : null;
         if (nameKey != _nameKey)
         {
             _nameKey = nameKey;
@@ -276,8 +277,11 @@ public static class FloatingText
         else if (nameKey != null) _nameAge += Time.deltaTime;
     }
 
+    private static bool LabelsEnabled => Main.InGameplay && !Scene.Busy;
+
     private static void DrawName(GUIStyle style)
     {
+        if (!LabelsEnabled) return;
         if (_hoverTarget != null && !_hoverTarget.Destroyed)
         {
             DrawHoverLabel(style, _hoverTarget);
@@ -343,7 +347,7 @@ public static class FloatingText
 
     private static void DrawLandmarks(GUIStyle style)
     {
-        if (Main.SceneMode != SceneMode.Game || Intermission.Active || Main.PlayerInfo == null) return;
+        if (Main.SceneMode != SceneMode.Game || Intermission.Blocking || Scene.Busy || Main.PlayerInfo == null) return;
 
         foreach (Landmark landmark in LandmarkCache.Values)
         {
