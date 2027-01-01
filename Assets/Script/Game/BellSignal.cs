@@ -30,6 +30,7 @@ public static class BellSignal
     private static readonly List<float> SentAt = new List<float>();
 
     private static int _bars = 3;
+    private static bool _menuSignal;
     private static float _nextDriftAt;
     private static float _rateLimitedUntil;
     private static float _ackAt;
@@ -49,11 +50,22 @@ public static class BellSignal
 
     public static bool RateLimited => Time.time < _rateLimitedUntil;
 
-    public static void Reset()
+    public static bool Menu
+    {
+        get => _menuSignal;
+        set
+        {
+            _menuSignal = value;
+            if (value && _bars < MaxBars) _bars = MaxBars;
+        }
+    }
+
+    public static void Reset(bool menu = false)
     {
         Log.Clear();
         SentAt.Clear();
-        _bars = 3;
+        _menuSignal = menu;
+        _bars = menu ? MaxBars : 3;
         _nextDriftAt = 0f;
         _rateLimitedUntil = 0f;
         _ackAt = 0f;
@@ -181,7 +193,7 @@ public static class BellSignal
     private static void Drift(float now)
     {
         _nextDriftAt = now + UnityEngine.Random.Range(MinDrift, MaxDrift);
-        if (RateLimited) return;
+        if (RateLimited || _menuSignal) return;
         int next = _bars + (UnityEngine.Random.value < 0.5f ? -1 : 1);
         next = Mathf.Clamp(next, 1, MaxBars);
         if (next == _bars) return;

@@ -61,6 +61,7 @@ public partial class GUIMenu
         {
             _scrollTask?.Stop();
             BellSignal.Cancel();
+            BellSignal.Menu = false;
         }
         if (Main.GUIMenu != null)
             Main.GUIMenu.gameObject.SetActive(isShow);
@@ -71,7 +72,7 @@ public partial class GUIMenu
     {
         Showing = true;
         _transitioning = true;
-        BellSignal.Reset();
+        BellSignal.Reset(true);
         _scrollTask?.Stop();
         if (Main.GUIMenu != null)
             Main.GUIMenu.gameObject.SetActive(true);
@@ -414,6 +415,7 @@ public partial class GUIMenu
     private void Ping(string label, System.Action onAck, string reject = null, bool post = true, float settleDelay = BellSignal.AckResolveDelay)
     {
         Audio.PlaySFX(SfxID.Text);
+        BellSignal.Menu = !IsTerminalScreen;
         BellSignal.Send(label, onAck, reject, post, settleDelay);
     }
 

@@ -53,6 +53,7 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
         AffectsStructures = true,
         AffectsBells = false,
         BreaksBlocks = false,
+        Ignites = true,
         ShakeSpeed = BurstShakeSpeed,
         ShakeStrength = BurstShakeStrength,
         ShakeDuration = BurstShakeDuration,
