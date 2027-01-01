@@ -13,6 +13,8 @@ public class ExplosionProjectileInfo : ProjectileInfo
     public bool EnvironmentOnly;
     /// <summary>Whether structure entities take environmental damage.</summary>
     public bool AffectsStructures = true;
+    /// <summary>Whether worldgen structures (trees, boulders) take the blast despite the enemy-source immunity.</summary>
+    public bool AffectsNatural;
     /// <summary>Whether company bells take environmental damage.</summary>
     public bool AffectsBells = true;
     /// <summary>Structure uid the blast must not damage (the blast's own source).</summary>
@@ -48,7 +50,7 @@ public class ExplosionProjectileInfo : ProjectileInfo
 
         if (Helper.IsHost())
         {
-            Collider[] buffer = new Collider[50];
+            Collider[] buffer = new Collider[256];
             int hitCount = Physics.OverlapSphereNonAlloc(position, Radius, buffer);
             for (int i = 0; i < hitCount; i++)
             {
@@ -66,7 +68,7 @@ public class ExplosionProjectileInfo : ProjectileInfo
                 {
                     if (!AffectsStructures) continue;
                     int damage = projectile.GetDamage(out bool crit);
-                    structure.ApplyEnvironmentalDamage(damage, crit, projectile.SourceInfo);
+                    structure.ApplyEnvironmentalDamage(damage, crit, projectile.SourceInfo, AffectsNatural);
                 }
                 else
                     info.OnHitInternal(projectile);

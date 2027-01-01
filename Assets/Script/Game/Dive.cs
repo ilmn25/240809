@@ -76,7 +76,7 @@ public static class Dive
         QuotaMissed = false;
     }
 
-    /// <summary>Surface the bell: banks the cargo and ends the landing.</summary>
+    /// <summary>Extract: banks the cargo and ends the landing.</summary>
     public static void Leave()
     {
         if (!CanLeave) return;
@@ -190,7 +190,7 @@ public static class Dive
             return;
         }
         BarkModule.Notify(extracted
-            ? $"Surfaced with {Trade.Format(cargo)}. Banked."
+            ? $"Extracted {Trade.Format(cargo)}. Banked."
             : "The party was lost. Cargo lost.", BarkModule.WarnColor);
         if (Save.Inst != null) Save.Inst.phenomena = WeatherPhenomena.None;
         ReturnToHub();

@@ -29,7 +29,7 @@ public abstract class SummonBellMachine : BellMachine
 
     private static readonly ExplosionProjectileInfo LandingBang = new ExplosionProjectileInfo
     {
-        Damage = 90,
+        Damage = 200,
         Radius = 5f,
         Sprite = ID.BulletProjectile,
         Class = ProjectileClass.Magic,
@@ -37,6 +37,7 @@ public abstract class SummonBellMachine : BellMachine
         SplashParticle = Particles.HitDust,
         EnvironmentOnly = true,
         AffectsStructures = true,
+        AffectsNatural = true,
         AffectsBells = false,
         BreaksBlocks = false,
         ShakeSpeed = LandShakeSpeed,

@@ -4,7 +4,7 @@ public static class BellHud
 {
     private const int BarCells = 12;
     private const string Dim = "#9AA0A6";
-    private const string ExtractColor = "#FFB74D";
+    private const string CollectionColor = "#FFB74D";
 
     public static string Text()
     {
@@ -21,7 +21,7 @@ public static class BellHud
 
         float countdown = CollectionBell.Countdown;
         if (countdown > 0f)
-            text += $"\n<color={ExtractColor}>EXTRACT</color> {Mathf.CeilToInt(countdown)}s";
+            text += $"\n<color={CollectionColor}>COLLECT</color> {Mathf.CeilToInt(countdown)}s";
         return text + "\n" + BellSignal.Hud();
     }
 }

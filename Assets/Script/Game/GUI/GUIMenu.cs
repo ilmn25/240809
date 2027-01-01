@@ -27,6 +27,13 @@ public partial class GUIMenu
 
     public bool TerminalShowing => Showing && IsTerminalScreen;
 
+    private static bool TerminalInReach()
+    {
+        if (Main.Player == null || Dive.Bell?.Machine == null) return false;
+        return Helper.SquaredDistance(Main.Player.transform.position, Dive.Bell.Machine.transform.position) <=
+               ItemRecipe.Reach * ItemRecipe.Reach;
+    }
+
     private bool IsTerminalScreen =>
         _screen == MenuScreen.Hub ||
         _screen == MenuScreen.Moon ||
@@ -138,6 +145,12 @@ public partial class GUIMenu
         }
 
         if (!Showing) return;
+
+        if (IsTerminalScreen && !TerminalInReach())
+        {
+            Show(false);
+            return;
+        }
 
         if (_screen == MenuScreen.Hub && BellSignal.Version != _signalVersion) RenderLive();
 
@@ -442,7 +455,7 @@ public partial class GUIMenu
         else if (Dive.QuotaMissed)
             result = "The quota went unmet. The company is done with you.\n\n";
         else if (Dive.LastExtracted)
-            result = $"The bell surfaces with {Trade.Format(Dive.LastCargo)}.\nBanked.\n\n";
+            result = $"Extracted {Trade.Format(Dive.LastCargo)}.\nBanked.\n\n";
         else
             result = "The dive party is lost.\n" +
                      (Dive.LastCargo > 0 ? $"Lost {Trade.Format(Dive.LastCargo)} in cargo.\n\n" : "\n");
@@ -456,7 +469,7 @@ public partial class GUIMenu
             MenuScreen.Main => Header("MORIMORI") + "1 > Begin\n2 > Settings\n3 > Quit Game",
             MenuScreen.Host => Header("Host") + RenderHost(),
             MenuScreen.Join => Header("Join") + RenderJoin(),
-            MenuScreen.Hub => Header("Terminal") + BellSignal.Text() + "\n\n" + RenderTerminal(),
+            MenuScreen.Hub => Header("Terminal") + RenderTerminal() + "\n\n" + BellSignal.Text(),
             MenuScreen.Moon => Header("Moons") + RenderMoons(),
             MenuScreen.MoonDetail => Header(Moons.All[_moonDetailIndex].Name) + RenderMoonDetail(),
             MenuScreen.Upgrades => Header("Upgrades") + RenderUpgrades(),
@@ -618,28 +631,29 @@ public partial class GUIMenu
 
     private string RenderHubTerminal()
     {
-        string extract = !CollectionBell.HasBell
-            ? "4 > Ping · Call Deposit Bell\n"
-            : Dive.Cargo > 0
-                ? $"4 > Ping · Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)\n"
-                : "4 > Ping · Extract (bell empty)\n";
         Moon moon = Moons.All[_moonIndex];
         string locked = Save.Inst.IsUnlocked(moon) ? "" : " (locked)";
+        string extract = "";
+        if (CollectionBell.HasBell)
+            extract = Dive.Cargo > 0
+                ? $"\n5 > Ping · Extract {Trade.Format(Dive.ExtractValue)} ({Dive.ExtractionFeeName} {Dive.ExtractionFeePercent}%)"
+                : "\n5 > Ping · Extract (bell empty)";
         return "1 > Ping · Land\n" +
                "2 > Moon: " + moon.Name + locked + "\n" +
                "3 > Upgrades\n" +
+               "4 > Ping · Call Collection Bell" +
                extract;
     }
 
     private string RenderDiveTerminal()
     {
-        if (!CollectionBell.HasBell)
-            return "1 > Ping · Call Extraction Bell\n2 > Ping · Surface\n";
+        const string options = "1 > Ping · Call Collection Bell\n2 > Ping · Extraction";
+        if (!CollectionBell.HasBell) return options;
 
-        string hold = $"Extraction bell out · {Trade.Format(Dive.Cargo)} in its hold";
+        string hold = $"\n\nCollection bell out · {Trade.Format(Dive.Cargo)} in its hold";
         float countdown = CollectionBell.Countdown;
         if (countdown > 0f) hold += $" · {Mathf.CeilToInt(countdown)}s";
-        return hold + "\n1 > Ping · Surface\n";
+        return options + hold;
     }
 
     private void SelectHubTerminal(int n)
@@ -647,18 +661,14 @@ public partial class GUIMenu
         if (n == 1) PingLanding();
         else if (n == 2) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Moon); }
         else if (n == 3) { Audio.PlaySFX(SfxID.Text); TransitionTo(MenuScreen.Upgrades); }
-        else if (n == 4) PingHubBell();
+        else if (n == 4) PingCollectionBell();
+        else if (n == 5) PingExtract();
     }
 
     private void SelectDiveTerminal(int n)
     {
-        if (CollectionBell.HasBell)
-        {
-            if (n == 1) PingSurface();
-            return;
-        }
-        if (n == 1) PingExtractionBell();
-        else if (n == 2) PingSurface();
+        if (n == 1) PingCollectionBell();
+        else if (n == 2) PingExtraction();
     }
 
     private void PingLanding()
@@ -671,16 +681,27 @@ public partial class GUIMenu
         BellSignal.Send($"land · {moon.Name}", () => Land(index));
     }
 
-    private void PingHubBell()
+    private void PingCollectionBell()
+    {
+        Audio.PlaySFX(SfxID.Text);
+        if (CollectionBell.HasBell)
+        {
+            ShowToast("A collection bell is already out.");
+            return;
+        }
+        BellSignal.Send("call collection bell", () =>
+        {
+            CollectionBell.CallExtract();
+            ShowToast("Collection bell called.");
+        });
+    }
+
+    private void PingExtract()
     {
         Audio.PlaySFX(SfxID.Text);
         if (!CollectionBell.HasBell)
         {
-            BellSignal.Send("call deposit bell", () =>
-            {
-                CollectionBell.CallExtract();
-                ShowToast("Deposit bell called.");
-            });
+            ShowToast("No collection bell out.");
             return;
         }
         if (Dive.Cargo <= 0)
@@ -691,20 +712,10 @@ public partial class GUIMenu
         BellSignal.Send($"extract {Trade.Format(Dive.ExtractValue)}", ExtractBell);
     }
 
-    private void PingExtractionBell()
+    private void PingExtraction()
     {
         Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("call extraction bell", () =>
-        {
-            CollectionBell.CallExtract();
-            ShowToast("Extraction bell called.");
-        });
-    }
-
-    private void PingSurface()
-    {
-        Audio.PlaySFX(SfxID.Text);
-        BellSignal.Send("surface", () =>
+        BellSignal.Send("extraction", () =>
         {
             Show(false);
             Dive.Leave();

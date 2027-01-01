@@ -214,11 +214,16 @@ The bell is a `BellMachine` (chain-rigged base, shared with the collection bell)
 plain `StructureInfo` (`PlayerBuilt`, `operationType None`, unbreakable-ish threshold 99). There is no
 separate terminal structure: `DivingBellMachine.OnActionSecondary` barks `*click*` (`FloatingText.Say`)
 and is the ship terminal; hub and dive both open the same HUD menu screen `GUIMenu.OpenTerminal` (no
-dialogue), rendered per `World.IsHub`. `MobMachine.FindNearestAggroTarget` also targets the bell. In a
-dive (`Dive.CanLeave` = not `Raid.Active`) the terminal offers `1 > Ping · Call Extraction Bell` /
-`2 > Ping · Surface`, or only `1 > Ping · Surface` while a bell is out. `BellSignal` (`Game/BellSignal.cs`)
-is the ping console behind every terminal action (Land / Call Deposit Bell / Extract / Call Extraction
-Bell / Surface): each ping gets a queue number from 200 (`> ping 200 · label`), answers after a latency
+dialogue), rendered per `World.IsHub`. The terminal closes itself once the player is farther from the
+bell than `ItemRecipe.Reach` (`GUIMenu.TerminalInReach`, checked each `GUIMenu.Update`, same range as
+`InContainerState`). `MobMachine.FindNearestAggroTarget` also targets the bell. Terminal option numbers
+are fixed: a dive (`Dive.CanLeave` = not `Raid.Active`) always offers `1 > Ping · Call Collection Bell` /
+`2 > Ping · Extraction` (the bell-out status/countdown prints below the options), the hub always
+`1 > Ping · Land` / `2 > Moon` / `3 > Upgrades` / `4 > Ping · Call Collection Bell` plus `5 > Ping ·
+Extract` while a bell is out; the `BellSignal` block renders below the options so acks/log lines never
+shift them. Words: the loot bell is the *collection bell*, leaving a dive is *extraction*. `BellSignal` (`Game/BellSignal.cs`)
+is the ping console behind every terminal action (Land / Call Collection Bell / Extract / Extraction):
+each ping gets a queue number from 200 (`> ping 200 · label`), answers after a latency
 scaled by the 1..4 `SIGNAL` bars with `200 ack · queue 200 · link up` (chance `BaseSuccess +
 SuccessPerBar * bars`) and then runs the action, or fails with `timeout`/`503 no carrier` and does
 nothing, so the player must ping again; more than `PingLimit` pings in `PingWindow` return
@@ -227,7 +232,7 @@ ping while one is open returns `409 busy`; closing the terminal cancels an open 
 terminal text (signal block + last log lines) refreshes without restarting the scroll, and the bars are
 mirrored in `BellHud`. `CollectionBell` (`Game/CollectionBell.cs`; `CollectionBellMachine` / `CollectionBellInfo :
 ContainerInfo`, right-click opens a chest storage like the old bell) is the loot container: in the hub
-the terminal shows `4 > Ping · Call Deposit Bell` until one is called (`CollectionBell.CallExtract` >
+the terminal shows `4 > Ping · Call Collection Bell` until one is called (`CollectionBell.CallExtract` >
 `Ship.TryGetHubBellCell`), then spawns it at `Layout.CollectionBellCell` and it descends from above; in a
 dive Call Extract (`IntentKind.CallExtract` > `CollectionBell.ServerCallExtract`) drops one at a random 2x2
 ground cell about 7 blocks from the ship edge (`CollectionBell.MinShipDistance`/`MaxShipDistance`). Phase
@@ -236,15 +241,15 @@ on the info and host broadcasts them via `BellSync` (one handler for both bells)
 (shared drop/land/ascend base of `CollectionBellMachine` and `BroadcastBellMachine`) drives the drop/rise visual
 (`StructureMachine.SpriteOffset`; `DropDelay` parks the sprite at `HoverHeight` 120 (off screen) and `DropDuration` is the fall from `DropHeight` —
 the collection bell hovers for a random 7–13 s `DropDelay` hashed from its `Info.uid` so host and clients agree, then slams down in 0.4 s). `SyncPhase` resets `_phaseTime` on every phase change (so a `PullUp` from outside `OnUpdate` still plays the 1.3 s ascent), a pull-up while still `Dropping` routes through the `Dip` telegraph phase (0.3 s fall from the current height to `DipDepth` -1) before `Ascending`, and the bell collider is enabled only in `Landed` so a mid-air bell can't be interacted with. The shared landing bang every summon bell slams with (`ExplosionProjectileInfo` spawned by the host in the base, clients play thunder + shake; with
-`EnvironmentOnly`, `AffectsStructures = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
-`Ignites`: damages nearby non-bell structures without cratering terrain or killing the ship bell),
-screen shake + thunder, a `FloatingText` landing bark (`Extraction bell active. Thirty seconds. Load
+`EnvironmentOnly`, `Damage = 200`, `AffectsStructures = true`, `AffectsNatural = true`, `AffectsBells = false`, `BreaksBlocks = false`, no
+`Ignites`: `AffectsNatural` bypasses the enemy-source immunity in `StructureInfo.ApplyEnvironmentalDamage` so the slam also wrecks worldgen trees/boulders, without cratering terrain or killing the ship bell),
+screen shake + thunder, a `FloatingText` landing bark (`Collection bell active. Thirty seconds. Load
 cargo.`) and a `FloatingText` landmark while `Landed`/`Ascending`. `Dive.Cargo` is `CollectionBell.Cargo` and `Dive.QuotaProgress` adds it live while
 unresolved, so depositing bumps the quota (`GUIMain.UpdateQuotaBounce` punches `GUIRaid`/`GUIBell`).
 `CollectionBell.CountdownSeconds` (30s, both hub and dive) -> host `FinishAscent` banks cargo minus the `Extraction fee`
 (`Dive.ExtractionFeeRate`: 25% in a dive, 10% in the hub); `Dive.Leave` > host `Resolve` pulls the bell up
 (`Dive.PullUpBells()` — 1.3 s ascent so the bell is seen rising — on both `Launch` and `Resolve`, so a leaving/launching player never leaves one hanging) and banks via `Dive.BankExtracted()` (clients `IntentKind.LeaveDive` >
-`Dive.ServerLeave`); hub `Terminal` screen `4 > Extract` (`GUIMenu.ExtractBell` > `Dive.Extract`) banks
+`Dive.ServerLeave`); hub `Terminal` screen `5 > Extract` (`GUIMenu.ExtractBell` > `Dive.Extract`) banks
 the hanging hub bell at the lower rate. `Dive` (`Game/Dive.cs`) values collection-bell contents with
 `Trade.Worth(Storage)` (`Cargo`). `Resolve(bool)` ends the landing: `Dive.Fail` (party wipe via
 `PlayerInfo.Die`/`CheckAllDowned`, or `DivingBellInfo.OnDestroy` / `DivingBellMachine.OnUpdate` host)

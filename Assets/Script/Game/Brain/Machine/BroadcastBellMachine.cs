@@ -30,8 +30,8 @@ public class BroadcastBellMachine : SummonBellMachine
     {
         "Employee onboarding broadcast. This message is mandatory.",
         "The diving bell is your terminal. Pick a moon. The bell lands with you.",
-        "At the diving bell, call an extraction bell. Fill it with salvage, not coworkers.",
-        "It hauls up after sixty seconds, or when you surface. Extraction fee applies.",
+        "At the diving bell, call a collection bell. Fill it with salvage, not coworkers.",
+        "It hauls up after sixty seconds, or when you extract. Extraction fee applies.",
         "Between dives, call the collection bell. Load it. Extract before landing.",
         "Unbanked cargo is not company property. Night belongs to hostile fauna.",
         "Meet quota before your days expire. Failure terminates your employment record.",

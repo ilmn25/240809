@@ -182,7 +182,7 @@ public static class Raid
     {
         _active = false;
         _nextDaySpawn = Time.time + Random.Range(DaySpawnMinInterval, DaySpawnMaxInterval);
-        BarkModule.Notify($"Wave {Wave} down. A short break — surface now or hold for the next.", BarkModule.RaidWarnColor);
+        BarkModule.Notify($"Wave {Wave} down. A short break — extract now or hold for the next.", BarkModule.RaidWarnColor);
     }
 
     private static void TrySpawnDayRaider()

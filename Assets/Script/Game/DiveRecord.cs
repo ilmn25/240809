@@ -19,11 +19,11 @@ public static class DiveRecord
         "Hostile fauna",
         "Darkness",
         "Weather event",
-        "Improper use of extraction bell",
+        "Improper use of collection bell",
         "Employee curiosity",
         "Unapproved heroism",
         "Equipment failure",
-        "Refusal to surface",
+        "Refusal to extract",
         "Unknown",
     };
 

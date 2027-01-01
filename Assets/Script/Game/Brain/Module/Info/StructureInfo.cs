@@ -242,9 +242,9 @@ public class StructureInfo : Info
     public virtual void OnHit(MobInfo info) { }
     public virtual void OnDestroy(MobInfo info) { }
 
-    public void ApplyEnvironmentalDamage(int damage, bool crit = false, MobInfo attacker = null)
+    public void ApplyEnvironmentalDamage(int damage, bool crit = false, MobInfo attacker = null, bool ignoreNatural = false)
     {
-        if (attacker?.HitboxType == HitboxType.Enemy && Natural && Machine is not DoorMachine) return;
+        if (!ignoreNatural && attacker?.HitboxType == HitboxType.Enemy && Natural && Machine is not DoorMachine) return;
         Damage(damage, null, crit);
     }
 
