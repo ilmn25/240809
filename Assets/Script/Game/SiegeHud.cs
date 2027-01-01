@@ -26,7 +26,7 @@ public static class SiegeHud
 
         string bar = AsciiBar.Of(Siege.Spawned, Siege.Quota, BarCells);
         return $"<color={Red}>SIEGE: {Siege.Name}</color>  Wave {Siege.Wave}\n" +
-               $"<color={Red}>{bar}</color> <color={Dim}>{Siege.Quota - Siege.Spawned} left</color>";
+               $"<color={Red}>{bar}</color>";
     }
 
     public static string Status()

@@ -24,13 +24,11 @@ public static class Siege
     private readonly struct WaveRules
     {
         public readonly int Quota;
-        public readonly float Interval;
         public readonly Pool Mobs;
 
-        public WaveRules(int quota, float interval, Pool mobs)
+        public WaveRules(int quota, Pool mobs)
         {
             Quota = quota;
-            Interval = interval;
             Mobs = mobs;
         }
     }
@@ -131,14 +129,18 @@ public static class Siege
     private static IEnumerator WaveLoop(Save world)
     {
         float elapsed = 0f;
-        float nextSpawn = SpawnIntervalAt(_waveRules, 0f);
+        float nextSpawn = BaseSpawnInterval * 2f;
         while (_spawned < Quota)
         {
             if (!Helper.IsHost() || Save.Inst != world || SiegesDisabled) yield break;
 
             elapsed += Time.deltaTime;
-            if (elapsed >= nextSpawn && TrySpawnPack())
-                nextSpawn = elapsed + SpawnIntervalAt(_waveRules, elapsed);
+            if (elapsed >= nextSpawn)
+            {
+                int before = _spawned;
+                if (TrySpawnPack())
+                    nextSpawn = elapsed + BaseSpawnInterval * Mathf.Max(1, _spawned - before);
+            }
             yield return null;
         }
 
@@ -223,12 +225,6 @@ public static class Siege
         return pick;
     }
 
-    private static float RampProgress(float elapsed) =>
-        Mathf.Clamp01(elapsed / 15f);
-
-    private static float SpawnIntervalAt(WaveRules rules, float elapsed) =>
-        rules.Interval * Mathf.Lerp(3f, 1f, RampProgress(elapsed));
-
     private static bool IsBossWave(int wave) => wave % BossInterval == 0;
 
     private static void OnEnemyKilled(EnemyInfo enemy)
@@ -260,10 +256,9 @@ public static class Siege
         float scale = Save.Inst.Difficulty == MobDifficulty.Overwhelming ? 1.5f : 1f;
         float party = 1f + PartyQuotaPerPlayer * Mathf.Max(0, Save.Inst.PlayerCount - 1);
         int quota = Mathf.RoundToInt(BaseQuota * (1f + 0.45f * Mathf.Sqrt(wave - 1)) * scale * party);
-        if (IsBossWave(wave)) return new WaveRules(1, BaseSpawnInterval, DestinationEnemyPool.BossesFor(Save.Inst.Destination));
+        if (IsBossWave(wave)) return new WaveRules(1, DestinationEnemyPool.BossesFor(Save.Inst.Destination));
 
-        float interval = BaseSpawnInterval * Mathf.Sqrt(BaseQuota / (float)quota);
-        return new WaveRules(quota, interval, DestinationEnemyPool.For(Save.Inst.Destination));
+        return new WaveRules(quota, DestinationEnemyPool.For(Save.Inst.Destination));
     }
 
     private static int TierOf(int wave)
