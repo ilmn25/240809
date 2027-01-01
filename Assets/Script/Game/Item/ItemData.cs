@@ -171,7 +171,7 @@ public partial class Item
         loot.Add(0.5f, 1, ID.Flint);
         loot.Add(0.5f, 1, ID.Sticks);
         AddStructureDefinition(ID.Stonecutter, new Dictionary<ID, int> { { ID.Steel, 2 }, { ID.Brick, 3 }, { ID.Plank, 3 }}, 100, description: "Cuts stone into bricks and brick blocks quickly.");
-        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Lead, 1 }, { ID.Brick, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
+        AddStructureDefinition(ID.Sawmill, new Dictionary<ID, int> { { ID.Brick, 3 }, { ID.Wood, 5 }}, 100, description: "Transforms logs into planks and stakes for building.");
         AddStructureDefinition(ID.Campfire, new Dictionary<ID, int> { { ID.Gravel, 4 }, { ID.Flint, 1 }, { ID.Wood, 5 }}, 100, description: "Cooks skewers and creates charcoal while giving light.");
         AddStructureDefinition(ID.Grill, new Dictionary<ID, int> { { ID.Gravel, 6 }, { ID.Lead, 2 }, { ID.Sticks, 3 } }, 150, description: "A stone-and-iron grill. Cooks hearty steaks that a campfire cannot.");
         AddStructureDefinition(ID.Furnace, new Dictionary<ID, int> { { ID.Wood, 3 }, { ID.Gravel, 3 } , { ID.Charcoal, 3 } }, 100, description: "Smelts ore into metal and fires brick from gravel and charcoal.");
