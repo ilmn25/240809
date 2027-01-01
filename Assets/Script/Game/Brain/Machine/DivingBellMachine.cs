@@ -94,28 +94,32 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
     public void OnActionSecondary(Info info)
     {
         if (!Main.InGameplay) return;
+        SwingFromInteraction();
         if (Scene.Busy || BroadcastBell.QuotaDeadlineActive)
         {
             FloatingText.Say(Info, "Terminal locked for the quota audit.");
-            SwingFromInteraction();
             return;
         }
-        FloatingText.Say(Info, "*click*");
-        SwingFromInteraction();
         if (World.IsHub && Save.Inst != null && Save.Inst.QuotaDeadlineUnmet)
         {
+            FloatingText.Say(Info, "*click*");
             if (BroadcastBell.ShowQuotaDeadline())
                 BarkModule.Warn("Quota's short. The company's calling.");
             return;
         }
-
         if (GUIMain.GUIMenu.TerminalShowing)
         {
+            FloatingText.Say(Info, "*click*");
             GUIMain.GUIMenu.Show(false);
             return;
         }
-        if (!World.IsHub && (Dive.Resolved || !Dive.CanLeave)) return;
-        if (GUIMain.GUIMenu.Showing) return;
+        if (GUIMain.GUIMenu.Showing || (!World.IsHub && (Dive.Resolved || !Dive.CanLeave)))
+        {
+            FloatingText.Say(Info, "*click*");
+            return;
+        }
+        Destination destination = Save.Inst.Destination;
+        FloatingText.Say(Info, $"Destination: {destination.Name}. Weather: {destination.CurrentWeather}.");
         Audio.PlaySFX(SfxID.Text, transform.position);
         GUIMain.GUIMenu.OpenTerminal();
     }

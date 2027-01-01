@@ -222,8 +222,9 @@ dumped the info into the throwaway list and the bell vanished on return. `World.
 The bell is a `BellMachine` (chain-rigged base, shared with the collection bell) and `DivingBellInfo` is a
 plain `StructureInfo` (`PlayerBuilt`, `operationType None`, unbreakable-ish threshold 99). There is no
 separate terminal structure: `DivingBellMachine.OnActionSecondary` barks `*click*` (`FloatingText.Say`)
-and is the ship terminal; hub and dive both open the same HUD menu screen `GUIMenu.OpenTerminal` (no
-dialogue), rendered per `World.IsHub`. Clicking the bell again while the terminal shows closes it
+on refused/no-op clicks and barks `Destination: <Save.Inst.Destination.Name>. Weather: <Destination.CurrentWeather>.`
+when it actually opens the terminal; it is the ship terminal, hub and dive both open the same HUD menu
+screen `GUIMenu.OpenTerminal` (no dialogue), rendered per `World.IsHub`. Clicking the bell again while the terminal shows closes it
 (`TerminalShowing` > `Show(false)`). The terminal closes itself once the player is farther from the
 bell than `ItemRecipe.Reach` (`GUIMenu.TerminalInReach`, checked each `GUIMenu.Update`, same range as
 `InContainerState`). `MobMachine.FindNearestAggroTarget` also targets the bell. Terminal option numbers
