@@ -6,8 +6,8 @@ public static class CollectionBell
     public const float CountdownSeconds = 30f;
     public const float QuotaDeadlineSeconds = 60f;
     public const float DropDuration = 0.4f;
-    private const float MinSettleSeconds = 7f;
-    private const float MaxSettleSeconds = 13f;
+    private const float MinSettleSeconds = 5f;
+    private const float MaxSettleSeconds = 10f;
 
     public static float SettleDelay => UnityEngine.Random.Range(MinSettleSeconds, MaxSettleSeconds);
 
