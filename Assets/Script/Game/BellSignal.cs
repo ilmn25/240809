@@ -50,6 +50,8 @@ public static class BellSignal
 
     public static bool RateLimited => Time.time < _rateLimitedUntil;
 
+    public static bool InFlightPost => _inFlight && _post;
+
     public static bool Menu
     {
         get => _menuSignal;

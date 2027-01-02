@@ -60,12 +60,17 @@ public partial class GUIMenu
         if (!isShow)
         {
             _scrollTask?.Stop();
-            if (!IsTerminalScreen) BellSignal.Cancel();
+            CancelRead();
             BellSignal.Menu = false;
         }
         if (Main.GUIMenu != null)
             Main.GUIMenu.gameObject.SetActive(isShow);
         if (isShow) Render();
+    }
+
+    private static void CancelRead()
+    {
+        if (!BellSignal.InFlightPost) BellSignal.Cancel();
     }
 
     public void ShowMain()
@@ -393,6 +398,7 @@ public partial class GUIMenu
     private void Render()
     {
         _scrollTask?.Stop();
+        if (!Showing) return;
         RenderLive();
         float mult = Settings.ScrollSpeeds[Settings.Inst.ScrollSpeedIndex];
         int speed = Mathf.RoundToInt(1150 * mult);
@@ -402,6 +408,7 @@ public partial class GUIMenu
     private void RenderNoScroll()
     {
         _scrollTask?.Stop();
+        if (!Showing) return;
         RenderLive();
     }
 
@@ -536,6 +543,7 @@ public partial class GUIMenu
         if (_transitioning) return;
         _transitioning = true;
         _scrollTask?.Stop();
+        CancelRead();
         _ = new CoroutineTask(PlayLoading(0.3f, () =>
         {
             _screen = target;
@@ -757,7 +765,7 @@ public partial class GUIMenu
 
     private void Land(int index)
     {
-        if (!Showing || !World.IsHub) return;
+        if (!World.IsHub) return;
         Destination destination = Destinations.All[index];
         _destinationIndex = index;
         if (!Save.Inst.IsUnlocked(destination))
