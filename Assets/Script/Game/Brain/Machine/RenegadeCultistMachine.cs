@@ -7,7 +7,7 @@ public class RenegadeCultistMachine : ContractableNPCMachine
     protected override string Backstory => "\"I only joined for the soup. Then they started singing.\"";
     protected override string RecruitText => "\"I know their rites. I can be useful. Please.\"";
 
-    protected override int ContractWaves => 10;
+    protected override int ContractDays => 1;
     protected override float HealthScale => 0.7f;
 
     public static Info CreateInfo()

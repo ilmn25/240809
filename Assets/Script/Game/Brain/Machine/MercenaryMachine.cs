@@ -12,7 +12,7 @@ public class MercenaryMachine : ContractableNPCMachine
     protected override string RecruitText => "\"I'm yours for a while. Point me at something.\"";
 
     protected override bool IsTraveller => false;
-    protected override int ContractWaves => WavesForCost(HireCost);
+    protected override int ContractDays => DaysForCost(HireCost);
     protected override int CostCoins => HireCost;
     protected override ID DefensiveWeapon => ID.CrudeHatchet;
 

@@ -191,7 +191,9 @@ blessings: the next offering costs `10 * (OwlStatueInfo.BlessingCount + 1)` flow
 (`Orchids`/`Tulips`/`Daisies`) and grants that many random `Upgrades.RandomUpgrade` via
 `UpgradeSync.Grant` (host) or one `RequestUpgrade` each > `ClientUpgradeRequestMessage` >
 `OnServerRequest` > `UpgradeAppliedMessage`; `BlessingCount` increments per offering (unbounded). The
-Guide instead takes 2 `Meat` for an escort.
+Guide instead takes 2 `Meat` for an escort: `ContractableNPCMachine` (`Guide`, `Mercenary`, `Pilgrim`,
+`RenegadeCultist`) hires a non-persisted `DelverMachine` for `ContractDays` days (`ExpireDay = Save.day + days`);
+it despawns instead of following the party to the hub once `Save.day >= ExpireDay`.
 
 **Ship, diving bell and dive loop**
 The Abyss is a dive: `GenTaskShip` (`Game/Ship.cs`) builds the ship platform at the spawn pad before

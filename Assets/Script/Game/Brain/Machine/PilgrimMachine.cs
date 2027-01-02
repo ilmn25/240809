@@ -9,7 +9,7 @@ public class PilgrimMachine : ContractableNPCMachine
     protected override string Backstory => "\"I've walked every road in the abyss. Mostly it's walking that kills you.\"";
     protected override string RecruitText => "\"A short contract, nothing more. Then I move on.\"";
 
-    protected override int ContractWaves => WavesForCost(HireCost);
+    protected override int ContractDays => DaysForCost(HireCost);
     protected override int CostCoins => HireCost;
 
     public static Info CreateInfo()

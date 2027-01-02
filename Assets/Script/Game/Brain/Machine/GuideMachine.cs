@@ -27,7 +27,7 @@ public class GuideMachine : ContractableNPCMachine
     protected override string RecruitText => "\"I'll walk with you a while.\"";
 
     protected override bool IsTraveller => false;
-    protected override int ContractWaves => 15;
+    protected override int ContractDays => 1;
     protected override ID DefensiveWeapon => ID.CrudeHatchet;
 
     public static Info CreateInfo() => PassiveInfo.CreateNpc();
@@ -46,7 +46,7 @@ public class GuideMachine : ContractableNPCMachine
         {
             options[cost] = new Dialogue
             {
-                Text = $"\"I'll walk with you a while.\" The Guide takes the meat and joins you for {ContractWaves} waves.",
+                Text = $"\"I'll walk with you a while.\" The Guide takes the meat and joins you for {RecruitTerms}.",
                 Sprite = portrait,
                 OnOpen = CompleteRecruit,
             };

@@ -2,18 +2,18 @@ using UnityEngine;
 
 public abstract class ContractableNPCMachine : RecruitmentNPCMachine
 {
-    protected abstract int ContractWaves { get; }
+    protected abstract int ContractDays { get; }
 
-    protected override string RecruitTerms => $"{ContractWaves} waves";
+    protected override string RecruitTerms => ContractDays == 1 ? "1 day" : $"{ContractDays} days";
 
-    protected static int WavesForCost(int cost) =>
-        Mathf.Clamp(10 + cost / Item.ValueUnit * 2, 10, 20);
+    protected static int DaysForCost(int cost) =>
+        Mathf.Clamp(1 + cost / Item.ValueUnit / 2, 1, 3);
 
     protected override void OnRecruited() => HireCompanion();
 
     protected void HireCompanion()
     {
         DelverMachine.Spawn(transform.position, Info.CharSprite, persist: false,
-            contractWaves: ContractWaves, startingWeapon: Weapon);
+            contractDays: ContractDays, startingWeapon: Weapon);
     }
 }
