@@ -613,6 +613,7 @@ The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlS
 **Ally loot storing**
 `PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf` — never the collection bell,
 which stays player-loaded); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
+**Tool sharing**: `TryShareTool` (runs ahead of `TryContinueWork`, interval-gated, host-only) finds a spare tool (`IsSpareTool`) another party member needs (`ToolNeedScore`: party intent from the leader's working job, the ally's own `WorkOrder`, or a missing weapon) and walks it over as `ActionType.Store` → `HandOver`, which gives a needed spare tool before material gifts. `IsToolDeliveryClaimed` dedups concurrent deliveries; the tool rack is the fallback store.
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

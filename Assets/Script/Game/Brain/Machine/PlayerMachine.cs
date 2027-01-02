@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerMachine : MobMachine, IActionSecondaryInteract
@@ -402,7 +403,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         bool acted =
-            TryDefendWork() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
+            TryDefendWork() || TryShareTool() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
             TryAssistLeaderWork() || TryTidyToolRack() || TryAcquireLootTarget() ||
             TryStoreLootInContainer() || TryHandOffSurplus() || FollowLeader();
 
@@ -668,6 +669,126 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private float _nextToolRackScan;
 
+    private const float ToolShareInterval = 0.5f;
+
+    private float _nextToolShare;
+
+    private bool TryShareTool()
+    {
+        if (!Helper.IsHost() || !CanSweepLoot()) return false;
+
+        if (Info.ActionType == IActionType.Store && Info.Target is PlayerInfo { Destroyed: false })
+            return true;
+
+        if (Time.time < _nextToolShare) return false;
+        _nextToolShare = Time.time + ToolShareInterval;
+
+        if (!TryFindToolShare(out ItemSlot spare, out PlayerInfo recipient)) return false;
+
+        Info.Target = recipient;
+        Info.ActionType = IActionType.Store;
+        Info.PathingStatus = PathingStatus.Pending;
+        return true;
+    }
+
+    private bool TryFindToolShare(out ItemSlot spare, out PlayerInfo recipient)
+    {
+        spare = null;
+        recipient = null;
+        int bestNeed = 0;
+        float bestDistance = float.MaxValue;
+
+        foreach (ItemSlot slot in Info.Storage.List)
+        {
+            if (ReferenceEquals(slot, Info.Equipment) || !IsSpareTool(slot)) continue;
+            if (slot.Info?.ProjectileInfo == null) continue;
+
+            foreach (PlayerInfo player in PartyMembers())
+            {
+                if (IsBeyondPartyRange(player.position) || !player.Storage.CanFit(slot)) continue;
+                if (IsToolDeliveryClaimed(player, slot)) continue;
+
+                int need = ToolNeedScore(player, slot);
+                if (need <= 0 || need < bestNeed) continue;
+
+                float distance = Vector3.Distance(transform.position, player.position);
+                if (need == bestNeed && distance >= bestDistance) continue;
+
+                bestNeed = need;
+                bestDistance = distance;
+                spare = slot;
+                recipient = player;
+            }
+        }
+        return spare != null;
+    }
+
+    private IEnumerable<PlayerInfo> PartyMembers()
+    {
+        if (Save.Inst?.players == null) yield break;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player == Info || player.Destroyed) continue;
+            if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
+            if (player.Storage == null) continue;
+            yield return player;
+        }
+    }
+
+    private bool IsToolDeliveryClaimed(PlayerInfo recipient, ItemSlot slot)
+    {
+        if (Save.Inst?.players == null) return false;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player == Info || player.Destroyed) continue;
+            if (player.Target != recipient || player.ActionType != IActionType.Store) continue;
+            foreach (ItemSlot carried in player.Storage.List)
+            {
+                if (carried is not { Stack: > 0 } || carried.Info?.ProjectileInfo == null) continue;
+                if (ReferenceEquals(carried, player.Equipment) || !IsSpareTool(player.Storage, player.Equipment, carried))
+                    continue;
+                if (ToolNeedScore(recipient, carried) > 0) return true;
+            }
+        }
+        return false;
+    }
+
+    private int ToolNeedScore(PlayerInfo player, ItemSlot tool)
+    {
+        ProjectileInfo projectile = tool.Info?.ProjectileInfo;
+        if (projectile == null || player.Storage == null) return 0;
+
+        int need = 0;
+        OperationType operation = projectile.OperationType;
+        if (projectile.Breaking > 0 && !HasToolFor(player.Storage, operation, projectile.Breaking))
+        {
+            need = 40;
+            if (player.WorkOrder is StructureInfo order && order.operationType == operation)
+                need = 160;
+            else if (PartyOperation == operation)
+                need = 120;
+        }
+        if (projectile.Damage > 0 && !player.Storage.HasWeapon() &&
+            AmmoRegistry.CanPay(tool.ID, projectile, player.Storage))
+            need = Mathf.Max(need, 60);
+        return need;
+    }
+
+    private OperationType PartyOperation =>
+        Leader is { IsWorking: true, Target: StructureInfo job } && IsResourceJob(job)
+            ? job.operationType
+            : OperationType.None;
+
+    private static bool HasToolFor(Storage storage, OperationType operation, int breaking)
+    {
+        foreach (ItemSlot slot in storage.List)
+        {
+            if (slot is not { Stack: > 0 } || slot.Info?.ProjectileInfo is not { } projectile) continue;
+            if (projectile.OperationType == operation && projectile.Breaking >= breaking) return true;
+        }
+        return false;
+    }
+
     private bool TryStoreLootInContainer()
     {
         if (!Helper.IsHost()) return false;
@@ -757,22 +878,25 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return AmmoRegistry.CanPay(slot.ID, projectile, Info.Storage) ? projectile.Damage : null;
     }
 
-    private bool IsSpareTool(ItemSlot slot)
+    private bool IsSpareTool(ItemSlot slot) =>
+        IsSpareTool(Info.Storage, Info.Equipment, slot);
+
+    private static bool IsSpareTool(Storage storage, ItemSlot equipment, ItemSlot slot)
     {
         if (slot is not { Stack: > 0, Info: { Type: ItemType.Tool } item }) return false;
-        if (ReferenceEquals(slot, Info.Equipment) || item.StackSize > 1) return false;
+        if (ReferenceEquals(slot, equipment) || item.StackSize > 1) return false;
 
         ProjectileInfo projectile = item.ProjectileInfo;
         if (projectile == null) return false;
 
         bool needGathering = projectile.Breaking > 0;
         bool needCombat = projectile.Damage > 0;
-        int index = Info.Storage.List.IndexOf(slot);
+        int index = storage.List.IndexOf(slot);
 
-        for (int i = 0; i < Info.Storage.List.Count; i++)
+        for (int i = 0; i < storage.List.Count; i++)
         {
             if (i == index) continue;
-            ItemSlot other = Info.Storage.List[i];
+            ItemSlot other = storage.List[i];
             if (other is not { Stack: > 0, Info: { Type: ItemType.Tool } otherItem }) continue;
 
             ProjectileInfo otherProjectile = otherItem.ProjectileInfo;
@@ -780,9 +904,9 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
             if (needGathering && (otherProjectile.OperationType != projectile.OperationType ||
                                   otherProjectile.Breaking < projectile.Breaking)) continue;
             if (needCombat && (otherProjectile.Damage < projectile.Damage ||
-                               !AmmoRegistry.CanPay(other.ID, otherProjectile, Info.Storage))) continue;
+                               !AmmoRegistry.CanPay(other.ID, otherProjectile, storage))) continue;
 
-            if (ReferenceEquals(other, Info.Equipment)) return true;
+            if (ReferenceEquals(other, equipment)) return true;
             if (i < index) return true;
             if (needGathering && otherProjectile.Breaking > projectile.Breaking) return true;
             if (needCombat && otherProjectile.Damage > projectile.Damage) return true;
@@ -946,18 +1070,37 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     {
         if (recipient?.Storage == null) return;
 
-        ItemSlot gift = null;
-        foreach (ItemSlot slot in Info.Storage.List)
+        ItemSlot gift = FindNeededTool(recipient);
+        if (gift == null)
         {
-            if (!IsGiftable(slot) || !recipient.Storage.CanFit(slot)) continue;
-            if (recipient.Storage.Count(slot.ID) > 0)
+            foreach (ItemSlot slot in Info.Storage.List)
             {
-                gift = slot;
-                break;
+                if (!IsGiftable(slot) || !recipient.Storage.CanFit(slot)) continue;
+                if (recipient.Storage.Count(slot.ID) > 0)
+                {
+                    gift = slot;
+                    break;
+                }
+                gift ??= slot;
             }
-            gift ??= slot;
         }
         if (gift != null) Give(recipient, gift);
+    }
+
+    private ItemSlot FindNeededTool(PlayerInfo recipient)
+    {
+        ItemSlot best = null;
+        int bestNeed = 0;
+        foreach (ItemSlot slot in Info.Storage.List)
+        {
+            if (ReferenceEquals(slot, Info.Equipment) || !IsSpareTool(slot)) continue;
+            if (!recipient.Storage.CanFit(slot)) continue;
+            int need = ToolNeedScore(recipient, slot);
+            if (need <= bestNeed) continue;
+            bestNeed = need;
+            best = slot;
+        }
+        return best;
     }
 
     private bool IsWantedLoot(Info info)
