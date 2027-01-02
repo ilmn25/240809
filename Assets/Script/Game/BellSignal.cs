@@ -2,14 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public static class BellSignal
 {
     private const int MaxBars = 4;
+    private const int FloorBars = 3;
 
     private const int LogLines = 4;
     private const int PingLimit = 3;
-    private const float PingWindow = 5f;
+    private const float PingWindow = 1f;
     private const float RateCooldown = 4f;
     private const float MinLatency = 0.3f;
     private const float MaxLatency = 1.1f;
@@ -37,7 +39,6 @@ public static class BellSignal
     private static float _resolveAt;
     private static float _pendingAt;
     private static string _pendingLine;
-    private static string _label;
     private static Action _onAck;
     private static bool _inFlight;
     private static bool _acked;
@@ -52,15 +53,9 @@ public static class BellSignal
 
     public static bool InFlightPost => _inFlight && _post;
 
-    public static bool Menu
-    {
-        get => _menuSignal;
-        set
-        {
-            _menuSignal = value;
-            if (value && _bars < MaxBars) _bars = MaxBars;
-        }
-    }
+    private static int MinBars => _menuSignal || World.IsHub ? FloorBars : 1;
+
+    public static bool Menu { get => _menuSignal; set => _menuSignal = value; }
 
     public static void Reset(bool menu = false)
     {
@@ -74,7 +69,6 @@ public static class BellSignal
         _resolveAt = 0f;
         _pendingAt = 0f;
         _pendingLine = null;
-        _label = null;
         _onAck = null;
         _inFlight = false;
         _acked = false;
@@ -88,6 +82,11 @@ public static class BellSignal
     public static void Update()
     {
         float now = Time.time;
+        if (_bars < MinBars)
+        {
+            _bars = MinBars;
+            Changed?.Invoke();
+        }
         if (now >= _nextDriftAt) Drift(now);
 
         if (_pendingAt > 0f && now >= _pendingAt)
@@ -118,7 +117,6 @@ public static class BellSignal
         _pendingLine = null;
         if (!_inFlight || _acked) return;
         _inFlight = false;
-        _label = null;
         _onAck = null;
         AddLog($"<color={Dim}>499 Client Closed Request · The request was cancelled.</color>");
     }
@@ -130,7 +128,7 @@ public static class BellSignal
         _pendingLine = null;
         Log.Clear();
         SentAt.RemoveAll(t => now - t > PingWindow);
-        float ackAt = now + UnityEngine.Random.Range(MinLatency, MaxLatency) * LatencyScale;
+        float ackAt = now + Random.Range(MinLatency, MaxLatency) * LatencyScale;
         int pingMs = Mathf.RoundToInt((ackAt - now) * 1000f);
         AddLog($"<color={Warn}>{(post ? "POST" : "GET")} {label} ({pingMs}ms)</color>");
 
@@ -145,7 +143,7 @@ public static class BellSignal
         {
             _rateLimitedUntil = now + RateCooldown;
             _nextDriftAt = _rateLimitedUntil;
-            _bars = 1;
+            _bars = MinBars;
             AddLog($"<color={Bad}>429 Too Many Requests · Too many pings, throttled for {Mathf.CeilToInt(RateCooldown * 1000f)}ms.</color>");
             return;
         }
@@ -163,12 +161,11 @@ public static class BellSignal
             return;
         }
 
-        _label = label;
         _onAck = onAck;
         _inFlight = true;
         _acked = false;
         _post = post;
-        _requestId = post ? UnityEngine.Random.Range(1000000, 10000000) : 0;
+        _requestId = post ? Random.Range(1000000, 10000000) : 0;
         _settleMs = post ? Mathf.RoundToInt(settleDelay * 1000f) : 0;
         _settleDelay = settleDelay;
         _ackAt = ackAt;
@@ -195,10 +192,9 @@ public static class BellSignal
 
     private static void Drift(float now)
     {
-        _nextDriftAt = now + UnityEngine.Random.Range(MinDrift, MaxDrift);
-        if (RateLimited || _menuSignal) return;
-        int next = _bars + (UnityEngine.Random.value < 0.5f ? -1 : 1);
-        next = Mathf.Clamp(next, 1, MaxBars);
+        _nextDriftAt = now + Random.Range(MinDrift, MaxDrift);
+        if (RateLimited) return;
+        int next = Mathf.Clamp(_bars + (Random.value < 0.5f ? -1 : 1), MinBars, MaxBars);
         if (next == _bars) return;
         _bars = next;
         Changed?.Invoke();
@@ -206,12 +202,11 @@ public static class BellSignal
 
     private static void Resolve(float now)
     {
-        if (UnityEngine.Random.value > BaseSuccess + SuccessPerBar * _bars)
+        if (Random.value > BaseSuccess + SuccessPerBar * _bars)
         {
             _inFlight = false;
-            _label = null;
             _onAck = null;
-            _bars = Mathf.Max(1, _bars - 1);
+            _bars = Mathf.Max(MinBars, _bars - 1);
             _nextDriftAt = now + MinDrift;
             _pendingAt = now + TimeoutDelay;
             _pendingLine = $"<color={Bad}>504 Gateway Timeout · The response timed out.</color>";
