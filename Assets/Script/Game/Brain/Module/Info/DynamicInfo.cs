@@ -197,8 +197,8 @@ public class DynamicInfo : Info
     public void FallBackToGround()
     {
         Velocity = Vector3.zero;
-        position = LastGroundPosition;
-        Machine.transform.position = LastGroundPosition;
+        position = new Vector3(Mathf.Floor(LastGroundPosition.x) + 0.5f, LastGroundPosition.y, Mathf.Floor(LastGroundPosition.z) + 0.5f);
+        Machine.transform.position = position;
         if (Health <= 0) return;
         Audio.PlaySFX(HitSfx, Machine.transform.position);
         ApplyDamage(FallDamage);
