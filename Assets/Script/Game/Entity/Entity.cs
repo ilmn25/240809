@@ -853,6 +853,18 @@ public class Entity
                 loot.Add(0.7f, 1, ID.Sulphur);
                 loot.Add(0.4f, 1, ID.Foul);
 
+                AddMob<BellBreakerMachine>(ID.BellBomber,
+                        () => BellBreakerMachine.CreateInfo(BellBreakerMode.Explosive));
+                loot = new (ID.BellBomber);
+                loot.Add(0.7f, 1, ID.Gunpowder);
+                loot.Add(0.4f, 1, ID.Foul);
+
+                AddMob<BellBreakerMachine>(ID.BellDriller,
+                        () => BellBreakerMachine.CreateInfo(BellBreakerMode.Driller));
+                loot = new (ID.BellDriller);
+                loot.Add(0.7f, 1, ID.Copper);
+                loot.Add(0.4f, 1, ID.Steel);
+
                 AddMob<MaggotEggMachine>(ID.MaggotEgg);
                 loot = new (ID.MaggotEgg);
                 loot.Add(0.6f, 1, ID.Egg);

@@ -60,7 +60,7 @@ public partial class GUIMenu
         if (!isShow)
         {
             _scrollTask?.Stop();
-            BellSignal.Cancel();
+            if (!IsTerminalScreen) BellSignal.Cancel();
             BellSignal.Menu = false;
         }
         if (Main.GUIMenu != null)

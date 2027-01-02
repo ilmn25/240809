@@ -111,6 +111,8 @@ public static class FloatingText
 
     public static void ShowNoDamage(Vector3 world) => AddStatus(world, "0", MissColor);
 
+    public static void ShowImmune(Vector3 world) => AddStatus(world, "Immune", MissColor);
+
     public static void ShowMiss(Vector3 world) => AddStatus(world, "Miss!", MissColor);
 
     private static void AddStatus(Vector3 world, string text, Color color) =>

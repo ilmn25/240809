@@ -1,7 +1,7 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public enum SiegeArchetype { Fighter, Flyer, Burrower, Worm, Kamikaze, Structure }
+public enum SiegeArchetype { Fighter, Flyer, Burrower, Worm, Kamikaze, Structure, BellBreaker }
 
 public static class SiegeArchetypes
 {
@@ -26,17 +26,19 @@ public static class SiegeArchetypes
         ID.GiantWorm => SiegeArchetype.Worm,
         ID.Witnessed or ID.Bloater => SiegeArchetype.Kamikaze,
         ID.HealerTotem => SiegeArchetype.Structure,
+        ID.BellBomber or ID.BellDriller => SiegeArchetype.BellBreaker,
         _ => SiegeArchetype.Fighter,
     };
 
     public static int Spawn(ID id, PlayerInfo player, float angle)
     {
+        SiegeArchetype archetype = Of(id);
         int groupSize = GroupSize(id);
         for (int i = 0; i < groupSize; i++)
         {
             float memberAngle = angle + i * (Mathf.PI * 2f / groupSize);
-            Info info = Entity.Spawn(id, Placement(Of(id), player.Machine.transform.position, memberAngle));
-            if (info is EnemyInfo enemy) enemy.Hunt(player);
+            Info info = Entity.Spawn(id, Placement(archetype, player.Machine.transform.position, memberAngle));
+            if (info is EnemyInfo enemy && archetype != SiegeArchetype.BellBreaker) enemy.Hunt(player);
         }
         return groupSize;
     }

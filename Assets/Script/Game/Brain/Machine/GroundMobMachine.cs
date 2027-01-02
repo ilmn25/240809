@@ -9,6 +9,8 @@ public abstract class GroundMobMachine : MobMachine
     /// <summary>Whether this mob bashes doors/barricades blocking its path.</summary>
     protected virtual bool UsesDoorBash => false;
 
+    protected virtual bool EvadesProjectiles => Info is EnemyInfo;
+
     public override void OnStart()
     {
         AddModule(new GroundMovementModule());
@@ -18,7 +20,7 @@ public abstract class GroundMobMachine : MobMachine
         AddModule(new SpriteOrbitModule());
         if (UsesDoorBash || Info is EnemyInfo)
             AddModule(new DoorBashModule());
-        if (Info is EnemyInfo)
+        if (EvadesProjectiles)
             AddModule(new ProjectileDodgeModule());
     }
 

@@ -19,8 +19,9 @@ public static class SiegeHud
             bool breaking = Siege.BreakRemaining > 0f;
             float remaining = breaking ? Siege.BreakRemaining : Environment.NightCountdown;
             float total = breaking ? Siege.BreakDuration : Environment.CycleLength;
+            string label = breaking ? "Next wave in" : "Night arrives in";
             string countdown = AsciiBar.Of(remaining / total, BarCells);
-            return $"<color={Dim}>Night arrives in {Mathf.CeilToInt(remaining)}s</color>\n" +
+            return $"<color={Dim}>{label} {Mathf.CeilToInt(remaining)}s</color>\n" +
                    $"<color={Red}>{countdown}</color>";
         }
 

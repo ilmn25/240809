@@ -232,7 +232,12 @@ when it actually opens the terminal; it is the ship terminal, hub and dive both 
 screen `GUIMenu.OpenTerminal` (no dialogue), rendered per `World.IsHub`. Clicking the bell again while the terminal shows closes it
 (`TerminalShowing` > `Show(false)`). The terminal closes itself once the player is farther from the
 bell than `ItemRecipe.Reach` (`GUIMenu.TerminalInReach`, checked each `GUIMenu.Update`, same range as
-`InContainerState`). `MobMachine.FindNearestAggroTarget` also targets the bell. Terminal option numbers
+`InContainerState`). `MobMachine.FindNearestAggroTarget` also targets the bell. `BellBreakerMachine`
+(`ID.BellBomber` / `ID.BellDriller`, `BellBreakerInfo : EnemyInfo`) is the immune bell-besieger: it ignores
+every hit (`ApplyDamage` no-op, `OnHitInternal` only shows `FloatingText.ShowImmune`), locks onto `Dive.Bell`
+alone (`SiegeArchetypes.Spawn` skips `EnemyInfo.Hunt` so it is never Relentless, i.e. never a relic bearer),
+and on reaching the bell either detonates (`BellBreakerMode.Explosive`, `EnvironmentOnly` blast) or drills
+`ApplyEnvironmentalDamage(1)` every 0.5 s. Terminal option numbers
 are fixed: a dive (`Dive.CanLeave` = live, unresolved, in gameplay, bell out — no siege gate) always offers `1 > Ping · Call Collection Bell` /
 `2 > Ping · Extraction` (the bell-out status/countdown prints below the options), the hub always
 `1 > Ping · Land` / `2 > Ping · Destination` / `3 > Ping · Upgrades` / `4 > Ping · Call Collection Bell`(every hub

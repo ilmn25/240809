@@ -67,6 +67,7 @@ public static class DestinationEnemyPool
         (ID.Raider, 4, 0.9f), (ID.RaiderGuard, 4, 0.8f), (ID.Visitor, 4, 0.7f), (ID.Congregant, 4, 0.8f),
         (ID.Acolyte, 4, 0.8f), (ID.Heretic, 4, 0.7f), (ID.Cultist, 4, 0.7f),
         (ID.Vampire, 5, 0.7f),
+        (ID.BellBomber, 3, 0.4f), (ID.BellDriller, 3, 0.4f),
     };
 
     private static readonly (ID id, int tier, float weight)[] Bosses =
