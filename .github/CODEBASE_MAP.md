@@ -359,7 +359,7 @@ pad corner and uses `spawn.y - 1` as the pad floor when `world.GenType == GenTyp
 Fall-off-map: `GroundMovementModule` tracks each entity's `DynamicInfo.LastGroundPosition` (grounded, `Velocity.y == 0`, `y >= 0`) and, when `y < DynamicInfo.FallBackY` (`-15`, shared by players and entities), calls `DynamicInfo.FallBackToGround` (teleports to the centre of the last ground spot's cell (`Floor` + 0.5 on x/z, same y, so it lands mid-block instead of on the ledge edge), plays `HitSfx`, `-2` HP via `ApplyDamage`); `Scene.RecoverFallenPlayers` (hub) uses the same threshold and helper. Void damage has no `OnHitInternal`, so the SFX is played inside `FallBackToGround`, not by the hit path. `ViewPort.HandlePlayerFollow` clamps the viewport `y` to `MinDepth` (`0`, world bottom) so a falling entity leaves the screen before the fall-back fires. `Scene.Start`
 calls `Dive.Reset` on every world entry; `Dive.InDive` guards `CanLeave`/`Fail`/`Resolve` to the
 Abyss world. `Scene.SwitchWorld` generates the destination world synchronously before broadcasting.
-Loadout (`MenuScreen.NewGame`): Destination picker (`Destinations.All`, `Game/Destination.cs`, travel `Cost` paid from
+Loadout (`MenuScreen.NewGame`): Destination picker (`Destinations.All`, `Game/Destination.cs`, travel `Cost` 0/200/400/600/800/1000 (0–25 `Item.ValueUnit`) paid from
 `Save.Credit` in `Dive.Launch` plus `Difficulty`/`Loot` (`WorldDensity`) and `destinationIndex` filling
 `Save`; each `Destination` carries an `EnemyTier` and a `Weathers` list, and `DestinationEnemyPool` builds the
 weighted siege/boss pool from one shared tiered catalog (tiers below the destination attenuate by 0.55 per

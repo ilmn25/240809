@@ -10,6 +10,7 @@ public enum DestinationUnlock : byte
     Bookshelf = 1 << 1,
     CrashedBell = 1 << 2,
     Stargazer = 1 << 3,
+    TideChart = 1 << 4,
 }
 
 public sealed class Destination
@@ -110,22 +111,26 @@ public static class Destinations
         new Destination("Shallows", 0, MobDifficulty.Moderate, WorldDensity.Standard, 0,
             "Where the light still reaches. Drowned meadows, warm silt: a first landing, a shallow grave.",
             new[] { WeatherPhenomena.Clear, WeatherPhenomena.Leaf, WeatherPhenomena.Rain }),
-        new Destination("Trench", 10 * Unit, MobDifficulty.Moderate, WorldDensity.Standard, 1,
+        new Destination("Trench", 5 * Unit, MobDifficulty.Moderate, WorldDensity.Standard, 1,
             "A seam in the sea floor that never closes. Something down there still broadcasts old numbers.",
             new[] { WeatherPhenomena.Rain, WeatherPhenomena.Storm, WeatherPhenomena.Wind | WeatherPhenomena.StrongWind, WeatherPhenomena.Umbra },
             DestinationUnlock.Radio),
-        new Destination("Bone Fen", 20 * Unit, MobDifficulty.Overwhelming, WorldDensity.Standard, 2,
+        new Destination("Bone Fen", 10 * Unit, MobDifficulty.Overwhelming, WorldDensity.Standard, 2,
             "Peat, reeds, and decay. Every shelf in the drowned library is a rib, every page mud.",
             new[] { WeatherPhenomena.Leaf | WeatherPhenomena.Wind, WeatherPhenomena.Rain, WeatherPhenomena.Miasma, WeatherPhenomena.Clear },
             DestinationUnlock.Bookshelf),
-        new Destination("Abyssal Deep", 35 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 3,
+        new Destination("Abyssal Deep", 15 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 3,
             "Below the last light. A bell fell whole here; the deep kept it, and things gather to listen.",
             new[] { WeatherPhenomena.Umbra, WeatherPhenomena.Storm, WeatherPhenomena.Wind | WeatherPhenomena.StrongWind, WeatherPhenomena.Rain },
             DestinationUnlock.CrashedBell),
-        new Destination("Lantern Reef", 50 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 4,
+        new Destination("Lantern Reef", 20 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 4,
             "An uncharted reef that surfaces at the longest night. It keeps its own light and lets none leave as they came.",
             new[] { WeatherPhenomena.Clear, WeatherPhenomena.Miasma, WeatherPhenomena.Wind, WeatherPhenomena.Storm, WeatherPhenomena.Snow },
             DestinationUnlock.Stargazer),
+        new Destination("Tidewreck", 25 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 5,
+            "A hull broken across a reef of black glass. The last crew to sail from the dock charted it, and never sailed back.",
+            new[] { WeatherPhenomena.Storm, WeatherPhenomena.Rain, WeatherPhenomena.Umbra, WeatherPhenomena.Wind | WeatherPhenomena.StrongWind },
+            DestinationUnlock.TideChart),
     };
 }
 
@@ -137,6 +142,7 @@ public static class DestinationUnlocks
         DestinationUnlock.Bookshelf => "Search a bookshelf.",
         DestinationUnlock.CrashedBell => "Find the crashed bell.",
         DestinationUnlock.Stargazer => "Ask a stargazer.",
+        DestinationUnlock.TideChart => "Search the dock.",
         _ => "Unknown.",
     };
 }
