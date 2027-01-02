@@ -95,6 +95,7 @@ public class Save
     public List<MobInfo> pets = new();
     public List<Info> shipStructures = new();
     public List<ShipBlock> shipBlocks = new();
+    public bool shipRemainsPlaced;
 
     /// <summary>Which floor of the dungeon the current run is on (1 = first floor below
     /// the surface). Reset whenever a run starts from the surface.</summary>

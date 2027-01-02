@@ -128,6 +128,9 @@ public static class HarvestableRegistry
         rockPile.Add(0.5f, 1, ID.Gravel);
         rockPile.Add(0.8f, 1, ID.Flint);
         Register(ID.RockPile, new HarvestableDefinition(rockPile, requiredTool: OperationType.Mining));
+
+        Register(ID.Rubble, new HarvestableDefinition(Loot.Gettable(ID.Rubble)));
+        Register(ID.CharredRubble, new HarvestableDefinition(Loot.Gettable(ID.CharredRubble)));
     }
 
     /// <summary>Register (or override) a harvestable definition.</summary>

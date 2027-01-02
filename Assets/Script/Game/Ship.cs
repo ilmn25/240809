@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>The diving-bell ship: an unbreakable floor pad at the spawn point carrying the
-/// bell and the ship terminal. Structures and loose items resting on the pad are snapshotted
-/// into <see cref="Save.shipStructures"/> and restored on the next landing.</summary>
+/// <summary>The diving-bell ship: an unbreakable floor pad carrying the bell and the ship
+/// terminal. Structures and loose items resting on the pad are snapshotted into
+/// <see cref="Save.shipStructures"/> and restored on the next landing. In the hub the pad
+/// sits beyond a jumpable gap from a desolate dock, where the party spawns.</summary>
 public static class Ship
 {
     public const int BaseSide = 6;
@@ -11,6 +12,20 @@ public static class Ship
 
     private const int BellSize = 2;
     private const int SidePerLevel = 2;
+    private const int PortGap = 1;
+    private const int PortWidth = 48;
+    private const int PortDepth = 22;
+    private const int PortDeckThickness = 2;
+    private const int PortPillarWidth = 2;
+    private const int PortPostHeight = 2;
+    private const int PortBuildingDepth = 16;
+    private const int PortBuildingHeight = 32;
+    private const int PortBuildingBayWidth = 4;
+    private const int PortBuildingDoorWidth = 6;
+    private const int PortBuildingDoorHeight = 8;
+    private const int PortBuildingWindowBand = 18;
+    private const int PortBuildingWindowHeight = 4;
+    private const int PortBuildingUpperWindowBand = 26;
     public const int HubBellCount = 3;
     public const int HubBellCenterIndex = HubBellCount / 2;
 
@@ -33,6 +48,8 @@ public static class Ship
         public Vector3Int BellCell => new Vector3Int(Origin.x + (Side - BellSize) / 2, TopY, Origin.z + (Side - BellSize) / 2);
         public Vector3Int BroadcastBellCell => new Vector3Int(Origin.x + Side, TopY + 1, Origin.z + (Side - BellSize) / 2);
         public Vector3Int HubCollectionBellCell(int index) => new Vector3Int(Origin.x - BellSize, TopY + 1, Origin.z + (Side - BellSize * HubBellCount) / 2 + index * BellSize);
+        public Vector3Int PortOrigin => new Vector3Int(Origin.x + (Side - PortWidth) / 2, FloorY, Origin.z + Side + PortGap);
+        public Vector3Int PortSpawn => new Vector3Int(PortOrigin.x + PortWidth / 2, TopY, PortZ(PortOrigin, PortBuildingDepth + 3));
 
         public bool ContainsColumn(int x, int z) =>
             x >= Origin.x && x < Origin.x + Side && z >= Origin.z && z < Origin.z + Side;
@@ -48,6 +65,8 @@ public static class Ship
             cell.x >= BellCell.x && cell.x < BellCell.x + BellSize &&
             cell.z >= BellCell.z && cell.z < BellCell.z + BellSize;
     }
+
+    private static int PortZ(Vector3Int origin, int localZ) => origin.z + PortDepth - 1 - localZ;
 
     private static Layout? SavedLayout(World world) =>
         world.ShipSide <= 0 ? null : new Layout(world.ShipOrigin, world.ShipSide);
@@ -79,10 +98,149 @@ public static class Ship
                 GenBlocks.SetBlock(world, layout.Origin.x + x, layout.TopY, layout.Origin.z + z, 0);
             }
 
-        if (hub) world.SpawnPoint = new Vector3Int(layout.Origin.x + 1, layout.TopY, layout.Origin.z + 1);
+        if (hub)
+        {
+            BuildPort(world, layout);
+            world.SpawnPoint = layout.PortSpawn;
+        }
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
         Restore(world, layout);
+
+        if (hub && Save.Inst != null && !Save.Inst.shipRemainsPlaced)
+        {
+            PlaceCrewRemains(world, layout);
+            Save.Inst.shipRemainsPlaced = true;
+        }
+    }
+
+    private static void BuildPort(World world, Layout layout)
+    {
+        int deck = Block.ConvertID(ID.PlatformBlock);
+        int brick = Block.ConvertID(ID.BrickBlock);
+        Vector3Int origin = layout.PortOrigin;
+
+        BuildPortDeck(world, origin, layout, deck);
+
+        for (int y = 0; y < PortPostHeight; y++)
+        {
+            GenBlocks.SetBlock(world, origin.x, layout.TopY + y, PortZ(origin, PortDepth - 1), deck);
+            GenBlocks.SetBlock(world, origin.x + PortWidth - 1, layout.TopY + y, PortZ(origin, PortDepth - 1), deck);
+        }
+
+        BuildWarehouse(world, origin, layout, brick);
+        BuildContainers(world, origin, layout, brick);
+        BuildPortLamps(world, origin, layout);
+    }
+
+    private static void BuildPortDeck(World world, Vector3Int origin, Layout layout, int deck)
+    {
+        for (int x = 0; x < PortWidth; x++)
+            for (int z = 0; z < PortDepth; z++)
+            {
+                for (int y = 0; y < PortDeckThickness; y++)
+                    GenBlocks.SetBlock(world, origin.x + x, layout.FloorY - y, PortZ(origin, z), deck);
+                GenBlocks.SetBlock(world, origin.x + x, layout.TopY, PortZ(origin, z), 0);
+            }
+
+        int[] columns = { 0, PortWidth / 4, PortWidth / 2, PortWidth * 3 / 4, PortWidth - PortPillarWidth };
+        int[] rows = { 0, PortDepth / 2 - 1, PortDepth - PortPillarWidth };
+        int top = layout.FloorY - PortDeckThickness;
+        for (int y = 0; y <= top; y++)
+            foreach (int x in columns)
+                foreach (int z in rows)
+                    for (int dx = 0; dx < PortPillarWidth; dx++)
+                        for (int dz = 0; dz < PortPillarWidth; dz++)
+                            GenBlocks.SetBlock(world, origin.x + x + dx, y, PortZ(origin, z + dz), deck);
+    }
+
+    private static void BuildWarehouse(World world, Vector3Int origin, Layout layout, int brick)
+    {
+        FillPortBox(world, origin, layout, 0, 0, PortWidth - 1, PortBuildingDepth - 1, 0, PortBuildingHeight - 1, brick);
+
+        int doorMinX = PortWidth / 2 - PortBuildingDoorWidth / 2;
+        int doorMaxX = doorMinX + PortBuildingDoorWidth - 1;
+
+        for (int bay = 0; bay < PortWidth; bay += PortBuildingBayWidth)
+            for (int x = bay; x <= bay + 1 && x < PortWidth; x++)
+            {
+                if (x >= doorMinX && x <= doorMaxX) continue;
+                FillPortBox(world, origin, layout, x, PortBuildingDepth, x, PortBuildingDepth, 0, PortBuildingHeight - 3, brick);
+            }
+        FillPortBox(world, origin, layout, 0, PortBuildingDepth, PortWidth - 1, PortBuildingDepth, PortBuildingHeight - 2, PortBuildingHeight - 2, brick);
+
+        FillPortBox(world, origin, layout, doorMinX, PortBuildingDepth - 3, doorMaxX, PortBuildingDepth - 1, 0, PortBuildingDoorHeight - 1, 0);
+
+        CarveWindows(world, origin, layout, PortBuildingWindowBand, doorMinX, doorMaxX);
+        CarveWindows(world, origin, layout, PortBuildingUpperWindowBand, doorMinX, doorMaxX);
+    }
+
+    private static void CarveWindows(World world, Vector3Int origin, Layout layout, int band, int doorMinX, int doorMaxX)
+    {
+        for (int y = band; y < band + PortBuildingWindowHeight; y++)
+            for (int bay = 0; bay < PortWidth; bay += PortBuildingBayWidth)
+                for (int x = bay + 2; x <= bay + 3 && x < PortWidth; x++)
+                {
+                    if (x >= doorMinX && x <= doorMaxX) continue;
+                    GenBlocks.SetBlock(world, origin.x + x, layout.TopY + y, PortZ(origin, PortBuildingDepth - 1), 0);
+                }
+    }
+
+    private static void BuildContainers(World world, Vector3Int origin, Layout layout, int brick)
+    {
+        int front = PortBuildingDepth + 2;
+
+        FillPortBox(world, origin, layout, 2, front, 6, front + 1, 0, 1, brick);
+        FillPortBox(world, origin, layout, 10, front, 13, front + 1, 0, 1, brick);
+        FillPortBox(world, origin, layout, 11, front, 11, front + 1, 2, 2, brick);
+        FillPortBox(world, origin, layout, 34, front, 38, front + 1, 0, 1, brick);
+        FillPortBox(world, origin, layout, 41, front, 45, front + 1, 0, 1, brick);
+    }
+
+    private static void BuildPortLamps(World world, Vector3Int origin, Layout layout)
+    {
+        int[] columns = { 10, PortWidth / 2, PortWidth - 6 };
+        foreach (int x in columns)
+            GenBlocks.PlaceEntity(world, new Vector3Int(origin.x + x, layout.TopY + PortBuildingDoorHeight + 2, PortZ(origin, PortBuildingDepth)), ID.Lamp);
+    }
+
+    private static void FillPortBox(World world, Vector3Int origin, Layout layout,
+        int minX, int minZ, int maxX, int maxZ, int minY, int maxY, int block)
+    {
+        for (int x = minX; x <= maxX; x++)
+            for (int z = minZ; z <= maxZ; z++)
+                for (int y = minY; y <= maxY; y++)
+                    GenBlocks.SetBlock(world, origin.x + x, layout.TopY + y, PortZ(origin, z), block);
+    }
+
+    private static void PlaceCrewRemains(World world, Layout layout)
+    {
+        List<Vector3Int> cells = RemainCells(world, layout);
+        System.Random rng = Gen.CreateWorldRandom("crew-remains");
+        foreach (ID id in new[] { ID.CharredRubble, ID.Skeleton })
+        {
+            if (cells.Count == 0) return;
+            int index = rng.Next(cells.Count);
+            GenBlocks.PlaceEntity(world, cells[index], id);
+            cells.RemoveAt(index);
+        }
+    }
+
+    private static List<Vector3Int> RemainCells(World world, Layout layout)
+    {
+        List<Vector3Int> cells = new List<Vector3Int>();
+        for (int dx = -1; dx <= BellSize; dx++)
+            for (int dz = -1; dz <= BellSize; dz++)
+            {
+                if (dx >= 0 && dx < BellSize && dz >= 0 && dz < BellSize) continue;
+                Vector3Int cell = new Vector3Int(layout.BellCell.x + dx, layout.TopY, layout.BellCell.z + dz);
+                if (!layout.Contains(cell)) continue;
+                if (cell.x == layout.Origin.x || cell.x == layout.Origin.x + layout.Side - 1) continue;
+                if (cell.z == layout.Origin.z || cell.z == layout.Origin.z + layout.Side - 1) continue;
+                if (GenBlocks.IsOccupied(world, cell)) continue;
+                cells.Add(cell);
+            }
+        return cells;
     }
 
     public static bool TryGetHubBellCell(int index, out Vector3Int cell)

@@ -1,16 +1,13 @@
-/// <summary>Charred rubble left behind when a wooden structure burns out. Can be mined for gravel.</summary>
-public class CharredRubbleMachine : StructureMachine
+/// <summary>Charred rubble left behind when a wooden structure burns out. Harvested in one hit for gravel.</summary>
+public class CharredRubbleMachine : HarvestableMachine
 {
-    public static Info CreateInfo()
+    public static new Info CreateInfo()
     {
-        return new SpriteStructureInfo()
+        return new HarvestableInfo()
         {
-            Health = 40,
-            Loot = ID.CharredRubble,
+            Health = 1,
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
-            operationType = OperationType.Mining,
-            SpawnsRubble = false,
         };
     }
 }

@@ -1,16 +1,13 @@
-/// <summary>Rubble left behind when a structure is broken. Can be mined for gravel.</summary>
-public class RubbleMachine : StructureMachine
+/// <summary>Rubble left behind when a structure is broken. Harvested in one hit for gravel.</summary>
+public class RubbleMachine : HarvestableMachine
 {
-    public static Info CreateInfo()
+    public static new Info CreateInfo()
     {
-        return new SpriteStructureInfo()
+        return new HarvestableInfo()
         {
-            Health = 40,
-            Loot = ID.Rubble,
+            Health = 1,
             SfxHit = SfxID.HitStone,
             SfxDestroy = SfxID.HitStone,
-            operationType = OperationType.Mining,
-            SpawnsRubble = false,
         };
     }
 }
