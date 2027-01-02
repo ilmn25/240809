@@ -293,7 +293,8 @@ public partial class GUIMenu
                 break;
 
             case MenuScreen.Hub:
-                if (World.IsHub) SelectHubTerminal(n);
+                if (World.IsPort) SelectPortTerminal(n);
+                else if (World.IsHub) SelectHubTerminal(n);
                 else SelectDiveTerminal(n);
                 break;
 
@@ -650,9 +651,22 @@ public partial class GUIMenu
         Rows(HasExistingRun ? new[] { "Continue", "New Game", "Load", "Join" } : new[] { "New Game", "Load", "Join" }) +
         "\n\nIP: " + Server.HostEndpoint() + "\n" + Row(HasExistingRun ? 5 : 4, "Copy IP Address");
 
-    private string RenderTerminal() => World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
+    private string RenderTerminal() =>
+        World.IsPort ? Rows("Extract") : World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
 
-    private static string RenderHubTerminal() => Rows("Land", "Destination", "Upgrades", "Call Collection Bell");
+    private void SelectPortTerminal(int n)
+    {
+        if (n == 1) PingLeave("extract", Dive.DepartPort);
+    }
+
+    private void PingLeave(string label, System.Action leave) =>
+        Ping(label, () => { Show(false); leave(); }, settleDelay: CollectionBell.SettleDelay);
+
+    private string RenderHubTerminal()
+    {
+        Destination destination = Destinations.All[_destinationIndex];
+        return Rows($"Land on {destination.Name} ({destination.CurrentWeather})", "Destination", "Upgrades", "Call Collection Bell");
+    }
 
     private static readonly string DiveTerminalOptions = Rows("Call Collection Bell", "Extraction");
 
@@ -677,7 +691,7 @@ public partial class GUIMenu
     private void SelectDiveTerminal(int n)
     {
         if (n == 1) PingCollectionBell();
-        else if (n == 2) Ping("extraction", () => { Show(false); Dive.Leave(); }, settleDelay: CollectionBell.SettleDelay);
+        else if (n == 2) PingLeave("extraction", Dive.Leave);
     }
 
     private void PingLanding()
@@ -794,7 +808,7 @@ public partial class GUIMenu
     private void BeginNewGame()
     {
         Show(false);
-        Save.Set(new Save(GenType.Ship));
+        Save.Set(new Save(GenType.Port));
         _ = new CoroutineTask(Server.StartHost(newGame: true));
     }
 

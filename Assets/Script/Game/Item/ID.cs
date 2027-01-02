@@ -340,5 +340,5 @@ public enum ID
     TrapSlow,
     BellBomber,
     BellDriller,
-    TideChart
+    TideLog
 }

@@ -11,7 +11,11 @@ public class World
 
     private static readonly Dictionary<GenType, World> Cache = new();
     public static World Inst => Save.Inst == null ? null : Get(Save.Inst.current);
-    public static bool IsHub => Save.Inst != null && Save.Inst.current == GenType.Ship;
+    /// <summary>Home waters: the ship hub and the starting port share every hub rule
+    /// (saving, terminal, calm weather, no wildlife). Use <see cref="IsPort"/> to
+    /// tell the dock apart from the ship.</summary>
+    public static bool IsHub => Save.Inst != null && Save.Inst.current is GenType.Ship or GenType.Port;
+    public static bool IsPort => Save.Inst != null && Save.Inst.current == GenType.Port;
 
     public static World Get(GenType type)
     {

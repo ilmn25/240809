@@ -6,7 +6,7 @@ using UnityEngine;
 [Serializable]
 public enum GenType
 {
-    Abyss, Backrooms, Dungeon, Edit, Ship
+    Abyss, Backrooms, Dungeon, Edit, Ship, Port
 }
 /// <summary>A single generation step. RunChunk for per-chunk block work; RunWorld for work once, after all chunks are generated.</summary>
 public interface IGenTask
@@ -44,6 +44,7 @@ public abstract class Gen
         {GenType.Dungeon, new GenDungeon()},
         {GenType.Edit, new GenEdit()},
         {GenType.Ship, new GenShip()},
+        {GenType.Port, new GenPort()},
     };
 
     private static readonly Dictionary<string, (int Seed, float Value)> OffsetCache = new();

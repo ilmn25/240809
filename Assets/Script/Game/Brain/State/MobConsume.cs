@@ -6,6 +6,12 @@ class MobConsume : MobState
 {
     public MobConsume() { updateMode = global::Module.UpdateMode.Everyone; }
 
+    private static readonly string[] DockLog =
+    {
+        "THE DOCK LOG — last entry\n\nThird bell lost past the reef. The company says there is nothing out there.",
+        "\"There is. A broken hull on black glass, all round with teeth. I call it Tidewreck.\"\n\nNo name signed.",
+    };
+
     private Item _consumable;
 
     public override void OnEnterState()
@@ -38,10 +44,14 @@ class MobConsume : MobState
         if (Info is not PlayerInfo player) return;
 
         Tutorial.OnConsume(_consumable.ID);
-        Info.Machine.GetModule<BarkModule>()?.OnConsume();
+        if (_consumable.Unlocks == DestinationUnlock.None)
+            Info.Machine.GetModule<BarkModule>()?.OnConsume();
 
-        if (_consumable.Unlocks != DestinationUnlock.None && Save.Inst != null && Save.Inst.Unlock(_consumable.Unlocks))
-            BarkModule.Warn("The chart is true. A landing beyond the reef opens.");
+        if (_consumable.Unlocks != DestinationUnlock.None && Save.Inst != null)
+        {
+            Save.Inst.Unlock(_consumable.Unlocks);
+            if (Info.IsOwner()) Dialogue.ShowEventChain(DockLog);
+        }
 
         // Permanent max-health boost (cradle of blood) — also heals for the same amount.
         if (_consumable.MaxHpBonus > 0)

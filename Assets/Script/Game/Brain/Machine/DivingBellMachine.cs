@@ -118,8 +118,6 @@ public class DivingBellMachine : BellMachine, IActionSecondaryInteract
             FloatingText.Say(Info, "*click*");
             return;
         }
-        Destination destination = Save.Inst.Destination;
-        FloatingText.Say(Info, $"Destination: {destination.Name}. Weather: {destination.CurrentWeather}.");
         Audio.PlaySFX(SfxID.Text, transform.position);
         GUIMain.GUIMenu.OpenTerminal();
     }

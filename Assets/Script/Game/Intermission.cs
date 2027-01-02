@@ -108,8 +108,13 @@ public static class Intermission
         if (World.IsHub)
         {
             yield return new WaitForSeconds(LandFadeDuration * 0.5f);
-            if (newGame) BroadcastBell.ShowInstructions();
-            else BroadcastBell.ShowDestroyed();
+            if (Save.Inst.current == GenType.Ship && !Save.Inst.broadcastShown)
+            {
+                BroadcastBell.ShowInstructions();
+                Save.Inst.broadcastShown = true;
+            }
+            else
+                BroadcastBell.ShowDestroyed();
         }
         if (Save.Inst.current == GenType.Abyss)
         {

@@ -1,7 +1,7 @@
 using Mirror;
 using UnityEngine;
 
-public enum IntentKind : byte { PlaceStructure, DropItem, SetBlock, LeaveDive, LaunchDive, CallCollectionBell }
+public enum IntentKind : byte { PlaceStructure, DropItem, SetBlock, LeaveDive, LaunchDive, CallCollectionBell, DepartPort }
 
 public struct ClientIntentMessage : NetworkMessage
 {
@@ -55,6 +55,9 @@ public static class Intents
                 break;
             case IntentKind.CallCollectionBell:
                 CollectionBell.ServerCall();
+                break;
+            case IntentKind.DepartPort:
+                Dive.DepartPort();
                 break;
         }
     }

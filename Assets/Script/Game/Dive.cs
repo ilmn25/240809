@@ -101,7 +101,7 @@ public static class Dive
     /// <summary>Host: leaves the ship hub for the chosen destination on a freshly generated dive world.</summary>
     public static void Launch(Destination destination)
     {
-        if (Scene.Busy || !Helper.IsHost() || !World.IsHub || Save.Inst == null) return;
+        if (Scene.Busy || !Helper.IsHost() || !World.IsHub || World.IsPort || Save.Inst == null) return;
         if (!Save.Inst.IsUnlocked(destination)) return;
         if (!Save.Inst.CanAfford(destination.Cost)) return;
 
@@ -111,6 +111,14 @@ public static class Dive
         Weather.Set(destination.CurrentWeather);
         Saves.SaveGameNow();
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
+    }
+
+    /// <summary>Leaves the starting port for the ship hub, the first time the ship sails.</summary>
+    public static void DepartPort()
+    {
+        if (Scene.Busy || Save.Inst == null || !World.IsPort) return;
+        if (Helper.IsHost()) SwitchToHub();
+        else Intents.Send(IntentKind.DepartPort, 0);
     }
 
     private static void Resolve(bool extracted)
@@ -165,8 +173,11 @@ public static class Dive
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
         RefillParty();
-        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true, onSwitched: () => Saves.SaveGameNow(), resetDestination: true);
+        SwitchToHub();
     }
+
+    private static void SwitchToHub() =>
+        Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true, onSwitched: () => Saves.SaveGameNow(), resetDestination: true);
 
     private static void RefillParty()
     {

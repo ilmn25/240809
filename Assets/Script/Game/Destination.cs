@@ -142,7 +142,7 @@ public static class DestinationUnlocks
         DestinationUnlock.Bookshelf => "Search a bookshelf.",
         DestinationUnlock.CrashedBell => "Find the crashed bell.",
         DestinationUnlock.Stargazer => "Ask a stargazer.",
-        DestinationUnlock.TideChart => "Search the dock.",
+        DestinationUnlock.TideChart => "Read the logbook on the dock.",
         _ => "Unknown.",
     };
 }

@@ -107,15 +107,12 @@ public class Scene
         bool leavingHub = World.IsHub;
         bool diveTransition = genType == GenType.Abyss || Save.Inst?.current == GenType.Abyss;
         bool falling = leavingHub && diveTransition;
-        if (diveTransition)
-        {
-            yield return DispatchNotice(leavingHub ? DiveNotice : ExtractionNotice);
-            yield return ScreenShake.PreShakeSequence();
-        }
-        else if (leavingHub)
-        {
-            yield return DispatchNotice(UpgradeNotice);
-        }
+        bool departure = diveTransition || (leavingHub && Save.Inst?.current == GenType.Port);
+        string notice = departure ? (falling ? DiveNotice : ExtractionNotice)
+            : leavingHub && Save.Inst?.current == GenType.Ship ? UpgradeNotice
+            : null;
+        if (notice != null) yield return DispatchNotice(notice);
+        if (departure) yield return ScreenShake.PreShakeSequence();
         if (falling) StartFall();
         if (diveTransition) Dive.DepartBells();
         yield return ShakeAndFadeOut(falling);
