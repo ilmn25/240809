@@ -6,7 +6,7 @@ public partial class GUIMenu
     private static readonly MenuScreen[] SettingsScreens = { MenuScreen.Display, MenuScreen.Audio, MenuScreen.Gameplay, MenuScreen.Keybinds };
     private static readonly string[] DisplayRows = { "Fullscreen", "Resolution", "Render Scale", "Max FPS" };
     private static readonly string[] AudioRows = { "BGM Volume", "Ambience Volume", "SFX Volume" };
-    private static readonly string[] GameplayRows = { "Text Speed", "Tutorial", "Autosave", "Skip Title Screen", "Hotbar Scroll" };
+    private static readonly string[] GameplayRows = { "Text Speed", "Tutorial", "Autosave", "Debug Skip", "Hotbar Scroll" };
 
     private static string RenderSettings()
     {
@@ -54,7 +54,7 @@ public partial class GUIMenu
             (Settings.ScrollSpeeds[s.ScrollSpeedIndex] * 100) + "%",
             s.TutorialEnabled ? "On" : "Off",
             Settings.AutoSaveLabels[s.AutoSaveIndex],
-            s.SkipTitleScreen ? "On" : "Off",
+            s.DebugSkip ? "On" : "Off",
             Settings.HotbarScrollLabels[s.HotbarScrollIndex],
         });
     }
@@ -113,7 +113,7 @@ public partial class GUIMenu
                 s.AutoSaveIndex = (s.AutoSaveIndex + 1) % Settings.AutoSaveLabels.Length;
                 break;
             case 3:
-                s.SkipTitleScreen = !s.SkipTitleScreen;
+                s.DebugSkip = !s.DebugSkip;
                 break;
             case 4:
                 s.HotbarScrollIndex = (s.HotbarScrollIndex + 1) % Settings.HotbarScrollLabels.Length;

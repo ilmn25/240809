@@ -46,7 +46,7 @@ public static class Intermission
 
     private static IEnumerator Play(bool playIntro, System.Action onLanded, bool newGame)
     {
-        bool skip = Settings.Inst.SkipTitleScreen;
+        bool skip = Settings.Inst.DebugSkip;
         bool intro = newGame && !skip;
         Active = playIntro && !skip;
 

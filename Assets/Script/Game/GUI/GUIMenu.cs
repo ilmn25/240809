@@ -817,8 +817,21 @@ public partial class GUIMenu
     private void BeginNewGame()
     {
         Show(false);
-        Save.Set(new Save(GenType.Port));
+        Destination debugLanding = Settings.Inst.DebugSkip ? Destinations.All[0] : null;
+        Save save = new Save(debugLanding != null ? GenType.Abyss : GenType.Port);
+        Save.Set(save);
+        if (debugLanding != null) ApplyDebugLanding(save, debugLanding);
         _ = new CoroutineTask(Server.StartHost(newGame: true));
+    }
+
+    private static void ApplyDebugLanding(Save save, Destination destination)
+    {
+        save.SetDestination(destination);
+        save.umbra = Destinations.HasUmbra(destination);
+        WeatherPhenomena weather = destination.CurrentWeather;
+        if (save.umbra) weather |= WeatherPhenomena.Umbra;
+        if ((weather & WeatherPhenomena.Wind) != 0) save.windDirection = Random.Range(0f, 360f);
+        save.phenomena = weather;
     }
 
     private static bool HasExistingRun => Saves.Inst != null && Saves.Inst.List.Count > 0;

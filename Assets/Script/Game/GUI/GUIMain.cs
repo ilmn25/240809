@@ -70,7 +70,7 @@ public static class GUIMain
     public static void Initialize()
     {
         GUIMenu = new GUIMenu();
-        if (Settings.Inst.SkipTitleScreen)
+        if (Settings.Inst.DebugSkip)
             GUIMenu.AutoStartNewGame();
         else
             GUIMenu.ShowMain();

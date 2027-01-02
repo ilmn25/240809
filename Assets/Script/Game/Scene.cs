@@ -153,7 +153,7 @@ public class Scene
         ReverseGravity();
         Environment.Force(EnvironmentType.Dim);
         _ = new CoroutineTask(DeathFallRumble());
-        if (Settings.Inst.SkipTitleScreen)
+        if (Settings.Inst.DebugSkip)
         {
             ScreenFade.FadeOut(DeathFadeOutDuration);
             yield return new WaitForSeconds(DeathFadeOutDuration);

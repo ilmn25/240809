@@ -17,7 +17,7 @@ public class Settings
     public bool TutorialEnabled = true;
     public int FpsIndex = 2;
     public int AutoSaveIndex = 1; // 0 = off, 1 = on quit (default), 2 = every day
-    public bool SkipTitleScreen = false;
+    public bool DebugSkip = false;
     public int HotbarScrollIndex = 0;
     public int RenderScaleIndex = 1;
     public string LastJoinAddress = "";
