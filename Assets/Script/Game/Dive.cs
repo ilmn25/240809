@@ -32,11 +32,13 @@ public static class Dive
     public static int BankFee => Mathf.RoundToInt(Cargo * BankFeeRate);
     public static int BankValue => Cargo - BankFee;
 
-    /// <summary>Host: banks the collection bell's cargo minus the bank fee and empties it.</summary>
-    public static int BankCargo(float penaltyRate = 0f)
+    /// <summary>Host: banks the collection bell's cargo minus the bank fee and pending penalty, and empties it.</summary>
+    public static int BankCargo()
     {
         if (Cargo <= 0 || Save.Inst == null) return 0;
-        int payout = Mathf.RoundToInt(BankValue * (1f - Mathf.Clamp01(penaltyRate)));
+        float penalty = Mathf.Clamp01(Save.Inst.PayoutPenalty);
+        Save.Inst.PayoutPenalty = 0f;
+        int payout = Mathf.RoundToInt(BankValue * (1f - penalty));
         ClearCargo();
         Save.Inst.Bank(payout);
         return payout;
@@ -86,13 +88,14 @@ public static class Dive
         Resolve(false);
     }
 
-    /// <summary>Bell destroyed: leaves the dive as an extraction but docks a penalty from the payout.</summary>
+    /// <summary>Bell destroyed: leaves the dive as an extraction and docks the next payout.</summary>
     public static void CriticalFailure()
     {
-        if (!InDive) return;
+        if (!InDive || Resolved) return;
         if (!Helper.IsHost()) return;
+        Save.Inst.PayoutPenalty = CriticalPenaltyRate;
         BroadcastBell.PendingDestroyed = true;
-        Resolve(true, CriticalPenaltyRate);
+        Resolve(true);
     }
 
     /// <summary>Host: leaves the ship hub for the chosen destination on a freshly generated dive world.</summary>
@@ -110,7 +113,7 @@ public static class Dive
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }
 
-    private static void Resolve(bool extracted, float penaltyRate = 0f)
+    private static void Resolve(bool extracted)
     {
         if (Resolved) return;
 
@@ -119,7 +122,7 @@ public static class Dive
         if (Helper.IsHost() && Save.Inst != null)
         {
             Ship.Capture();
-            if (extracted) payout = BankCargo(penaltyRate);
+            if (extracted) payout = BankCargo();
             quotaMissed = Save.Inst.CompleteDay();
         }
         if (quotaMissed) DeleteMissedSave();

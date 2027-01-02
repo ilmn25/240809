@@ -119,6 +119,7 @@ public class Save
     public int BellArmor;
     public int ShipLevel;
     public int QuotaProgress;
+    public float PayoutPenalty;
     public DestinationUnlock Unlocked;
 
     private int QuotaDay => day - 1;
