@@ -643,7 +643,7 @@ public partial class GUIMenu
                 Ship.RebuildHub();
             }
             Render();
-        }, reject);
+        }, reject, settleDelay: CollectionBell.SettleDelay);
     }
 
     private string RenderHost() =>
