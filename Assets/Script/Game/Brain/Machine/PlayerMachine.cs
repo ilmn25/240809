@@ -79,10 +79,23 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private bool EnsureToolForTarget()
     {
         if (Info.Target is not StructureInfo target) return true;
-        if (Info.Storage.SetTool(target.operationType)) return true;
+        if (EquipToolFor(target)) return true;
 
         Info.CancelTarget();
         return false;
+    }
+
+    private bool EquipToolFor(StructureInfo job)
+    {
+        if (job is HarvestableInfo harvestable)
+        {
+            HarvestableDefinition definition = HarvestableRegistry.Get(harvestable.id);
+            return definition != null && definition.RequiredTool != OperationType.None &&
+                   Info.Storage.SetTool(definition.RequiredTool);
+        }
+        if (job.operationType == OperationType.None || !HasToolFor(Info.Storage, job.operationType, job.threshold))
+            return false;
+        return Info.Storage.SetTool(job.operationType);
     }
 
     public static Info CreateInfo()
@@ -348,7 +361,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         {
             if (player == Main.PlayerInfo || player.Destroyed || player.controllerId != -1) continue;
             if (player.Machine is not PlayerMachine ally || !ally.AcceptsOrder || ally.IsBlind) continue;
-            if (!player.Storage.SetTool(job.operationType))
+            if (!ally.EquipToolFor(job))
             {
                 if (!ally.TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) continue;
                 ally.Info.WorkOrder = job;
@@ -403,9 +416,9 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         bool acted =
-            TryDefendWork() || TryShareTool() || TryContinueWork() || (!Info.IsTired && TryEngageEnemy()) ||
-            TryAssistLeaderWork() || TryTidyToolRack() || TryAcquireLootTarget() ||
-            TryStoreLootInContainer() || TryHandOffSurplus() || FollowLeader();
+            TryDefendWork() || TryShareTool() || TryAssistLeaderWork() || TryContinueWork() ||
+            (!Info.IsTired && TryEngageEnemy()) || TryTidyToolRack() || TryAcquireLootTarget() ||
+            TryStoreLootInContainer() || TryHandOffSurplus() || TryGatherNearby() || FollowLeader();
 
         if (acted) SetState<MobChaseAction>();
     }
@@ -492,6 +505,74 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         return FindNearbyThreat() is { } assailant && TryDefendSelf(assailant);
     }
 
+    private const float GatherRange = 8f;
+
+    private float _nextGatherScan;
+
+    private bool TryGatherNearby()
+    {
+        if (!CanSweepLoot()) return false;
+        if (Time.time < _nextGatherScan) return false;
+        _nextGatherScan = Time.time + ShelfScanInterval;
+
+        StructureInfo best = null;
+        bool bestHarvestable = false;
+        float bestDistance = float.MaxValue;
+        EntityScan.ForEach(transform.position, GatherRange,
+            info => info is StructureInfo { Destroyed: false, IsGatherable: true } job &&
+                    IsResourceJob(job) && job.IsWorkJob && !IsBeyondPartyRange(job.position) &&
+                    !IsJobClaimed(job) && CanWork(job),
+            info =>
+            {
+                StructureInfo job = (StructureInfo)info;
+                bool harvestable = job is HarvestableInfo;
+                if (!harvestable && bestHarvestable) return;
+                if (harvestable && !bestHarvestable)
+                {
+                    bestHarvestable = true;
+                    bestDistance = float.MaxValue;
+                }
+                float distance = Vector3.Distance(transform.position, job.position);
+                if (distance >= bestDistance) return;
+                bestDistance = distance;
+                best = job;
+            });
+        if (best == null) return false;
+
+        Info.WorkOrder = best;
+        Info.DeclinedWork = null;
+        Info.Target = best;
+        Info.ActionType = IActionType.Hit;
+        Info.PathingStatus = PathingStatus.Pending;
+        return true;
+    }
+
+    private bool IsJobClaimed(StructureInfo job)
+    {
+        if (Save.Inst?.players == null) return false;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player == Info || player.Destroyed) continue;
+            if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
+            if (ReferenceEquals(player.Target, job)) return true;
+            if (player != Main.PlayerInfo && ReferenceEquals(player.WorkOrder, job)) return true;
+        }
+        return false;
+    }
+
+    private bool CanWork(StructureInfo job)
+    {
+        if (job is HarvestableInfo harvestable)
+        {
+            HarvestableDefinition definition = HarvestableRegistry.Get(harvestable.id);
+            if (definition == null || definition.RequiredTool == OperationType.None || harvestable.RegrowTimer > 0f)
+                return false;
+            return HasToolFor(Info.Storage, definition.RequiredTool, 1);
+        }
+        if (job.operationType == OperationType.None) return false;
+        return HasToolFor(Info.Storage, job.operationType, job.threshold);
+    }
+
     private bool FollowLeader()
     {
         if (!IsCurrentState<DefaultState>()) return false;
@@ -560,12 +641,13 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (IsBeyondPartyRange(job.position))
         {
             if (Info.IsWorking) Info.CancelTarget();
+            Info.WorkOrder = null;
             return false;
         }
 
         if (IsBlind && Vector3.Distance(transform.position, job.position) > DarkSight) return false;
 
-        if (!Info.Storage.SetTool(job.operationType))
+        if (!EquipToolFor(job))
         {
             if (TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) return true;
             Info.WorkOrder = null;
@@ -583,7 +665,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (leader.Target is not StructureInfo job || job.Destroyed || !IsResourceJob(job) || !job.IsWorkJob) return false;
         if (ReferenceEquals(job, Info.DeclinedWork)) return false;
         if (IsBeyondPartyRange(job.position)) return false;
-        if (!Info.Storage.SetTool(job.operationType))
+        if (!EquipToolFor(job))
         {
             if (!TryFetchFromRack(slot => WorkToolScore(slot, job.operationType))) return false;
             Info.WorkOrder = job;

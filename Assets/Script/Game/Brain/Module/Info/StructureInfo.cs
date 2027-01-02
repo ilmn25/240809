@@ -8,6 +8,11 @@ public class SpriteStructureInfo : StructureInfo
 {
 }
 [System.Serializable]
+public class GatherableInfo : SpriteStructureInfo
+{
+    public override bool IsGatherable => true;
+}
+[System.Serializable]
 public class StructureInfo : Info
 {
     public float Health; 
@@ -20,6 +25,7 @@ public class StructureInfo : Info
     public virtual bool IsDismantlable =>
         Item.GetItem(id) is { Type: ItemType.Structure } && ItemRecipe.GetRecipe(id) != null;
     public virtual bool IsWorkJob => true;
+    public virtual bool IsGatherable => false;
     public virtual bool ShowsHealth => true;
     protected virtual bool CanDismantleNow => true;
     protected virtual string DismantleBlockedMessage => "I should empty it first.";

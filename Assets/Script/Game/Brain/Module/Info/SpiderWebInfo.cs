@@ -5,6 +5,8 @@ using UnityEngine;
 [System.Serializable]
 public class SpiderWebInfo : HarvestableInfo
 {
+    public override bool IsGatherable => false;
+
     // Cutting the web down alerts spiders with the specific player who broke it,
     // so they hunt the breaker rather than just whoever is nearest.
     public override bool OnHitInternal(Projectile projectile)

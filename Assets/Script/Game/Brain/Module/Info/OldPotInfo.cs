@@ -6,6 +6,8 @@ using Random = UnityEngine.Random;
 [System.Serializable]
 public class OldPotInfo : HarvestableInfo
 {
+    public override bool IsGatherable => false;
+
     private const float ViperChance = 0.35f;
 
     protected override void OnHarvest(HarvestableDefinition definition)

@@ -3,7 +3,7 @@ public class IronBoulderMachine : StructureMachine
 {
     public static Info CreateInfo()
     {
-        return new SpriteStructureInfo()
+        return new GatherableInfo()
         {
             Health = 80,
             Loot = ID.IronBoulder,

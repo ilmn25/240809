@@ -3,7 +3,7 @@ public class BurnedTreeMachine : StructureMachine
 {
     public static Info CreateInfo()
     {
-        return new SpriteStructureInfo()
+        return new GatherableInfo()
         {
             Health = 30,
             Loot = ID.BurnedTree,

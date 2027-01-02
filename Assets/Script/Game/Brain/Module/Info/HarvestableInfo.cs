@@ -5,6 +5,8 @@ public class HarvestableInfo : SpriteStructureInfo
 {
     public override bool ShowsHealth => false;
 
+    public override bool IsGatherable => true;
+
     /// <summary>Seconds until this harvestable regrows after being picked
     /// (bush cooldown). Persisted so the picked state survives save/load.</summary>
     public float RegrowTimer;
@@ -12,6 +14,12 @@ public class HarvestableInfo : SpriteStructureInfo
     public HarvestableInfo()
     {
         SpawnsRubble = false;
+    }
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        operationType = HarvestableRegistry.Get(id)?.RequiredTool ?? OperationType.None;
     }
 
     public override bool OnHitInternal(Projectile projectile)

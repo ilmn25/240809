@@ -253,13 +253,13 @@ switches to the hub via `Scene.SwitchWorld(GenType.Ship, ..., resetDestination: 
 the port so a dive can only start from the hub, and extraction (`Dive.ReturnToHub`) lands at the hub, never the
 port. `World.IsHub` is true for both home worlds (`GenType.Ship or GenType.Port`) so save, terminal, calm
 weather, no wildlife/siege and `Scene.RecoverFallenPlayers` apply on the dock too; `World.IsPort` tells the dock
-apart (`Ship.RebuildHub` and the `Scene.SwitchOut` upgrade notice only fire for `GenType.Ship`). Hidden on the dock is the `ID.TideLog` furniture structure
-(`TideLogMachine`, `Ship.PlaceDockRelic`, local cell x `PortRelicX` 12 / z `PortRelicZ` 17 — the nook behind the
+apart (`Ship.RebuildHub` and the `Scene.SwitchOut` upgrade notice only fire for `GenType.Ship`). Hidden on the dock is the `ID.TideLog` loose item
+(`Ship.PlaceDockRelic`, local cell x `PortRelicX` 12 / z `PortRelicZ` 17 — the nook behind the
 container stack against the warehouse wall): `Ship.NeedsDockRelic` re-places it on every port build while
-`Save.Unlocked` lacks `DestinationUnlock.TideChart` and no party member carries the log. Right-clicking it reads a
-written logbook page in the dialogue box (two short chained pages, `Dialogue.Next`, so no page overflows) and
-unlocks the sixth destination `Tidewreck` (hint "Read the logbook on the dock."); a repeat read shows the same
-page without re-unlocking. The `Instructions` broadcast bell (`Save.broadcastShown`) only plays on the first
+`Save.Unlocked` lacks `DestinationUnlock.TideChart` and no party member carries the log. It is a consumable
+(`AddConsumableDefinition`, `unlocks: DestinationUnlock.TideChart`); `MobConsume.Consume` unlocks the sixth
+destination `Tidewreck` (hint "Read the logbook on the dock.") and shows the logbook's two chained pages through
+`Dialogue.ShowEventChain` for the consuming player. The `Instructions` broadcast bell (`Save.broadcastShown`) only plays on the first
 `GenType.Ship` landing (the dock's first arrival is the port, which shows nothing), and `BroadcastBell.ShowDestroyed`
 covers every later home landing. A
 2x2 `DivingBellMachine` sits dead centre; in the hub a 2x2 `CollectionBellMachine` hangs beside the pad (`Ship.Layout.HubCollectionBellCell`,
@@ -614,6 +614,7 @@ The dead Guide waits 3 days via `SpawnerStructureMachine.RespawnDelayDays` (OwlS
 `PlayerMachine.TryStoreLootInContainer` sends carried loot to the party `Carriage` first, then to the nearest chest/wagon storage (`ID.Chest`, `ID.WoodenCrate`, `ID.Shelf` — never the collection bell,
 which stays player-loaded); `StoreLoot` accepts loot for any non-tool-rack container. `TryHandOffSurplus` passes eligible extra items to another ally, and the giver barks “Take this.”
 **Tool sharing**: `TryShareTool` (runs ahead of `TryContinueWork`, interval-gated, host-only) finds a spare tool (`IsSpareTool`) another party member needs (`ToolNeedScore`: party intent from the leader's working job, the ally's own `WorkOrder`, or a missing weapon) and walks it over as `ActionType.Store` → `HandOver`, which gives a needed spare tool before material gifts. `IsToolDeliveryClaimed` dedups concurrent deliveries; the tool rack is the fallback store.
+**Idle gathering**: `TryGatherNearby` (before `FollowLeader`, interval-gated, party-range, host-safe) sends a free ally to the nearest unclaimed `StructureInfo` with `IsGatherable` (harvestables like MudPile/RockPile/FallenTree via `HarvestableInfo` are prioritized over trees/boulders via `GatherableInfo`; no-tool plants such as grass are excluded) that `CanWork` says it can break. `TryAssistLeaderWork` runs ahead of `TryContinueWork`, so the leader's current work target always preempts an idle-gathered node. `EquipToolFor` is the harvest-aware tool check (`HarvestableDefinition.RequiredTool`), reused by `EnsureToolForTarget`/`TryContinueWork`/`TryAssistLeaderWork`/`OrderIdleAllies`.
 
 **Machine subclass**
 Find base (`Machine`/`EntityMachine`/`StructureMachine`), check `OnSetup`/`OnStart`/`OnUpdate`/`LateUpdate` overrides, modules in `AddModule`, info in `Info/*`. Grep exact class name; never read all machine files.

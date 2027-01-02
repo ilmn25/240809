@@ -2,7 +2,7 @@ public abstract class TreeMachine : StructureMachine
 {
     protected static Info CreateInfo(ID loot, int threshold = 1, float health = 40)
     {
-        return new SpriteStructureInfo() {
+        return new GatherableInfo() {
             Health = health,
             threshold = threshold,
             Loot = loot,

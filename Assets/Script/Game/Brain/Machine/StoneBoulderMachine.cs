@@ -2,7 +2,7 @@ public class StoneBoulderMachine : StructureMachine
 {
     public static Info CreateInfo()
     {
-        return new SpriteStructureInfo() {
+        return new GatherableInfo() {
             Health = 40,
             Loot = ID.StoneBoulder,
             SfxHit = SfxID.HitMetal,

@@ -2,7 +2,7 @@ public class LeadBoulderMachine : StructureMachine
 {
     public static Info CreateInfo()
     {
-        return new SpriteStructureInfo()
+        return new GatherableInfo()
         {
             Health = 70,
             Loot = ID.LeadBoulder,
