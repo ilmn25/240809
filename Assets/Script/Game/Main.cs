@@ -113,12 +113,14 @@ public class Main : MonoBehaviour
         PlacementEffect.Update();
         Environment.Update();
         if (Intermission.Active) Dialogue.Update();
-        if (!Player || SceneMode != SceneMode.Game) return;
+        if (SceneMode != SceneMode.Game) return;
+        MapLoad.Update();
         // A landing/extraction sequence only blacks the screen out: the player keeps control
-        // the whole way through, so the camera has to keep following them.
-        if (Intermission.Blocking)
+        // the whole way through, so the camera has to keep following them — even once the
+        // extraction unloads the party's machines.
+        if (Intermission.Blocking || !Player)
         {
-            ViewPort.Update();
+            if (Main.PlayerInfo != null) ViewPort.Update();
             return;
         }
         Environment.UpdateAmbient();

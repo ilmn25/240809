@@ -731,6 +731,7 @@ public class PlayerInfo : MobInfo
         
         
         
+        if (PlayerMachine.IsRallyDriving(this)) return;
         Vector2 rawInput = Control.GetMovementAxis();
         if (rawInput == Vector2.zero)
         {

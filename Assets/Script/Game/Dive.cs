@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using Mirror;
 using UnityEngine;
 
@@ -57,6 +59,8 @@ public static class Dive
 
     public static void Reset()
     {
+        _boarding = false;
+        PlayerMachine.ClearRally();
         Bell = null;
         CollectionBell.Reset();
         BroadcastBell.Reset();
@@ -71,14 +75,31 @@ public static class Dive
     public static void Leave()
     {
         if (!CanLeave) return;
-        if (Helper.IsHost()) Resolve(true);
+        if (Helper.IsHost()) BeginBoarding(() => Resolve(true));
         else Intents.Send(IntentKind.LeaveDive, 0);
     }
 
     /// <summary>Host side of <see cref="Leave"/>, relayed from a client intent.</summary>
     public static void ServerLeave()
     {
-        if (CanLeave) Resolve(true);
+        if (!CanLeave) return;
+        BeginBoarding(() => Resolve(true));
+    }
+
+    private static bool _boarding;
+
+    private static void BeginBoarding(Action depart)
+    {
+        if (_boarding || Scene.Busy) return;
+        _boarding = true;
+        _ = new CoroutineTask(BoardingSequence(depart));
+    }
+
+    private static IEnumerator BoardingSequence(Action depart)
+    {
+        yield return Scene.GatherPartyOnPlatform();
+        _boarding = false;
+        if (Scene.PartyBoarded) depart();
     }
 
     /// <summary>Party wiped or bell destroyed: ends the landing and loses the unbanked cargo.</summary>
@@ -117,7 +138,7 @@ public static class Dive
     public static void DepartPort()
     {
         if (Scene.Busy || Save.Inst == null || !World.IsPort) return;
-        if (Helper.IsHost()) SwitchToHub();
+        if (Helper.IsHost()) BeginBoarding(SwitchToHub);
         else Intents.Send(IntentKind.DepartPort, 0);
     }
 

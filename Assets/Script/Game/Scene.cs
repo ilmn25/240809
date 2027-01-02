@@ -22,6 +22,13 @@ public class Scene
     private const float DeathShakeScale = 1.5f;
     private const float DeathFloatGravity = 0.35f;
     private const float NoticeHoldTime = 2f;
+    private const float BoardTimeout = 10f;
+    private const float BoardWarnTime = 5f;
+    private const string BoardNotice = "Please get on the platform within 10 seconds.";
+    private const string BoardWarnNotice = "Please get on the platform within 5 seconds.";
+    private const string CancelNotice = "Extraction cancelled. The party is not all aboard.";
+    private const string BoardWarnBark = "I need to get on now!";
+    private const string BoardGetOnBark = "Get on the platform!";
     private const string DiveNotice = "Please hold tight. Descent process initiated.";
     private const string ExtractionNotice = "Please hold tight. Extraction process initiated.";
     private const string DisposalNotice = "Please hold tight. Disposal process initiated.";
@@ -114,7 +121,7 @@ public class Scene
         if (notice != null) yield return DispatchNotice(notice);
         if (departure) yield return ScreenShake.PreShakeSequence();
         if (falling) StartFall();
-        if (diveTransition) Dive.DepartBells();
+        if (departure) Dive.DepartBells();
         yield return ShakeAndFadeOut(falling);
         yield return new WaitForSeconds(0.4f);
         World.UnloadWorld();
@@ -170,14 +177,19 @@ public class Scene
         while (_deathFallActive)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / ShakeDuration);
-            ScreenShake.Shake(
-                Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t) * DeathShakeScale,
-                Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t) * DeathShakeScale,
-                0.12f);
+            EscalateShake(elapsed, DeathShakeScale);
             SetFallEmission(elapsed, DeathFadeOutDuration);
             yield return null;
         }
+    }
+
+    private static void EscalateShake(float elapsed, float scale)
+    {
+        float t = Mathf.Clamp01(elapsed / ShakeDuration);
+        ScreenShake.Shake(
+            Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t) * scale,
+            Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t) * scale,
+            0.12f);
     }
 
     private static void ReverseGravity()
@@ -201,6 +213,83 @@ public class Scene
         _floatingPlayers.Clear();
     }
 
+    /// <summary>Host: rallies the party on the pad; the departure is cancelled unless everyone
+    /// still standing is aboard within <see cref="BoardTimeout"/>.</summary>
+    public static IEnumerator GatherPartyOnPlatform()
+    {
+        PartyBoarded = false;
+        if (!Helper.IsHost() || Dive.Bell == null || !Ship.OnPlatform(Dive.Bell.position))
+        {
+            PartyBoarded = true;
+            yield break;
+        }
+        PlayerMachine.RallyParty(Dive.Bell);
+        Bark(BoardNotice);
+        BarkAboard(BoardGetOnBark);
+        float elapsed = 0f;
+        bool warned = false;
+        while (elapsed < BoardTimeout && !PartyOnPlatform())
+        {
+            elapsed += Time.deltaTime;
+            if (!warned && elapsed >= BoardTimeout - BoardWarnTime)
+            {
+                warned = true;
+                Bark(BoardWarnNotice);
+                BarkStragglers(BoardWarnBark);
+                BarkAboard(BoardGetOnBark);
+            }
+            yield return null;
+        }
+        PartyBoarded = PartyOnPlatform();
+        if (PartyBoarded) yield break;
+        PlayerMachine.ClearRally();
+        Bark(CancelNotice);
+    }
+
+    public static bool PartyBoarded { get; private set; }
+
+    private static void Bark(string text)
+    {
+        if (Dive.Bell != null) FloatingText.Say(Dive.Bell, text, NoticeColor);
+    }
+
+    private static void BarkStragglers(string text)
+    {
+        foreach (PlayerInfo player in Stragglers())
+            player.Machine.GetModule<BarkModule>()?.Say(text, BarkModule.SiegeWarnColor);
+    }
+
+    /// <summary>AI party members already aboard bark at the ones still off the platform.</summary>
+    private static void BarkAboard(string text)
+    {
+        if (PartyOnPlatform() || Save.Inst?.players == null) return;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player.Destroyed || player.Machine == null) continue;
+            if (player == Main.PlayerInfo || player.PlayerStatus == PlayerStatus.Incapacitated) continue;
+            if (!Ship.OnPlatform(player.position)) continue;
+            player.Machine.GetModule<BarkModule>()?.Say(text, BarkModule.SiegeWarnColor);
+        }
+    }
+
+    private static bool PartyOnPlatform()
+    {
+        foreach (PlayerInfo player in Stragglers()) return false;
+        return true;
+    }
+
+    private static IEnumerable<PlayerInfo> Stragglers()
+    {
+        if (Save.Inst?.players == null) yield break;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player.Destroyed || player.Machine == null) continue;
+            if (player.PlayerStatus == PlayerStatus.Incapacitated) continue;
+            if (Ship.OnPlatform(player.position)) continue;
+            yield return player;
+        }
+    }
+
     private static IEnumerator ShakeAndFadeOut(bool falling)
     {
         yield return ScreenShake.Decay(ShakeBangSpeed, ShakeBangStrength, ShakeBangDuration);
@@ -208,11 +297,7 @@ public class Scene
         while (elapsed < ShakeDuration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / ShakeDuration);
-            ScreenShake.Shake(
-                Mathf.Lerp(ShakeStartSpeed, ShakeEndSpeed, t * t),
-                Mathf.Lerp(ShakeStartStrength, ShakeEndStrength, t * t * t),
-                0.12f);
+            EscalateShake(elapsed, 1f);
             if (falling) SetFallEmission(elapsed);
             yield return null;
         }
@@ -252,7 +337,7 @@ public class Scene
 
     private static IEnumerator DispatchNotice(string text)
     {
-        if (Dive.Bell != null) FloatingText.Say(Dive.Bell, text, NoticeColor);
+        Bark(text);
         yield return new WaitForSeconds(NoticeHoldTime);
     }
 

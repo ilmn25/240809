@@ -89,6 +89,14 @@ public static class Ship
     public static bool AboveBell(World world, Vector3Int cell) =>
         SavedLayout(world) is { } layout && layout.AboveBell(cell);
 
+    /// <summary>Is the position standing on the pad deck?</summary>
+    public static bool OnPlatform(Vector3 position)
+    {
+        if (SavedLayout(World.Inst) is not { } layout) return false;
+        Vector3Int cell = Vector3Int.FloorToInt(position);
+        return layout.ContainsColumn(cell.x, cell.z) && cell.y >= layout.PadTop - 1 && cell.y <= layout.PadTop + 1;
+    }
+
     public static void Build(World world)
     {
         bool hub = world.GenType == GenType.Ship;

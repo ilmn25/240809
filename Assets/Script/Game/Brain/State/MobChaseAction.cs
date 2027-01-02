@@ -21,7 +21,7 @@ class MobChaseAction : MobState {
             return;
         }
 
-        if (Main.PlayerInfo == Info && !Info.ActionType.IsPickUpOrInteract())
+        if (Main.PlayerInfo == Info && !Info.ActionType.IsPickUpOrInteract() && !PlayerMachine.IsRallyDriving(Info as PlayerInfo))
         {
             Info.CancelTarget();
             return;
@@ -38,6 +38,12 @@ class MobChaseAction : MobState {
             return;
         }
         if (Info.PathingStatus != PathingStatus.Reached) return;
+
+        if (PlayerMachine.IsRallyDriving(Info as PlayerInfo))
+        {
+            Info.Direction = Vector3.zero;
+            return;
+        }
 
         switch (Info.ActionType)
         {

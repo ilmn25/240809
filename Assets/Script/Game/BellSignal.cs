@@ -19,8 +19,7 @@ public static class BellSignal
     private const float TimeoutDelay = 0.6f;
     private const float MinDrift = 2.5f;
     private const float MaxDrift = 5.5f;
-    private const float BaseSuccess = 0.25f;
-    private const float SuccessPerBar = 0.16f;
+    private static readonly float[] SuccessByBars = { 0f, 0.25f, 0.5f, 0.8f, 1f };
 
     private const string Dim = "#9AA0A6";
     private const string Good = "#A5D6A7";
@@ -202,7 +201,7 @@ public static class BellSignal
 
     private static void Resolve(float now)
     {
-        if (Random.value > BaseSuccess + SuccessPerBar * _bars)
+        if (Random.value > SuccessByBars[_bars])
         {
             _inFlight = false;
             _onAck = null;

@@ -24,6 +24,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
     private int _blindFrame = -1;
     private bool _blind;
     private bool _dim;
+    private float _offPadTime;
     private Coroutine _placeSwing;
 
     protected new PlayerInfo Info => GetModule<PlayerInfo>();
@@ -212,6 +213,7 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         if (PlayerSync.IsClaimedByRemoteClient(Info.uid)) return;
         if (Main.PlayerInfo == Info)
         {
+            if (EnforceBoarding()) return;
             HandleInput();
             if (!IsCurrentState<DefaultState>()) return;
 
@@ -254,6 +256,87 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
     }
 
+    private static Info _rally;
+    private static bool _playerBoarded;
+    private const float RallyRange = 15f;
+    private const float RallyFightMargin = 1f;
+    private const float OffPadLeeway = 0.75f;
+
+    public static void RallyParty(Info rally)
+    {
+        _rally = rally;
+        _playerBoarded = false;
+    }
+
+    public static void ClearRally()
+    {
+        Info target = _rally;
+        _rally = null;
+        _playerBoarded = false;
+        if (target == null || Save.Inst?.players == null) return;
+        foreach (PlayerInfo player in Save.Inst.players)
+        {
+            if (player == null || player.Destroyed || player.Target != target) continue;
+            if (player.Machine != null) player.CancelTarget();
+            else player.Target = null;
+        }
+    }
+
+    /// <summary>Once the diver has stood on the pad while boarding, stepping off it hands
+    /// control to the rally until they are back on: forced up, no input — after a short
+    /// grace period so brushing the edge doesn't snatch the controls.</summary>
+    private bool EnforceBoarding()
+    {
+        if (_rally == null || _rally.Destroyed || _rally.Machine == null) return false;
+        if (Ship.OnPlatform(transform.position))
+        {
+            _playerBoarded = true;
+            _offPadTime = 0f;
+            if (Info.Target == _rally) Info.CancelTarget();
+            return false;
+        }
+        if (!_playerBoarded) return false;
+        if (Info.Target != _rally)
+        {
+            _offPadTime += Time.deltaTime;
+            if (_offPadTime < OffPadLeeway) return false;
+        }
+        if (Info.Target != _rally || Info.ActionType != IActionType.Follow)
+        {
+            Info.ReleaseWork();
+            Info.DeclinedWork = null;
+            Info.Target = _rally;
+            Info.ActionType = IActionType.Follow;
+            SetState<MobChaseAction>();
+        }
+        return true;
+    }
+
+    public static bool IsRallyDriving(PlayerInfo player) => _rally != null && player != null && player.Target == _rally;
+
+    private bool InRallyZone(Vector3 point) =>
+        _rally != null && Vector3.Distance(_rally.position, point) <= Ship.Side * 0.5f + RallyFightMargin;
+
+    /// <summary>AI allies rally from anywhere within <see cref="RallyRange"/> of the bell; the
+    /// controlled diver keeps their own controls and is only held on the pad.</summary>
+    private bool TryRally()
+    {
+        if (_rally == null) return false;
+        if (_rally.Destroyed || _rally.Machine == null)
+        {
+            _rally = null;
+            return false;
+        }
+        if (Info.Target != _rally && Vector3.Distance(transform.position, _rally.position) > RallyRange) return false;
+        if (Info.Target == _rally && Info.ActionType == IActionType.Follow) return true;
+        Info.ReleaseWork();
+        Info.DeclinedWork = null;
+        Info.Target = _rally;
+        Info.ActionType = IActionType.Follow;
+        SetState<MobChaseAction>();
+        return true;
+    }
+
     private static bool IsResourceJob(StructureInfo job) =>
         !job.PlayerBuilt && job is not (FurnitureInfo or CraftInfo or ContainerInfo);
 
@@ -293,15 +376,21 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
         if (!IsCurrentState<DefaultState>() && !IsCurrentState<MobChaseAction>()) return;
 
-        if (TryKeepAction())
+        if (EngagedEnemy is { } engaged)
         {
-            SetState<MobChaseAction>();
+            Fight(engaged);
             return;
         }
 
-        if (EngagedEnemy is { } enemy)
+        if (TryRally())
         {
-            Fight(enemy);
+            if (!Info.IsTired && TryRallyFight()) SetState<MobChaseAction>();
+            return;
+        }
+
+        if (TryKeepAction())
+        {
+            SetState<MobChaseAction>();
             return;
         }
 
@@ -354,6 +443,12 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
 
     private void Fight(MobInfo enemy)
     {
+        if (_rally != null && !InRallyZone(enemy.position))
+        {
+            Info.CancelTarget();
+            return;
+        }
+
         if (IsBlind && Vector3.Distance(transform.position, enemy.position) > DarkSight)
         {
             Info.CancelTarget();
@@ -380,6 +475,14 @@ public class PlayerMachine : MobMachine, IActionSecondaryInteract
         }
 
         if (TryEngageEnemy(enemy) || TryContinueWork()) SetState<MobChaseAction>();
+    }
+
+    /// <summary>While rallying the party still fights, but only threats around the pad —
+    /// nothing drags them off it.</summary>
+    private bool TryRallyFight()
+    {
+        MobInfo threat = FindNearestThreat();
+        return threat != null && InRallyZone(threat.position) && TryDefendSelf(threat);
     }
 
     private bool TryDefendWork()

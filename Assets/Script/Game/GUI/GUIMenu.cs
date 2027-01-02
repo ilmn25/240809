@@ -652,11 +652,11 @@ public partial class GUIMenu
         "\n\nIP: " + Server.HostEndpoint() + "\n" + Row(HasExistingRun ? 5 : 4, "Copy IP Address");
 
     private string RenderTerminal() =>
-        World.IsPort ? Rows("Extract") : World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
+        World.IsPort ? Rows("Extraction") : World.IsHub ? RenderHubTerminal() : RenderDiveTerminal();
 
     private void SelectPortTerminal(int n)
     {
-        if (n == 1) PingLeave("extract", Dive.DepartPort);
+        if (n == 1) PingLeave("extraction", Dive.DepartPort);
     }
 
     private void PingLeave(string label, System.Action leave) =>

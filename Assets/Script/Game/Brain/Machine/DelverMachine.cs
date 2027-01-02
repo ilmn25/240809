@@ -6,7 +6,7 @@ public class DelverMachine : PlayerMachine
 
     public bool IsContract => ExpireDay > 0;
 
-    private bool ContractExpired => IsContract && Save.Inst != null && Save.Inst.day >= ExpireDay;
+    public bool ContractExpired => IsContract && Save.Inst != null && Save.Inst.day >= ExpireDay;
 
     public static new Info CreateInfo()
     {

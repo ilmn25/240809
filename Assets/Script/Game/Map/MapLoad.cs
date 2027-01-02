@@ -13,6 +13,7 @@ public class MapLoad
     private enum Dir { Px, Nx, Py, Ny, Pz, Nz}
     public static Dictionary<Vector3Int, MapCullComponent> ActiveChunks = new Dictionary<Vector3Int, MapCullComponent>();
     private static SemaphoreSlim _semaphoreSlim = new SemaphoreSlim(1); 
+    private static readonly HashSet<Vector3Int> _dirtyChunks = new HashSet<Vector3Int>();
     private static readonly List<Vector3Int> _traverseOffsets = new List<Vector3Int>();
     private static int _cachedTraverseRange = int.MinValue;
     
@@ -22,11 +23,6 @@ public class MapLoad
     private static GameObject _gameObject;
     private static MeshRenderer _meshRenderer;
     private static MapCullComponent _mapCullComponent;
-    private static ChunkMeshNativeData _builtNativeMeshData;
-    
-    // input
-    private static Vector3Int _chunkCoordinate;
-    private static Chunk _chunk;  
 
     private static readonly List<int> _meshTrianglesManagedCache = new List<int>();
 
@@ -48,7 +44,28 @@ public class MapLoad
     public static void RefreshExistingChunk(Vector3Int chunkCoordinates)
     {
         if (!World.IsInWorldBounds(chunkCoordinates)) return;
-        _ = LoadChunksOntoScreenAsync(chunkCoordinates, true);
+        _dirtyChunks.Add(chunkCoordinates);
+    }
+
+    public static void Update()
+    {
+        if (_dirtyChunks.Count == 0) return;
+        foreach (Vector3Int chunkCoordinates in _dirtyChunks) RefreshChunkNow(chunkCoordinates);
+        _dirtyChunks.Clear();
+    }
+
+    private static void RefreshChunkNow(Vector3Int chunkCoordinates)
+    {
+        if (!ActiveChunks.ContainsKey(chunkCoordinates)) return;
+        World world = World.Inst;
+        if (ChunkAt(world, chunkCoordinates) == null) return;
+        LoadMeshObject(chunkCoordinates, BuildMeshData(world, chunkCoordinates), true);
+    }
+
+    private static Chunk ChunkAt(World world, Vector3Int chunkCoordinates)
+    {
+        Chunk chunk = world[chunkCoordinates.x, chunkCoordinates.y, chunkCoordinates.z];
+        return chunk == null || chunk == Chunk.Zero ? null : chunk;
     }
 
     public static void UnloadChunk(Vector3Int coord)
@@ -65,6 +82,7 @@ public class MapLoad
             UnloadChunk(kvp.Key);
         }
         ActiveChunks.Clear();
+        _dirtyChunks.Clear();
     } 
     public static void OnChunkTraverse()
     {
@@ -137,13 +155,15 @@ public class MapLoad
             World world = World.Inst;
             if ((replace || !ActiveChunks.ContainsKey(chunkCoord)) && Scene.InPlayerChunkRange(chunkCoord, Scene.RenderDistance))
             {
-                _chunkCoordinate = chunkCoord;
-                _chunk = world[chunkCoord.x, chunkCoord.y, chunkCoord.z];
-                if (_chunk != null && _chunk != Chunk.Zero)
+                if (ChunkAt(world, chunkCoord) != null)
                 {
-                    await Task.Run(() => LoadMeshMath(world)); 
-                    if (World.Inst != world) return;
-                    LoadMeshObject(replace);
+                    ChunkMeshNativeData built = await Task.Run(() => BuildMeshData(world, chunkCoord));
+                    if (World.Inst != world)
+                    {
+                        built?.Dispose();
+                        return;
+                    }
+                    LoadMeshObject(chunkCoord, built, replace);
                 }
             }
         }
@@ -157,50 +177,48 @@ public class MapLoad
         }
     }
  
-    private static void LoadMeshObject(bool replace = false)
+    private static void LoadMeshObject(Vector3Int chunkCoordinate, ChunkMeshNativeData builtNativeMeshData, bool replace = false)
     {
-        if (_builtNativeMeshData == null || !_builtNativeMeshData.IsCreated)
+        if (builtNativeMeshData == null || !builtNativeMeshData.IsCreated)
         {
             return;
         }
 
         _mesh = new Mesh();
-        _mesh.SetVertices(_builtNativeMeshData.Vertices);
-        CopyNativeArrayToList(_builtNativeMeshData.Triangles, _meshTrianglesManagedCache);
+        _mesh.SetVertices(builtNativeMeshData.Vertices);
+        CopyNativeArrayToList(builtNativeMeshData.Triangles, _meshTrianglesManagedCache);
         _mesh.SetTriangles(_meshTrianglesManagedCache, 0);
-        _mesh.SetUVs(0, _builtNativeMeshData.Uvs);
-        _mesh.SetNormals(_builtNativeMeshData.Normals);
+        _mesh.SetUVs(0, builtNativeMeshData.Uvs);
+        _mesh.SetNormals(builtNativeMeshData.Normals);
  
         if (!replace)
         {
             _gameObject = new("chunk");
             _gameObject.isStatic = true; 
             _gameObject.layer = Main.IndexMap;
-            _gameObject.transform.position = _chunkCoordinate; 
+            _gameObject.transform.position = chunkCoordinate; 
 
             _gameObject.AddComponent<MeshFilter>();
             _meshRenderer = _gameObject.AddComponent<MeshRenderer>();  
             _meshRenderer.material = Block.MeshMaterial; 
 
             _mapCullComponent = _gameObject.AddComponent<MapCullComponent>();  
-            _mapCullComponent.SetMeshData(_mesh, _builtNativeMeshData);
-            ActiveChunks.Add(_chunkCoordinate, _mapCullComponent);
+            _mapCullComponent.SetMeshData(_mesh, builtNativeMeshData);
+            ActiveChunks.Add(chunkCoordinate, _mapCullComponent);
         } 
         else 
         {
-            _gameObject = ActiveChunks[_chunkCoordinate].gameObject;
+            _gameObject = ActiveChunks[chunkCoordinate].gameObject;
             _meshRenderer = _gameObject.GetComponent<MeshRenderer>(); 
             _meshRenderer.material = Block.MeshMaterial; 
 
             _mapCullComponent = _gameObject.GetComponent<MapCullComponent>();  
-            _mapCullComponent.SetMeshData(_mesh, _builtNativeMeshData);
+            _mapCullComponent.SetMeshData(_mesh, builtNativeMeshData);
             _mapCullComponent.HandleAssignment(); 
         } 
-
-        _builtNativeMeshData = null;
     }
  
-    private static void LoadMeshMath(World world)
+    private static ChunkMeshNativeData BuildMeshData(World world, Vector3Int chunkCoordinate)
     {     
         try
         {    
@@ -223,7 +241,7 @@ public class MapLoad
                 TextureAtlasHeight = Block.TextureAtlasHeight, 
 
                 // input 
-                MeshLoadData = MeshLoadData.Create(world, _chunkCoordinate),
+                MeshLoadData = MeshLoadData.Create(world, chunkCoordinate),
 
                 // output
                 Vertices = new NativeList<Vector3>(maxFaceVertices, Allocator.TempJob),
@@ -244,8 +262,7 @@ public class MapLoad
 
             jobHandle.Complete();
 
-            _builtNativeMeshData?.Dispose();
-            _builtNativeMeshData = ChunkMeshNativeData.CreateFromJobOutput(
+            ChunkMeshNativeData built = ChunkMeshNativeData.CreateFromJobOutput(
                 job.Vertices,
                 job.VerticesShadow,
                 job.Triangles,
@@ -260,11 +277,13 @@ public class MapLoad
             job.Uvs.Dispose();
             job.Normals.Dispose();
             job.Count.Dispose();
-             
+
+            return built;
         }
         catch (Exception ex)
         {
             Debug.LogError($"An exception occurred in MeshMathJob: {ex.Message}");
+            return null;
         }
     }
 
