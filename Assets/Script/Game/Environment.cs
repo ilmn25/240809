@@ -84,6 +84,13 @@ public static class Environment
         Apply(Atmosphere(_shown));
     }
 
+    public static void AlignCycle(EnvironmentType type) => NightCountdown = type switch
+    {
+        EnvironmentType.Sunset => DuskLength,
+        EnvironmentType.Night or EnvironmentType.NewMoon or EnvironmentType.Black or EnvironmentType.Dim => 0f,
+        _ => CycleLength,
+    };
+
     public static void UpdateAmbient()
     {
         Weather.Update();

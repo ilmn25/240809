@@ -726,6 +726,7 @@ public class Console : MonoBehaviour
         }
 
         Environment.Snap(type);
+        Environment.AlignCycle(type);
         Print("time: " + type);
     }
 
