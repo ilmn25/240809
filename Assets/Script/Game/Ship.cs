@@ -89,6 +89,12 @@ public static class Ship
     public static bool AboveBell(World world, Vector3Int cell) =>
         SavedLayout(world) is { } layout && layout.AboveBell(cell);
 
+    /// <summary>Middle of the pad deck, at standing height.</summary>
+    public static Vector3 PlatformCenter =>
+        SavedLayout(World.Inst) is { } layout
+            ? new Vector3(layout.Anchor.x, layout.PadTop, layout.Anchor.z)
+            : World.Inst.SpawnPoint;
+
     /// <summary>Is the position standing on the pad deck?</summary>
     public static bool OnPlatform(Vector3 position)
     {
@@ -403,7 +409,10 @@ public static class Ship
 
             Info copy = Clone(entry);
             copy.position = position;
-            (copy is ItemInfo ? chunk.DynamicEntity : chunk.StaticEntity).Add(copy);
+            if (copy is ItemInfo)
+                Entity.SpawnFromInfo(copy, true);
+            else
+                chunk.StaticEntity.Add(copy);
         }
     }
 
@@ -464,7 +473,8 @@ public static class Ship
 
     private static bool Kept(Info info) => info switch
     {
-        ItemInfo item => item.Persists,
+        // Drops without a despawn timer stay, including non-pickupable gore (blood pools, organs).
+        ItemInfo item => item.item != null && !item.item.isEmpty() && item.item.Info.DespawnTime <= 0f,
         BlockInfo => false,
         StructureInfo => info.id != ID.DivingBell && info.id != ID.CollectionBell && info.id != ID.BroadcastBell,
         _ => false,

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 
@@ -190,6 +191,35 @@ public static class Dive
         BroadcastBell.PullUp(false);
     }
 
+    private const int StowawayCount = 2;
+
+    private static readonly List<MobInfo> Stowaways = new List<MobInfo>();
+
+    /// <summary>Host: up to two pad hostiles ride the extraction up into the hub.</summary>
+    public static void CaptureStowaways()
+    {
+        Stowaways.Clear();
+        if (Save.Inst == null) return;
+        foreach (EntityMachine machine in EntityDynamicLoad.ActiveEntities)
+        {
+            if (machine?.Info is not MobInfo mob || mob.Destroyed || mob.IsNonHostile) continue;
+            if (mob.HitboxType != HitboxType.Enemy && !mob.HostileToPlayers) continue;
+            if (Ship.OnPlatform(mob.position) && Stowaways.Count < StowawayCount) Stowaways.Add(mob);
+        }
+    }
+
+    public static void SpawnStowaways(Vector3 position)
+    {
+        foreach (MobInfo mob in Stowaways)
+        {
+            if (mob == null || mob.Destroyed) continue;
+            mob.position = position;
+            if (mob.Machine == null) Entity.SpawnFromInfo(mob, true);
+            mob.Machine.transform.position = position;
+        }
+        Stowaways.Clear();
+    }
+
     private static void ReturnToHub()
     {
         if (!Helper.IsHost() || Save.Inst == null) return;
@@ -197,8 +227,11 @@ public static class Dive
         SwitchToHub();
     }
 
-    private static void SwitchToHub() =>
+    private static void SwitchToHub()
+    {
+        Ship.Capture();
         Scene.SwitchWorld(GenType.Ship, null, fullSaveToClients: true, onSwitched: () => Saves.SaveGameNow(), resetDestination: true);
+    }
 
     private static void RefillParty()
     {

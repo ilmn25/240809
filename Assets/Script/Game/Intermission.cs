@@ -100,6 +100,7 @@ public static class Intermission
 
         Environment.Release();
         yield return new WaitForSeconds(3.5f);
+        Dive.SpawnStowaways(Ship.PlatformCenter);
         ScreenFade.FadeIn(LandFadeDuration, LandFadeDelay);
         Active = false;
         Busy = false;

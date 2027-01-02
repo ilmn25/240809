@@ -124,6 +124,7 @@ public class Scene
         if (departure) Dive.DepartBells();
         yield return ShakeAndFadeOut(falling);
         yield return new WaitForSeconds(0.4f);
+        if (departure && !falling) Dive.CaptureStowaways();
         World.UnloadWorld();
         GUIMain.OnGameEnd();
         Main.SceneMode = SceneMode.Menu;
