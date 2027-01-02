@@ -33,11 +33,15 @@ class MobConsume : MobState
         if (_consumable == null ||
             (_consumable.HungerValue <= 0 && _consumable.HealValue <= 0 && _consumable.DamageValue <= 0 &&
              _consumable.MaxHpBonus <= 0 && _consumable.MaxHungerBonus <= 0 &&
-             _consumable.MaxStaminaBonus <= 0 && _consumable.StaminaRegenBonus <= 0 && _consumable.MoveSpeedBonus <= 0)) return;
+             _consumable.MaxStaminaBonus <= 0 && _consumable.StaminaRegenBonus <= 0 && _consumable.MoveSpeedBonus <= 0 &&
+             _consumable.Unlocks == DestinationUnlock.None)) return;
         if (Info is not PlayerInfo player) return;
 
         Tutorial.OnConsume(_consumable.ID);
         Info.Machine.GetModule<BarkModule>()?.OnConsume();
+
+        if (_consumable.Unlocks != DestinationUnlock.None && Save.Inst != null && Save.Inst.Unlock(_consumable.Unlocks))
+            BarkModule.Warn("The chart is true. A landing beyond the reef opens.");
 
         // Permanent max-health boost (cradle of blood) — also heals for the same amount.
         if (_consumable.MaxHpBonus > 0)

@@ -26,6 +26,8 @@ public static class Ship
     private const int PortBuildingWindowBand = 18;
     private const int PortBuildingWindowHeight = 4;
     private const int PortBuildingUpperWindowBand = 26;
+    private const int PortRelicX = 12;
+    private const int PortRelicZ = PortBuildingDepth + 1;
     public const int HubBellCount = 3;
     public const int HubBellCenterIndex = HubBellCount / 2;
 
@@ -102,6 +104,8 @@ public static class Ship
         {
             BuildPort(world, layout);
             world.SpawnPoint = layout.PortSpawn;
+            if (Save.Inst != null && NeedsDockRelic(Save.Inst))
+                PlaceDockRelic(world, layout);
         }
 
         GenBlocks.PlaceEntity(world, layout.BellCell, ID.DivingBell);
@@ -211,6 +215,21 @@ public static class Ship
             for (int z = minZ; z <= maxZ; z++)
                 for (int y = minY; y <= maxY; y++)
                     GenBlocks.SetBlock(world, origin.x + x, layout.TopY + y, PortZ(origin, z), block);
+    }
+
+    private static bool NeedsDockRelic(Save save)
+    {
+        if (save.Has(DestinationUnlock.TideChart)) return false;
+        foreach (PlayerInfo player in save.players)
+            if (player?.Storage != null && player.Storage.Count(ID.TideChart) > 0) return false;
+        return true;
+    }
+
+    private static void PlaceDockRelic(World world, Layout layout)
+    {
+        Vector3Int origin = layout.PortOrigin;
+        Vector3Int cell = new Vector3Int(origin.x + PortRelicX, layout.TopY, PortZ(origin, PortRelicZ));
+        GenBlocks.PlaceEntity(world, cell, ID.TideChart);
     }
 
     private static void PlaceCrewRemains(World world, Layout layout)

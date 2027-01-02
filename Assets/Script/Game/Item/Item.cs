@@ -32,6 +32,7 @@ public partial class Item
     public float MaxStaminaBonus; // permanent max-stamina increase when consumed (0 = none)
     public float StaminaRegenBonus; // permanent stamina-regen increase when consumed (0 = none)
     public float MoveSpeedBonus; // permanent move-speed increase when consumed (0 = none)
+    public DestinationUnlock Unlocks; // destination unlocked when this item is consumed
     public int GuardHearts; // guard hearts this armor grants while carried (0 = none)
     public float EvadeChance; // chance to dodge a hit while this armor is carried (0 = none)
     public int StaminaBonus; // extra max stamina this armor grants while carried
@@ -147,7 +148,8 @@ public partial class Item
         float maxStaminaBonus = 0,
         float staminaRegenBonus = 0,
         float moveSpeedBonus = 0,
-        int worth = 0)
+        int worth = 0,
+        DestinationUnlock unlocks = DestinationUnlock.None)
     {
         Item itemData = Make(id, ItemType.Consumable, description, stackSize);
         itemData.HungerValue = hungerValue;
@@ -159,6 +161,7 @@ public partial class Item
         itemData.StaminaRegenBonus = staminaRegenBonus;
         itemData.MoveSpeedBonus = moveSpeedBonus;
         itemData.Worth = worth;
+        itemData.Unlocks = unlocks;
         Register(itemData, materials, craftStack, time);
     }
 

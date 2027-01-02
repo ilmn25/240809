@@ -153,6 +153,7 @@ public partial class Item
         AddConsumableDefinition(ID.Everlung, 0, "A deep-abyss lung that never fills. Consuming it permanently increases your max stamina.", stackSize: 10, maxStaminaBonus: 10f, worth: 150);
         AddConsumableDefinition(ID.Windstep, 0, "A feather that hums with wind. Consuming it permanently increases your move speed.", stackSize: 10, moveSpeedBonus: 0.03f, worth: 150);
         AddConsumableDefinition(ID.SecondWind, 0, "A bottled breath of the deep. Consuming it permanently increases your stamina regeneration.", stackSize: 10, staminaRegenBonus: 1f, worth: 150);
+        AddConsumableDefinition(ID.TideChart, 0, "A salt-stiff chart hidden behind the dock crates. It marks a landing beyond the reef, and not a safe one.", stackSize: 1, unlocks: DestinationUnlock.TideChart);
 
         // Structures
         AddStructureDefinition(ID.Chest, new Dictionary<ID, int> { { ID.Wood, 10 } }, 100, description: "A storage chest for keeping loot safe.");
