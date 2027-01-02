@@ -21,6 +21,12 @@ public class Scene
     private const float DeathFadeOutDuration = 3f;
     private const float DeathShakeScale = 1.5f;
     private const float DeathFloatGravity = 0.35f;
+    private const float NoticeHoldTime = 2f;
+    private const string DiveNotice = "Please hold tight. Descent process initiated.";
+    private const string ExtractionNotice = "Please hold tight. Extraction process initiated.";
+    private const string DisposalNotice = "Please hold tight. Disposal process initiated.";
+    private const string UpgradeNotice = "Please hold tight. Upgrade process initiated.";
+    private static readonly Color NoticeColor = new Color(1f, 0.86f, 0.45f);
 
     private readonly struct FloatingPlayer
     {
@@ -100,11 +106,19 @@ public class Scene
     {
         bool leavingHub = World.IsHub;
         bool diveTransition = genType == GenType.Abyss || Save.Inst?.current == GenType.Abyss;
+        bool falling = leavingHub && diveTransition;
         if (diveTransition)
+        {
+            yield return DispatchNotice(leavingHub ? DiveNotice : ExtractionNotice);
             yield return ScreenShake.PreShakeSequence();
-        if (leavingHub) StartFall();
+        }
+        else if (leavingHub)
+        {
+            yield return DispatchNotice(UpgradeNotice);
+        }
+        if (falling) StartFall();
         if (diveTransition) Dive.DepartBells();
-        yield return ShakeAndFadeOut(leavingHub);
+        yield return ShakeAndFadeOut(falling);
         yield return new WaitForSeconds(0.4f);
         World.UnloadWorld();
         GUIMain.OnGameEnd();
@@ -126,6 +140,7 @@ public class Scene
 
     private static IEnumerator DiveOutDeathSequence()
     {
+        yield return DispatchNotice(DisposalNotice);
         yield return ScreenShake.PreShakeSequence();
         StartFall();
         if (Helper.IsHost()) BroadcastBell.PullUp(false);
@@ -236,6 +251,12 @@ public class Scene
     {
         float progress = Mathf.Clamp01(elapsed / (ShakeDuration + fadeDuration));
         EnvParticle.SetRate(EnvParticles.Fall, DiveFallRate * Mathf.Pow(progress, 1.5f));
+    }
+
+    private static IEnumerator DispatchNotice(string text)
+    {
+        if (Dive.Bell != null) FloatingText.Say(Dive.Bell, text, NoticeColor);
+        yield return new WaitForSeconds(NoticeHoldTime);
     }
 
     public static void SwitchSave(Save save)
