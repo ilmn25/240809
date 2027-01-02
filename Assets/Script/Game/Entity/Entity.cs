@@ -171,8 +171,8 @@ public class Entity
                 AddStructure<DoorMachine>(ID.Door, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
                 AddStructure<DungeonDoorMachine>(ID.DungeonDoor, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
                 AddStructure<ThresholdPortalMachine>(ID.Threshold, new Vector3Int(1, 2, 1), Main.IndexCollide, NavMap.Door);
-                AddStructure<SpikeTrapMachine>(ID.WoodSpikeTrap, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
-                AddStructure<SpikeTrapMachine>(ID.MetalSpikeTrap, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
+                AddStructure<SpikeTrapMachine>(ID.WoodSpikeTrap, Vector3Int.one, Main.IndexNoCollide);
+                AddStructure<SpikeTrapMachine>(ID.MetalSpikeTrap, Vector3Int.one, Main.IndexNoCollide);
                 AddStructure<LandmineMachine>(ID.Landmine, Vector3Int.one, Main.IndexSemiCollide, NavMap.Semi);
 
                 loot = new (ID.Pond);

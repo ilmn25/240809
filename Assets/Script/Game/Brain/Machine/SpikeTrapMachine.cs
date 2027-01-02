@@ -1,38 +1,22 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-/// <summary>A floor trap of sharpened stakes. Anything that steps on it takes
-/// repeated contact damage. Wood and metal variants share this machine; the
-/// metal one hits harder and is tougher. Semi-collide so creatures path right
-/// over it (and get stabbed) instead of being blocked.</summary>
+/// <summary>A floor trap of sharpened stakes. Anything standing on it is slowed;
+/// creatures other than players, NPCs and pets also take damage ticks. Every
+/// damaging tick wears the trap down until it breaks. No-collide so creatures
+/// walk right over it instead of being pushed off.</summary>
 public class SpikeTrapMachine : StructureMachine
 {
-    private const int HitInterval = 30;    // frames between damage checks (~0.5s at 60fps)
-    private const float HitRadius = 0.55f; // small sphere over the trap: catches creatures standing on it, not beside it
+    private const int TickInterval = 30;    // frames between trap ticks (~0.5s at 60fps)
+    private const float TrapRadius = 0.55f; // small sphere over the trap: catches creatures standing on it, not beside it
+    private const float TrapHeight = 0.35f;
+    private const int DurabilityPerHit = 1;
     private int _timer;
 
     /// <summary>Which variant this placed trap is (wood vs metal).</summary>
     private bool IsMetal => Info.id == ID.MetalSpikeTrap;
 
-    private static readonly ContactDamageProjectileInfo WoodHit = new ContactDamageProjectileInfo {
-        Damage = 4,
-        Knockback = 6,
-        CritChance = 0,
-        Radius = HitRadius,
-        Class = ProjectileClass.Melee,
-    };
-    private static readonly ContactDamageProjectileInfo MetalHit = new ContactDamageProjectileInfo {
-        Damage = 8,
-        Knockback = 8,
-        CritChance = 5,
-        Radius = HitRadius,
-        Class = ProjectileClass.Melee,
-    };
-
-    // Spikes stab creatures only. A non-Enemy source means the contact hit can't
-    // break structures (StructureInfo.CanBreak needs an Enemy source or a tool),
-    // and targetHitboxType = All means any creature (mob, player, NPC) is hurt.
-    private readonly MobInfo _source = new MobInfo { HitboxType = HitboxType.Friendly, targetHitboxType = HitboxType.Enemy };
+    private int Damage => IsMetal ? 8 : 4;
 
     public static Info CreateInfo()
     {
@@ -50,7 +34,7 @@ public class SpikeTrapMachine : StructureMachine
     public override void OnStart()
     {
         base.OnStart();
-        _timer = Random.Range(0, HitInterval); // stagger so nearby traps don't all fire together
+        _timer = Random.Range(0, TickInterval); // stagger so nearby traps don't all fire together
         // Loot/health depend on which variant this is (CreateInfo runs before the id is known).
         if (Info is StructureInfo si)
         {
@@ -64,13 +48,23 @@ public class SpikeTrapMachine : StructureMachine
         base.OnUpdate();
         if (!Helper.IsHost()) return;
         if (Info.Destroyed) return;
-        if (++_timer < HitInterval) return;
+        if (++_timer < TickInterval) return;
         _timer = 0;
 
-        ContactDamageProjectileInfo hit = IsMetal ? MetalHit : WoodHit;
-        // Spawn slightly above the floor to center the contact sphere on the
-        // creatures standing on the trap.
-        Vector3 pos = transform.position + Vector3.up * 0.35f;
-        Projectile.Spawn(pos, pos + Vector3.up, hit, HitboxType.Enemy, _source);
+        Vector3 center = transform.position + Vector3.up * TrapHeight;
+        int hits = 0;
+        EntityScan.ForEach(center, TrapRadius,
+            i => i is DynamicInfo d && !d.Destroyed && d.Health > 0,
+            i =>
+            {
+                DynamicInfo target = (DynamicInfo)i;
+                target.Machine?.GetModule<StatusEffectModule>()?.Apply(StatusEffects.Snared);
+                if (target.IsNonHostile) return;
+                target.ApplyDamage(Damage);
+                hits++;
+            });
+
+        if (hits == 0) return;
+        if (Info is StructureInfo structure) structure.ApplyEnvironmentalDamage(hits * DurabilityPerHit);
     }
 }

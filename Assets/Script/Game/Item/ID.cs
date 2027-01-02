@@ -336,5 +336,6 @@ public enum ID
     CollectionBell,
     CrashedBell,
     Stargazer,
-    BroadcastBell
+    BroadcastBell,
+    TrapSlow
 }

@@ -71,6 +71,10 @@ public static class StatusEffects
 
     public static readonly StatusEffect Webbed = new StatusEffect(
         ID.Webbed, EffectType.Slow, duration: 6f, tickInterval: 1f, speedAmount: 0.5f, name: "Webbed");
+
+    /// <summary>Spike trap snare: short so it only holds while walking over the trap.</summary>
+    public static readonly StatusEffect Snared = new StatusEffect(
+        ID.TrapSlow, EffectType.Slow, duration: 0.75f, tickInterval: 1f, speedAmount: 0.5f, name: "Snared");
 }
 
 /// <summary>On-hit status effects carried by weapons. Shared instances: re-applying the same
