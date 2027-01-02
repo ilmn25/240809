@@ -85,6 +85,7 @@ public class Save
     public float windDirection;
     [NonSerialized] public GenType current;
     public int destinationIndex;
+    public bool umbra;
     public Destination Destination => Destinations.All[destinationIndex];
     public MobDifficulty Difficulty => Destination.Difficulty;
     public WorldDensity Density => Destination.Loot;

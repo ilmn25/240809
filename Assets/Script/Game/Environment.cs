@@ -32,7 +32,7 @@ public static class Environment
     private const int CalmDays = 3;
     private const float BaseCycle = 330f;
     private const float DuskLength = 60f;
-    private const float UmbraBlend = 0.85f;
+    private const float UmbraBlend = 1f;
 
     private static readonly Mood RainMood = new(
         Helper.GetColor(150, 158, 172), Helper.GetColor(58, 62, 72),
@@ -47,8 +47,8 @@ public static class Environment
         Helper.GetColor(255, 205, 165), Helper.GetColor(92, 58, 38),
         Helper.GetColor(255, 200, 150), Helper.GetColor(240, 150, 90));
     private static readonly Mood UmbraMood = new(
-        Helper.GetColor(58, 52, 84), Helper.GetColor(16, 14, 28),
-        Helper.GetColor(96, 92, 140), Helper.GetColor(74, 66, 130));
+        Helper.GetColor(10, 9, 16), Helper.GetColor(2, 2, 4),
+        Helper.GetColor(180, 176, 205), Helper.GetColor(30, 26, 60));
 
     public static event Action<int> DayTriggered;
 

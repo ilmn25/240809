@@ -665,7 +665,8 @@ public partial class GUIMenu
     private string RenderHubTerminal()
     {
         Destination destination = Destinations.All[_destinationIndex];
-        return Rows($"Land on {destination.Name} ({destination.CurrentWeather})", "Destination", "Upgrades", "Call Collection Bell");
+        string status = Destinations.HasUmbra(destination) ? "Umbra" : destination.CurrentWeather.ToString();
+        return Rows($"Land on {destination.Name} ({status})", "Destination", "Upgrades", "Call Collection Bell");
     }
 
     private static readonly string DiveTerminalOptions = Rows("Call Collection Bell", "Extraction");
@@ -736,7 +737,11 @@ public partial class GUIMenu
         {
             Destination destination = Destinations.All[i];
             if (!Save.Inst.IsUnlocked(destination)) continue;
-            sb.Append(Row(number++, $"{(i == _destinationIndex ? "* " : "")}{destination.Name} · {destination.CurrentWeather}")).Append('\n');
+            bool umbra = Destinations.HasUmbra(destination);
+            string status = umbra ? "Umbra" : destination.CurrentWeather.ToString();
+            string label = $"{(i == _destinationIndex ? "* " : "")}{destination.Name} · {status}";
+            if (umbra) label = $"<color={Trade.ShortageColor}>{label}</color>";
+            sb.Append(Row(number++, label)).Append('\n');
         }
         return sb.ToString();
     }
@@ -744,7 +749,11 @@ public partial class GUIMenu
     private string RenderDestinationDetail()
     {
         Destination destination = Destinations.All[_destinationDetailIndex];
-        return $"{destination.Difficulty} · {destination.CurrentWeather} · {Trade.Format(destination.Cost)}\n" +
+        bool umbra = Destinations.HasUmbra(destination);
+        string status = umbra ? "Umbra" : destination.CurrentWeather.ToString();
+        string warning = umbra ? $"<color={Trade.ShortageColor}>An umbra hangs over this landing — land and they will swarm you.</color>\n" : "";
+        return $"{destination.Difficulty} · {status} · {Trade.Format(destination.Cost)}\n" +
+               warning +
                destination.Flavor + "\n\n" +
                Row(1, "Travel");
     }

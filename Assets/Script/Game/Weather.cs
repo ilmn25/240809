@@ -9,7 +9,7 @@ public enum WeatherPhenomena
     Clear = 0,
     Rain = 1 << 0,
     Snow = 1 << 1,
-    Leaf = 1 << 2,
+    Breeze = 1 << 2,
     Lightning = 1 << 3,
     Wind = 1 << 4,
     StrongWind = 1 << 5,
@@ -37,7 +37,7 @@ public static class Weather
     public static WeatherPhenomena Current => Save.Inst != null ? Save.Inst.phenomena : WeatherPhenomena.Clear;
     public static bool Rain => Has(WeatherPhenomena.Rain);
     public static bool Snow => Has(WeatherPhenomena.Snow);
-    public static bool Leaf => Has(WeatherPhenomena.Leaf);
+    public static bool Breeze => Has(WeatherPhenomena.Breeze);
     public static bool Lightning => Has(WeatherPhenomena.Lightning);
     public static bool Wind => Has(WeatherPhenomena.Wind);
     public static bool StrongWind => Has(WeatherPhenomena.StrongWind);
@@ -85,7 +85,7 @@ public static class Weather
         {
             if (StrongWind) return Mathf.Lerp(LeafRateCalm, LeafRateStrongWind, global::Wind.Gust);
             if (Wind) return Mathf.Lerp(LeafRateCalm, LeafRateWindy, global::Wind.Gust);
-            return Leaf ? LeafRateDrifting : LeafRateCalm;
+            return Breeze ? LeafRateDrifting : LeafRateCalm;
         }
     }
 

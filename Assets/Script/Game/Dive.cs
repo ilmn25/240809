@@ -127,10 +127,14 @@ public static class Dive
         if (!Save.Inst.IsUnlocked(destination)) return;
         if (!Save.Inst.CanAfford(destination.Cost)) return;
 
+        bool umbra = Destinations.HasUmbra(destination);
         Save.Inst.Spend(destination.Cost);
         Save save = Save.Inst;
         save.SetDestination(destination);
-        Weather.Set(destination.CurrentWeather);
+        save.umbra = umbra;
+        WeatherPhenomena weather = destination.CurrentWeather;
+        if (umbra) weather |= WeatherPhenomena.Umbra;
+        Weather.Set(weather);
         Saves.SaveGameNow();
         Scene.SwitchWorld(GenType.Abyss, fullSaveToClients: true, resetDestination: true);
     }

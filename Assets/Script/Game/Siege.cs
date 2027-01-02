@@ -18,6 +18,7 @@ public static class Siege
     private const float DaySpawnMinInterval = 135f;
     private const float DaySpawnMaxInterval = 360f;
     private const int MaxDayPack = 4;
+    private const int UmbraHorde = 30;
     private const float MiasmaSpawnIntervalScale = 0.5f;
     internal const float BreakDuration = 37.8f;
 
@@ -51,6 +52,7 @@ public static class Siege
     private static WaveRules _waveRules;
     private static string _name;
     private static bool _active;
+    private static bool _umbraHordeArmed = true;
     private static int _spawned;
     private static EnemyInfo _relicBearer;
     private static float _nextDaySpawn;
@@ -71,7 +73,10 @@ public static class Siege
 
     public static void Update()
     {
-        if (!Helper.IsHost() || Save.Inst == null || (_run != null && _run.Running)) return;
+        if (!Helper.IsHost() || Save.Inst == null) return;
+
+        UpdateUmbraHorde();
+        if (_run != null && _run.Running) return;
         _active = false;
         _spawned = 0;
         _relicBearer = null;
@@ -145,6 +150,30 @@ public static class Siege
         }
 
         _relicBearer = PickRelicBearer();
+    }
+
+    private static void UpdateUmbraHorde()
+    {
+        if (SiegesDisabled || !Main.InGameplay || !Weather.Umbra)
+        {
+            _umbraHordeArmed = true;
+            return;
+        }
+
+        if (!_umbraHordeArmed) return;
+        if (EntityDynamicLoad.RandomReadyPlayer() is not PlayerInfo player) return;
+
+        _umbraHordeArmed = false;
+        SpawnUmbraHorde(player);
+    }
+
+    private static void SpawnUmbraHorde(PlayerInfo player)
+    {
+        Pool pool = DestinationEnemyPool.For(Save.Inst.Destination);
+        for (int i = 0; i < UmbraHorde; i++)
+            SiegeArchetypes.Spawn(WeightedPool.Pick(pool), player, Random.Range(0f, Mathf.PI * 2f));
+        BarkModule.Notify("The umbra was waiting. They're everywhere!", BarkModule.SiegeWarnColor);
+        Audio.PlaySFX(SfxID.Notification);
     }
 
     private static void BeginSiege()

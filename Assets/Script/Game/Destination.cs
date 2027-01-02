@@ -110,14 +110,14 @@ public static class Destinations
     {
         new Destination("Shallows", 0, MobDifficulty.Moderate, WorldDensity.Standard, 0,
             "Where the light still reaches. Drowned meadows, warm silt: a first landing, a shallow grave.",
-            new[] { WeatherPhenomena.Clear, WeatherPhenomena.Leaf, WeatherPhenomena.Rain }),
+            new[] { WeatherPhenomena.Clear, WeatherPhenomena.Breeze, WeatherPhenomena.Rain }),
         new Destination("Trench", 5 * Unit, MobDifficulty.Moderate, WorldDensity.Standard, 1,
             "A seam in the sea floor that never closes. Something down there still broadcasts old numbers.",
             new[] { WeatherPhenomena.Rain, WeatherPhenomena.Storm, WeatherPhenomena.Wind | WeatherPhenomena.StrongWind, WeatherPhenomena.Umbra },
             DestinationUnlock.Radio),
         new Destination("Bone Fen", 10 * Unit, MobDifficulty.Overwhelming, WorldDensity.Standard, 2,
             "Peat, reeds, and decay. Every shelf in the drowned library is a rib, every page mud.",
-            new[] { WeatherPhenomena.Leaf | WeatherPhenomena.Wind, WeatherPhenomena.Rain, WeatherPhenomena.Miasma, WeatherPhenomena.Clear },
+            new[] { WeatherPhenomena.Breeze | WeatherPhenomena.Wind, WeatherPhenomena.Rain, WeatherPhenomena.Miasma, WeatherPhenomena.Clear },
             DestinationUnlock.Bookshelf),
         new Destination("Abyssal Deep", 15 * Unit, MobDifficulty.Overwhelming, WorldDensity.Lush, 3,
             "Below the last light. A bell fell whole here; the deep kept it, and things gather to listen.",
@@ -132,6 +132,40 @@ public static class Destinations
             new[] { WeatherPhenomena.Storm, WeatherPhenomena.Rain, WeatherPhenomena.Umbra, WeatherPhenomena.Wind | WeatherPhenomena.StrongWind },
             DestinationUnlock.TideChart),
     };
+
+    private const int UmbraPerMille = 350;
+
+    public static bool HasUmbra(Destination destination)
+    {
+        Save save = Save.Inst;
+        if (save == null) return false;
+        int index = Array.IndexOf(All, destination);
+        if (index < 0) return false;
+        if (!save.IsUnlocked(destination)) return false;
+        if (destination.Cost == 0) return false;
+        if (index == save.destinationIndex) return false;
+        if (index == OpenPaidIndex(save)) return false;
+        return UmbraRoll(save.day, index) < UmbraPerMille;
+    }
+
+    private static int OpenPaidIndex(Save save)
+    {
+        if (save.destinationIndex < 0 || save.destinationIndex >= All.Length) return -1;
+        if (All[save.destinationIndex].Cost > 0) return save.destinationIndex;
+        for (int i = 0; i < All.Length; i++)
+            if (All[i].Cost > 0 && save.IsUnlocked(All[i])) return i;
+        return -1;
+    }
+
+    private static int UmbraRoll(int day, int index)
+    {
+        uint hash = 2166136261;
+        hash ^= (uint)day;
+        hash *= 16777619;
+        hash ^= (uint)index;
+        hash *= 16777619;
+        return (int)((hash & 0xFFFF) % 1000);
+    }
 }
 
 public static class DestinationUnlocks

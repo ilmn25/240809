@@ -287,7 +287,7 @@ public static class GUIMain
                 : Weather.Wind ? "Windy"
                 : Weather.Rain ? "Rainy"
                 : Weather.Snow ? "Snowy"
-                : Weather.Leaf ? "Windy"
+                : Weather.Breeze ? "Breezy"
                 : "";
             string color = Environment.IsNight(Save.Inst.weather) ? Purple : Sky;
             if (weather.Length == 0)
