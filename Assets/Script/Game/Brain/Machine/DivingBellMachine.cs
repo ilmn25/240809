@@ -3,7 +3,7 @@
 [System.Serializable]
 public class DivingBellInfo : StructureInfo
 {
-    private const float WarningHealthFraction = 0.2f;
+    private const float WarningHealthFraction = 0.35f;
 
     [System.NonSerialized] private bool _exploded;
 
@@ -18,7 +18,7 @@ public class DivingBellInfo : StructureInfo
     public override void OnHit(MobInfo info)
     {
         if (Health > MaxHealth * WarningHealthFraction) return;
-        BarkModule.Alarm("The bell is giving out!");
+        FloatingText.Say(this, "THE BELL IS GIVING OUT!", BarkModule.SiegeWarnColor);
     }
 
     public override bool AbsorbLethalDamage(MobInfo info)

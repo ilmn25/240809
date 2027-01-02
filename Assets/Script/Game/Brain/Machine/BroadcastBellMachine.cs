@@ -166,7 +166,7 @@ public class BroadcastBellMachine : SummonBellMachine
         }
     }
 
-    protected override void OnFinishingAscent() => BroadcastBell.Unregister(Bell);
+    protected override void OnFinishingAscent() => BroadcastBell.OnFinished(Bell);
 
     public override void LateUpdate()
     {

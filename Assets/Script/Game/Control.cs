@@ -15,6 +15,7 @@ public class Control
     public static Vector3 MouseDirection;
     public static Vector3 MousePosition;
     public static Transform MouseTarget;
+    private static Collider _mouseCollider;
     public static int MouseLayer;
     public static bool HoverInteract;
     public static bool PrimaryOnUi => _primaryOnUi;
@@ -348,10 +349,12 @@ public class Control
         return true;
     }
 
-    private static bool HoveringWorld() =>
-        MouseTarget != null &&
-        MouseTarget.gameObject != Main.Player &&
-        Vector3.Distance(MousePosition, Main.ViewPortObject.transform.position) < InteractRange;
+    private static bool HoveringWorld()
+    {
+        if (MouseTarget == null || MouseTarget.gameObject == Main.Player) return false;
+        Vector3 player = Main.ViewPortObject.transform.position;
+        return Vector3.Distance(_mouseCollider.bounds.ClosestPoint(player), player) < InteractRange;
+    }
 
     private static void RunInteract(Transform target, bool queued = false)
     {
@@ -437,6 +440,7 @@ public class Control
                 MousePosition = Vector3Int.FloorToInt(thresholdPoint);
                 MouseDirection = Vector3.down;
                 MouseTarget = null;
+                _mouseCollider = null;
                 return;
             }
             ray = new Ray(thresholdPoint, ray.direction);
@@ -449,6 +453,7 @@ public class Control
         {
             MouseLayer = -1;
             MouseTarget = null;
+            _mouseCollider = null;
             return;
         }
 
@@ -456,5 +461,6 @@ public class Control
         MousePosition = _mouseRaycastInfo.point;
         MouseDirection = ray.direction;
         MouseTarget = MouseLayer != Main.MaskMap ? _mouseRaycastInfo.collider.transform : null;
+        _mouseCollider = MouseTarget != null ? _mouseRaycastInfo.collider : null;
     }
 }

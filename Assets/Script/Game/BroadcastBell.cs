@@ -5,6 +5,7 @@ public static class BroadcastBell
     public static BroadcastBellScript PendingScript = BroadcastBellScript.Instructions;
 
     private static int _quotaNoticeDay = -1;
+    private static bool _quotaPending;
 
     public static bool HasBell => Current != null && !Current.Destroyed;
 
@@ -20,12 +21,23 @@ public static class BroadcastBell
         if (Current == info) Current = null;
     }
 
-    public static void Reset() => Current = null;
+    public static void OnFinished(BroadcastBellInfo info)
+    {
+        if (Current == info) Current = null;
+        if (_quotaPending && !HasBell) StartQuotaDeadline();
+    }
+
+    public static void Reset()
+    {
+        Current = null;
+        _quotaPending = false;
+    }
 
     public static void ResetPending()
     {
         PendingDestroyed = false;
         _quotaNoticeDay = -1;
+        _quotaPending = false;
     }
 
     public static void ShowInstructions()
@@ -42,11 +54,22 @@ public static class BroadcastBell
 
     public static bool ShowQuotaDeadline()
     {
-        if (!CanShow) return false;
+        if (!Helper.IsHost() || !World.IsHub) return false;
         if (Save.Inst == null || !Save.Inst.QuotaDeadlineUnmet || _quotaNoticeDay == Save.Inst.day) return false;
+        if (HasBell)
+        {
+            _quotaPending = true;
+            return true;
+        }
+        StartQuotaDeadline();
+        return true;
+    }
+
+    private static void StartQuotaDeadline()
+    {
+        _quotaPending = false;
         Spawn(BroadcastBellScript.QuotaDeadline);
         _quotaNoticeDay = Save.Inst.day;
-        return true;
     }
 
     private static void Spawn(BroadcastBellScript script)

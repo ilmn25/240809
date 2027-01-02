@@ -45,6 +45,23 @@ public abstract class SummonBellMachine : BellMachine
         ShakeDuration = LandShakeDuration,
     };
 
+    private static readonly ExplosionProjectileInfo HubLandingBang = new ExplosionProjectileInfo
+    {
+        Radius = 5f,
+        Sprite = ID.BulletProjectile,
+        Class = ProjectileClass.Magic,
+        SpawnFireParticles = false,
+        SplashParticle = Particles.HitDust,
+        EnvironmentOnly = true,
+        AffectsStructures = false,
+        AffectsNatural = false,
+        AffectsBells = false,
+        BreaksBlocks = false,
+        ShakeSpeed = LandShakeSpeed,
+        ShakeStrength = LandShakeStrength,
+        ShakeDuration = LandShakeDuration,
+    };
+
     private readonly MobInfo _bangSource = CreateProjectileSource(HitboxType.All);
 
     private float _phaseTime;
@@ -213,10 +230,11 @@ public abstract class SummonBellMachine : BellMachine
 
     private void SpawnLandingBang()
     {
-        LandingBang.IgnoreUid = Info.uid;
+        ExplosionProjectileInfo bang = World.IsHub ? HubLandingBang : LandingBang;
+        bang.IgnoreUid = Info.uid;
         Projectile.Spawn(transform.position + Vector3.up * 0.4f, transform.position + Vector3.forward,
-            LandingBang, HitboxType.All, _bangSource);
-        LandingBang.IgnoreUid = null;
+            bang, HitboxType.All, _bangSource);
+        bang.IgnoreUid = null;
     }
 
     private void FinishAscent()
