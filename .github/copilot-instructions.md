@@ -10,4 +10,10 @@ Unity 2022.3 project; gameplay code lives in `Assets/Script`.
   read the map first, then grep/symbol-search and view narrow ranges. Read base classes instead of
   many subclasses. Read whole files only when >70% is needed. Update the map when a durable flow,
   ownership, pitfall, or term is learned; prune stale lines.
+- **Always squash related commits into one.** A feature's follow-up fixes, tweaks and reworks must
+  land in that feature's single commit: `git commit --amend` when the feature commit is HEAD, else
+  soft-reset/rebase-fixup it back into that commit (even across interleaved commits from other
+  work). Never leave two commits for the same feature.
+- Any change to skills or instructions must be synced to `~/.copilot` and committed (and pushed in
+  `copilot-workflow` when that repo exists).
  
