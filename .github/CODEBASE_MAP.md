@@ -499,8 +499,8 @@ variant: no fire particles, `SplashParticle = Particles.Acid`, and `HitEffect = 
 **Latching**
 `ILatcher` is the enemy-side contract (`LatchingMachine` base owns the shared pounce/latch AI, `LatcherMachine` = `ID.Latcher`,
 `TickMachine` = `ID.Tick`); `RestrainsVictim` marks whether a latch takes control. `PlayerInfo`
-owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched`/`Restrained` flags
-(`PlayerSyncMessage.latched`/`restrained`), and the removal rules: swinging a weapon (`PlayerMachine.Attack` >
+owns the latch set (`AttachLatcher`/`DetachLatcher`/`ReleaseLatches`), the synced `Latched`/`Restrained`/`Carried` flags
+(`PlayerSyncMessage.latched`/`restrained`/`carried`), and the removal rules: swinging a weapon (`PlayerMachine.Attack` >
 `PlayerInfo.SwingOffLatches`; remote clients send `PlayerLatchSwingMessage`) or taking external damage (override of
 `DynamicInfo.ApplyDamage`; latcher self-drain uses `ApplyLatchDamage` so it doesn't break the latch). Only `IsRestrained`
 blocks the player (`PlayerInfo.OnUpdate` freezes movement, `Control`/`Terraform`/`Inventory` gate interactions,
@@ -510,6 +510,14 @@ leap-and-latch attack that calls `ILatcher.Latch` on contact. A latched `EnemyIn
 damage it without knocking it off; death/unload exits `MobLatched` and clears the victim. `LatchingMachine.Release` flees for
 a short cooldown; `TickMachine` drains 1 HP/s while latched without restraining. Both spawn ambiently at night via `Wildlife`
 and in sieges via the current destination's `Destination.Enemies` pool; Tick uses `Maggot.png` copied as `Tick.png` as a placeholder sprite.
+`HarpyMachine` also implements `ILatcher` for its grab: its melee is `MobHarpyGrab` (telegraph at animator speed 0.3,
+then swing calls `Latch`; getting hit during the wind-up drops it into `MobHit` and cancels the grab) instead of the old
+talon projectile. `MobHarpyCarry` climbs ~14 blocks carrying the restrained victim (`PlayerInfo.Carried`; host is
+position-authoritative while carried — `PlayerSync.ApplyClientState` ignores a carried client's position and the client
+adopts the broadcast position), then lets go so they fall; swinging a weapon while carried (`SwingOffLatches`) releases
+early. Fall damage lives in `PlayerInfo.OnUpdate`: it tracks the peak downward `Velocity.y` and the seconds spent faster
+than -10, and on landing after >0.3s applies `ApplyDamage((int)(_fallSpeed*6/Gravity))` (was previously reading the
+already-zeroed landing velocity and inverting the sign so falls healed).
 
 **Squad-pressure enemies**
 These attack the ally brain instead of HP; each is a plain `EnemyInfo` + a small machine.

@@ -1,23 +1,41 @@
  
 using UnityEngine;
-using Random = UnityEngine.Random;
 
-public class HarpyMachine : GroundMobMachine
+public class HarpyMachine : GroundMobMachine, ILatcher
 {
     protected override bool UsesDoorBash => true;
 
     private const int StalkDistance = 6;   // how close a lone harpy creeps before stopping
     private const int GroupAttackCount = 3; // harpies needed before they dive in
     private const float GroupRadius = 8f;   // how close harpies must be to count as grouped
+    private const float GrabCooldownTime = 2.5f;
 
     private bool _committed;               // latched once grouped — keeps them attacking
+    private float _grabCooldown;
 
-    private static readonly ProjectileInfo TalonProjectile = new ContactDamageProjectileInfo {
-        Damage = 6,
-        Knockback = 9,
-        CritChance = 10,
-        Radius = 0.8f,
-    };
+    public bool IsLatched => IsCurrentState<MobHarpyCarry>();
+    public bool RestrainsVictim => true;
+
+    public bool Latch(PlayerInfo target)
+    {
+        if (!Helper.IsHost() || IsLatched || target == null) return false;
+        if (!target.AttachLatcher(Info)) return false;
+        Info.Target = target;
+        SetState<MobHarpyCarry>();
+        return true;
+    }
+
+    public void Release()
+    {
+        if (!IsLatched) return;
+        EndGrab();
+    }
+
+    internal void EndGrab()
+    {
+        _grabCooldown = GrabCooldownTime;
+        SetState<DefaultState>();
+    }
 
     public static Info CreateInfo()
     {
@@ -42,18 +60,21 @@ public class HarpyMachine : GroundMobMachine
         base.OnStart();
 
         _committed = false;
+        _grabCooldown = 0f;
         AddState(new MobIdle());
         AddState(new MobChase());
         AddState(new MobStalk(StalkDistance));
         AddState(new MobRoam());
         AddState(new MobEvade());
         AddState(new MobHit());
-        AddState(new MobAttackSwing(TalonProjectile));
+        AddState(new MobHarpyGrab());
+        AddState(new MobHarpyCarry());
         AddState(new EquipSelectState());
     }
 
     public override void OnUpdate()
     {
+        if (_grabCooldown > 0f) _grabCooldown -= Time.deltaTime;
         if (!IsCurrentState<DefaultState>()) return;
 
         // Aggressive: lock onto the player on sight, drop them once they flee.
@@ -86,8 +107,21 @@ public class HarpyMachine : GroundMobMachine
             return;
         }
 
-        // Committed — dive in and attack.
-        EngageTarget();
+        // Committed — dive in and grab.
+        EngageGrab(dist);
+    }
+
+    private void EngageGrab(float dist)
+    {
+        if (dist < Info.DistAttack && _grabCooldown <= 0f)
+        {
+            Info.AimPosition = Info.Target.position;
+            SetState<MobHarpyGrab>();
+        }
+        else if (Info.PathingStatus == PathingStatus.Stuck)
+            SetState<MobRoam>();
+        else
+            SetState<MobChase>();
     }
 
     /// <summary>Counts how many harpies are grouped near this one (including itself).</summary>

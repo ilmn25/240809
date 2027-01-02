@@ -129,7 +129,10 @@ public class PlayerInfo : MobInfo
     [NonSerialized] private List<MobInfo> _latchers = new();
     [NonSerialized] public bool Latched;
     [NonSerialized] public bool Restrained;
+    [NonSerialized] public bool Carried;
     [NonSerialized] public float PanicUntil;
+    [NonSerialized] private float _fallSpeed;
+    private const float FallDamageTime = 0.3f;
 
     public bool IsLatched => Latched;
     public bool IsRestrained => Restrained;
@@ -160,7 +163,10 @@ public class PlayerInfo : MobInfo
         else _latchers.Clear();
         Latched = false;
         Restrained = false;
+        Carried = false;
         PanicUntil = 0f;
+        AirTime = 0f;
+        _fallSpeed = 0f;
         IframesCurrent = 150;
         Storage.info = this;
         if (Backpack == null) Backpack = new Storage(18) { Limited = true };
@@ -227,6 +233,7 @@ public class PlayerInfo : MobInfo
         _latchers.Clear();
         Latched = false;
         Restrained = false;
+        Carried = false;
         foreach (MobInfo latcher in latchers)
             (latcher?.Machine as ILatcher)?.Release();
     }
@@ -260,6 +267,7 @@ public class PlayerInfo : MobInfo
     {
         Latched = _latchers.Count > 0;
         Restrained = _latchers.Exists(l => l?.Machine is ILatcher { RestrainsVictim: true });
+        if (!Latched) Carried = false;
     }
 
     protected override void OnHit(Projectile projectile)
@@ -401,7 +409,7 @@ public class PlayerInfo : MobInfo
         {
             Direction = Vector3.zero;
             SpeedTarget = 0f;
-            Velocity = new Vector3(0f, Velocity.y, 0f);
+            Velocity = Carried ? Vector3.zero : new Vector3(0f, Velocity.y, 0f);
         }
         else if (canControl && (Target == null || !ActionType.IsPickUpOrInteract()))
         {
@@ -419,16 +427,24 @@ public class PlayerInfo : MobInfo
  
         
         //fall damage
-        if (!IsGrounded && Velocity.y < -10) AirTime += 1;
-        else {
-            if (AirTime > 75)
+        if (Velocity.y < 0f)
+        {
+            _fallSpeed = Mathf.Min(_fallSpeed, Velocity.y);
+            if (Velocity.y < -10f) AirTime += Time.deltaTime;
+        }
+        else
+        {
+            if (AirTime > FallDamageTime)
             {
-                int change = (int)(Velocity.y * 6 / Gravity);
-                if (change > 0) ApplyHeal(change);
-                else ApplyDamage(-change);
-                Audio.PlaySFX(SfxID.HitPlayer, position);
+                int change = (int)(_fallSpeed * 6f / Gravity);
+                if (change > 0)
+                {
+                    ApplyDamage(change);
+                    Audio.PlaySFX(SfxID.HitPlayer, position);
+                }
             }
-            AirTime = 0;
+            AirTime = 0f;
+            _fallSpeed = 0f;
         }
     }
 
@@ -476,6 +492,8 @@ public class PlayerInfo : MobInfo
         Stamina = StaminaCap;
         IsTired = false;
         Velocity = Vector2.zero;
+        AirTime = 0f;
+        _fallSpeed = 0f;
         PlayerStatus = PlayerStatus.Active;
         if (Main.PlayerInfo == this)
         {

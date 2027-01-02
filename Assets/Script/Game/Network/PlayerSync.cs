@@ -47,6 +47,7 @@ public struct PlayerSyncMessage : NetworkMessage
     public float animNormalizedTime;
     public bool latched;
     public bool restrained;
+    public bool carried;
 }
 
 public struct YourConnectionIdMessage : NetworkMessage
@@ -257,7 +258,8 @@ public static class PlayerSync
             animTrigger = animTrigger,
             animNormalizedTime = animNormalizedTime,
             latched = player.IsLatched,
-            restrained = player.IsRestrained
+            restrained = player.IsRestrained,
+            carried = player.Carried
         };
     }
 
@@ -446,6 +448,12 @@ public static class PlayerSync
             pi.CharSprite = (ID)msg.charSprite;
             pi.Latched = msg.latched;
             pi.Restrained = msg.restrained;
+            pi.Carried = msg.carried;
+            if (msg.carried && pi.Machine != null)
+            {
+                pi.position = msg.position;
+                pi.Machine.transform.position = msg.position;
+            }
         }
         else
         {
@@ -589,8 +597,11 @@ public static class PlayerSync
 
     private static void ApplyClientState(PlayerInfo targetPlayer, ClientToServerPlayerMessage msg)
     {
-        targetPlayer.position = msg.position;
-        targetPlayer.Machine.transform.position = msg.position;
+        if (!targetPlayer.Carried)
+        {
+            targetPlayer.position = msg.position;
+            targetPlayer.Machine.transform.position = msg.position;
+        }
         targetPlayer.Direction = msg.direction;
         targetPlayer.IsGrounded = msg.isGrounded;
         targetPlayer.SpeedCurrent = msg.speedCurrent;
@@ -641,6 +652,7 @@ public static class PlayerSync
         pi.IsTired = msg.tired;
         pi.Latched = msg.latched;
         pi.Restrained = msg.restrained;
+        pi.Carried = msg.carried;
         pi.Direction = msg.direction; pi.IsGrounded = msg.isGrounded;
         pi.SpeedCurrent = msg.speedCurrent; pi.SpeedTarget = msg.speedTarget;
         pi.FaceTarget = msg.faceTarget; pi.TargetScreenDir = WorldAlignedToScreen(msg.targetScreenDir);
